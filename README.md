@@ -52,7 +52,7 @@
 
 | 层 | 选型 |
 | --- | --- |
-| 后端主体 | **Java 17**、**Tomcat 10.1.57**、Jakarta Servlet 6 / JSP 3.1 / JSTL 3.0、JDBC、**MySQL 8.0.16+**、HikariCP 5.1.0、Gson 2.13.2、jBCrypt 0.4 |
+| 后端主体 | **Java 17**、**Tomcat 10.1.63**、Jakarta Servlet 6 / JSP 3.1 / JSTL 3.0、JDBC、**MySQL 8.0.16+**、HikariCP 5.1.0、Gson 2.13.2、jBCrypt 0.4 |
 | 前端 | JSP 服务端渲染 + 原生 ES Modules/Fetch；本地 vendor：Fabric、Three.js + OrbitControls、ECharts、GSAP/ScrollTrigger、Lenis、PhotoSwipe、Rough Notation、Lucide |
 | AI Agent | 独立 **Node.js ≥22.19** 服务，Pi 1.8.0 / TypeBox 1.3.27，DeepSeek 默认 `deepseek-flash`；SSE；HMAC-SHA256 内部工具鉴权 |
 | 构建/校验 | `scripts/bootstrap.py`（读 POM 下载锁定依赖并编译，无需 Maven）、Node test、`scripts/check_project.py`、`scripts/screenshot.mjs` |

@@ -9,7 +9,7 @@
 | 层 | 技术 | 版本/约束 | 用途 |
 | --- | --- | --- | --- |
 | 语言/构建 | Java、Maven WAR | Java 17；`pom.xml` 锁定版本 | Servlet/Service/JDBC 业务主体；`scripts/bootstrap.py` 可无 Maven 编译（读 POM 下载依赖到 `.tools/`） |
-| Web 容器 | Tomcat | 10.1.57（嵌入式开发 / 外部生产 WAR） | 本地 `cn.qingxiu.Bootstrap` 嵌入 Tomcat；生产外部 Tomcat 部署 ROOT.war |
+| Web 容器 | Tomcat | 10.1.63（嵌入式开发 / 外部生产 WAR） | 本地 `cn.qingxiu.Bootstrap` 嵌入 Tomcat；生产外部 Tomcat 部署 ROOT.war |
 | Web 规范 | Jakarta Servlet / JSP / JSTL | Servlet 6、JSP 3.1、JSTL 3.0 | `PageServlet` 服务端渲染页面；Filter 负责会话/CSRF/安全头/容量/在线人数 |
 | 数据访问 | JDBC + HikariCP + MySQL Connector/J | HikariCP 5.1.0、mysql-connector-j 9.5.0 | `PreparedStatement`、Service 手动事务、版本化设计 JSON |
 | 数据库 | MySQL | 8.0.16+（推荐 8.4 LTS）、InnoDB、utf8mb4 | 用户、作品/版本、评论/点赞/通知、AI 会话/计划、素材目录等 |
