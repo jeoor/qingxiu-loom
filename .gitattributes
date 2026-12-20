@@ -1,0 +1,33 @@
+# Normalize text files for cross-platform development.
+* text=auto
+*.sh text eol=lf
+*.bash text eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.mjs text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.java text eol=lf
+*.jsp text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.properties text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.war binary
+*.zip binary
+*.pdf binary

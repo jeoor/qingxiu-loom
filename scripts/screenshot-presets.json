@@ -1,0 +1,83 @@
+[
+  {
+    "name": "home-desktop",
+    "url": "https://qxzz.kayro.cn/",
+    "out": ".runtime/screenshots/pages/home-desktop.png",
+    "width": 1440,
+    "height": 900,
+    "wait": 1900
+  },
+  {
+    "name": "home-mobile",
+    "url": "https://qxzz.kayro.cn/",
+    "out": ".runtime/screenshots/pages/home-mobile.png",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 1900
+  },
+  {
+    "name": "catalog",
+    "url": "https://qxzz.kayro.cn/catalog",
+    "out": ".runtime/screenshots/pages/catalog.png",
+    "width": 1440,
+    "height": 900,
+    "wait": 1900,
+    "hide": ["#ai-widget"]
+  },
+  {
+    "name": "pattern",
+    "url": "https://qxzz.kayro.cn/patterns/minhe-pillow-flower",
+    "out": ".runtime/screenshots/pages/pattern-detail.png",
+    "width": 1440,
+    "height": 900,
+    "wait": 1900,
+    "full": true,
+    "hide": ["#ai-widget"]
+  },
+  {
+    "name": "studio",
+    "url": "https://qxzz.kayro.cn/studio",
+    "out": ".runtime/screenshots/pages/studio.png",
+    "width": 1440,
+    "height": 900,
+    "wait": 2600,
+    "hide": ["#ai-widget"]
+  },
+  {
+    "name": "community",
+    "url": "https://qxzz.kayro.cn/community",
+    "out": ".runtime/screenshots/pages/community.png",
+    "width": 1440,
+    "height": 900,
+    "wait": 2000,
+    "hide": ["#ai-widget"]
+  },
+  {
+    "name": "assistant",
+    "url": "https://qxzz.kayro.cn/assistant",
+    "out": ".runtime/screenshots/pages/assistant.png",
+    "width": 1440,
+    "height": 900,
+    "wait": 1900
+  },
+  {
+    "name": "account",
+    "url": "https://qxzz.kayro.cn/account",
+    "out": ".runtime/screenshots/pages/account.png",
+    "width": 1440,
+    "height": 900,
+    "wait": 1900,
+    "hide": ["#ai-widget"]
+  },
+  {
+    "name": "ai-widget-open",
+    "url": "https://qxzz.kayro.cn/",
+    "out": ".runtime/screenshots/pages/ai-widget.png",
+    "width": 1440,
+    "height": 900,
+    "wait": 1600,
+    "selector": "#ai-widget-orb",
+    "clicks": ["#ai-widget-orb"]
+  }
+]

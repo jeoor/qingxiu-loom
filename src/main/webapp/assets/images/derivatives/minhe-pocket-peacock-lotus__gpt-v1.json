@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-pocket-peacock-lotus",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/gallery/minhe-pocket-peacock-lotus.png",
+  "sourceSha256": "7b1b5256db79f6136188d6000ad9ddf59c02fe131a7c7999b5610c3fd9a016d2",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:17:34.435070+00:00",
+  "fileName": "minhe-pocket-peacock-lotus__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-pocket-peacock-lotus__gpt-v1.png",
+  "sha256": "fdd0076104dd0dfc28e5a713d87a9b42a2213cf9320861773d4e98d54d22ff6b",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Extraction scope: complete peacock including tail/legs plus main lotus flower head only. Exterior vine framework, leaves, smaller flowers/buds and seams omitted. Not full original composition. Exact feather/petal counts and relative arrangement require overlay review; size/model recorded truthfully.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.222, Fig.37. Photo by Jennifer Lai.",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

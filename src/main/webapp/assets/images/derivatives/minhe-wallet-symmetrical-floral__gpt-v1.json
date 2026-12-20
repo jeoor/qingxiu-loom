@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-wallet-symmetrical-floral",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/motifs/minhe-wallet-symmetrical-floral.png",
+  "sourceSha256": "d257578f752a607b6ed106cc4631dbd2e94be4810f357c04a0275c0e0a7c391a",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:01:00.109270+00:00",
+  "fileName": "minhe-wallet-symmetrical-floral__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-wallet-symmetrical-floral__gpt-v1.png",
+  "sha256": "39c0acd4e19bec13d1fe49f8426183650cca397c584a6d3c37a04226a7609e3c",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Interrupted attempt returned aborted without output; retried only after checking disk. Single saved result retains worn gaps; structure, stitch fidelity and possible alpha edge artifacts require human overlay review. Actual resolution differs from requested 2048px. Exact model not disclosed.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.225, Fig.44. Photo by Sanchuan Development Association (SDA).",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

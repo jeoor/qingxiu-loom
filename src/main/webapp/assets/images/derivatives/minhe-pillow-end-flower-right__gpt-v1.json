@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-pillow-end-flower-right",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/gallery/minhe-pillow-end-flower-right.png",
+  "sourceSha256": "8c949cdd63939c861786e7f453b666589ebd4419a1f9b0cfcea9534a2ba07ebc",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:07:24.657263+00:00",
+  "fileName": "minhe-pillow-end-flower-right__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-pillow-end-flower-right__gpt-v1.png",
+  "sha256": "b55f5e922d83ed5038e9d586e47b42ecd46e90f4c2e1add787f7fa3f09ecb194",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Extraction scope: complete interior two-flower/butterfly composition and connected stems/leaves/buds, excluding cloth and separate perimeter trim. Main floral composition is complete despite clipped outer garment trim. Pending fidelity/alpha review; exact model undisclosed, resolution below 2048px.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.235, Fig.58. Photo by Aila Pullinen.",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

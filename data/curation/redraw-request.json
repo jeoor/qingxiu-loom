@@ -1,0 +1,18 @@
+{
+  "status": "IN_PROGRESS_UNREVIEWED",
+  "purpose": "User-authorized faithful digital redraw from documented source; not original photographs or new traditional pattern evidence",
+  "entries": [
+    {
+      "key": "minhe-layered-flower",
+      "description": "The exact layered pink embroidered blossom, its existing cream/yellow edging, dark inner outlines, and only the visible clipped green/gold stems in this crop. Preserve the number and order of its petal bands and their asymmetry; clipped stems remain clipped."
+    },
+    {
+      "key": "minhe-pillow-flower",
+      "description": "The exact pale pink five-lobed embroidered flower in the input, with the turquoise radial thread veins, turquoise center, a yellow base and the three existing dark-blue clipped stems at bottom left. Preserve all lobes and vein directions exactly; do not add leaves or butterflies."
+    },
+    {
+      "key": "minhe-pillow-butterfly",
+      "description": "The exact embroidered butterfly from the input: green upper wing with oval turquoise/ochre markings, orange/cream right wing, purple/pink lobed left wings, teal body, three existing striped legs/feelers, and green right tip. Preserve the unusual original geometry and exact color placement; do not make a generic butterfly."
+    }
+  ]
+}

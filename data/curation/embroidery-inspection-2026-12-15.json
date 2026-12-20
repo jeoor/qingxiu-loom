@@ -1,0 +1,19 @@
+{
+  "sourceId": "H05",
+  "scope": "逐张看完整研究图版；只读相关图注及扇套正文第227页，未通读全文。生成状态不代表保真审核通过。",
+  "records": [
+    {"figure": 11, "decision": "SOURCE_INCOMPLETE", "scope": "中央红花整体", "reason": "花瓣在原图上边缘被裁断，未生成或想象补全。"},
+    {"figure": 12, "decision": "SOURCE_INCOMPLETE", "scope": "整只蝶形", "reason": "右侧翅膀被裁断，针具遮住主体；未生成或补画遮挡部分。"},
+    {"figure": 15, "decision": "GENERATED", "assetId": "minhe-bound-shoe-pale-flower", "basis": "图注明确黑棉布上的丝线刺绣；只取左鞋完整浅粉花叶，不补不可见鞋面。"},
+    {"figure": 18, "decision": "GENERATED", "assetId": "minhe-shoe-purple-flower-spray", "basis": "图注明确棉布上的丝线刺绣；取右上正置绣鞋外侧完整紫花黄叶。"},
+    {"figure": 20, "decision": "DEFERRED", "reason": "确有回针刺绣依据，但照片针线过暗、磨损，当前未选择适合独立提取的清晰主体。不是非刺绣。"},
+    {"figure": 25, "decision": "DEFERRED", "reason": "图注明确鞋底全绣，图中也有鞋面装饰；本轮未选择该连续几何鞋底的独立单元，未因已有条数而强行拆分。"},
+    {"figure": 26, "decision": "DEFERRED", "reason": "图注明确sa小绣花，但照片中鞋头图案像素较少，当前避免虚构花瓣与针脚细节。"},
+    {"figure": 30, "decision": "DEFERRED", "reason": "图注明确khuleghsi ganger；连续几何刺绣有效，但未将多处重复细节拆分凑数。"},
+    {"figure": 42, "decision": "DEFERRED", "reason": "图注确认一对假袖有刺绣；绣区与织锦、彩布条、遮挡混合，本轮未提取，不能把整件衣服花纹均算作刺绣。"},
+    {"figure": 48, "decision": "GENERATED_WITH_VISUAL_ISSUE", "assetId": "minhe-fan-holder-floral-branch", "basis": "正文第227页明确图48扇套为棉布上丝线刺绣；图注记E Shuping的妻子制作。", "issue": "提取结果仍有大片红黄底色残留，保存但隔离出主展示。"},
+    {"figure": 55, "decision": "GENERATED", "assetId": "minhe-duoke-vase-attendants", "basis": "图注记Ma Xiuying用duoke制作的礼俗枕套，中央绣景完整；人物衣服是绣成的主体，不是应删除的载体。"},
+    {"figure": 57, "decision": "GENERATED", "assetId": "minhe-chin-rest-pink-flower", "basis": "图注记An Liumei制作、端面绣花；仅取左端完整粉花，不取被圆形边缘截断的枝叶。"}
+  ],
+  "countingNote": "这12张为本轮查看的图版，不是12枚新增图案。SOURCE_INCOMPLETE针对明确所选主体，不否定同图其他可能完整的绣纹。"
+}

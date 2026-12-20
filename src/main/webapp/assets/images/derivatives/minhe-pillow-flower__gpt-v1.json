@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-pillow-flower",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/motifs/minhe-pillow-flower.png",
+  "sourceSha256": "74ef0dec7a8bb2bad113da30fb4f4dbd07c72b38c11610b8c42e96e7e2346897",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T09:57:54.220413+00:00",
+  "fileName": "minhe-pillow-flower__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-pillow-flower__gpt-v1.png",
+  "sha256": "740dbfee00ce98e28bdafc8f31f3cfca3a21b18c008f8122fa22133a677b3b13",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Single built-in generation; complete subject appears inside transparent margins. Precise counts, stitch topology, edge halos and color fidelity require human overlay review. Actual resolution differs from requested 2048px. Exact model not disclosed.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.219, Fig.32. Photo by Aila Pullinen.",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

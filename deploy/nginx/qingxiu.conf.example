@@ -1,0 +1,60 @@
+# Template Nginx site for Qingxiu (HTTP + HTTPS). Adjust server_name, certificate paths,
+# static asset root and upstream port for your environment. Test with `sudo nginx -t` first.
+#
+# Notes:
+# - Tomcat listens on 127.0.0.1:8080; MySQL (3306) and the AI service (8787) must never be public.
+# - SSE endpoints (/api/agent/runs/*/stream) require proxy_buffering off.
+# - client_max_body_size covers avatar/image upload limits; keep it aligned with the app.
+# - By default all pages and local images are served from the WAR through Tomcat (no image CDN,
+#   no external image host). This example proxies everything to Tomcat.
+# - Optional: if you keep your own local static directory (e.g. /var/www/qingxiu-assets) and a
+#   sync command, uncomment the /assets/ block and set QINGXIU_SYNC_ASSETS_CMD in deploy.env.
+#   Do NOT point sub_filter / image paths at someone else's image host.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name your-domain.example.com;
+    # Redirect all HTTP traffic to HTTPS (enable after certificates are in place).
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name your-domain.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/your-domain.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/your-domain.example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+    client_max_body_size 6m;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    # Optional: serve YOUR OWN local static directory (only if you configure a local sync command).
+    # location /assets/ {
+    #     alias /var/www/qingxiu-assets/;
+    #     access_log off;
+    #     expires 7d;
+    #     try_files $uri =404;
+    # }
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+
+        # SSE streaming for AI answers: disable buffering and extend timeouts.
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+}

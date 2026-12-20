@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-10",
+  "quantityTarget": null,
+  "maximumCount": null,
+  "purpose": "有多少合格的刺绣图案就整理多少，不按条数达标；候选、合格图案和独立原物的数量分别记录。",
+  "inclusionRules": [
+    "原件与来源可逐图对应，使用条件有依据。",
+    "所选形态确由绣线与针脚形成；图注不足时查相邻的相关正文，不仅凭花纹外观判断。",
+    "真实十字绣、sa、woke、duoke、回针与其他有据针法中的几何形态同样保留。",
+    "具体针法未知不等于不是刺绣；记录未知项。",
+    "不因已有生成图而免于筛选，生成质量与文化来源分别审核。"
+  ],
+  "exclusionRules": [
+    "纯印花、织造提花、剪纸、纸样或程序化图形不能作为刺绣图案。",
+    "珠饰、金属装饰、布条拼接、普通缝合线和器物外形不独立计作刺绣纹样。",
+    "仅以裁剪布片形状构成的贴布纹样暂不纳入针线绣纹工作集；若含可单独识别的刺绣，须另外定向核验。",
+    "无真实实物对应的自由AI图案或无许可素材移出。",
+    "不为补数切出重复细节、复制镜像、补全缺失部分或把同一纹样的多个版本重复计数。"
+  ],
+  "textEvidence": {
+    "sourceId": "H05",
+    "sourcePdfSha256": "52a3c0d17a38dc645c871d0d3af9a1220048af4971385544e784bb7bd706ddf4",
+    "referenceUrl": "https://archive.org/download/AHP36MappingTheMonguor/AHP%2036%20Aila%20Pullinen.%202015.%20Mangghuer%20Embroidery%20A%20Vanishing%20Tradition.pdf",
+    "localText": ".runtime/source-review/embroidery.txt",
+    "scopeRead": "仅所选图案相关图注与器物段落，未全文通读。"
+  },
+  "figureEvidence": {
+    "5": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        195
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 5. Pincushion with plum blossom design embroidered in sa technique. Made by La Neia (author's collection)."
+    },
+    "9": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        199
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 9. Example of sa technique that mainly includes satin stitches with variations (K. Stuart's collection)."
+    },
+    "13": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        203
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 13. Example of khuleghsi ganger technique. The stitches are sewn over a bamboo sliver in horizontal rows (Nongchang Village, author's collection)."
+    },
+    "14": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        204
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 14. Example of cross-stitch embroidery (author's collection)."
+    },
+    "16": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        207
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 16. Apron with a detachable pocket. The designs depicting auspicious symbols of peonies, butterflies, peaches, pomegranates, and Buddha's hand, have been finely embroidered in sa technique (K. Stuart's collection)."
+    },
+    "19": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        211
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 19. Ankle covers by Zhu Changminghua. Embroidery with black thread on blue cotton is framed with black edging. The design shows tiny butterflies and a pattern, reminiscent of an endless knot."
+    },
+    "21": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        212
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 21. Embroidered soles made by Nuo Shuangxihua. The floral design is finely embroidered in green thread with tiny back stitches, barely visible to the naked eye."
+    },
+    "22": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        213
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 22. Three heel pieces embroidered in sa technique with multicolored or green thread with floral designs and another three with monochrome thread in Pekinese stitch with gourd and butterfly designs (K. Stuart's collection)."
+    },
+    "27": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        216
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 27. Eye-catching floral designs on insoles embroidered in duoke technique (Puba Village, author's collection)."
+    },
+    "28": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        216
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 28. Insoles with different patterns executed in cross-stitch (Zhujia Village, author's collection)."
+    },
+    "29": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        217
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 29. Insoles with refined figures and colors, worked in sa technique (Jingning Village)."
+    },
+    "31": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        218
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 31. Long pillow in cotton with an embroidered end panel depicting a crane and a butterfly among lotus flowers (Minzhu Village)."
+    },
+    "32": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        219
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 32. Pillow end depicting a flower and a butterfly embroidered in sa technique with refined colors. The embroidered silk end panel and the black cotton frame are combined with cross-stitches and beautiful dog's- tooth stitches (Puba Village, author's collection)."
+    },
+    "33": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        219
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 33. Modern flat pillow case embroidered in woke technique (Puba Village, author's collection)."
+    },
+    "34": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        220
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 34. Modern flat pillow case embroidered in duoke technique. Made by Ma Xiuying."
+    },
+    "35": {
+      "type": "BODY_AND_FIGURE",
+      "printedPages": [
+        220,
+        221
+      ],
+      "basis": "围腰及可拆口袋段落明确说明下方大口袋用不同颜色的线绣制，花卉是常见主纹。",
+      "selectedElement": "仅彩线绣成的中心花头，不含布底、包边或其他装饰"
+    },
+    "37": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        222
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 37. Pocket for a sleeveless jacket made by Nuo Shuangxihua. Exquisite embroidery depicting a phoenix and a peacock with peony and lotus flowers. The bottom piece features four small designs outlined with gold thread in Pekinese stitch. The motifs include (1) Buddha's hand and pomegranates, (2) butterfly and peony, (3) butterfly and lotus, and (4) begonia and cat."
+    },
+    "38": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        222
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figures 38 (left) and 39 (right). (Left) detail from an unfinished vest pocket with embroidered phoenix and goldfish surrounded by flowers and butterflies. (Right) The reverse side of the pocket, showing the backing with small leftover pieces of cotton fabric (K. Stuart's collection)."
+    },
+    "41": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        223
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 41. The collar of a festive jacket is made of yellow silk, embroidered in silk with floral motifs and lined with black cotton cloth (Guanting Culture Center collection)."
+    },
+    "43": {
+      "type": "BODY_AND_FIGURE",
+      "printedPages": [
+        224
+      ],
+      "basis": "头饰段落明确区分刺绣与珠饰；图43是该段落对应的展藏对象。",
+      "selectedElement": "只取刺绣花头，珠串、金属件与布带不收为纹样"
+    },
+    "44": {
+      "type": "BODY_AND_FIGURE",
+      "printedPages": [
+        225
+      ],
+      "basis": "钱包段落明确描述表面以回针等针线绣制、内袋以丝线绣制，图44/45为对应器物。",
+      "selectedElement": "只收针线绣成的花纹，缝边与钱包载体不当作独立纹样"
+    },
+    "45": {
+      "type": "BODY_AND_FIGURE",
+      "printedPages": [
+        225
+      ],
+      "basis": "钱包段落明确内袋以丝线绣制花卉、佛手、蝶形等，图45图注另列水仙、佛手和猫。",
+      "selectedElement": "只收各内袋面板的刺绣图案，不含织物底、边线和接缝"
+    },
+    "46": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        226
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 46. A man's festive sash. The ends of the sash are embroidered, with different patterns on both sides. The detachable pocket reflects the same flower motifs (Guanting Culture Center collection)."
+    },
+    "47": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        227
+      ],
+      "basis": "原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。",
+      "caption": "Figure 47. An exquisitely worked boy's hat with six segments at the dome, each containing an embroidered flower. Made by Xin Youfang."
+    },
+    "58": {
+      "type": "BODY_AND_FIGURE",
+      "printedPages": [
+        218,
+        234,
+        235
+      ],
+      "basis": "正文将枕端作为绣制嫁妆与代际传承器物讨论，图58与Bao Sibeihua相关的绣枕端相对应；没有逐图写明制作年代或制作者。",
+      "selectedElement": "只取枕端内的绣花图案，不把持有者直接认定为作者"
+    },
+    "55": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        232
+      ],
+      "basis": "原图注明确记述绣制或具体针法；已逐张查看完整原图并按所选范围提取。",
+      "caption": "Figure 55. A flat pillowcase for a funeral, worked in duoke technique by Ma Xiuying."
+    },
+    "18": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        210
+      ],
+      "basis": "原图注明确记述绣制或具体针法；已逐张查看完整原图并按所选范围提取。",
+      "caption": "Figure 18. Shoes for bound feet embroidered with silk on cotton fabric. The thick sole is stitched by hand with hemp yarn (Chenjia Village)."
+    },
+    "57": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        233
+      ],
+      "basis": "原图注明确记述绣制或具体针法；已逐张查看完整原图并按所选范围提取。",
+      "caption": "Figure 57. A chin rest – a small cylindrical cushion – is put under the chin of the deceased to keep the mouth closed. The material is silk brocade and the end panels are embroidered with a flower motif. Made by An Liumei."
+    },
+    "15": {
+      "type": "FIGURE_CAPTION",
+      "printedPages": [
+        205
+      ],
+      "basis": "原图注明确记述绣制或具体针法；已逐张查看完整原图并按所选范围提取。",
+      "caption": "Figure 15. Ma Tianxi's shoes for bound feet. The vamp's size is about fifteen centimeters and made of black cotton with black ties and embroidered in silk showing motifs of butterfly and begonia. The sole, which is about two centimeters high, is made of densely layered, stitched cotton."
+    },
+    "48": {
+      "type": "FIGURE_CAPTION_AND_TARGETED_BODY",
+      "printedPages": [
+        227,
+        228
+      ],
+      "basis": "正文扇套段明确图48在棉布上用丝线绣制；已看完整原图，只提取长条绣纹，不收穗子、扇子或布底。",
+      "caption": "Figure 48. E Shuping's fan holder, made by his wife."
+    }
+  },
+  "excludedSourceFigures": [
+    {
+      "figure": 4,
+      "reason": "图注明确为贴布围腰；不将裁剪布片形态单独作为针线绣纹。",
+      "classification": "APPLIQUE_ONLY_OUT_OF_CURRENT_SCOPE"
+    },
+    {
+      "figure": 10,
+      "reason": "正文与图注明确为裁剪布片缝附的贴布技法，未据此登记独立针线绣纹。",
+      "classification": "APPLIQUE_ONLY_OUT_OF_CURRENT_SCOPE"
+    },
+    {
+      "figure": 8,
+      "reason": "纸样与未完成工序参考，不作为完整独立纹样收录。",
+      "classification": "PROCESS_REFERENCE_ONLY"
+    },
+    {
+      "figure": 24,
+      "reason": "图注主要说明棉鞋底与麻线缝合，未提供其表面纹样为刺绣的足够依据。",
+      "classification": "INSUFFICIENT_EMBROIDERY_EVIDENCE"
+    }
+  ],
+  "unsupportedDemosRemoved": [
+    "diamond",
+    "lotus",
+    "peony",
+    "rosette",
+    "star",
+    "vine"
+  ]
+}

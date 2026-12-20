@@ -1,0 +1,1642 @@
+{
+  "assets/images/embroidery-hero.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__embroidery-hero_1796876037.webp?v=20261210",
+    "uploadName": "assets__images__embroidery-hero.png",
+    "bytes": 3658494,
+    "sha256": "a610fe616ec73d50742bee2bcc440381ebd5a3eba56f0eb3bf991f2447b1c1c2",
+    "servedFrom": "local"
+  },
+  "assets/images/embroidery-hero.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__embroidery-hero_1796876039.webp?v=20261210",
+    "uploadName": "assets__images__embroidery-hero.webp",
+    "bytes": 579832,
+    "sha256": "782afb03ce155c58c1c91a4db67527795ee7e0b14ff3125d727b0c49ae31bf8c",
+    "servedFrom": "local"
+  },
+  "assets/images/favicon.svg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__favicon_1796876040.webp?v=20261210",
+    "uploadName": "assets__images__favicon.svg",
+    "bytes": 364,
+    "sha256": "a3f420d730ca8fd81143ce9d4b50f6430843d27dbe32200a59d7bb289635d25b",
+    "servedFrom": "local"
+  },
+  "assets/images/gallery/minhe-apron-peony-medallion.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-apron-peony-medallion_1796876042.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-apron-peony-medallion.png",
+    "bytes": 110350,
+    "sha256": "bd0bd20f84cf0244602241ee3e46682c25d73cae32359f4bbae36b7629bb87d0",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-bamboo-bands.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-bamboo-bands_1796876042.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-bamboo-bands.png",
+    "bytes": 223691,
+    "sha256": "c7c7a1b296dae863dee7eb4d66f42ad0b8d31782e61cf2ac7637e294d78ef727",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-collar-floral-band.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-collar-floral-band_1796876042.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-collar-floral-band.png",
+    "bytes": 322723,
+    "sha256": "22f26bbf352a3551bbba50eff094fff4e819fadb56cd5b91d2a1ddc6b305acef",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-cross-heart.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-cross-heart_1796876043.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-cross-heart.png",
+    "bytes": 299745,
+    "sha256": "57dd9fb256fa1f30bfe677b095762b45eef0a89711b0ff9def3d5c68784ea1e2",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-insole-cross.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-insole-cross_1796876043.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-insole-cross.png",
+    "bytes": 47318,
+    "sha256": "cd25e447f7a30a18672706bfd2eeff9b810293fae6e2296f8beb31ed7aeec7a5",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-insole-diamonds.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-insole-diamonds_1796876043.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-insole-diamonds.png",
+    "bytes": 47021,
+    "sha256": "eee35a13eb4535d5af8a3f4546d2b7655831d3f0449eda8a975d4e6425c85d84",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-insole-pink-grid.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-insole-pink-grid_1796876043.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-insole-pink-grid.png",
+    "bytes": 51563,
+    "sha256": "47b928eb672905eb565d00a29cdbd9b746c87b81716b4a31fef309bad4929ed6",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-insole-red-lattice.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-insole-red-lattice_1796876044.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-insole-red-lattice.png",
+    "bytes": 51647,
+    "sha256": "e420bdb2a57d33fbe048639eeb32c8dc75de4cf56fe3adf99532939fbe8661a8",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-insole-roundels.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-insole-roundels_1796876044.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-insole-roundels.png",
+    "bytes": 42805,
+    "sha256": "acb32a03b06645b395c8ef852972c798fcc5a5b3b08ebf21224adab1c263f6b3",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-insole-stepped.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-insole-stepped_1796876044.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-insole-stepped.png",
+    "bytes": 56913,
+    "sha256": "5e8fc3a9309551d709ec16f3d01bfbb8cd3cfd3f927eed15af82f5d830287b91",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-layered-flower.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-layered-flower_1796876045.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-layered-flower.png",
+    "bytes": 356842,
+    "sha256": "7b5e95cb6ef5c795d02cd7d9f11b52ba408aa8325fb1c94d10c3505b2bcd3806",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-pillow-butterfly.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-pillow-butterfly_1796876045.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-pillow-butterfly.png",
+    "bytes": 199996,
+    "sha256": "34a7f0fd8f2c6d9066909d47d2cd3c69b8a48e9074539b0848df0895a1bcb8cf",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-pillow-crane-butterfly.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-pillow-crane-butterfly_1796876045.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-pillow-crane-butterfly.png",
+    "bytes": 476110,
+    "sha256": "a9a57b93f00f9860fdefa5fbbbf8184071fdfc7a40f844f646277792603a5bec",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-pillow-flower.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-pillow-flower_1796876045.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-pillow-flower.png",
+    "bytes": 256410,
+    "sha256": "6d5e8053c4fd9e6c2407a44dc7596a8a4944ddf89887e2ad10fc86b20c2e4800",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-pocket-begonia-cat.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-pocket-begonia-cat_1796876046.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-pocket-begonia-cat.png",
+    "bytes": 93526,
+    "sha256": "6dbddc8f4a2cdc3c429d468d80890b822b655055af37ca4f3b0aa3c61802a2e9",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-pocket-butterfly-lotus.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-pocket-butterfly-lotus_1796876046.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-pocket-butterfly-lotus.png",
+    "bytes": 105465,
+    "sha256": "221d64d6e2190c0402e8934f68218b4648d17c48898df0ebd34be7ffaecce631",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-pocket-butterfly-peony.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-pocket-butterfly-peony_1796876046.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-pocket-butterfly-peony.png",
+    "bytes": 106919,
+    "sha256": "3f6da371bc18be1e16162683bf17cfb6baab7c0a3cfb106e5a156ed2c0d07b93",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-pocket-fruits.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-pocket-fruits_1796876047.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-pocket-fruits.png",
+    "bytes": 91526,
+    "sha256": "9b5773cceb83a9f9f461716c779b4d09bbde01ca9afaff2bc361e750d78fdc0f",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-pocket-peacock-lotus.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-pocket-peacock-lotus_1796876047.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-pocket-peacock-lotus.png",
+    "bytes": 337656,
+    "sha256": "7b1b5256db79f6136188d6000ad9ddf59c02fe131a7c7999b5610c3fd9a016d2",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-pocket-phoenix-flower.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-pocket-phoenix-flower_1796876047.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-pocket-phoenix-flower.png",
+    "bytes": 326789,
+    "sha256": "bda1b20fa84ee5c4770e91e179c18d71c91f5bd0f107630bf7940b7b8a749800",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-vest-phoenix-fish.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-vest-phoenix-fish_1796876047.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-vest-phoenix-fish.png",
+    "bytes": 69745,
+    "sha256": "474ab93b02bd3660c813ae4656cf42507b580035d82a21a59ffa2767e3addfcb",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-wallet-grey-floral.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-wallet-grey-floral_1796876048.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-wallet-grey-floral.png",
+    "bytes": 351014,
+    "sha256": "c598efe93b0d7806ecb5614d6acc81fd1b9b7e7e292e5d0904ffe44cea8af278",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/gallery/minhe-wallet-symmetrical-floral.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-wallet-symmetrical-floral_1796876048.webp?v=20261210",
+    "uploadName": "assets__images__gallery__minhe-wallet-symmetrical-floral.png",
+    "bytes": 438363,
+    "sha256": "f2c325152816662d671c480965b54256504719a979a48e75cb546bd0466fc06a",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/icons/flower-2.svg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__icons__flower-2_1796876051.webp?v=20261210",
+    "uploadName": "assets__images__icons__flower-2.svg",
+    "bytes": 583,
+    "sha256": "577fa795213b63b2cf30523d0580bbd9bdca2b16ac0bacc9de200d5cb0c0b72c",
+    "servedFrom": "local"
+  },
+  "assets/images/icons/pencil-ruler.svg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__icons__pencil-ruler_1796876051.webp?v=20261210",
+    "uploadName": "assets__images__icons__pencil-ruler.svg",
+    "bytes": 685,
+    "sha256": "b55b3aec24a75fc54f1a19ef158eb08aac13a38702801d1b2de8ee0083d8adcf",
+    "servedFrom": "local"
+  },
+  "assets/images/icons/scan-line.svg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__icons__scan-line_1796876051.webp?v=20261210",
+    "uploadName": "assets__images__icons__scan-line.svg",
+    "bytes": 471,
+    "sha256": "8990b525703acbe2cda07be86d555e1c752de4245c6cc39566a47bc5ca30ab3b",
+    "servedFrom": "local"
+  },
+  "assets/images/motifs/minhe-apron-peony-medallion.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-apron-peony-medallion_1796876052.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-apron-peony-medallion.png",
+    "bytes": 82079,
+    "sha256": "524fbcb478edd32a0179e976e795d13edec5f669a004c4a4bbd7d7365866705f",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-bamboo-bands.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-bamboo-bands_1796876052.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-bamboo-bands.png",
+    "bytes": 248060,
+    "sha256": "d3f16426c6c7f9c01cae516b680042f8b558320200a439bc3e47cd9c5b7a3284",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-collar-floral-band.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-collar-floral-band_1796876052.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-collar-floral-band.png",
+    "bytes": 355678,
+    "sha256": "70480e1b6e7aca2a81582824f4ee2e2510246a5b18eca224ce81da313e3d1419",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-cross-heart.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-cross-heart_1796876053.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-cross-heart.png",
+    "bytes": 335318,
+    "sha256": "7593354191b9acf0bb0b998b858e4d317ed40a09c35f722c7758638e6717e41f",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-insole-cross.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-insole-cross_1796876053.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-insole-cross.png",
+    "bytes": 53578,
+    "sha256": "a925913ba327af61a71f5fc9791cb5eb01357067e8c09a68f95cee55383b0d61",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-insole-diamonds.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-insole-diamonds_1796876053.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-insole-diamonds.png",
+    "bytes": 52895,
+    "sha256": "f2477ecaa4f8d71e0a75a1f0ea31e1ff61997404495b76f7d56cac45cd6c9a67",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-insole-pink-grid.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-insole-pink-grid_1796876053.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-insole-pink-grid.png",
+    "bytes": 58267,
+    "sha256": "d3320d69cb2bb9c177ec44330a64c89d28bfe3e5bd743ce647694c0ffea9355b",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-insole-red-lattice.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-insole-red-lattice_1796876054.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-insole-red-lattice.png",
+    "bytes": 57535,
+    "sha256": "e857d83a378a0d384d080f98f4e1ee480a4d899ef4046893f24d0f31192e059c",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-insole-roundels.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-insole-roundels_1796876054.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-insole-roundels.png",
+    "bytes": 48244,
+    "sha256": "32a6f85f239b3e5d3911a9309a159aa2d33e9d652f51d30f1b5c4b5a133f8fc2",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-insole-stepped.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-insole-stepped_1796876054.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-insole-stepped.png",
+    "bytes": 62749,
+    "sha256": "75e3b4e6a94eb8087e3f2f223616cfa395359e1e45cf6713c3917e602ea6de5c",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-layered-flower.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-layered-flower_1796876055.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-layered-flower.png",
+    "bytes": 304451,
+    "sha256": "c975cb95d204d10b71031f5b388e51c3ab5b8e86ec67ea4769f2e71e13ee511a",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-pillow-butterfly.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-pillow-butterfly_1796876055.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-pillow-butterfly.png",
+    "bytes": 106350,
+    "sha256": "ec38c9833b72b57d1851f2d42c90b443ec7a00cfda32a66aa80d45e7356b03c6",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-pillow-crane-butterfly.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-pillow-crane-butterfly_1796876055.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-pillow-crane-butterfly.png",
+    "bytes": 521675,
+    "sha256": "77972f9d076e7442da68da6d043e1efec2548695cc6776d2d305a08307217c88",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-pillow-flower.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-pillow-flower_1796876056.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-pillow-flower.png",
+    "bytes": 145843,
+    "sha256": "74ef0dec7a8bb2bad113da30fb4f4dbd07c72b38c11610b8c42e96e7e2346897",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-pocket-begonia-cat.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-pocket-begonia-cat_1796876056.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-pocket-begonia-cat.png",
+    "bytes": 58208,
+    "sha256": "0df36ef36b5fc168ce679f7431e430c5518bad66cff35b0522d341c272ec05b3",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-pocket-butterfly-lotus.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-pocket-butterfly-lotus_1796876056.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-pocket-butterfly-lotus.png",
+    "bytes": 75587,
+    "sha256": "2b9355846a1ba2422bbb0c3f78c8a1ccde08faad3d4257278c23a28bda6b3ca8",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-pocket-butterfly-peony.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-pocket-butterfly-peony_1796876056.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-pocket-butterfly-peony.png",
+    "bytes": 80212,
+    "sha256": "081cc8cffb2af4a4a6d88be6c65de4387c76a66345d26f955b22aea5758d6711",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-pocket-fruits.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-pocket-fruits_1796876057.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-pocket-fruits.png",
+    "bytes": 60115,
+    "sha256": "cb854ce67dc9063d08843cf5e2a34aff2732ba20c8bdee192f84a0a1c63225f1",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-pocket-peacock-lotus.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-pocket-peacock-lotus_1796876057.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-pocket-peacock-lotus.png",
+    "bytes": 177178,
+    "sha256": "c9afbc5e64d993ccd437c020c811710f754165b026e814d22bdac354d730a7ee",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-pocket-phoenix-flower.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-pocket-phoenix-flower_1796876057.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-pocket-phoenix-flower.png",
+    "bytes": 176430,
+    "sha256": "efe83560f29c5553cae4946fbfa43af991e515e7e7ec44441619256a25d846c6",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-vest-phoenix-fish.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-vest-phoenix-fish_1796876058.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-vest-phoenix-fish.png",
+    "bytes": 45662,
+    "sha256": "90f65e6cc52ab328aeb244c305f99fbc7a0c615de17f47d8dd8268f41c1302fa",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-wallet-grey-floral.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-wallet-grey-floral_1796876058.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-wallet-grey-floral.png",
+    "bytes": 390603,
+    "sha256": "b0704cdea1542e228fc0344357703d4bcc62eb2239ebc373554e4a2c271bdfcc",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/motifs/minhe-wallet-symmetrical-floral.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-wallet-symmetrical-floral_1796876058.webp?v=20261210",
+    "uploadName": "assets__images__motifs__minhe-wallet-symmetrical-floral.png",
+    "bytes": 218486,
+    "sha256": "d257578f752a607b6ed106cc4631dbd2e94be4810f357c04a0275c0e0a7c391a",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/ahp36-fig01.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig01_1796876059.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig01.jpg",
+    "bytes": 256285,
+    "sha256": "16f85603b0be1f7449ee6c824c2083cba897c86a753c627690c7c8aeee8e2c12",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig02.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig02_1796876059.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig02.jpg",
+    "bytes": 459245,
+    "sha256": "39d3c06980fb75b05962909ca60562e896d5e3a5153be63427c0d542b4dec772",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig03.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig03_1796876060.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig03.jpg",
+    "bytes": 623100,
+    "sha256": "e468a644d6cc206b764dbfb7f79311ddcbcd6048ee5cec3ad3844c88d5c46343",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig04.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig04_1796876060.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig04.jpg",
+    "bytes": 158957,
+    "sha256": "7db01cb76d361ed8677aea202a1b37c9ddd9316f34075d08cf6c9cd4a750ef62",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig05.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig05_1796876061.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig05.jpg",
+    "bytes": 538713,
+    "sha256": "0919210bbaaa4aa1917a679962358901662bd48b9540759d6b063a8256bc7d57",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig06.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig06_1796876061.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig06.jpg",
+    "bytes": 153000,
+    "sha256": "b1b1d6cd5cd917b6cff80604a428b8236fc941661682377eac4e3c2747081583",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig07.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig07_1796876061.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig07.jpg",
+    "bytes": 181414,
+    "sha256": "e09ae7ec3e57035e6f1dd9f39eb20ead960153767190318db1888ce8c6a69caa",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig08.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig08_1796876063.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig08.jpg",
+    "bytes": 399026,
+    "sha256": "539382749deddf85ee72cea10ba68bdb31069dba5d3c9e4b6220d61bbad2e068",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig09.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig09_1796876063.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig09.jpg",
+    "bytes": 430155,
+    "sha256": "68a8ffa976f8476186668dac70283e0d83629162741cb9c15a549f9d4d90ec3c",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig10.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig10_1796876063.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig10.jpg",
+    "bytes": 644280,
+    "sha256": "40d319b263dd0ea49e5ee8024e19e0b436270a1d8be1f7770b47f38c3515abe4",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig11.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig11_1796876064.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig11.jpg",
+    "bytes": 171863,
+    "sha256": "a2b8e38feb0246cf0fa9f56651b4a9dcc935fdcc2e6ae2ca64ab08e113650f0a",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig12.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig12_1796876064.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig12.jpg",
+    "bytes": 191109,
+    "sha256": "c1cd2a1dd86ef187746137759fe96052f5ff995f76306f0c9e80d93762fc7cf8",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig13.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig13_1796876065.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig13.jpg",
+    "bytes": 341260,
+    "sha256": "f4a69e6d8562b8c7925240bcb50994ea605a95ae292aacd505665818089ed26c",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig14.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig14_1796876065.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig14.jpg",
+    "bytes": 392677,
+    "sha256": "fe411dc22e1b922e8f63615ae0d9c00a7ac062fcbff2dd5155cf2d4aa3cdd0ef",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig15.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig15_1796876066.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig15.jpg",
+    "bytes": 236570,
+    "sha256": "d8f3dc3a4f1415deef01c18b5578e5edba8a8a83ff9c852cebe7dbe14127d5fd",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig16.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig16_1796876066.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig16.jpg",
+    "bytes": 399173,
+    "sha256": "47bbb317d04949f73e4fc178290287a1e90365befb8ea3367e84be95d4dd8091",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig17.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig17_1796876066.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig17.jpg",
+    "bytes": 428518,
+    "sha256": "ba7d5d3ced3a761f3ebb2684b38ce6ec141a08334eb75927c06d384b6235be3f",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig18.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig18_1796876067.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig18.jpg",
+    "bytes": 562998,
+    "sha256": "0b30536f1f835a0ae536c6461b9b27613d01759a1bbf99c928215a710a41c7cc",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig19.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig19_1796876067.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig19.jpg",
+    "bytes": 185277,
+    "sha256": "13fceb77b4100519781a72e3e363b8631e9d9e5815a3933779efc2e0732ce098",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig20.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig20_1796876068.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig20.jpg",
+    "bytes": 154410,
+    "sha256": "56ae47f8403b3c458767f9eea1290562a04d387d7645dbaae61435e61e77188d",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig21.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig21_1796876068.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig21.jpg",
+    "bytes": 155295,
+    "sha256": "55b4981a1e679836ca35f48c2885413acdef15116d328bd632262e3de97ec55c",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig22.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig22_1796876068.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig22.jpg",
+    "bytes": 205885,
+    "sha256": "94ff8b1ea639592435c93ec458bfff942698569a9bbc1294eb4b58a929a81d5e",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig23.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig23_1796876069.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig23.jpg",
+    "bytes": 317377,
+    "sha256": "0f31e2912ea66261102cf9efa123a7b0a59d1736d1a73e747d61cb0067e826c7",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig24.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig24_1796876069.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig24.jpg",
+    "bytes": 139555,
+    "sha256": "3508ee0ea4f8322b2f652ea087400f4b6acd1d700f2a3b7bd7960444861316d0",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig25.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig25_1796876069.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig25.jpg",
+    "bytes": 428363,
+    "sha256": "f37e8f5160979c62e6e0841bb5629839e2a48bcf7d7bcd8fdcd1cd6ae0fba918",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig26.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig26_1796876070.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig26.jpg",
+    "bytes": 139427,
+    "sha256": "258cd5b9a0b3c5fbf6132f738698e2332abadd8af10a07cd3e20e5cc85d23f22",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig27.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig27_1796876070.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig27.jpg",
+    "bytes": 560608,
+    "sha256": "fa99d9cb31d9d04e2a938c5e56059a5f83fb6af275cf21af3ffdc4e58a16ea00",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig28.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig28_1796876071.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig28.jpg",
+    "bytes": 541727,
+    "sha256": "a580f932b9ef900b4b93892772abc5c8bcc85b9df296d42ecc368d53948ad156",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig29.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig29_1796876071.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig29.jpg",
+    "bytes": 259072,
+    "sha256": "a2bed6c2757871714c0b3d24168bb9a1d1508f896e231fee8440d14243ad6231",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig30.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig30_1796876072.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig30.jpg",
+    "bytes": 191508,
+    "sha256": "1d00fbcaf4fa0bfb8db3241c135cc133b8dac796e73e3c765620c2179013e51b",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig31.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig31_1796876072.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig31.jpg",
+    "bytes": 289052,
+    "sha256": "bedd0665f1c1601eac25fced973e6c18375811f6a406e274c0b7108626197028",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig32.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig32_1796876073.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig32.jpg",
+    "bytes": 429159,
+    "sha256": "306b83e852607e4e5e4f30e8c6f223705257fa42da65e9e482804d1a87f49dda",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig33.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig33_1796876073.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig33.jpg",
+    "bytes": 337622,
+    "sha256": "efcae146f49be26f4d1f5e44910de6a33b1494b56284219a5f39a0cc305fe0ef",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig34.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig34_1796876073.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig34.jpg",
+    "bytes": 307153,
+    "sha256": "8ff53ffafa337ec762bd6e5cbf61bd08eb980a9a0e4b9467f4a5e886083c9ff5",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig35.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig35_1796876074.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig35.jpg",
+    "bytes": 236443,
+    "sha256": "aa6d8282500b59d15776bdc312ccfba52fb80870b75c67ea53c68e29126d23f3",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig36.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig36_1796876074.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig36.jpg",
+    "bytes": 276023,
+    "sha256": "ce1a98e523aa0eb3e30b6394ba128605d31616cead490c952451dc3937e58491",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig37.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig37_1796876075.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig37.jpg",
+    "bytes": 252716,
+    "sha256": "0fe2978322b6236e616f851d4c6c6ac191b77e54e7df15d8cda29b23b4226fde",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig38.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig38_1796876075.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig38.png",
+    "bytes": 106452,
+    "sha256": "98e3f3993e7e236bb0176d8d7b9f3b13613c149ab93682b4c76947ae9d1245a5",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig39.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig39_1796876075.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig39.png",
+    "bytes": 134045,
+    "sha256": "13112faa98923a2d582b0e4defe7f36e17733e58e038e2665ebedfbbbb8490bd",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig40.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig40_1796876076.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig40.jpg",
+    "bytes": 215192,
+    "sha256": "0b382c948b544e2ad76526ee88275bec7bed54d99b8325edcc169c4b696ae3b1",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig41.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig41_1796876076.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig41.jpg",
+    "bytes": 271579,
+    "sha256": "c2505083baef145f22985aced82f9a99ea70cc2c806e558b78b0f8e0383f1eb4",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig42.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig42_1796876077.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig42.jpg",
+    "bytes": 286207,
+    "sha256": "6674e0ba2ca833c8e796f91ca2e9a3c98460282aeaafe88cf1dc56759e0a76bb",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig43.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig43_1796876077.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig43.jpg",
+    "bytes": 195788,
+    "sha256": "9eb7900c0e0d89e6f080d57ef672d1d232881168abe6cc4d4ebca6906e2f98bf",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig44.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig44_1796876077.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig44.jpg",
+    "bytes": 496922,
+    "sha256": "ba5358ffef51e89c5a8978b21119fdc9c62e8b74551c3a502b801bc67ddf191b",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig45.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig45_1796876078.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig45.jpg",
+    "bytes": 452451,
+    "sha256": "db9cd6f5d5c934b1ac8a479c42ced8c7598fd30fee19651cf1a39e9e6c62312d",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig46.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig46_1796876078.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig46.jpg",
+    "bytes": 216954,
+    "sha256": "7c434a5352dca76550764059373e235de748fc1daab812930c0858431dd1e92b",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig47.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig47_1796876079.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig47.jpg",
+    "bytes": 310462,
+    "sha256": "98b6814a7525f1c001171f91df2d44bf4bb7bac967e957d446c3e6982c47f78d",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig48.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig48_1796876079.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig48.jpg",
+    "bytes": 146898,
+    "sha256": "225eb3aeddcbad929aba0c5116296a6bca5843931def1ace32eacb7c298ad0dd",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig49.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig49_1796876080.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig49.jpg",
+    "bytes": 229819,
+    "sha256": "c5f9fac7d430678d0ca9c5171e31463f0d3baa95eeaebaf6859ce24ad8f8a163",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig50.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig50_1796876080.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig50.jpg",
+    "bytes": 116873,
+    "sha256": "dee62a599682c0c9a1ab827b3ae8f9bff762d6f349ad1f2eee16b40f9e426a16",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig51.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig51_1796876080.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig51.jpg",
+    "bytes": 273826,
+    "sha256": "ab136e48d6b4395cb73d41259069358dafd59b7b5a9c379ff8c31f1c62976712",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig52.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig52_1796876081.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig52.jpg",
+    "bytes": 274878,
+    "sha256": "1bb48ac065632626cbb76d77cdfb3ed078f7517fba7d78f06d415a98e4c452a0",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig53.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig53_1796876081.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig53.jpg",
+    "bytes": 139549,
+    "sha256": "4171257a802fa7c6b294d07c71a899781dfd855c8b26643577b68c3d547a99b1",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig54.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig54_1796876081.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig54.jpg",
+    "bytes": 250505,
+    "sha256": "81cfa0ca708761adc35aaa228b549515433ebde4bb4aa1921846755565a79d46",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig55.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig55_1796876082.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig55.jpg",
+    "bytes": 142448,
+    "sha256": "56f76cb2a3e5046edec56ad3db089e512d1532a6c60313f78fcd8e704b77c2f4",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig56.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig56_1796876082.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig56.jpg",
+    "bytes": 195690,
+    "sha256": "3e2922dd095c8d4888c973a141df0d23647b97e3f904a3843468c6233b657dc2",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig57.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig57_1796876082.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig57.jpg",
+    "bytes": 218133,
+    "sha256": "b3ad08d3e40e78a28d5113deb01db539449b66187a65b003ed393b7efe29cda7",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/ahp36-fig58.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__ahp36-fig58_1796876083.webp?v=20261210",
+    "uploadName": "assets__images__plates__ahp36-fig58.png",
+    "bytes": 156786,
+    "sha256": "2fcdbc45234909a90aa2aea02d80343cfed3723d8254657c561cb016a5111cac",
+    "servedFrom": "local"
+  },
+  "assets/images/plates/thumbs/ahp36-fig01.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig01_1796876083.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig01.webp",
+    "bytes": 32122,
+    "sha256": "2b76815a30118b2a154782283aee919142bf19b2a571592baa0736f58ce3178e",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig02.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig02_1796876083.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig02.webp",
+    "bytes": 76074,
+    "sha256": "8f800860bd91864740f867fa6c11ed7349876a60b036c3e8e2a97c12c265e79a",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig03.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig03_1796876084.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig03.webp",
+    "bytes": 47230,
+    "sha256": "fe1cf3b490c8e0d9c40415d3178e55bde4e7101985e9ab318b521ccdbca64c3a",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig04.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig04_1796876084.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig04.webp",
+    "bytes": 86524,
+    "sha256": "60a864e2cb445eb52a3a26952bfdc2d33878fb87e038436a2bbe2806a6c07368",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig05.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig05_1796876085.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig05.webp",
+    "bytes": 67116,
+    "sha256": "9e90cf9cf07c10f1c447404b9a17ffbb9e7e47b218ec7e2c009164f417a03ca9",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig06.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig06_1796876085.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig06.webp",
+    "bytes": 39628,
+    "sha256": "02e1269287de92005ed082032d41eed8093272bf18d56f61f2f97ecf2c16c6ab",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig07.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig07_1796876085.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig07.webp",
+    "bytes": 40080,
+    "sha256": "c5e358b2003850312c2ce0bfe690bfc4ffed611fbb4446e1ef70ae1b66732a02",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig08.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig08_1796876086.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig08.webp",
+    "bytes": 67876,
+    "sha256": "100a3377fa572e7da9b7dd4df10d3f213eb442ec8aa1e880b0a697cda5244e81",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig09.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig09_1796876086.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig09.webp",
+    "bytes": 100530,
+    "sha256": "9fef0c410c497f73a3486fe0df75ccb04101f4a6bb5322d082acdb0faff963c1",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig10.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig10_1796876086.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig10.webp",
+    "bytes": 97292,
+    "sha256": "5d27203357a3ab7877c9bcd282e93bc0e50f69356086e11963593a49d76fa5a2",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig11.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig11_1796876087.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig11.webp",
+    "bytes": 102302,
+    "sha256": "31b1934f8f1dcc53082c09d58e6b8b9f08f593aacf71ec19417467b7cbded5d5",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig12.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig12_1796876088.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig12.webp",
+    "bytes": 58698,
+    "sha256": "a05cb96acaf091e3b4ad6eafe6041465792b8f35affe8c36f1406b37a0fb540e",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig13.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig13_1796876088.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig13.webp",
+    "bytes": 108822,
+    "sha256": "5e72a24db86de1cf61ffddb01d1957cea7b6e0cbc2040104b6ef5c5922835b2a",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig14.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig14_1796876089.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig14.webp",
+    "bytes": 106436,
+    "sha256": "37f25f4ebd52cd01cf45551668a911bdb881156a3a70e610edda8ee8be168c21",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig15.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig15_1796876089.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig15.webp",
+    "bytes": 39640,
+    "sha256": "96be6771a005fa3fce1f6d41821d4c15bd471ed147240ef93e59e073239fc57d",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig16.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig16_1796876089.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig16.webp",
+    "bytes": 70250,
+    "sha256": "21f95cc6ad78a12f2cd52c55586ad91cdebf9c4455397f47a670e111fd4f85aa",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig17.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig17_1796876090.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig17.webp",
+    "bytes": 114210,
+    "sha256": "4f5f3e641113452b386cabfe9d9ed407edcc28ccd012335aab5cd196750ab302",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig18.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig18_1796876090.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig18.webp",
+    "bytes": 48858,
+    "sha256": "376eff4c34bf05421e7f94b4866751d83543ce5ef2da5b718b47e3a3d42379ff",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig19.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig19_1796876090.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig19.webp",
+    "bytes": 32250,
+    "sha256": "c0b8e266b06f773d23119ceae5488d73569355c12cee173ceb3bdb5c4c1b4cc4",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig20.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig20_1796876091.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig20.webp",
+    "bytes": 56396,
+    "sha256": "a0d1214f6b84f269206995b34705502b0d143d7f19b099e75ac6cfafbff178e2",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig21.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig21_1796876091.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig21.webp",
+    "bytes": 79894,
+    "sha256": "04d5107a8472dd3c5fdb4e909c8f15f979dd0beed3628882e7cd8000d0db5970",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig22.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig22_1796876092.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig22.webp",
+    "bytes": 81570,
+    "sha256": "6318ddc883e55c2e143b54c6b156e69516a03d87d528414dea83ad77b7d3c025",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig23.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig23_1796876092.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig23.webp",
+    "bytes": 46936,
+    "sha256": "2db6b06414f90dec74eb5f3051737c2ae938d1ea88ba004c702b2854a960a1f4",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig24.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig24_1796876093.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig24.webp",
+    "bytes": 55032,
+    "sha256": "8f0232b3cf0eb9ae1fb819105d518f8b09d271a6706740c0a67e2e4b10f793eb",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig25.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig25_1796876093.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig25.webp",
+    "bytes": 73088,
+    "sha256": "52dc14a0a54ce19b46e12f15e4dd9b48eb9c47c7b6d3e82810df512082a1e5c1",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig26.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig26_1796876094.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig26.webp",
+    "bytes": 70610,
+    "sha256": "16e513ee7df718bc8589150dd593e937b366416fab3c4a20bd452a888e7e542f",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig27.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig27_1796876095.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig27.webp",
+    "bytes": 77122,
+    "sha256": "a9ed93e6dd40bb58cb9b8d49889f48bf4172191b1c6fdb60f74c814183fd2dca",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig28.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig28_1796876095.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig28.webp",
+    "bytes": 79758,
+    "sha256": "5093a77973ea48f5064bc987c990d1f09077de96dc3c794b4507998716fcfed4",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig29.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig29_1796876096.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig29.webp",
+    "bytes": 77480,
+    "sha256": "29f57cf81de0987143d16dcf7a4272a0cd20009f58b1cede591b97033a40cdcf",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig30.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig30_1796876096.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig30.webp",
+    "bytes": 101428,
+    "sha256": "5b7c1705761b1515a8045d3c7d20647c62b13edac8835aa5701cfed692fe51c1",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig31.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig31_1796876097.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig31.webp",
+    "bytes": 50848,
+    "sha256": "31f4b92eb51250028a69a818c32fd1385225eb4e25df2af6ca563a5012b7b267",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig32.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig32_1796876097.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig32.webp",
+    "bytes": 111174,
+    "sha256": "f942d202a1cbf798c6fad075bc81ee97ed7ef1908d63e81e16e05ab1ea82883c",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig33.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig33_1796876098.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig33.webp",
+    "bytes": 42160,
+    "sha256": "cfeb4bd140475d860d2ac21b215839e83cd4b898be221668f1e0284631c58c71",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig34.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig34_1796876098.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig34.webp",
+    "bytes": 47590,
+    "sha256": "58095e7423964d4043aec8a392b8dc0eeff98982a5f032ad3eb4e6f6f94c656b",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig35.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig35_1796876099.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig35.webp",
+    "bytes": 49182,
+    "sha256": "a5b9856f3fd2e58fb0218f3d4f7aab71a5f4f86a0809e6676f8cb75977660ebd",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig36.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig36_1796876099.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig36.webp",
+    "bytes": 80394,
+    "sha256": "1d3e2c87ff9e3c203c9c52c2f88feaf8f2e3316e27ca470988e37f737063ea3e",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig37.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig37_1796876100.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig37.webp",
+    "bytes": 102632,
+    "sha256": "6306b1bea38522b4e51486f465286984834920cc39383c0865dfeccdc6947152",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig38.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig38_1796876100.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig38.webp",
+    "bytes": 18928,
+    "sha256": "028f90b0b51b52e63aa5654912993af08cd96825a0b49fa11d5c635ca465a88f",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig39.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig39_1796876101.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig39.webp",
+    "bytes": 24314,
+    "sha256": "1c956c77d6a734099b29bcd28076549036bea04ec891b477449b5897a6bb5cdd",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig40.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig40_1796876101.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig40.webp",
+    "bytes": 110576,
+    "sha256": "0290c53e01801ae9a9ea1a8b1442ed11fcd4eebdf93e0a56441f15d13c444567",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig41.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig41_1796876102.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig41.webp",
+    "bytes": 42996,
+    "sha256": "aab2e0c0b11ac8bf4eb6ecfd568c62c3cc84500841fa07140759a1e23207c1f4",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig42.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig42_1796876102.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig42.webp",
+    "bytes": 69554,
+    "sha256": "b46f6f2fc6022b683fc17fa6817a210f03845a4cbaf84246aac183d19af18a12",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig43.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig43_1796876103.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig43.webp",
+    "bytes": 40096,
+    "sha256": "42139c50c0781804960b642ceefae02c6d178c439a86782baf607338ac879056",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig44.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig44_1796876103.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig44.webp",
+    "bytes": 75306,
+    "sha256": "5022e68cd32f42dfd582c8154a2f7b524623270cc478e60fc6c2524cc50c5054",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig45.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig45_1796876104.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig45.webp",
+    "bytes": 64572,
+    "sha256": "48f3309e5ab6ab284508ffb831bccaa9ebdfb6293d10fcd7ed08e4d24271a87a",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig46.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig46_1796876105.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig46.webp",
+    "bytes": 26916,
+    "sha256": "710c95a3d16a75fd6d84303845a98bc223906c5beb84a7de4fa5c64cf67d815f",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig47.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig47_1796876105.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig47.webp",
+    "bytes": 48392,
+    "sha256": "cfe9fe67d42e950ef5fd6dc89c06f37a2dc36df647b904f5c5962bc4c3ff77fb",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig48.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig48_1796876106.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig48.webp",
+    "bytes": 61848,
+    "sha256": "c2f0e4dc195fbbc38fa1ad93a97951a080a46395f4609be3a3de374379294404",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig49.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig49_1796876106.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig49.webp",
+    "bytes": 62164,
+    "sha256": "d02750b91312468c8d7044fced5e1427e9db8222b0a2bb10bbeb50fe3f9acec3",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig50.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig50_1796876107.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig50.webp",
+    "bytes": 56012,
+    "sha256": "c19e10a2e69a0b46656fcc5d1ce3bac2e76d19616df92678420f74dec421eb3e",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig51.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig51_1796876107.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig51.webp",
+    "bytes": 86412,
+    "sha256": "190df8cb383dfc71de90cbd00de0397e84bc3c3823420ac9ddfb895876a65d4a",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig52.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig52_1796876108.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig52.webp",
+    "bytes": 49408,
+    "sha256": "2b1421a40def3e4e833600783847de554af9cc1c7de8c96e8f987354fcf10aac",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig53.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig53_1796876108.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig53.webp",
+    "bytes": 70752,
+    "sha256": "327a5ee9ab75ecb5722851b87b62fb2b4e967efa2b2bb58a89ab12b8babe4158",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig54.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig54_1796876109.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig54.webp",
+    "bytes": 66544,
+    "sha256": "b1df600d2452865493bfbad147c14eb7069ba03cc94e83d6292e8b578b8453f1",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig55.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig55_1796876109.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig55.webp",
+    "bytes": 65672,
+    "sha256": "e60233aa026ed01526b728625001f818e9ca3219e60b2b8e1f41eb2f65f10cd4",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig56.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig56_1796876110.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig56.webp",
+    "bytes": 56336,
+    "sha256": "9ba8acf7619ed2d2e052a7794969e1a50034d61b9b2729369dcac13dcaae89ff",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig57.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig57_1796876111.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig57.webp",
+    "bytes": 92272,
+    "sha256": "fe49952ff691e4a307f9abe92a5f2e7feb4061df76a8324bcbf0cf0d3088f9ec",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/plates/thumbs/ahp36-fig58.webp": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__plates__thumbs__ahp36-fig58_1796876111.webp?v=20261210",
+    "uploadName": "assets__images__plates__thumbs__ahp36-fig58.webp",
+    "bytes": 23326,
+    "sha256": "f8224b711e50e3ff965ef525a27f655ec89dc9c844e0e0accafc4b5b5bc43de2",
+    "servedFrom": "imagebed"
+  },
+  "assets/images/references/ahp36-figure32.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__references__ahp36-figure32_1796876116.webp?v=20261210",
+    "uploadName": "assets__images__references__ahp36-figure32.jpg",
+    "bytes": 429159,
+    "sha256": "306b83e852607e4e5e4f30e8c6f223705257fa42da65e9e482804d1a87f49dda",
+    "servedFrom": "local"
+  },
+  "assets/images/references/ahp36-figure9.jpg": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__references__ahp36-figure9_1796876117.webp?v=20261210",
+    "uploadName": "assets__images__references__ahp36-figure9.jpg",
+    "bytes": 430155,
+    "sha256": "68a8ffa976f8476186668dac70283e0d83629162741cb9c15a549f9d4d90ec3c",
+    "servedFrom": "local"
+  },
+  "assets/images/gallery/minhe-basket-bouquet.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-basket-bouquet_1796894064.webp",
+    "uploadName": "assets__images__gallery__minhe-basket-bouquet.png",
+    "bytes": 608083,
+    "sha256": "123a97863bb7f1a9c35919bf7c51f7241644492055899a6669d312c9072ce9e6"
+  },
+  "assets/images/gallery/minhe-hat-yellow-flower.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-hat-yellow-flower_1796894065.webp",
+    "uploadName": "assets__images__gallery__minhe-hat-yellow-flower.png",
+    "bytes": 123110,
+    "sha256": "a9dcbb1a33a7bda30c58235aed3918443e3a54d3d46d409176a65f1e0cc9bfdc"
+  },
+  "assets/images/gallery/minhe-pillow-end-flower.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-pillow-end-flower_1796894066.webp",
+    "uploadName": "assets__images__gallery__minhe-pillow-end-flower.png",
+    "bytes": 78538,
+    "sha256": "4cc31c147578252973f541a5d5605c0aa688385a63bcf0eb8e5c35a4db53a5fd"
+  },
+  "assets/images/motifs/minhe-basket-bouquet.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-basket-bouquet_1796894066.webp",
+    "uploadName": "assets__images__motifs__minhe-basket-bouquet.png",
+    "bytes": 608083,
+    "sha256": "123a97863bb7f1a9c35919bf7c51f7241644492055899a6669d312c9072ce9e6"
+  },
+  "assets/images/motifs/minhe-hat-yellow-flower.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-hat-yellow-flower_1796894067.webp",
+    "uploadName": "assets__images__motifs__minhe-hat-yellow-flower.png",
+    "bytes": 123110,
+    "sha256": "a9dcbb1a33a7bda30c58235aed3918443e3a54d3d46d409176a65f1e0cc9bfdc"
+  },
+  "assets/images/motifs/minhe-pillow-end-flower.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-pillow-end-flower_1796894067.webp",
+    "uploadName": "assets__images__motifs__minhe-pillow-end-flower.png",
+    "bytes": 78538,
+    "sha256": "4cc31c147578252973f541a5d5605c0aa688385a63bcf0eb8e5c35a4db53a5fd"
+  },
+  "assets/images/gallery/minhe-pillow-end-flower-right.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__minhe-pillow-end-flower-right_1796894208.webp",
+    "uploadName": "assets__images__gallery__minhe-pillow-end-flower-right.png",
+    "bytes": 78840,
+    "sha256": "8c949cdd63939c861786e7f453b666589ebd4419a1f9b0cfcea9534a2ba07ebc"
+  },
+  "assets/images/motifs/minhe-pillow-end-flower-right.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__motifs__minhe-pillow-end-flower-right_1796894209.webp",
+    "uploadName": "assets__images__motifs__minhe-pillow-end-flower-right.png",
+    "bytes": 78840,
+    "sha256": "8c949cdd63939c861786e7f453b666589ebd4419a1f9b0cfcea9534a2ba07ebc"
+  },
+  "assets/images/apple-touch-icon.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__apple-touch-icon_1796919454.webp",
+    "uploadName": "assets__images__apple-touch-icon.png",
+    "bytes": 9602,
+    "sha256": "65e587e538154ffc8044de7309f0379a517d5e3412d0bbe4ee84e73549ecf8aa"
+  },
+  "assets/images/brand/qingxiu-logo.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__brand__qingxiu-logo_1796919455.webp",
+    "uploadName": "assets__images__brand__qingxiu-logo.png",
+    "bytes": 50783,
+    "sha256": "b2ecb834323a81e6c77261c08c267d50617dac0fac884eae673131c3a60bb0a8"
+  },
+  "assets/images/brand/qingxiu-mark.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__brand__qingxiu-mark_1796919456.webp",
+    "uploadName": "assets__images__brand__qingxiu-mark.png",
+    "bytes": 4965,
+    "sha256": "0234881d886d6773af135f26076227365b4bde79968fa4300aca60cdb7ca9b3f"
+  },
+  "assets/images/derivatives/minhe-apron-peony-medallion__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-apron-peony-medallion__gpt-v1_1796919457.webp",
+    "uploadName": "assets__images__derivatives__minhe-apron-peony-medallion__gpt-v1.png",
+    "bytes": 1663327,
+    "sha256": "380bb166cbce6f9f5885c38a1768b102dc2121610d08a068097019ff9d267338"
+  },
+  "assets/images/derivatives/minhe-basket-bouquet__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-basket-bouquet__gpt-v1_1796919459.webp",
+    "uploadName": "assets__images__derivatives__minhe-basket-bouquet__gpt-v1.png",
+    "bytes": 1194568,
+    "sha256": "83cd492d4b0cde9b0ce08045f469f79874030e25fa7c77192a5a7b21ec0427d4"
+  },
+  "assets/images/derivatives/minhe-hat-yellow-flower__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-hat-yellow-flower__gpt-v1_1796919460.webp",
+    "uploadName": "assets__images__derivatives__minhe-hat-yellow-flower__gpt-v1.png",
+    "bytes": 1099752,
+    "sha256": "7cd772a11b88c53841e1f69d6337d35af87e7763f68bb5f4afc0a8c8e744bff8"
+  },
+  "assets/images/derivatives/minhe-insole-cross__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-insole-cross__gpt-v1_1796919461.webp",
+    "uploadName": "assets__images__derivatives__minhe-insole-cross__gpt-v1.png",
+    "bytes": 1046855,
+    "sha256": "42a64501ebc469b22ea07edac8fbe70c7dc1a157346043a493e8ce846b1e99da"
+  },
+  "assets/images/derivatives/minhe-insole-diamonds__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-insole-diamonds__gpt-v1_1796919463.webp",
+    "uploadName": "assets__images__derivatives__minhe-insole-diamonds__gpt-v1.png",
+    "bytes": 738398,
+    "sha256": "185c31f5d0d9cbd07d1321787731b35c988efe4ec25758ed920ff5c2c456bfa3"
+  },
+  "assets/images/derivatives/minhe-insole-pink-grid__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-insole-pink-grid__gpt-v1_1796919464.webp",
+    "uploadName": "assets__images__derivatives__minhe-insole-pink-grid__gpt-v1.png",
+    "bytes": 515178,
+    "sha256": "5143b4e2a04d580cf94f6b2c9d56b2980ae1f198ead0a50b8fdc0abd87459d98"
+  },
+  "assets/images/derivatives/minhe-insole-roundels__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-insole-roundels__gpt-v1_1796919465.webp",
+    "uploadName": "assets__images__derivatives__minhe-insole-roundels__gpt-v1.png",
+    "bytes": 922878,
+    "sha256": "1f1442a5523fa30ed73e48925a61654819fa496b8e83b31cc36f6d2ca67a616c"
+  },
+  "assets/images/derivatives/minhe-pillow-end-flower-right__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pillow-end-flower-right__gpt-v1_1796919466.webp",
+    "uploadName": "assets__images__derivatives__minhe-pillow-end-flower-right__gpt-v1.png",
+    "bytes": 1548067,
+    "sha256": "b55f5e922d83ed5038e9d586e47b42ecd46e90f4c2e1add787f7fa3f09ecb194"
+  },
+  "assets/images/derivatives/minhe-pillow-end-flower__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pillow-end-flower__gpt-v1_1796919467.webp",
+    "uploadName": "assets__images__derivatives__minhe-pillow-end-flower__gpt-v1.png",
+    "bytes": 1527016,
+    "sha256": "646295f969c609360f9f043553dae7cb3a1d533f905f529482fbb7fabaf24628"
+  },
+  "assets/images/derivatives/minhe-pillow-flower__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pillow-flower__gpt-v1_1796919468.webp",
+    "uploadName": "assets__images__derivatives__minhe-pillow-flower__gpt-v1.png",
+    "bytes": 1314105,
+    "sha256": "740dbfee00ce98e28bdafc8f31f3cfca3a21b18c008f8122fa22133a677b3b13"
+  },
+  "assets/images/derivatives/minhe-pocket-butterfly-lotus__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pocket-butterfly-lotus__gpt-v1_1796919469.webp",
+    "uploadName": "assets__images__derivatives__minhe-pocket-butterfly-lotus__gpt-v1.png",
+    "bytes": 1162870,
+    "sha256": "46b459edaad95eaecd28e79aa98ade439df60533949013140fd826655fcd1fa0"
+  },
+  "assets/images/derivatives/minhe-pocket-butterfly-peony__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pocket-butterfly-peony__gpt-v1_1796919470.webp",
+    "uploadName": "assets__images__derivatives__minhe-pocket-butterfly-peony__gpt-v1.png",
+    "bytes": 1025889,
+    "sha256": "3c45402976a0137ee031271afbb26f624604d7ea2c42de177f97718398c92b8b"
+  },
+  "assets/images/derivatives/minhe-pocket-peacock-lotus__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pocket-peacock-lotus__gpt-v1_1796919472.webp",
+    "uploadName": "assets__images__derivatives__minhe-pocket-peacock-lotus__gpt-v1.png",
+    "bytes": 1041100,
+    "sha256": "fdd0076104dd0dfc28e5a713d87a9b42a2213cf9320861773d4e98d54d22ff6b"
+  },
+  "assets/images/derivatives/minhe-vest-phoenix-fish__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-vest-phoenix-fish__gpt-v1_1796919473.webp",
+    "uploadName": "assets__images__derivatives__minhe-vest-phoenix-fish__gpt-v1.png",
+    "bytes": 653415,
+    "sha256": "6f28e477e5059efaa3463d9d82a7095f0e0874f856cafcc8341b2acae7633d16"
+  },
+  "assets/images/derivatives/minhe-wallet-grey-floral__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-wallet-grey-floral__gpt-v1_1796919474.webp",
+    "uploadName": "assets__images__derivatives__minhe-wallet-grey-floral__gpt-v1.png",
+    "bytes": 1221291,
+    "sha256": "81f81e06321e21fcb085d1f25608465055972c7a9bec835b6dbae9276be22586"
+  },
+  "assets/images/derivatives/minhe-wallet-symmetrical-floral__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-wallet-symmetrical-floral__gpt-v1_1796919475.webp",
+    "uploadName": "assets__images__derivatives__minhe-wallet-symmetrical-floral__gpt-v1.png",
+    "bytes": 1019101,
+    "sha256": "39c0acd4e19bec13d1fe49f8426183650cca397c584a6d3c37a04226a7609e3c"
+  },
+  "assets/images/favicon-32.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__favicon-32_1796919476.webp",
+    "uploadName": "assets__images__favicon-32.png",
+    "bytes": 1189,
+    "sha256": "62e18b4cdddfb3012faa04c63483293bb90c70c5565015b1dc24191d0949c376"
+  },
+  "assets/images/favicon-64.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__favicon-64_1796919476.webp",
+    "uploadName": "assets__images__favicon-64.png",
+    "bytes": 2773,
+    "sha256": "e9d6af587539a08b097bb11ae3711df0f7646a58c2c399b1909dd3822bfcf807"
+  },
+  "assets/images/icon-192.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__icon-192_1796919477.webp",
+    "uploadName": "assets__images__icon-192.png",
+    "bytes": 10356,
+    "sha256": "f5a3476d19c876efa5bfb1cbcf372eab4f28ff278c31b44fda01f8496667232a"
+  },
+  "assets/images/icon-512.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__icon-512_1796919478.webp",
+    "uploadName": "assets__images__icon-512.png",
+    "bytes": 29249,
+    "sha256": "8bf6b9847453d904c224ef26f768cc5cdeff23e07009537d90c0da4d37a78e58"
+  },
+  "assets/images/maskable-512.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__maskable-512_1796919488.webp",
+    "uploadName": "assets__images__maskable-512.png",
+    "bytes": 29249,
+    "sha256": "8bf6b9847453d904c224ef26f768cc5cdeff23e07009537d90c0da4d37a78e58"
+  },
+  "assets/images/derivatives/minhe-ankle-knot-butterfly__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-ankle-knot-butterfly__gpt-v1_1796919691.webp",
+    "uploadName": "assets__images__derivatives__minhe-ankle-knot-butterfly__gpt-v1.png",
+    "bytes": 488598,
+    "sha256": "0203fcff51a382e0fd364a3fcfdab98f84ccc749bee95bafecd8fa9e797aca87"
+  },
+  "assets/images/derivatives/minhe-apron-round-floral__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-apron-round-floral__gpt-v1_1796919693.webp",
+    "uploadName": "assets__images__derivatives__minhe-apron-round-floral__gpt-v1.png",
+    "bytes": 2182109,
+    "sha256": "1a5bda46bf85f493802efed7b130c7cb371559e3526d6a99d4b6d42ee121b23e"
+  },
+  "assets/images/derivatives/minhe-bamboo-bands__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-bamboo-bands__gpt-v1_1796919694.webp",
+    "uploadName": "assets__images__derivatives__minhe-bamboo-bands__gpt-v1.png",
+    "bytes": 521189,
+    "sha256": "a1e06ae2173390b4b7518a516893a40848f19f3b1aa03280517530f5470348f5"
+  },
+  "assets/images/derivatives/minhe-collar-floral-band__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-collar-floral-band__gpt-v1_1796919696.webp",
+    "uploadName": "assets__images__derivatives__minhe-collar-floral-band__gpt-v1.png",
+    "bytes": 1150110,
+    "sha256": "ad826a780018319a375cbc5bc7f9d0e274b6b10b7fcaedaa39cba56a7ec4fdb8"
+  },
+  "assets/images/derivatives/minhe-cross-heart__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-cross-heart__gpt-v1_1796919697.webp",
+    "uploadName": "assets__images__derivatives__minhe-cross-heart__gpt-v1.png",
+    "bytes": 1313410,
+    "sha256": "d4311da9b98fd2ab015164caf3540fb437c81785de3e43a3054780f250e4065d"
+  },
+  "assets/images/derivatives/minhe-duoke-blue-flower-cluster__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-duoke-blue-flower-cluster__gpt-v1_1796919698.webp",
+    "uploadName": "assets__images__derivatives__minhe-duoke-blue-flower-cluster__gpt-v1.png",
+    "bytes": 694599,
+    "sha256": "322e2e91637c74c895bf26e235a6a46d57515866c9a54d3efb043f3b1c7b0973"
+  },
+  "assets/images/derivatives/minhe-duoke-cup-flower__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-duoke-cup-flower__gpt-v1_1796919699.webp",
+    "uploadName": "assets__images__derivatives__minhe-duoke-cup-flower__gpt-v1.png",
+    "bytes": 876456,
+    "sha256": "da4830637f282ced869dae46618f90e7202614c1361958dedc0555d0b93e600f"
+  },
+  "assets/images/derivatives/minhe-duoke-pink-pair__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-duoke-pink-pair__gpt-v1_1796919700.webp",
+    "uploadName": "assets__images__derivatives__minhe-duoke-pink-pair__gpt-v1.png",
+    "bytes": 950065,
+    "sha256": "d1016d061f37ccc512a459b5fbf40eda702cef4219a66b5f3caf2bd1b3256b90"
+  },
+  "assets/images/derivatives/minhe-duoke-red-floral-spray__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-duoke-red-floral-spray__gpt-v1_1796919701.webp",
+    "uploadName": "assets__images__derivatives__minhe-duoke-red-floral-spray__gpt-v1.png",
+    "bytes": 673913,
+    "sha256": "f50c3915eac55ae31786486ec25923199ec2ea02323bd277d6b575a27854cb36"
+  },
+  "assets/images/derivatives/minhe-head-ornament-pink-flower__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-head-ornament-pink-flower__gpt-v1_1796919702.webp",
+    "uploadName": "assets__images__derivatives__minhe-head-ornament-pink-flower__gpt-v1.png",
+    "bytes": 722813,
+    "sha256": "5e50eadb18416b63f6e99a9ab8bea9d912e85642ae3e46fccf274ed66361d0dc"
+  },
+  "assets/images/derivatives/minhe-heel-orange-pink-pair__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-heel-orange-pink-pair__gpt-v1_1796919703.webp",
+    "uploadName": "assets__images__derivatives__minhe-heel-orange-pink-pair__gpt-v1.png",
+    "bytes": 817380,
+    "sha256": "94f176cfd029429a9f6e3784c2ee87b3a4dd8dfc16efb31a048a3a07a0363d23"
+  },
+  "assets/images/derivatives/minhe-heel-twin-pink-flowers__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-heel-twin-pink-flowers__gpt-v1_1796919705.webp",
+    "uploadName": "assets__images__derivatives__minhe-heel-twin-pink-flowers__gpt-v1.png",
+    "bytes": 747364,
+    "sha256": "3747fcbac78d991d4c2069beb41253570c9f6a8322068f79d1b89217c3408f74"
+  },
+  "assets/images/derivatives/minhe-insole-red-lattice__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-insole-red-lattice__gpt-v1_1796919706.webp",
+    "uploadName": "assets__images__derivatives__minhe-insole-red-lattice__gpt-v1.png",
+    "bytes": 1316542,
+    "sha256": "8a5c51adea04a4f80bc65e057b39f4106d56bf4c9c134c0587ce0ba514b62ed7"
+  },
+  "assets/images/derivatives/minhe-insole-stepped__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-insole-stepped__gpt-v1_1796919707.webp",
+    "uploadName": "assets__images__derivatives__minhe-insole-stepped__gpt-v1.png",
+    "bytes": 1284396,
+    "sha256": "a6293d970dc3dcfe8e393a6500c3953f7eaa13ee80e4151a1598bf2eb2882e7d"
+  },
+  "assets/images/derivatives/minhe-layered-flower__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-layered-flower__gpt-v1_1796919709.webp",
+    "uploadName": "assets__images__derivatives__minhe-layered-flower__gpt-v1.png",
+    "bytes": 1901881,
+    "sha256": "e767c6e650e5292610870dc949fb69da422e4f4dc68cfc15045bbee1485aabc3"
+  },
+  "assets/images/derivatives/minhe-pillow-butterfly__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pillow-butterfly__gpt-v1_1796919710.webp",
+    "uploadName": "assets__images__derivatives__minhe-pillow-butterfly__gpt-v1.png",
+    "bytes": 1270391,
+    "sha256": "535022f052639cf87fb9e0b7ec2e60c76d65e3d5675d634afbfc5dd684bbce45"
+  },
+  "assets/images/derivatives/minhe-pillow-crane-butterfly__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pillow-crane-butterfly__gpt-v1_1796919711.webp",
+    "uploadName": "assets__images__derivatives__minhe-pillow-crane-butterfly__gpt-v1.png",
+    "bytes": 1504076,
+    "sha256": "4384674b03efb8756f892eba1a0bb536f4bfeed5b36f64adea4f8e6df635ce22"
+  },
+  "assets/images/derivatives/minhe-pillow-duoke-plum-butterfly__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pillow-duoke-plum-butterfly__gpt-v1_1796919713.webp",
+    "uploadName": "assets__images__derivatives__minhe-pillow-duoke-plum-butterfly__gpt-v1.png",
+    "bytes": 1141355,
+    "sha256": "edb1fd222f1393b054be58bab02a29b2f767e862806c752efc5761466983324f"
+  },
+  "assets/images/derivatives/minhe-pillow-yellow-edge-blossom__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pillow-yellow-edge-blossom__gpt-v1_1796919714.webp",
+    "uploadName": "assets__images__derivatives__minhe-pillow-yellow-edge-blossom__gpt-v1.png",
+    "bytes": 1013112,
+    "sha256": "0b07705127753c25acf26e910b00d0c644242abcc2be1c8c133f639d2c818df3"
+  },
+  "assets/images/derivatives/minhe-pincushion-plum-spray__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pincushion-plum-spray__gpt-v1_1796919715.webp",
+    "uploadName": "assets__images__derivatives__minhe-pincushion-plum-spray__gpt-v1.png",
+    "bytes": 1026572,
+    "sha256": "8922d782f32cb5e9a637d7dbe178b3da7a56e56058a3510189b3477a8c9afe70"
+  },
+  "assets/images/derivatives/minhe-pocket-begonia-cat__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pocket-begonia-cat__gpt-v1_1796919716.webp",
+    "uploadName": "assets__images__derivatives__minhe-pocket-begonia-cat__gpt-v1.png",
+    "bytes": 1052803,
+    "sha256": "c245309593ff0d190022c8df9bf1ed0fd83c4a44d718c41d2b3946f9a5187be7"
+  },
+  "assets/images/derivatives/minhe-pocket-fruits__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pocket-fruits__gpt-v1_1796919718.webp",
+    "uploadName": "assets__images__derivatives__minhe-pocket-fruits__gpt-v1.png",
+    "bytes": 1123779,
+    "sha256": "11c96e79b3afbd5d473efeb14ef7b86e5787613e59a856d9f0fd0fed44b5b597"
+  },
+  "assets/images/derivatives/minhe-pocket-phoenix-flower__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-pocket-phoenix-flower__gpt-v1_1796919719.webp",
+    "uploadName": "assets__images__derivatives__minhe-pocket-phoenix-flower__gpt-v1.png",
+    "bytes": 1418186,
+    "sha256": "0aa273f40db6ad3e1effcf8652d3d3ab95a3566650fc593c956ee79b83ed7e22"
+  },
+  "assets/images/derivatives/minhe-sa-bird-curve__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-sa-bird-curve__gpt-v1_1796919720.webp",
+    "uploadName": "assets__images__derivatives__minhe-sa-bird-curve__gpt-v1.png",
+    "bytes": 665260,
+    "sha256": "81469bc7955c33034d51103acdde516699c23770f2f5b7ff8c0139c52f56b238"
+  },
+  "assets/images/derivatives/minhe-sa-orange-butterfly__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-sa-orange-butterfly__gpt-v1_1796919721.webp",
+    "uploadName": "assets__images__derivatives__minhe-sa-orange-butterfly__gpt-v1.png",
+    "bytes": 1060625,
+    "sha256": "7ae50f6193a0b6751533477e0878e6a1de6fc7dd882fd02ac93421dcd4b86254"
+  },
+  "assets/images/derivatives/minhe-sash-pink-flower-butterfly__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-sash-pink-flower-butterfly__gpt-v1_1796919722.webp",
+    "uploadName": "assets__images__derivatives__minhe-sash-pink-flower-butterfly__gpt-v1.png",
+    "bytes": 1059759,
+    "sha256": "cf61b9985867783d896fab7c866ae05f49d745c039ac2ea57c4e985dc1dc166a"
+  },
+  "assets/images/derivatives/minhe-sash-red-flower-butterfly__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-sash-red-flower-butterfly__gpt-v1_1796919724.webp",
+    "uploadName": "assets__images__derivatives__minhe-sash-red-flower-butterfly__gpt-v1.png",
+    "bytes": 1373476,
+    "sha256": "cb1038b0a790ef86369a229f747f61f9c135576d95e235d435fad81c4d9b120b"
+  },
+  "assets/images/derivatives/minhe-wallet-cat-narcissus__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-wallet-cat-narcissus__gpt-v1_1796919725.webp",
+    "uploadName": "assets__images__derivatives__minhe-wallet-cat-narcissus__gpt-v1.png",
+    "bytes": 831368,
+    "sha256": "a626230784b63099969fc7fee3b96150624891f0035bf0ee213c074e72ef6f92"
+  },
+  "assets/images/derivatives/minhe-wallet-gold-butterfly-spray__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-wallet-gold-butterfly-spray__gpt-v1_1796919726.webp",
+    "uploadName": "assets__images__derivatives__minhe-wallet-gold-butterfly-spray__gpt-v1.png",
+    "bytes": 934190,
+    "sha256": "559bdb0276fb80bd7466dee7c2a125d56cf8a3379b50eacb45ce09a43b2e0f2f"
+  },
+  "assets/images/derivatives/minhe-wallet-narcissus-spray__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-wallet-narcissus-spray__gpt-v1_1796919727.webp",
+    "uploadName": "assets__images__derivatives__minhe-wallet-narcissus-spray__gpt-v1.png",
+    "bytes": 925499,
+    "sha256": "266adf3ca24a9440a6a3fb2aaf611878967b36032c7dac54ac96e678d008e282"
+  },
+  "assets/images/derivatives/minhe-bound-shoe-pale-flower__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-bound-shoe-pale-flower__gpt-v1_1797306070.webp",
+    "uploadName": "assets__images__derivatives__minhe-bound-shoe-pale-flower__gpt-v1.png",
+    "bytes": 657669,
+    "sha256": "ba15be77ebd9afe084c96f3dd758435cdb35784d99d6506d011d97580539ec43"
+  },
+  "assets/images/derivatives/minhe-chin-rest-pink-flower__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-chin-rest-pink-flower__gpt-v1_1797306072.webp",
+    "uploadName": "assets__images__derivatives__minhe-chin-rest-pink-flower__gpt-v1.png",
+    "bytes": 874697,
+    "sha256": "4501996e995006e96f721a56743a91478522797ca8564670b9745fb0a52b938d"
+  },
+  "assets/images/derivatives/minhe-duoke-vase-attendants__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-duoke-vase-attendants__gpt-v1_1797306073.webp",
+    "uploadName": "assets__images__derivatives__minhe-duoke-vase-attendants__gpt-v1.png",
+    "bytes": 1317318,
+    "sha256": "d0e4d303fefe3d8c20695137feda0bb369361e895a60030f408b3eac0b96f018"
+  },
+  "assets/images/derivatives/minhe-fan-holder-floral-branch__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-fan-holder-floral-branch__gpt-v1_1797306074.webp",
+    "uploadName": "assets__images__derivatives__minhe-fan-holder-floral-branch__gpt-v1.png",
+    "bytes": 518776,
+    "sha256": "57470064e83e9d800bc096378453e3848eebae1318d29070bb0425710e5dc90b"
+  },
+  "assets/images/derivatives/minhe-heel-gourd-pair__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-heel-gourd-pair__gpt-v1_1797306075.webp",
+    "uploadName": "assets__images__derivatives__minhe-heel-gourd-pair__gpt-v1.png",
+    "bytes": 926392,
+    "sha256": "3861bfbce2152e3b2ff74e3865dfab5ef1e9c14425b8fe33a79dfdd5236f0653"
+  },
+  "assets/images/derivatives/minhe-heel-gourd-pair__gpt-v2.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-heel-gourd-pair__gpt-v2_1797306076.webp",
+    "uploadName": "assets__images__derivatives__minhe-heel-gourd-pair__gpt-v2.png",
+    "bytes": 929307,
+    "sha256": "692570a3d48f64ca0956c117d0a3f6c324320640e28c1483125b748e3ccd170a"
+  },
+  "assets/images/derivatives/minhe-heel-green-gourd-scroll__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-heel-green-gourd-scroll__gpt-v1_1797306078.webp",
+    "uploadName": "assets__images__derivatives__minhe-heel-green-gourd-scroll__gpt-v1.png",
+    "bytes": 961608,
+    "sha256": "a6b377f2096731e6b77598a035f56f677531bd1c669d015b553f47ec2b491b98"
+  },
+  "assets/images/derivatives/minhe-heel-green-gourd-scroll__gpt-v2.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-heel-green-gourd-scroll__gpt-v2_1797306079.webp",
+    "uploadName": "assets__images__derivatives__minhe-heel-green-gourd-scroll__gpt-v2.png",
+    "bytes": 924470,
+    "sha256": "eee9dbf0ebb92eb1d5f599c11dff48bc9f7223bedae71fe0e85bbe5f6425fabb"
+  },
+  "assets/images/derivatives/minhe-heel-pekinese-scroll__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-heel-pekinese-scroll__gpt-v1_1797306079.webp",
+    "uploadName": "assets__images__derivatives__minhe-heel-pekinese-scroll__gpt-v1.png",
+    "bytes": 811876,
+    "sha256": "65ef9fc35d92380636db598b687c3d77e49fa461a98b224f890e867b6807c48d"
+  },
+  "assets/images/derivatives/minhe-heel-pekinese-scroll__gpt-v2.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-heel-pekinese-scroll__gpt-v2_1797306080.webp",
+    "uploadName": "assets__images__derivatives__minhe-heel-pekinese-scroll__gpt-v2.png",
+    "bytes": 629667,
+    "sha256": "ae88562623d0ae2a7d22e4a4ee15ea2af2e63882db5066363efbe4456dd6a43e"
+  },
+  "assets/images/derivatives/minhe-shoe-purple-flower-spray__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-shoe-purple-flower-spray__gpt-v1_1797306081.webp",
+    "uploadName": "assets__images__derivatives__minhe-shoe-purple-flower-spray__gpt-v1.png",
+    "bytes": 834522,
+    "sha256": "e77c3101a7430ba2f51076c851e83ad93ade8fa9aaca9c671331692a389d1b93"
+  },
+  "assets/images/derivatives/minhe-sole-green-backstitch-flower__gpt-v1.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-sole-green-backstitch-flower__gpt-v1_1797306082.webp",
+    "uploadName": "assets__images__derivatives__minhe-sole-green-backstitch-flower__gpt-v1.png",
+    "bytes": 988199,
+    "sha256": "2d61e69dc9be0ec087eafb88d9ed56891f11f3342fc9ac32969ae1abf4360742"
+  },
+  "assets/images/derivatives/minhe-sole-green-backstitch-flower__gpt-v2.png": {
+    "url": "https://assets.kayro.cn/web-tmp/assets__images__derivatives__minhe-sole-green-backstitch-flower__gpt-v2_1797306083.webp",
+    "uploadName": "assets__images__derivatives__minhe-sole-green-backstitch-flower__gpt-v2.png",
+    "bytes": 871763,
+    "sha256": "e26f7883c197f9872a6e88cd3b900c7db819b9deca004e667e2ad4ff6b8833fc"
+  }
+}

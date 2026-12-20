@@ -1,0 +1,19 @@
+{
+  "name": "qingxiu-ai-service",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Internal Pi 1.8.0 read-only agent for Qingxiu DNA",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "check": "node --check src/server.mjs"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.8.0",
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "typebox": "1.3.27"
+  }
+}

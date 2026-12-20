@@ -1,0 +1,27 @@
+# Template: Tomcat (external) running the Qingxiu WAR.
+# Copy to /etc/systemd/system/qingxiu.service, adjust paths/user, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now qingxiu
+# Paths match deploy/README.md defaults; keep the qingxiu user owning /opt/tomcat.
+[Unit]
+Description=Qingxiu DNA Tomcat
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+UMask=0022
+Type=simple
+User=qingxiu
+Group=qingxiu
+# Secrets and DB settings live in this root/qingxiu-readable file (see deploy/env/app.env.example).
+EnvironmentFile=/etc/qingxiu/app.env
+Environment=CATALINA_HOME=/opt/tomcat
+Environment=CATALINA_BASE=/opt/tomcat
+# Quote the whole JAVA_OPTS value; systemd splits unquoted spaces.
+Environment="JAVA_OPTS=-Xms256m -Xmx512m -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC"
+ExecStart=/opt/tomcat/bin/catalina.sh run
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

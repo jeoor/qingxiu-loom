@@ -1,0 +1,191 @@
+# API 契约与实现边界
+
+API 相对 JSP 注入的应用上下文寻址，支持根路径或 `/qingxiu/`。写请求校验 Session 中的 CSRF token；JSON 使用 UTF-8。
+
+## 当前 Demo 接口
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| `GET /api/session` | 创建/读取演示会话，返回 csrfToken、storage、workStorage、deepseekConfigured、instanceId |
+| `GET /api/health` | 启动脚本健康检查；storage 可为 DEMO / MYSQL / MYSQL_UNAVAILABLE |
+| `GET /api/catalog` | 返回 50 枚创作素材；未配置数据库时使用本地目录，配置数据库时查询 MySQL（故障返回 503） |
+| `GET /api/workbench` | 数字共创工作台的 50 枚当前 AI/展示复绘素材与名称、分类、来源说明 |
+| `POST /api/ai/explain` | 临时短文本接口；需 CSRF 与后端密钥，未配置返回 503；不是 Pi Agent，不在本轮验收范围 |
+| `GET /api/presence` | 返回最近 2 分钟活跃的浏览器页面 Session 数，`{active}`；不创建新 Session，不统计 Headless/API 探测 |
+| `POST /api/recognize` | 图样感知哈希识别；请求 `{hash}`，返回候选与匹配详情；不是视觉大模型 |
+
+`catalog` 返回 `{source,items}`。数据库模式 items 包含审核通过的 50 枚创作素材，与 JSP 图鉴共用同一创作素材目录；数字共创工坊也通过 `/api/workbench` 获取这 50 枚及其来源说明（16 枚保留原图局部对照，34 枚由研究图版 AI 提取重绘）。当前发布数、待审数和隔离项以 [TASKS.md](../TASKS.md) 与 [活动素材范围](active-asset-scope-20261211.md) 为准，不在本文件维护另一套数字。`pattern-evidence.json` 的文献记录没有可编辑原图，不计作素材。旧 SQL 种子仍是隔离的 SIMULATED 测试数据，未导入项目库。登录后作品与版本通过 `/api/works` 保存到 MySQL；未登录仍由浏览器本地保存。正式 Java 业务仍需重新执行来源准入校验，不能依赖浏览器门禁。
+
+## 视觉检查后的目标接口
+
+| 业务 | 目标契约 |
+| --- | --- |
+| 身份 | `/api/auth/register`、`login`、`logout`、`me`；服务端角色校验 |
+| 图鉴 | `/api/patterns` 支持 category / regionId / q / page / pageSize；`/{id}/dna` 返回有来源的六维结果 |
+| 上传 | `POST /api/media`，multipart，校验文件体积、文件头与解码像素 |
+| Agent 任务 | 首版 `POST /api/agent/runs` + GET 轮询 + cancel（见下节）；不使用 `/api/ai/tasks` 的第二套协议 |
+| 作品 | `POST /api/works`；`PUT /api/works/{id}` 带 expectedRevision；归属错误 404，冲突 409 |
+| 版本 | `POST /api/works/{id}/versions` 创建不可变快照；`POST /api/works/{id}/restore` 带 versionId / expectedRevision，恢复新增版本 |
+| 统计 | `GET /api/analytics`，返回 KPI、类别、地域、DNA 维度覆盖、色彩频次、取样方式、来源素材数和类别×维度矩阵；没有虚构时间序列或访问量 |
+| 后台 | `/api/admin/*`，先后端验证 ADMIN，再执行业务与审计 |
+Pi 服务已在本机回环运行，由 Tomcat 代理；浏览器不持有模型密钥或直接调用 Agent 内部接口。
+
+### 首版只读 Agent 接口（已实现 2026-12-07）
+
+细节见 [Agent 架构 8](ai-architecture.md#8-首版只读-agent2026-12-07已实现)。公共接口要求 Session 归属、CSRF、`Cache-Control: no-store`：
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| `POST /api/agent/runs` | 校验问题 1–600 字；可选 `conversationId`、`patternId`、最多 8 个 `assetIds`、受控 `design`、`page`/`pageLabel`；202 返回 `runId`；未配置 503 `AGENT_NOT_CONFIGURED`；繁忙 429 |
+| `GET /api/agent/runs/{runId}` | 只返回当前 Session 的运行；含 `status`、`result`、`error`、`toolTrace`；非本人 404 |
+| `GET /api/agent/runs/{runId}/stream` | EventSource/SSE；事件 `status`、`tool`、`delta`、`done`；只返回当前 Session；断线后轮询兜底 |
+| `POST /api/agent/runs/{runId}/cancel` | 取消运行；202；已终态 409 |
+| `GET /api/session` | 增加 `agentEnabled`、`agentModel`，不返回密钥；未配置时为 false |
+| `GET /api/agent/config` | 返回 `enabled` 与模型名；不返回密钥 |
+| `GET /api/agent/conversations` | 登录用户的历史会话，最多 30 条；不含其他用户数据 |
+| `POST /api/agent/conversations` | 登录用户新建“资料对话”；返回会话对象 |
+| `GET /api/agent/conversations/{id}` | 登录用户读取会话与最近 200 条消息；归属错误 404 |
+| `GET /api/agent/trial` | 当前设备是否还有一次游客 AI 试用；不返回模型密钥 |
+
+会话的 `title` 字段在首次助手回答后由 AI 自动生成并更新；默认标题只在仍有默认值时被替换，生成失败时保留默认标题。读取会话列表/详情时不会返回其他用户的会话标题。
+
+AI 运行结果包含 `answer`、`claims`、`unknowns`、`patterns`、`suggestions`；需要页面或动作时附带 Java 校验后的 canonical `plan`（旧 `action` 仍在兼容字段中但当前恒为 null）。`suggestions` 是 AI 停下来向用户确认/选择时的可点击选项，恒为对象数组 `[{label,prompt}]`（无选项时为 `[]`；Node 兼容字符串输入并归一化）：`label` 是短标签，按钮内同时直接显示 `prompt` 中 label 之后的具体内容（完整草稿/候选说明，不截断），点击后由前端把自包含的 `prompt` 作为下一条用户消息发送；`prompt === label` 的简单选项只显示短按钮；普通回答为空。选项仅服务当前作答，不替代 `submit_site_plan`/确认弹层，也不作为服务端历史消息持久化。纹样链接使用 `assetId`，不使用 MySQL 数字主键。内部接口仅供 ai-service 回环调用：`POST /internal/agent/tools/sources`、`assets`、`dna`、`site-capabilities`、`site-plan`，使用 `X-Agent-Run` 与 HMAC-SHA256 `X-Agent-Signature`（时间戳 ±60 秒）；不向公网暴露。工具结果上限 32 KB，只含业务 ID 与登记资料，不返回密钥、堆栈或其他用户数据。
+
+### 规划中的视觉/创作接口（未实现）
+
+统一架构见 [AI 架构 §9](ai-architecture.md#9-统一创作-agent-架构2026-12-07-设计)。以下接口尚未实现，不能计入当前验收：
+
+| 方法与路径 | 计划行为 |
+| --- | --- |
+| `POST /api/ai/observe` | `multipart/form-data` 上传 JPG/PNG/WebP；Java 校验文件头、尺寸、5 MB 上限；调用视觉服务，返回受控类型、可见特征、`unknowns`、候选素材；不返回民族/地域/寓意结论 |
+| `POST /api/agent/runs`（`mode=design`） | 一句话生成设计；工具读取素材/DNA/布局约束，返回 `DesignProposal`；不直接改画布 |
+| `GET /api/agent/proposals/{id}` | 返回已校验 proposal 和来源；归属错误 404 |
+| `POST /api/design/proposals/{id}/apply` | 未来服务端作品保存后使用；校验 owner/revision，在事务内写入，冲突 409 |
+
+## 站点级 AI 命令计划（2026-12-19 已实现；2026-12-20 写操作扩展）
+
+设计说明见 [AI 架构 §15](ai-architecture.md#15-站点级-ai-命令路由2026-12-19-已实现-v1)。计划由 Java `SiteCommandService` 统一校验，模型不能指定任意 URL、DOM 选择器或脚本。
+
+### 内部工具（仅回环 + HMAC + 活跃 run）
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| `POST /internal/agent/tools/site-capabilities` | 返回 `{version:1, routes:[...], actions:[...], limits:{maxActions:8, ttlSeconds:600}}`（当前 19 个动作，每项含 requiresAuth/requiresConfirmation）；run 不存在/已结束 403 `RUN_NOT_ACTIVE` |
+| `POST /internal/agent/tools/site-plan` | 入参 `{route:{name,params?}, actions?, reason}`；校验并持久化单次计划，返回 `{accepted:true, plan:{planId,route,path,actions,reason,requiresConfirmation,expiresAt}}`；校验失败 400 `{accepted:false,error,message}`；非活跃 run 403；DB 异常 503 `DB_UNAVAILABLE` |
+
+身份只取 `X-Agent-Run` 对应内存活跃 run 的 `userId/sessionId`，忽略请求体中的用户、会话、密钥字段。未知路由/参数/动作、动作不属于目标路由、未知字段、`proposal` 位置错误、对象不存在、actions > 8 均拒绝。
+
+读取工具（供模型先解析作品/评论对象）：
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| `POST /internal/agent/tools/my-works` | 登录用户作品（≤100）及 versionId 列表；游客 403 `AUTH_REQUIRED`；不返回 design_json |
+| `POST /internal/agent/tools/community-works` | `{query?≤80, limit? 1–8}` 搜索公开作品，返回 workId/title/author/description/页内计数/page |
+| `POST /internal/agent/tools/work-comments` | `{workId}` 返回公开作品评论（≤100，未删除；commentId/parentId/author/authorRole/body/createdAt/mine）；mine 表示当前 run owner 自己的评论；不存在/非公开统一 404 `WORK_NOT_PUBLIC` |
+
+写操作动作（均通过 `site-plan` 提交，route 与动作所属路由一致）：
+- `works`：`works.publish {workId, description?≤800}`、`works.unpublish {workId}`、`works.delete {workId}`、`works.restore_version {workId, versionId}`；需登录且为作品所有者；全部 `requiresConfirmation=true`；`works.delete` 还需运行时破坏性复选框。
+- `community`：`community.comment {workId, body 1–500, parentId?}`（需确认；游客可用；公开作品，parentId 必须属于同一作品）；`community.delete_comment {workId, commentId}`（需登录且为当前用户自己的未删除评论；公开作品；需确认且运行时额外勾选不可恢复复选框）；`community.set_like {workId, liked:boolean}`（不确认；游客可用）。
+- `account`：`account.open_settings {}`、`account.set_notification {notificationType: NEW_WORK|COMMENT|REPLY|LIKE, enabled:boolean}`（均需登录、不确认）。
+- 作品不存在/非本人 400/403；目标作品非公开 403；版本/父评论不存在 400；参数/字段/ID 格式错误 400；非活跃 run 403。创建计划时校验对象归属/公开性，执行时业务 API 继续校验登录、CSRF、revision/所有者。
+- 以下动作仍不在 AI 自动执行范围：账户注销、修改密码、退出登录、管理员/审核/后台操作；AI 会提示到页面手动处理。**评论删除已补齐用户端手动入口**（自己的评论；游客可删当前设备的游客评论），AI 仅能删除登录用户自己的评论；删除后软删除并以“已删除”占位保留有回复的线程。
+
+### 公开计划 API
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| `POST /api/agent/plans/{planId}/claim` | 当前 HTTP Session 领取计划；200 `{plan:canonical}`；归属不符 403 `PLAN_FORBIDDEN`；不存在 404；已领取/已结束 409；过期 410 `PLAN_EXPIRED`；DB 异常 503 |
+| `POST /api/agent/plans/{planId}/result` | Body `{status:"APPLIED"|"FAILED"|"CANCELLED", error?}`；成功 200 `{ok:true}`；未领取 409 `PLAN_NOT_CLAIMED`；已结束 409 `PLAN_ALREADY_FINISHED`；过期 410。只接受状态与可读错误，忽略伪造身份字段 |
+
+- 计划 TTL 600 秒；状态 `PLANNED → CLAIMED → APPLIED/FAILED/CANCELLED`，过期计划读取时为 `EXPIRED`。
+- 归属规则：`session_hash=SHA-256(JSESSIONID)`，且 `owner_id` 与当前登录态严格一致；游客计划登录后、跨会话或换用户均 403。原始 sessionId 不落库。
+- 计划内容字段为 `{planId, route:{name,params}, path, actions, reason, requiresConfirmation, expiresAt}`；不包含用户、会话、run 或密钥信息。
+- CSRF 由现有 `SecurityFilter` 处理；未带/错误 CSRF 返回 403。`GET` 返回 405。
+- `studio.apply_proposal`、`studio.save_design`、`works.publish/unpublish/delete/restore_version`、`community.comment`、`community.delete_comment` 的确认标记可能为 true；浏览器确认前不修改画布/作品/评论。`works.delete` 与 `community.delete_comment` 需在确认弹层勾选“删除后无法恢复”后才可确认。所有计划单次消费，浏览器不得重复 claim/result。
+### 账户接口（已实现 2026-12-07）
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| `POST /api/auth/register` | `{username,displayName,password}`；用户名 3–64 位、密码 8–128 位；201 并建立 Session；重复用户名 409；数据库故障 503 |
+| `POST /api/auth/login` | 用户名 + 密码；成功 200 并重建 Session；失败统一 401 `INVALID_CREDENTIALS`；连续失败 429 |
+| `POST /api/auth/logout` | 失效当前 Session；200 |
+| `GET /api/auth/me` | 返回 `{authenticated,user?}`；不返回密码哈希 |
+
+新密码以 BCrypt（cost 12）写入 `app_user.password_hash`；旧 PBKDF2-SHA256 记录仍可登录并在成功后机会式升级为 BCrypt。浏览器只保存 Session Cookie。登录后作品可保存到 MySQL；未登录时仍只存浏览器。
+
+### 作品接口（已实现 2026-12-08）
+
+所有接口要求登录；owner 从 Session 取得，不能由请求体覆盖。
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| `GET /api/works` | 返回当前用户最多 100 件作品，含当前 design、revision、版本摘要 |
+| `POST /api/works` | `{title,design}`；创建 revision 1 与 V1；201 |
+| `GET /api/works/{id}` | owner 作品与版本列表；他人作品 404 |
+| `PUT /api/works/{id}` | `{title,design,expectedRevision}`；事务内 revision+1、追加版本；冲突 409 `REVISION_CONFLICT` |
+| `POST /api/works/{id}/restore` | `{versionId,expectedRevision}`；追加 RESTORE 版本、revision+1，不覆盖旧版本 |
+| `DELETE /api/works/{id}` | 仅作品所有者；事务内删除作品、所有版本、评论、点赞和通知；200 `{deleted:true}`；不存在/非本人 404 |
+
+`003_work_sync.sql` 将 `design_work.pattern_id` 改为可空，支持没有单一基础图案的多素材构图。服务端校验 canvas 300–1200、对象 1–24、asset 必须属于已核验素材；只接受受控字段。
+
+
+
+
+## 公共展厅（2026-12-10）
+
+### `POST /api/works/{id}/publish`
+
+- 登录 + CSRF；仅作品 owner。
+- Body：`{"published": true|false, "description": "≤800 字"}`。
+- 发表：`visibility=PUBLIC`、写 `published_at`；撤回：`visibility=PRIVATE`、`published_at=NULL`。仅当作品真实从非 `PUBLIC` 变为 `PUBLIC` 时，向开启 `NEW_WORK` 偏好的活跃用户（排除作者）创建站内新作品通知；重复保存、撤回或已是 `PUBLIC` 不重复触发。通知失败不影响发布。
+- 返回作品对象；未找到返回 404，文案过长返回 400。
+
+### `GET /api/community/works/{id}/comments`
+
+- 公开；只允许 `PUBLIC + published_at + 未删除` 作品。
+- 返回 `{items:[...], count}`；`count` 为未删除评论数；按时间正序，快照最多 500 行（评论树 + 占位；`count` 精确）。
+- 每项字段：`id,body,author,avatarKey,authorRole,parentId,parentBody,rootId,depth,parentAuthor,createdAt,mine,deleted`。`parentId` 顶层为空串；`mine` 表示当前登录用户自己的评论（游客为当前设备自己的游客评论）；`deleted:true` 为“已删除占位”（`body:""`, `author:"已删除"`, `avatarKey:""`, `mine:false`），仅在仍有未删除后代时返回，用于保持线程可读；子回复的 `parentAuthor` 在父已删时为“已删除”、`parentBody` 为空；已删且无活后代的分支隐藏。
+
+### `POST /api/community/works/{id}/like`
+
+- 登录或游客 + CSRF；只允许公开作品。
+- 切换点赞；重复请求不会重复插入（`work_like` 唯一约束）。
+- 返回 `{liked,likeCount}`。
+
+### `POST /api/community/works/{id}/comments`
+
+- 登录或游客 + CSRF；Body `{"body":"≤500 字纯文本","parentId":null|"数字评论 ID"}`。
+- 201 返回单条评论；空内容/超长返回 400；非公开作品 404；parentId 不存在/不属于同作品 400 `PARENT_NOT_FOUND`；层级过深 400 `THREAD_TOO_DEEP`。游客以“游客”显示，按 GuestIdentityService 设备 hash 归属。
+
+### `DELETE /api/community/works/{workId}/comments/{commentId}`
+
+- 登录或游客 + CSRF；仅评论作者本人可删除：登录用户 `user_id==当前用户`；游客 `user_id IS NULL && guest_hash==当前设备 hash`（hash 缺失不匹配 → 403 `COMMENT_FORBIDDEN`）。不要求作品当前公开（仅校验评论归属；按路径 workId 与 commentId 定位）。
+- 评论不存在/已删除/跨作品 404 `COMMENT_NOT_FOUND`；成功 200 `{deleted:true, commentId, commentCount}`（`commentCount` 为未删除评论数）。
+- 软删除：保留 `deleted_at` 与线程关系；有活后代的评论以“已删除”占位出现在 GET 中，回复仍保留；无活后代的分支隐藏；不删除他人回复。
+
+### `GET /community`
+
+- 服务端渲染公共展厅，每页 12 件，按 `published_at DESC`。
+- 下载只在前端用已公开 `design` 生成 PNG；未发表作品不会进入页面数据。
+
+
+## 站内通知与偏好（2026-12-19）
+
+所有接口要求登录 Session；写请求校验 CSRF；身份只取当前 Session。
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| `GET /api/notifications` | 返回当前用户最近 100 条通知与 `unread`；通知类型 `COMMENT/LIKE/REPLY/NEW_WORK` |
+| `POST /api/notifications/read` | 将当前用户所有未读通知标为已读 |
+| `GET /api/notifications/preferences` | 返回 `{types:[...], preferences:{NEW_WORK,COMMENT,REPLY,LIKE:boolean}, defaults:{...}}`；缺失行按默认值补齐 |
+| `POST /api/notifications/preferences` | Body `{"preferences":{类型:boolean}}`（兼容扁平/部分更新）；严格布尔校验，未知类型/非布尔/空 body 400；保存当前用户偏好 |
+
+- 默认策略：`COMMENT`、`REPLY`、`LIKE` 默认开启；`NEW_WORK` 默认关闭（用户可在账户设置中开启）。偏好缺失行按默认值处理，仅显式保存时写入 `notification_preference`。
+- 所有通知创建前检查接收者偏好：关闭的类型不插入通知；作品作者/触发者不会给自己通知；被禁用、软删除或 `VISITOR` 用户不接收新作品广播。
+- 前端 `notifications.js` 在登录态可见页以 40s 间隔刷新未读数，`visibilitychange` 立即刷新，隐藏页不发请求；打开通知弹窗时刷新并标已读。`NEW_WORK` 显示“在共创展厅发布了新作品”并跳到 `community?work=ID#work-ID`。
+- 当前实现为站内通知 + 轮询，不是浏览器/系统级 Web Push，也没有 Service Worker 后台推送。
+## 本地 UUID 与服务器作品 ID
+
+- 服务器作品 ID 为数字，`PUT /api/works/{id}` 只接受数字 ID。
+- 本地草稿、未同步作品的 `workId` 为 UUID，必须先 `POST /api/works` 创建。
+- 打开、恢复、发表同样按数字/UUID 分流；UUID 不得请求 `/api/works/{id}`。

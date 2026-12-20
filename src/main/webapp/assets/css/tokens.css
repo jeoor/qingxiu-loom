@@ -1,0 +1,62 @@
+/* Global spacing and control tokens. New components should consume these, not invent local paddings. */
+:root {
+  --ui-space-0: 0;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 24px;
+  --ui-space-6: 32px;
+  --ui-space-7: 48px;
+  --ui-space-8: 64px;
+
+  --layout-gutter: clamp(22px, 4vw, 56px);
+  --content-inset: clamp(16px, 2.5vw, 32px);
+
+  --control-height: 44px;
+  --control-pad-x: var(--ui-space-4);
+  --control-pad-y: var(--ui-space-3);
+
+  /* Semantic spacing: components choose meaning, not ad-hoc pixels. */
+  --surface-pad: var(--ui-space-4);
+  --surface-pad-lg: var(--ui-space-5);
+  --field-pad: var(--ui-space-2) var(--ui-space-3);
+  --dialog-pad: var(--ui-space-5);
+  --tag-pad: var(--ui-space-1) var(--ui-space-3);
+
+  --mobile-text-body: 15px;
+  --mobile-text-sm: 12px;
+  --mobile-text-xs: 11px;
+  --mobile-tap: 44px;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  --chat-gutter: var(--layout-gutter);
+  --chat-composer-pad: var(--ui-space-5) var(--ui-space-6) var(--ui-space-4);
+  --chat-control-gap: var(--ui-space-3);
+  --chat-textarea-pad: var(--ui-space-2) var(--ui-space-2);
+}
+
+/* Reusable inset for a full-width panel that must not touch the viewport edge. */
+.ui-inset {
+  padding-inline: var(--layout-gutter);
+}
+
+/* New form controls inherit the same minimum target size. */
+.ui-control {
+  min-height: var(--control-height);
+  padding: var(--control-pad-y) var(--control-pad-x);
+  box-sizing: border-box;
+}
+
+@media (max-width: 800px) {
+  :root {
+    --layout-gutter: 16px;
+    --chat-gutter: 16px;
+    --chat-composer-pad: var(--ui-space-4) var(--ui-space-4) var(--ui-space-3);
+    --chat-textarea-pad: var(--ui-space-2);
+  }
+}

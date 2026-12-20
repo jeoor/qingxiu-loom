@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-wallet-grey-floral",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/gallery/minhe-wallet-grey-floral.png",
+  "sourceSha256": "c598efe93b0d7806ecb5614d6acc81fd1b9b7e7e292e5d0904ffe44cea8af278",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:19:46.034066+00:00",
+  "fileName": "minhe-wallet-grey-floral__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-wallet-grey-floral__gpt-v1.png",
+  "sha256": "81f81e06321e21fcb085d1f25608465055972c7a9bec835b6dbae9276be22586",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Extraction scope: complete central-right pink/cream flower-head cluster and immediately attached small sepals only. Gray cloth, external branches/leaves/buds excluded; not full original crop. Worn areas, petal topology and colors require overlay review; actual model undisclosed, dimensions recorded as returned.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.225, Fig.44. Photo by Sanchuan Development Association (SDA).",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

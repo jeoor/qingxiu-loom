@@ -1,0 +1,157 @@
+{
+  "removedAt": "2026-12-10T13:50:55.782418+00:00",
+  "reason": "User requested embroidery-only collection. These six generated demo images have no corresponding verified embroidery artifact, so cannot be retained as heritage motifs.",
+  "records": [
+    {
+      "asset": {
+        "id": "diamond",
+        "label": "菱格创作素材",
+        "gallery": "assets/images/gallery/diamond.webp",
+        "cutout": null,
+        "sourceType": "AI_GENERATED",
+        "heritageStatus": "CREATIVE_REFERENCE",
+        "sourceIds": [],
+        "claimScope": "资料记载菱形样式；本图是独立创作，不是一一对应的实物复原",
+        "editable": false,
+        "displayAllowed": false,
+        "verificationStatus": "QUARANTINED",
+        "rejectionReason": "无逐图对应的真实青海非遗原件与依据；背景资料不能认证生成图"
+      },
+      "oldImagebedMapping": {
+        "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__diamond_1796876040.webp?v=20261210",
+        "uploadName": "assets__images__gallery__diamond.webp",
+        "bytes": 482364,
+        "sha256": "91b094bfdf867172c37569f1c42d15c4778969048e7fb24bbff07abfc4a852e2",
+        "servedFrom": "imagebed"
+      },
+      "sha256": "91b094bfdf867172c37569f1c42d15c4778969048e7fb24bbff07abfc4a852e2",
+      "archivedImage": "docs/archive/removed-unverified-demo-assets/images/diamond.webp"
+    },
+    {
+      "asset": {
+        "id": "lotus",
+        "label": "莲华创作素材",
+        "gallery": "assets/images/gallery/lotus.webp",
+        "cutout": null,
+        "sourceType": "AI_GENERATED",
+        "heritageStatus": "CREATIVE_REFERENCE",
+        "sourceIds": [],
+        "claimScope": "数字创作图像；具体工艺、产地和寓意待核验",
+        "editable": false,
+        "displayAllowed": false,
+        "verificationStatus": "QUARANTINED",
+        "rejectionReason": "无逐图对应的真实青海非遗原件与依据；背景资料不能认证生成图"
+      },
+      "oldImagebedMapping": {
+        "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__lotus_1796876041.webp?v=20261210",
+        "uploadName": "assets__images__gallery__lotus.webp",
+        "bytes": 452260,
+        "sha256": "165720cc7edc47e599c4badfc31ff21efa08a959dcb11498db701ac44df1bcc6",
+        "servedFrom": "imagebed"
+      },
+      "sha256": "165720cc7edc47e599c4badfc31ff21efa08a959dcb11498db701ac44df1bcc6",
+      "archivedImage": "docs/archive/removed-unverified-demo-assets/images/lotus.webp"
+    },
+    {
+      "asset": {
+        "id": "peony",
+        "label": "牡丹创作素材",
+        "gallery": "assets/images/gallery/peony.webp",
+        "cutout": null,
+        "sourceType": "AI_GENERATED",
+        "heritageStatus": "CREATIVE_REFERENCE",
+        "sourceIds": [],
+        "claimScope": "青绣项目背景参考；未对应具体实物或产地",
+        "editable": false,
+        "displayAllowed": false,
+        "verificationStatus": "QUARANTINED",
+        "rejectionReason": "无逐图对应的真实青海非遗原件与依据；背景资料不能认证生成图"
+      },
+      "oldImagebedMapping": {
+        "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__peony_1796876049.webp?v=20261210",
+        "uploadName": "assets__images__gallery__peony.webp",
+        "bytes": 469744,
+        "sha256": "a2131e9accfafa57f99d914f6811f542fc17920acffe7ef9b56c05e1d948ed1f",
+        "servedFrom": "imagebed"
+      },
+      "sha256": "a2131e9accfafa57f99d914f6811f542fc17920acffe7ef9b56c05e1d948ed1f",
+      "archivedImage": "docs/archive/removed-unverified-demo-assets/images/peony.webp"
+    },
+    {
+      "asset": {
+        "id": "rosette",
+        "label": "团花创作素材",
+        "gallery": "assets/images/gallery/rosette.webp",
+        "cutout": null,
+        "sourceType": "AI_GENERATED",
+        "heritageStatus": "CREATIVE_REFERENCE",
+        "sourceIds": [],
+        "claimScope": "数字创作图像；不视为真实非遗项目作品",
+        "editable": false,
+        "displayAllowed": false,
+        "verificationStatus": "QUARANTINED",
+        "rejectionReason": "无逐图对应的真实青海非遗原件与依据；背景资料不能认证生成图"
+      },
+      "oldImagebedMapping": {
+        "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__rosette_1796876049.webp?v=20261210",
+        "uploadName": "assets__images__gallery__rosette.webp",
+        "bytes": 486872,
+        "sha256": "4966fa256ca07825f1f22386c5b5840446519eda8b5362df97f34964561d4e9f",
+        "servedFrom": "imagebed"
+      },
+      "sha256": "4966fa256ca07825f1f22386c5b5840446519eda8b5362df97f34964561d4e9f",
+      "archivedImage": "docs/archive/removed-unverified-demo-assets/images/rosette.webp"
+    },
+    {
+      "asset": {
+        "id": "star",
+        "label": "八角创作素材",
+        "gallery": "assets/images/gallery/star.webp",
+        "cutout": null,
+        "sourceType": "AI_GENERATED",
+        "heritageStatus": "CREATIVE_REFERENCE",
+        "sourceIds": [],
+        "claimScope": "数字创作图像；不视为传统纹样实物复原",
+        "editable": false,
+        "displayAllowed": false,
+        "verificationStatus": "QUARANTINED",
+        "rejectionReason": "无逐图对应的真实青海非遗原件与依据；背景资料不能认证生成图"
+      },
+      "oldImagebedMapping": {
+        "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__star_1796876050.webp?v=20261210",
+        "uploadName": "assets__images__gallery__star.webp",
+        "bytes": 529878,
+        "sha256": "e97aac83d029e793e5febbf7fa0767b6af120d84c6b0ddc04104a8efe92aa9f0",
+        "servedFrom": "imagebed"
+      },
+      "sha256": "e97aac83d029e793e5febbf7fa0767b6af120d84c6b0ddc04104a8efe92aa9f0",
+      "archivedImage": "docs/archive/removed-unverified-demo-assets/images/star.webp"
+    },
+    {
+      "asset": {
+        "id": "vine",
+        "label": "卷草创作素材",
+        "gallery": "assets/images/gallery/vine.webp",
+        "cutout": null,
+        "sourceType": "AI_GENERATED",
+        "heritageStatus": "CREATIVE_REFERENCE",
+        "sourceIds": [],
+        "claimScope": "数字创作图像；不推断具体地域与文化寓意",
+        "editable": false,
+        "displayAllowed": false,
+        "verificationStatus": "QUARANTINED",
+        "rejectionReason": "无逐图对应的真实青海非遗原件与依据；背景资料不能认证生成图"
+      },
+      "oldImagebedMapping": {
+        "url": "https://assets.kayro.cn/web-tmp/assets__images__gallery__vine_1796876050.webp?v=20261210",
+        "uploadName": "assets__images__gallery__vine.webp",
+        "bytes": 494260,
+        "sha256": "88694bd6b658bfdeacdf89cbb8b836e645a09256e8f334bae8515f6bfddb60c9",
+        "servedFrom": "imagebed"
+      },
+      "sha256": "88694bd6b658bfdeacdf89cbb8b836e645a09256e8f334bae8515f6bfddb60c9",
+      "archivedImage": "docs/archive/removed-unverified-demo-assets/images/vine.webp"
+    }
+  ],
+  "remoteObjectsDeleted": false
+}

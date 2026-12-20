@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-insole-roundels",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/gallery/minhe-insole-roundels.png",
+  "sourceSha256": "acb32a03b06645b395c8ef852972c798fcc5a5b3b08ebf21224adab1c263f6b3",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:11:46.067330+00:00",
+  "fileName": "minhe-insole-roundels__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-insole-roundels__gpt-v1.png",
+  "sha256": "1f1442a5523fa30ed73e48925a61654819fa496b8e83b31cc36f6d2ca67a616c",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Extraction scope: one complete burgundy/ivory roundel just left of center, excluding blue ground, linking lattice and other repeats. Very low source resolution; output stitch topology/texture not approved and requires comparison. Pending alpha review; resolution below requested 2048px; actual model undisclosed.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.216, Fig.28. Photo by Aila Pullinen.",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

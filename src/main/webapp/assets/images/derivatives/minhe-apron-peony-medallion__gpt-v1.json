@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-apron-peony-medallion",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/gallery/minhe-apron-peony-medallion.png",
+  "sourceSha256": "bd0bd20f84cf0244602241ee3e46682c25d73cae32359f4bbae36b7629bb87d0",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:05:08.418942+00:00",
+  "fileName": "minhe-apron-peony-medallion__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-apron-peony-medallion__gpt-v1.png",
+  "sha256": "380bb166cbce6f9f5885c38a1768b102dc2121610d08a068097019ff9d267338",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Extraction scope: complete central peony flower head and its small enclosed lower green details only; surrounding partial vine framework and neighboring flowers excluded. This is not the full original medallion composition. Per user correction, no cloth or photographed panel. Pending structural/color/alpha review; actual model not disclosed and output resolution below 2048px.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.207, Fig.16. Photo by Aila Pullinen.",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

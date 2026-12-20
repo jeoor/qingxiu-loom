@@ -1,0 +1,271 @@
+# 当前交付与续接任务
+
+更新：2026-12-20。唯一活动任务表。用户发送“继续”时从这里恢复，不停在计划或阶段汇报。
+
+## 最新交付检查点（2026-12-20 第四增量，视觉收口、开源工程化与发布）
+
+- **设计师子代理视觉收口（task-24）**：新增 `src/main/webapp/assets/css/polish.css`（318 行）+ `layout.jsp` 最后加载 1 行；不改 JS/Java/文案/数据/AI 协议/字体栈。修复移动工坊 dock 被 AI 胶囊 5/5 遮挡、首页 701–900px 导览条/图注/气泡重叠、移动工坊 sheet 包含块错位；剪布/贴布叶角语言延伸到弹窗、首页主图、纹样档案、社区错落悬挂、我的作品、洞察数据展签、工作台、速览；纸白小字金/红对比 `--gold-ink`/`--red-ink`（低对比探针 14→0）；目录首屏首卡提前约 100px（548→448@1440）；390/320 触控目标 124→0；`#works-notice:empty` 隐藏；眉标改朱砂菱形。48 视口审计 0 横向溢出/0 console/network 错误/0 坏图；after 39 张 + 交互 18 + 登录态 13 截图；报告 `.runtime/design-polish/REPORT.md`（本地产物）。字体未接入：设计子代理准备的霞鹜文楷/马善政/Cormorant 提案移至 `.runtime/design-polish/font-proposal/`（OFL，供用户以后决定）。
+- **开源工程化（task-25）**：新增 `LICENSE`（MIT）、`README.md`（开源入口：能力/技术栈/算法速览/快速开始/部署/文档）、`docs/tech-stack.md`（技术栈/方法/算法/实现边界）、`CONTRIBUTING.md`、`SECURITY.md`、`.gitattributes`、`.github/workflows/ci.yml`（JDK17 编译 + JS 语法/契约 + AI 服务检查 + advisory 检查）、`docs/assets/screenshots/`；移除无关个人 PDF。
+- **部署与 SQL**：新增 `deploy/`（`check-env.sh/.ps1`、`deploy.sh/.ps1`、`remote-install.sh`、`remote-rollback.sh`、`deploy.env.example`、`systemd/*.service`、`nginx/*.example`、`env/*.example`、`README.md`）、`database/README.md`、`database/migrate.sh/.ps1`（`schema_migrations` + SHA-256 漂移检测）、根 `start.sh`/`stop.sh`/`status.sh`、`ai-service/start.sh`；重写 `docs/deployment.md`（Unix/Windows 本地与远程、环境变量、SQL、systemd/Nginx、备份回滚、排障、安全）。SQL 兼容修复（经 lead 同意）：`004_profile.sql` 幂等加列；`005_extra_patterns.sql` 动态解析/空库安全跳过；`017_all_creation_assets.sql` 自包含来源/地域/项目；全新库 001→019 全部成功（27 表/50 素材+DNA/17 行迁移记录/无演示数据）、重复执行幂等、既有库克隆行哈希不变。**`pom.xml` 补齐 HikariCP 5.1.0 / slf4j-api 2.0.16 / slf4j-nop 2.0.16**，修复全新环境 bootstrap/Maven 缺运行依赖。
+- **开源前本地化/安全**：默认资源改回本地 `/assets/`（生产演示可选自有 CDN）；移除 `layout.jsp` 对原图床的 `preconnect`；`site.webmanifest` 图标改本地 PNG；`SecurityFilter` CSP 由 `ASSET_CDN_ORIGIN` 显式配置（默认仅同源，生产 `/etc/qingxiu/app.env` 设为 `https://assets.kayro.cn` 保留图床）；文档说明不要把复刻部署指向他人图床。工作树/历史密钥扫描未发现真实密钥；不发布 `.runtime/.tools/target/config/local.properties/deploy/deploy.env`。
+- **验证**：`bootstrap` 通过；`editor-contract` 3/3、`work-store` 3/3（更新为当前登录/草稿契约）；`check_project.py` 仅既有 Java/JSP 占比 **44.77% < 50%** 失败（其余链接/语法通过）；`bash -n` 全部 shell 通过、3 个 PS1 解析通过；`check-env.sh --local`/`check-env.ps1 -Local` 各 23 pass；`deploy.sh --dry-run/--build-only`、`deploy.ps1 -DryRun/-BuildOnly` 成功；remote-install/rollback 沙箱（建库/迁移/备份/健康失败回滚/同步失败回滚/`--skip-db`）通过；`start.sh/status.sh/stop.sh` 隔离端口验证；设计 48 视口审计 + 对比度/触控/遮挡复测。真实 Linux/systemd/外部 Tomcat/Nginx/真实 SSH 上传未实测（沙箱模拟）；JDK 17 实机未验证（本机 JDK 25）；设计仅 Windows headless Chrome。
+- **生产发布（2026-12-20 设计收口 + CSP 本地化）**：备份 DB 与旧 WAR 到 `/opt/qingxiu/backups/*-before-design-csp-*`；生产 `/etc/qingxiu/app.env` 增加 `ASSET_CDN_ORIGIN=https://assets.kayro.cn`；上传 `qingxiu-20261220-design-csp.war` 并重启/同步；`polish.css` 200、`site.js?v=20261220b`、CSP 仍允许图床、`site.webmanifest` 本地图标；生产 `/community` 真实 Chrome 无 console/网络/失败请求。开源仓库：`https://github.com/jeoor/qingxiu-loom`（公开初始发布提交；开发历史保留本地 `archive/dev-history` 分支；不含 `.runtime`/`.tools`/`target`/本地配置/真实密钥）。
+
+## 最新交付检查点（2026-12-20 第二增量，评论删除、AI 选项按钮、AI 架构设计）
+
+- **用户端评论删除（已实现）**：`DELETE /api/community/works/{workId}/comments/{commentId}`，登录用户可删自己的评论、游客可删当前设备自己的游客评论；评论不存在/已删/跨作品 404 `COMMENT_NOT_FOUND`，非本人 403 `COMMENT_FORBIDDEN`；软删除，`comments` GET 返回 `{items,count}` 与 `mine/deleted`，有活后代的已删评论以“已删除”占位保留线程，父已删子回复 `parentAuthor/parentBody` 掩码；`agentComments` 增加 `mine`（run owner 自己的评论），不返回占位。评论区“删除”按钮仅 `mine===true` 显示；手动删除走原生 confirm，AI 删除不弹原生 confirm；删除成功后计数用 `count` 刷新。后端隔离测试 119 PASS（`.runtime/comment-delete-test/REPORT.md`）；前端 11/11（`.runtime/community-comment-delete.test.mjs`）。
+- **AI `community.delete_comment`（第 20 个动作）**：route community，`{workId, commentId}`，requiresAuth=true、requiresConfirmation=true；Java 校验登录/公开作品/评论归属/未删除；只允许登录用户自己的评论；游客通过页面手动删除，不能通过 AI；runtime 加入确认型 + `DESTRUCTIVE_ACTIONS`（与 works.delete 同款红色警告 + 勾选“我已知晓：删除后无法恢复”，未勾选确认禁用）。
+- **AI 选项/拟稿按钮（HITL 回答协议）**：`submit_answer` 新增可选 `suggestions`（最多 3 项；支持字符串或 `{label,prompt}`；Node 归一化输出对象数组 `[{label,prompt}]`，label≤40、prompt≤200、prompt 缺省=label，去重/清洗）；提示词规定仅在需要用户确认对象/选择候选/确认拟稿时给出 1–3 条真实可发送选项；正文简洁说明问题，不再写长“请回复…”；`prompt` 必须自包含（含草稿正文/完整对象），保证游客/无历史也能继续；普通回答/已有确认弹层的计划不滥用；fallback 结果 `suggestions: []`。Plan 确认仍由 site-commands 弹层负责。
+- **三入口选项 UI**：`ai-widget.js`、`assistant.js`、`studio-ai.js` 渲染“需要你确认”卡片（暖纸底/金边/朱红强调/靛青主按钮）；按钮显示 label，`title` 为 prompt 摘要，`data-prompt` 保存完整 prompt；点击发送完整 prompt（widget/assistant 进入下一轮；studio 填入并提交）；全部 textContent/DOM API，无 innerHTML 注入；widget sessionStorage 保留选项与已用状态；assistant 历史回放不伪造按钮；195 PASS（`.runtime/clarify-test/REPORT.md`，15 张截图）。旧运行时 16/16；site-commands mock 41/41。
+- **真实 DeepSeek + 浏览器 E2E（本地，临时账号/作品已清理）**：① 手动删除 A 的评论：仅 A 自己的 2 条显示删除，B/游客无按钮；确认后仅 1 次 DELETE、A2 移除、计数 5→4。② AI 删除 A 的带回复评论：`search_community_works`→`list_work_comments`→`community.delete_comment{workId:"6",commentId:"2"}`，确认框复选框未勾选禁用→勾选确认；DB 软删，列表变“已删除”占位，B 回复保留并显示“回复 @已删除”，计数 4→3。③ “帮我给展厅里的作品点赞”（2 件公开作品）：模型不猜，`submit_answer` 列 2 件候选 + 3 个按钮；点击“给《评论测试作品B》点赞”自动进入下一轮并 `community.set_like`，DB 新增点赞。④ “写两条评论草稿…先不要提交”：模型列草稿 A/B，选项 `{label:"用草稿 A",prompt:"用草稿 A 给《…》发表评论：<完整草稿>"}`；点击后下一轮提交 `community.comment`，确认框展示正文原文，评论写入、计数 3→4。证据 `.runtime/comment-delete-e2e/REPORT.md` 与 5 个 JSON。
+- **选项直显具体内容（用户反馈后的第三增量，已上线）**：用户指出“用草稿 C / 用草稿 D”按钮看不到草稿内容；三入口改为 `label` 小号短标签 + `prompt` 去掉 label 前缀后的完整具体内容（不截断到 80 字；简单 `prompt===label` 仍只显示 label）直接显示在按钮内，点击仍发送完整 prompt；Node 提示词要求 prompt 以 label 开头并含完整草稿/具体内容；`clarify` 测试 **288 PASS**（含 >80 字草稿逐字完整、移动端无溢出、XSS 纯文本、三入口点击/禁用/历史回归）；Node 27+30 项单测/假 provider 通过。生产已部署 `qingxiu-20261220-ai-options-content.war` + `server.mjs`（备份 `*-before-option-content-*`）；线上 `v=20261220b`；真实 AI 草稿冒烟显示按钮“用草稿 A 发评论”+ 完整草稿内容（按钮可见文本/`ai-clarify-option-text` 含草稿原文；无 plan、无写入；临时账号已注销清理）。`check_project` 占比 45.61% 仍为已知未通过项。详细证据 `.runtime/clarify-test/REPORT.md`、`.runtime/comment-delete-e2e/prod-options.json`。
+- **AI 核心架构**：`docs/ai-architecture.md` 新增 §16（AI 为第一交互入口的分层架构、读/说/做三协议、HITL 确认矩阵、权限矩阵、扩展 recipe、可观测与路线）；明确当前“轮次暂停 + 自包含选项”而非 mid-run 阻塞式 ask_user 的架构取舍；补充 §15 的 20 动作/`community.delete_comment`/`suggestions` 与 docs/api 端点。
+- **字体（用户 2026-12-20 指示：先不管；Noto 方案不采用）**：用户指出 Noto Serif/Sans 不够艺术、与网站风格不一致，随后明确“字体的事你先不管”。因此当前**不接入、不改 app.css/layout/CSP、不部署**；仅保留已下载的 Noto 分片/`fonts.css` 于 `.runtime/fonts/staged/`（不用于上线）。字体正式方向改为待定：候选“霞鹜文楷（标题）+ 文楷屏阅/思源黑体（正文）+ Cormorant Garamond（西文）”“站酷小薇体（标题）+ 文楷屏阅（正文）”“马善政毛笔楷书（仅品牌/题签点缀）”；等用户确定后再按 COS/自托管接入。已建 task-21（暂缓）。
+- **测试与版本**：`bootstrap` 通过；`editor-contract` 3/3；`http_smoke` 通过；`check_project.py` 仅剩既有 Java/JSP 占比 **45.79% < 50%** 失败；旧运行时 16/16；clarify 195/195（测试夹具 api 版本已随 `20261220a` 对齐）；site-commands 41/41；community 11/11；50 枚素材/5 组隔离图沿用。全部前端资源版本统一 bump 为 `20261220a`（含 site-commands/community/ai-widget/assistant/studio-ai/site.js/layout 等）；Node/Java 无迁移。
+- **本地清理**：本地临时账号/作品/版本/评论/点赞/计划/会话/消息/提醒偏好/Chrome 已清理（app_user=1、design_work=1、comments=0、likes=0、plans=0、convs=0）。提交 `472ea95`（本增量实现与文档）。字体按用户指示暂缓，不阻塞本轮。
+- **生产发布（2026-12-20 01:05–01:12 CST，无新迁移）**：发布前备份生产库、旧 WAR、旧 `server.mjs` 到 `/opt/qingxiu/backups/*-before-ai-options-*`；上传 `qingxiu-20261220-ai-options.war` 与 `server.mjs`，重启 `qingxiu-ai`/`qingxiu`、执行 `qingxiu-sync-assets`；健康 200。线上资产为 `v=20261220a`；`site-commands.js` 含 `community.delete_comment`、`community.js` 含 `data-delete-comment`、`ai-widget.js` 含 `ai-clarify`；`GET /api/community/works/13/comments` 返回 `{items,count:3,...}` 且每项有 `mine/deleted`。生产真实 AI 草稿选项冒烟：临时账号在 `/community` 发送“给《我的青绣创作》写两条评论草稿…先不要提交”，模型 `search_community_works` 后 `submit_answer` 无 plan，返回两条草稿，UI 渲染“需要你确认”+ `用草稿 A`/`用草稿 B` 两个按钮（prompt 含完整草稿正文）；未点击/未写入；随后注销临时账号并清理（生产 qa 用户 0、无对应 plan/conversation；保留既有用户数据 users=5、works=2）。生产完整手动/AI 删除与点击选项已在本地真实浏览器验证（生产未写入真实评论/点赞）。
+
+## 最新交付检查点（2026-12-20，AI 直接操作网页写操作）
+
+- **AI 写操作扩展（19 个动作）**：Java `SiteCommandService` 新增 `works.publish/unpublish/delete/restore_version`、`community.comment/set_like`、`account.open_settings/set_notification`；`requiresAuth`/`requiresConfirmation` 纳入 capabilities；createPlan 阶段校验登录/owner/公开作品/版本归属/父评论；`account.set_notification` 参数为 `notificationType` + `enabled`。`AgentToolServlet` 新增只读端点 `/my-works`、`/community-works`、`/work-comments`（活跃 run + HMAC；游客 my-works 403 AUTH_REQUIRED；不返回 design_json/私有数据）。
+- **Node/Pi**：新增 `list_my_works`、`search_community_works`、`list_work_comments` 工具；`submit_site_plan` 支持 8 个新动作参数、空 description/parentId 归一化、trace 摘要（不泄露正文）；提示词改为“先读取对象→澄清→明确要求才写→确认后执行”，手动项（注销/改密/退出/删评论/管理员）不提交计划；保留创作/导航/预算/轮次/`AGENT_NO_ANSWER` 行为。
+- **页面与运行时**：`editor-page.js` 注册作品发布/撤回/删除/恢复 handler 并刷新作品列表，作品卡加 `data-work-id/title`；`community.js` 注册评论/回复/点赞 handler，刷新评论与计数；`account.js` 注册打开设置和提醒开关 handler；所有 handler 复用现有 API、不再弹原生 confirm。`site-commands.js` 扩展确认策略：发布/撤回/删除/恢复/评论确认；点赞/打开设置/提醒开关不确认；`works.delete` 显示红色警告 +“我已知晓：删除后无法恢复”复选框，未勾选确认按钮禁用；评论正文/简介/作品标题全部 textContent 安全展示；标题从页面 `data-*` 解析，回退“作品 #ID”。
+- **真实 DeepSeek + 真实浏览器验证（本地，临时账号 id=12 + 临时作品 id=5，已清理）**：9 个命令全部通过——发布（list_my_works→plan→确认→DB PUBLIC/已发布）、点赞（search_community_works→自动 like→work_like=1）、评论（确认层展示正文→评论+计数）、恢复版本（V1（版本 #7）→revision/version=3）、撤回（PRIVATE）、删除（未勾选禁用→勾选确认→作品/评论/点赞清空）、打开提醒设置、开启/关闭展厅新作品提醒（DB/UI 一致）。证据 `.runtime/site-write-e2e/REPORT.md`、`.runtime/site-e2e/evidence/write-real-*.json`。
+- **测试**：`bootstrap` 通过；`editor-contract` 3/3；`http_smoke` 通过；受控运行时 16/16（测试脚本 triggerPlan 需改用 `site-commands.js?v=20261219c`，旧版硬编码 `a` 会因模块单实例分裂误报“页面动作暂不可用”，已修正）；运行时 mock 38/38；后端隔离测试 208 PASS；Node 工具 82 + 假 provider 33 PASS；页面 handler 浏览器 mock 20/20；`run-regression.mjs` 36/37（唯一失败为脚本自带旧 20 文件 git 范围断言）；`check_project.py` 仅剩 Java/JSP 占比 **46.70% < 50%** 失败。50 枚素材、5 组隔离图保持。
+- **版本**：`site-commands.js/css`、`site.js`、works/community/account 及所有引用 `site-commands` 的 AI/页面模块统一 bump 为 `20261219c`（`notifications.js`、`embroidery.css` 保持 `20261219b`）；import specifier 全量一致。
+- **本地清理**：临时账号/作品/版本/评论/点赞/会话/消息/提醒偏好/计划/游客试用/Chrome 均清理；本地回到 app_user=1、design_work=1、评论/点赞=0、plans=0、prefs=0。源码 4 个 Java 文件 + Node + 前端已改并提交 `2aa454f`。
+- **生产发布（2026-12-20 00:15–00:18 CST，无新数据库迁移）**：发布前备份生产库、旧 WAR 与旧 `server.mjs` 到 `/opt/qingxiu/backups/*-before-ai-write-*`；构建并上传 `qingxiu-20261220-ai-write.war` 与 `server.mjs`，安装到 `/opt/tomcat/webapps/ROOT.war` 与 `/opt/qingxiu/ai-service/src/server.mjs`，重启 `qingxiu-ai` 与 `qingxiu`，执行 `qingxiu-sync-assets`。线上 `/works` 200、`site.js?v=20261219c`、`site-commands.js` 含 `works.delete`/不可恢复文案、`editor-page.js` 含 `works.publish`；`/api/catalog` 50、`/api/workbench` 50、`GET /api/agent/plans/x/claim` 405。真实生产 AI 冒烟：临时账号+临时作品 id=21 注册→`list_my_works`+`submit_site_plan` 生成 `works.publish{workId:"21",description:...}`→claim 200→result CANCELLED 200（未实际发布）→删除作品/注销账号 200；测试计划/临时账号/作品已清理（生产 users=5、works=2、qa 用户 0、既有用户计划/通知偏好保留）。生产未直接执行删除/恢复等真实写操作（本地真实浏览器已完成）；如后续需要在生产做完整写路径验收，使用临时账号单独安排。
+## 最新交付检查点（2026-12-19，站点级 AI 命令路由 v1、消息通知偏好、响应式修复）
+
+- **站点级 AI 命令路由 v1 已完成并发布生产**：`database/018_site_command_plan.sql`、`SiteCommandService`、`SiteCommandPlanServlet`、`AgentServlet/AgentToolServlet` 内部权威能力/计划接口、`site-commands.js` 统一运行时；Node 工具更新为 `get_site_capabilities` / `submit_site_plan`（移除 `navigate_page`），`propose_design_edit` 进入 trace 并受 8 次工具预算约束，session turn 上限 8。v1 支持 10 个路由、11 个动作；计划 Java 校验/持久化、TTL 600s、claim 原子单次、result 回执、Session/owner 绑定、确认弹层、跨页 pending 与路径感知导航；全站悬浮框、`/assistant`、工坊面板统一入口。真实 DeepSeek 自由创作（跨页工坊取消/确认、工坊面板）在提示词/轮次/安全区/空 query 补丁后复测通过；导航/筛选/洞察/工坊动作此前已通过（结果见 `.runtime/site-e2e/`）。**已知限制**：v1 无作品/账户/管理员动作；真实模型密集调用时偶发空回复 `AGENT_NO_ANSWER`（模型服务波动）；`studio-panel` 自由创作偶发需重试，已通过默认单枚居中与安全区建议值缓解。
+- **站内通知与偏好**：`database/019_notification_preferences.sql` 扩 `notification.type` 加 `NEW_WORK`，建 `notification_preference`；`NotificationService` 写前过滤偏好并实现新作品发布广播，`WorkService.publish` 仅在真实非 PUBLIC→PUBLIC 转换时发通知（行锁、提交后、失败隔离），`NotificationServlet` 新增 `GET/POST /api/notifications/preferences`；`account.jsp/account.js` 接入四开关，`notifications.js` 增加 NEW_WORK 文案/图标/链接、40s 可见页轮询和 visibilitychange 刷新。隔离测试库 HTTP 132 项、真实 Chrome 55 项通过；本地共享 8080 已 smoke 验证偏好读写；**生产 019 已执行**。站内通知不含桌面/系统级 Web Push。
+- **响应式与排版**：`embroidery.css` 修复首页 hero 宽屏白边（base max-width:1600 被覆盖）、图鉴首卡网格冲突/搜索按钮竖排、768–900 Header 挤压、CJK 标题孤字、导览轨孤字、账户日历 768 溢出、详情图注 320 孤字；9 页 × 9 宽真实 Chrome 扫描 81 组 0 横向溢出、0 未裁剪越界；证据 `.runtime/responsive/`。未改 Java/JS；未验证真实手机/Safari/Firefox 与 AI 弹层在极宽/极窄下的视觉。
+- **版本与文档**：本轮改动资源统一 bump 到 `20261219b`（`site.js`、`editor-page.js`、`layout.jsp` 等），`site-commands.js` / 新 CSS 用 `20261219a`；更新 §8.3、§14、§15、docs/api、docs/database、docs/architecture、docs/design、README、tests/http_smoke.py 两处陈旧页面断言。本地 `config/local.properties` 增加 `CHAT_ENCRYPTION_KEY` 并设置 `AI_PORT=8877`/`PI_SERVICE_URL=http://127.0.0.1:8877`（该机 8787 被 Windows 保留端口范围排除）；`start.ps1` 支持 `AI_PORT`（默认 8787）。
+- **本地验证**：`python -S scripts/bootstrap.py` 通过；`tests/editor-contract.test.mjs` 3/3；`tests/http_smoke.py` 通过；`node --check` 全部改动 JS/Node 通过；受控运行时 16/16；回归脚本 35/37（仅 `run-regression.mjs` 自带的“仅 20 个 AI 文件/不改 tests”范围断言因本轮通知/响应式/测试修复而失败，非页面/素材回归）；`python -S scripts/check_project.py` 仅剩既有 Java/JSP 占比 **46.75% < 50%** 失败，不能写成通过。50 枚素材与 5 组隔离图回归保持；本地临时测试账号、计划、会话、Chrome 已清理，库回到 app_user=1、plans=0、conversations=0。
+- **生产发布（2026-12-19 16:56–16:58 CST）**：已先备份生产库到 `/opt/qingxiu/backups/qingxiu_dna-before-018-019-20261219-165604.sql.gz`、旧 WAR 与 `server.mjs`；执行 018/019 迁移；上传新 WAR 到 `/opt/tomcat/webapps/ROOT.war`，上传 `server.mjs` 到 `/opt/qingxiu/ai-service/src/server.mjs`；重启 `qingxiu-ai` 与 `qingxiu`，执行 `qingxiu-sync-assets`。健康：`https://qxzz.kayro.cn/` 200、`/api/health` 200 + `storage=MYSQL` + `agentEnabled=true`；`/catalog`、`/catalog?type=assets`、`/patterns/minhe-pillow-flower`、`/studio`、`/assistant`、`/insights`、`/community`、`/account` 全部 200；`site.js?v=20261219b` 含 `initSiteCommands` 与新版本导入；`/api/catalog`=50、`/api/workbench`=50、`/catalog?type=assets` 50 张 quick-view 卡片且 5 组隔离图 0 命中；`/account` 含“消息提醒”；`/api/agent/plans/not-a-plan/claim` GET 405（新 Servlet 已加载）、未登录 `/api/notifications/preferences` 401。真实生产 AI 冒烟：临时 USER 账号注册→`/api/notifications/preferences` GET/POST 成功→`/api/agent/runs` 生成 `catalog{q=蝴蝶}` 计划→claim 200→result(CANCELLED) 200→注销账号 200；首次游客会话也生成了 `/catalog?type=assets&q=蝴蝶` 计划（随后清理）。测试计划/游客试用行/临时账号已清理，生产回到 users=5、plans=0、qa_users=0、preferences=0、patterns=50。临时上传的 `/tmp` 文件、本地 `.runtime/prod-*.mjs`、QA Chrome 与 SSH 临时密钥已清理。
+- **限制**：真实 DeepSeek 短时密集请求可能返回空结果导致 `AGENT_NO_ANSWER`；生产冒烟仅通过 API 验证一次真实计划生成/claim/result，未在生产执行真人工厂弹窗确认流程（本地真实浏览器已验证）；站内通知不含系统级 Web Push；`check_project.py` 仍因 Java/JSP 占比 46.75% < 50% 失败。
+## 最新交付检查点（2026-12-15，UI 修复、图床回填与工作台 AI 化）
+
+- 共创展厅加载：素材清单不再阻塞事件绑定；卡片比例在素材加载前按 `design.canvas` 写入，预览图并行合成；加载占位改为暖纸底 + 三道绣线呼吸 + “正在显影作品…”胶囊，评论区预览随预览完成补上；失败文案明确。真实浏览器 1440 / 390 视口截图与控制台检查通过。
+- 评论与通知：`CommunityService` 顶层评论的 `parent_author` 改为 NULL，API 与界面不再显示“回复 @游客”。评论通知 href 改为 `/community?work=<workId>#comment-<commentId>`；页面加载后自动打开对应作品评论区，高亮并滚动到目标评论；`CommunityService.pageForWork` 负责定位评论所在作品分页。验证：创建临时作品 19 与游客评论 11，通知 href 正确；点击后评论区打开、目标评论高亮、无“@游客”；临时作品、评论、通知和账号已删除。
+- AI 工作台：`/assistant` 改为页面内直接聊天（`assistant.js` / `assistant.jsp`），保留时间分组历史、新对话、SSE 回答、纹样链接与失败提示；`layout.jsp` 在该页不包含 `ai-widget`，`site.js` 仅在有悬浮组件时挂载，页面和移动端均无右下角悬浮球。
+- AI 工作台传图：直聊输入区新增图片选择、拖放和粘贴；与悬浮框共用 `assets/js/chat-image.js`，浏览器把图片压缩到最长边 800px 并生成 64 位图样哈希，再调用 `/api/recognize` 比对图鉴。文件名与识别结果作为文本线索随问题发送，原图不上传；发送后附件条清除。Node 系统提示补充“图样识别只是文本线索、不得声称看过原图”。真实浏览器验证：临时账号上传 `minhe-apron-peony-medallion.png`，识别为“围腰牡丹团花（minhe-apron-peony-medallion）”，提问携带 `[上传图片：…；浏览器图样识别：…]`，AI 返回该纹样的资料依据并自动生成标题“围腰牡丹团花识别与资料依据”；同一图片在悬浮框中也能挂载识别；390px 直聊附件布局 `docWidth=390`，无横向溢出；控制台无错误；临时账号已删除。截图 `.runtime/screenshots/assistant-image-attached.png`、`.runtime/screenshots/assistant-image-mobile.png`。首次上传运行曾出现一次 `AGENT_NO_ANSWER`，同上下文 API 与 UI 重试均成功，间歇失败仍按 P0-01 跟进。
+- AI 会话标题：Node AI 服务的 `/v1/title` 调用 DeepSeek，根据前 8 条消息生成并清洗标题；Java `AiConversationService.maybeAutoTitle` 在首次助手回答后异步触发，只替换默认标题，失败冷却 30 秒重试；列表/详情读取默认标题时也会触发。`/assistant` 侧栏和当前标题自动刷新。验证：临时账号直聊“牡丹纹样常见有哪些寓意？”和“盘绣常用哪些针法？”得到真实回答，AI 标题分别生成并在约 2 秒内刷新；无 `#ai-widget`；控制台无错误；临时账号、会话、作品与通知已清理。
+- 隐私说明同步：`privacy.jsp` 的 AI 对话数据说明加入会话标题，并说明标题由 AI 根据对话内容生成、生成标题时会把最初几轮对话发送给模型服务商；另说明上传图片只在浏览器压缩/识别，原图不上传，识别结果与文件名可能随问题发送。
+- 其它近期 UI 修复：360px 页头恢复“● 1 人”在线人数；全站登录/注册直接弹窗；密码框单层边框；登录错误红色提示；注册成功提示实测显示“注册成功，欢迎加入青绣知作！”；站长用户列表显示真实头像或昵称首字，真实头像加载成功。临时管理员账号已删除，生产库回到 4 个真实用户、3 件作品、4 条评论、1 条通知（清理后实查）。
+- 移动菜单：修复页面滚动后打开菜单时 Header 被 `body.nav-open{overflow:hidden}` 带出视口的问题；菜单打开时 Header 改为固定顶部且保持可见，抽屉从 Header 下方开始。移除“我的作品”上方与统一菜单分隔线重叠的额外虚线，分组保留空隙。真实浏览器 390px 视口测试：滚动到 900px 后打开菜单，Header `rectTop=0`、导航 `navTop=64`，菜单内滚动不打断 Header；截图 `.runtime/screenshots/mobile-menu-scrolled.png`。
+- 移动通知铃铛：已从菜单抽屉移到登录用户 Header 顶栏，采用 44px 热区内的金色细圆环小圆球，未读徽标绝对定位不挤压布局；菜单抽屉中不再有铃铛。360 / 375 / 390 / 340 / 320 视口实测无横向溢出，长昵称按空间截断、≤350px 隐藏昵称保留头像；点击铃铛可打开通知弹窗（临时账号验证，无控制台错误）。截图 `.runtime/screenshots/header-bell-390.png`、`.runtime/screenshots/header-bell-menu.png`。
+- 图床回填：本地图床开启后，补传 13 张尚未映射的待审派生图（4 张主展示 v1、1 张隔离长枝 v1、4 组返工 v1/v2），`derivatives/archive` 中 2 张被拒版本按策略跳过。`imagebed-map.json` 从 241 增至 254 条、派生图映射从 46 增至 59，随后清理旧图映射后为 245 条（见下方工作台 AI-only）；`.runtime/imagebed/upload-all.mjs` 现在只处理图片、跳过 `archive/`、按 SHA 判断新增/替换，并同步写入本地镜像、应用映射、Nginx subfilter 与 redirect 配置。已更新线上 `/etc/nginx/snippets/qingxiu-imagebed-subfilter.conf`、Tomcat/静态 `imagebed-map.json`，`nginx -t` 通过并 reload。修复站点审阅页图片路径为相对 `assets/...`（Nginx `sub_filter` `/assets/...` 匹配不到）的问题：`scripts/build_embroidery_collection.py` 的站点输出改为根绝对 `/assets/...`，本地 file:// 的 `output/embroidery-review/index.html` 仍保留相对路径；已重建并发布。验证：线上 `/embroidery-review.html` 的 100 个 `<img>`、78 个唯一图床 URL 全部 200 `image/webp`，页面图片全部来自 `assets.kayro.cn`，本地图片路径 0；新增 13 张公开读取均 200。`check_project.py` 仍报 46.02%。图床 `<img>` 展示正常；浏览器 fetch 图床图片到画布时出现无 ACAO 失败，工坊画布已改为同源读取（见工作台 AI-only）。
+- 工作台 AI-only：`/studio` 图案素材改为 `CatalogService.workbenchAssets`，最初只列出有已批准 `displayVariant` 的当前 AI 提取重绘（16 枚）；缩略图改用 displayVariant，面板标题和条目注明“AI 提取重绘”，`pattern.jsp` / `about.jsp` 移除“工坊使用照片提取素材/不进入工坊抠图”旧口径，`media-manifest.json` 的 16 条 reviewNote 已同步。`raster-assets.js` 新增严格 displayVariant 校验和 `isStudioAsset`，编辑页、AI 提案、草稿过滤、3D 预览、PNG 导出及作品/展厅预览只接受当前 AI 提取重绘；画布像素从同源 `/assets/images/derivatives/...` 读取（浏览器 fetch 图床未拿到 ACAO），展示缩略图仍走图床。验证：生产 `/studio` 的 16 个缩略图全部是 `assets.kayro.cn` 的当前派生图且加载成功；真实浏览器点击素材后画布显示所选花纹、Toast 成功、无控制台/网络错误；截图 `.runtime/screenshots/studio-ai-only.png`。旧图清理：删除 3 张旧 AI 展示复绘 `assets/images/redraws/*`、3 条 imagebed 映射和会复刻旧图的 `scripts/curate_display.py`；同名源文件仍在 `data/processed/redraws` 留作内部档案。连同此前 6 条旧演示图映射，`imagebed-map` 现为 **245** 条（派生图 59 条），Nginx subfilter 247 行；线上旧路径已不存在。
+- 创作素材统一为 50 枚（2026-12-18）：用户确认审阅页 34 组当前重绘可用，并纠正“公开图鉴正式素材/工作台专用”分层；34 组全部进入创作素材目录。`media-manifest.json` 中 34 条提升为可编辑/可展示（`APPROVED_FOR_DISPLAY`、`sampleType=AI_EXTRACTION_REDRAW`，保留来源图版、许可和署名），`patterns.json` 增补到 50 条；页面详情明确标注“AI 提取重绘”，不再出现“原图局部”的错称。新增 `database/017_all_creation_assets.sql` 幂等补齐 50 枚 `pattern`/`pattern_dna` 记录；本地已执行，`/api/catalog` 返回 50，`/api/workbench` 50，`/catalog?type=assets` 显示 50 条（34 张标“AI 提取重绘”），`/studio` 50；`/patterns/minhe-pincushion-plum-spray` 200 且显示来源图版、AI 标识和“添加到共创工坊”。`editor-contract.test.mjs` 3/3 通过。生产已执行 017：`pattern` APPROVED 50、`pattern_dna` 50；生产 `/catalog?type=assets` 50 条/50 张卡片/34 张“AI 提取重绘”，`/api/catalog` 50（MYSQL）、`/api/workbench` 50，`/patterns/minhe-pincushion-plum-spray` 200 且来源图版对照和“添加到共创工坊”可用。Git 本次目录统一提交为 `c25338b`。Git：已初始化 `main` 分支并完成基线提交 `c9555af`，`.runtime/`、`.tools/`、`target/`、`node_modules/`、`config/local.properties`、SSH/图床密钥等未入库。
+- 检查与发布：`python -S scripts/bootstrap.py` 通过；`python -S scripts/check_project.py` 当前报 Java/JSP 含 CSS 占比 **46.02%**，仍低于 50%，不能写成通过；Node `--check` 通过；`tests/editor-contract.test.mjs` 3/3 通过；`tests/work-store.test.mjs` 有 2 个用例因测试未建立登录会话报 `AUTH_REQUIRED`，未计为通过（本轮未改动 work-store）；线上 WAR、Nginx 图床片段与 `qingxiu-ai` 已更新，本地预览已重启，首页 200；新增 `database/017_all_creation_assets.sql` 并已在本地/生产执行，生产 `pattern`/`pattern_dna` 均补到 50。
+- 当前限制：直聊与悬浮框的图片流程都只做浏览器压缩和图样识别，原图不进入视觉模型；会话标题仅在默认标题时、首个助手回答后生成一次；AI 会话旧消息不回写标题/摘要；站长头像图片依赖头像接口在线；AI 运行偶发 `AGENT_NO_ANSWER` 的间歇失败仍待排查；工坊画布为避免图床 CORS 使用同源当前派生图副本，展示缩略图走图床。
+- AI 与网站整合架构（2026-12-18 设计）已于 2026-12-19 实现 v1；实际契约、范围与限制以 [docs/ai-architecture.md](docs/ai-architecture.md) §15 和顶部检查点为准。
+
+## 续接起点
+
+- 当前活动工作以顶部“最新交付检查点（2026-12-20）”为准；素材生成队列保持暂停，下面的图片提取记录是历史。下一次继续时先检查用户是否有新的 UI/业务验收要求，不要自动恢复生图。
+- 刺绣图案对照已接入站点。`scripts/build_embroidery_collection.py` 同时生成原本的审阅页与 `src/main/webapp/embroidery-review.html`，纹样图鉴可直接打开。网页有50组原始图版与待审提取图，每组保留出处和使用条件。5枚有明显残色的图保留在审阅记录中。桌面和手机尺寸已验证图鉴入口、搜索和底色切换。已在本地 Tomcat 验证，线上发布仍待安排。当前项目范围检查报告 Java/JSP 含 CSS 行数占比 47.08%，低于 50%。
+
+**最新续接检查点（2026-12-15）**：用户已恢复任务，并再次明确主要工作是处理/提取图片，网页只同步结果，不继续扩展页面工程。
+
+- 本轮逐张查看12张完整图版，新增5张PNG及同名来源JSON：`minhe-duoke-vase-attendants`（图55）、`minhe-shoe-purple-flower-spray`（图18）、`minhe-chin-rest-pink-flower`（图57）、`minhe-bound-shoe-pale-flower`（图15）、`minhe-fan-holder-floral-branch`（图48）。**55枚图案有v1文件，另存4张返工版本；主展示50组，5枚明显缺陷隔离，审核通过0**。第四枚绿线纹直接编辑仍有大片残色；扇套新图也有红黄残底，均未进入主展示。其余新图仍可能有细小杂边、结构和配色偏差，不能当最终合格图。
+- 图11花瓣被顶边裁断、图12蝶翼裁断且被针具遮挡，本轮未补造；新检查事实见 `data/curation/embroidery-inspection-2026-12-15.json`。扇套刺绣证据已定向读正文227页和图注228页，不是全文通读。输出及完整提示词在 `embroidery-expansion-jobs.json`、PNG同名JSON和 `redraw-report.json`；展示HTML已同步。原件、catalog/MySQL/图床未更改。
+- 新增5张已做只读PNG/alpha检查：均为真实RGBA、1254×1254，5/5因极淡残点或杂边未通过四边至少10%完全透明留白；详细结果已写入各图JSON及 `data/curation/embroidery-followup-alpha-audit.json`。这不是主体已清理合格，更不是2048分辨率。未通过项继续待修。当前展示HTML的210个本地链接/图像引用均存在。
+- **下一步仍以图片为主**：先处理已有边缘残色和结构保真；需要新来源时挑完整、有针脚依据的母题，不重复无效绿线生成，不按条数凑数。透明修图只用内置生图，未用代码画图或改像素。
+- 恢复检查：启动脚本Java编译通过、localhost:8080可启动；`check_project.py`当前已有Java/JSP含CSS占比49.53%失败，与本轮图像文件无关，未为比例改代码。展示页在1440×1000、390×844浏览器验证搜索、底色和问题记录展开；后续新图只做文件/来源校验，不能据此称图像质量验收。以下暂停记录及16/39张等为历史。
+
+**历史暂停检查点（2026-12-11，已于12月15日恢复）**：停止发起生图请求，恢复须等用户明确继续。当前已保存 **50 枚图案的 v1 PNG + 同名来源 JSON**，展示 HTML `output/embroidery-review/index.html` 为 **46 组原图/提取图对照，另4枚明显绿色残留隔离，审核通过0**。原来11项已实际重看完整图版并重新提取，`SOURCE_INCOMPLETE=0`；旧局部ROI判断已纠正，以 `data/curation/embroidery-source-reassessment-jobs.json` 及 collection 审计为准，不能再报告11张未生成。暂停前已为 `minhe-sole-green-backstitch-flower`、`minhe-heel-pekinese-scroll`、`minhe-heel-gourd-pair` 各生成并另存一张 `__gpt-v2.png` 和JSON，仍有明显绿色残留，均未替换主展示；因此是50枚图案，另3张返工版本，不能报53枚图案。记录和完整提示词见 `data/curation/embroidery-retry-review.json`。第4枚 `minhe-heel-green-gourd-scroll` 尚未发起本轮返工。**下一步**：先判断如何解决绿色线绣透明残留，避免重复无效生成；其后复核结构/颜色/留白，再更新该展示HTML并实际浏览器检查。原图/来源保留，现有站点原件窗口及图版档案可看原件；本批生成图未写入catalog/MySQL/图床，站点活动16与此待审工作集50是不同统计。以下早期16/39张和11待重裁记录属于历史，不能用于当前数量回答。
+
+**工作名称**：青绣知作。Java/JSP/Tomcat 为业务主体，MySQL 为资料与作品库，Pi/DeepSeek 为可替换 AI 适配层。视觉方向是“可操作的数字博物馆”：靛青展墙、亚麻布面、绣线金、朱砂批注、真实绣片优先。
+
+**用户最新约束**
+
+- 当前执行任务是整理相关刺绣图片、透明提取/适当清晰化重绘、记录来源。**已取消数量目标和上限**：不把50条作为达标或停止条件，有合适的继续整理；资料不足、非刺绣或未整理完整的部分可排除/暂缓，不为条数补造，不要求全文通读论文。
+- 最新顺序：先整理刺绣图案，再处理创作中心的布料背景纹理。只保留有针线刺绣依据的花纹；无依据的旧演示图已从公共素材移除，真实刺绣中的几何纹继续保留。
+- 目标是以真实刺绣实物与工艺为中心的数字博物馆；精选有代表性、有出处、可解释的刺绣，不要求收齐来源中的所有花纹/图片，也不全文通读长篇论文。按入选对象定向阅读相关段落和图注。
+- 独立图案必须透明背景、无布底/载体；允许理解结构后适当清晰化，不补造缺失内容，不把生成图当原件。几何形态不等于非刺绣，应以针脚与来源判断。
+- 不按系统“减少动态效果”删动画；动效固定启用。
+- 不做全站同一套异形卡片/边框公式；每页按内容构图。
+- 不写“隐私与安全 / 作品可见范围 / 本机 / 口径 / 上传模型”这类技术化界面文案。
+- 目前不引入 React/Vue/Tailwind/shadcn；不引入 Lenis（用户已要求去掉阻尼）；不引入 Wired/Doodle/PaperCSS 这类会覆盖现有刺绣主题的手绘组件库。
+- AI 协作不能只是聊天：必须能调用受控工具生成可预览提案，确认后才改画布，可撤销。
+
+## 设计规范入口（2026-12-15）
+
+- [docs/design.md](docs/design.md) 已重写为唯一视觉/交互设计规范，覆盖品牌 Logo、色彩与字体、Header 多端、页面系统、工坊、AI 审查、动效、响应式、内容真实性和验收。
+- [docs/style-system.md](docs/style-system.md) 已收为 token 速查与验收附录，不再维护与主规范冲突的旧值。
+- [README.md](README.md) 已重写为当前入口说明（启动、配置、AI、测试边界）；[docs/README.md](docs/README.md) 为文档索引与维护规则；[docs/deployment.md](docs/deployment.md) 记录发布与回滚。
+- 文档规范同步：API 文档已更新为 BCrypt cost 12（旧 PBKDF2 机会式升级）、动态活动素材口径、`/api/presence` 与 Agent 会话/页面上下文/导航 Action；架构补充全站 AI、在线人数与线上部署；交接文档把旧 `#/studio` 改为 `/studio`；历史提示词/识别算法/数据架构文档标注旧样本数量口径。
+- 文档检查：Markdown 本地链接扫描 21 个文件，缺失 0；`python -S scripts/bootstrap.py` 通过；`check_project.py` 仍只报 Java/JSP 占比 47.25% 低于 50%。
+
+## 账户修复与截图工具（2026-12-15）
+- **账户登录故障根因已定位**：游客进入 `/account` 时，`account.js` 的 `applyProfile(null)` 访问仅登录态存在的 `header-avatar-fallback`，抛 `TypeError`，登录/注册表单的 submit 监听没有绑定；因此手机和桌面提交均未发出请求，数据库也没有新账号（不是手机端或数据库故障）。
+- 修复：账户页对页头头像节点做空值保护；登录/注册成功后写入一次性提示并刷新页面，由服务端统一渲染登录态页头、CSRF 与账户面板。2026-12-15 真实浏览器复测：390px 游客页无 page error；注册成功进入登录态；退出后重新登录成功；临时账号已全部清除，数据库仅保留原有管理员账号。
+- 全站登录入口已改为直接弹出账户窗口：非账户页通过全局 `fragments/auth-dialog.jsp` + `auth-dialog.js` 复用同一套表单样式和认证 API，账户页复用已有弹窗；点页头或移动菜单“登录 / 注册”即可直接输入，不再需要第二次点击。JS 未加载时仍回退到 `/account`。2026-12-15 验证：390px 首页、桌面首页、390px 账户页均可直接打开弹窗；在全局弹窗中实际登录临时账号成功并刷新为登录态，测试账号已删除。
+- 登录/注册错误提示改为明显错误态：14px 朱砂红文字、浅红底、左侧 3px 红线、600 字重；加载中保持中性色。账户页和全站弹窗共用 `#account-result.is-error`，实测错误登录返回“用户名或密码不正确。”且样式命中。
+- 自建截图工具：[scripts/screenshot.mjs](scripts/screenshot.mjs) + [scripts/screenshot-presets.json](scripts/screenshot-presets.json)。只依赖 Node 内置模块和本机 Chrome CDP，支持单页/批量、桌面/移动视口、全页、等待选择器、点击、隐藏元素和会话状态清理；已成功批量生成 9 张页面截图，不再依赖此前反复中断的外部截图通道。用法见 README 的“截图工具”一节。
+- 截图工具自测：单页与 `--preset pages`（9 张）均通过；在没有现成 CDP 的 9233 端口测试了自动启动无头 Chrome 并截图成功。受限沙箱内不能启动 Chrome，普通本地终端可用；批量预设按视口自动清理 sessionStorage，避免上一张图的悬浮框展开状态串图。
+- 作品删除：`DELETE /api/works/{id}` 仅当前所有者可调用；`WorkService.delete` 在一个事务内校验归属，删除通知、评论、点赞、全部版本（先删引用旧版本的 RESTORE 记录）和作品；发表过的作品删除后也从共创展厅消失。我的作品页加入“删除作品”按钮和二次确认；`work-store.js` 增加本地 UUID 作品删除。2026-12-15 API 验证：创建→发表→删除 200→详情 404→列表为空；浏览器验证：登录→我的作品→点击删除→确认框接受→列表 0 件；测试账号已清理。
+- 当前活动素材、审核与比例门禁状态仍以本文其他任务记录为准。
+
+## 全局悬浮 AI / 在线人数 / AI 灵感档案馆（2026-12-15）
+
+- 全站悬浮框：`fragments/ai-widget.jsp`、`assets/js/ai-widget.js`、`assets/css/ai-widget.css`。桌面默认 52px 印章球 + 路径情境气泡（5s 渐隐、悬停恢复、可关闭）；移动默认 54px 单行胶囊，输入聚焦/展开锁定，向下滚动超 30px 自动隐藏，停 1.2s 或上滑恢复；首页移动端已预留底部空间避免遮挡 CTA 与三章导览。
+- 对话框材质：半透明深青磨砂 + 暖金细边 + 绣纹角标；会话与最小化状态在 `sessionStorage`（`qingxiu:ai-widget-v2`）保留，跨页续接；SSE 正文流式显示，`navigate_page` action 只允许站内白名单。
+- 对话框输入条已统一为分段控件：传图、输入框、发送同高 44px，同 1px 暖金边框和无独立粗边，聚焦只显示整体暖金环；清除了全局 `textarea:focus` 插入的白色内阴影。展开态头部新增“收起会话记录”按钮，只隐藏消息区并保留紧凑输入条/移动胶囊；最小化仍收起为印章球。
+- 图片：点击/拖拽/粘贴，浏览器 Canvas 最长边 800px、WebP 0.82 压缩及缩略图/删除；当前只做浏览器图样识别并进入文本上下文，没有多模态视觉通道依赖。
+- `/assistant`：2026-12-15 晚已升级为页面内直聊工作台（详见上方最新检查点）；历史按今天/昨天/更早分组；新会话初始标题按来源页写入，随后由 AI 生成标题替换。旧版仅回放/摘要的 AI 灵感档案馆界面已替换。
+- 在线人数：`PresenceService` + `PresenceFilter` + `/api/presence`，仅统计正常浏览器 UA 的页面 Session；心跳不创建/统计新会话，排除 Headless/curl/Node/API 探测；45 秒心跳、hidden 暂停、2 分钟窗口、5000 条上限。
+- 2026-12-15 验证：真实浏览器桌面默认球/引导气泡可点击展开并输入；移动端 390px 无障碍树确认初始只含传图/输入/发送，标题头与 Enter 提示隐藏；移动端点击首页“壹·看原件”成功，未被胶囊遮挡；`/api/presence` 正常返回；SSE 修复后临时账号实测 `text/event-stream` 200；AI 导航跳转 `/studio` 成功；`/patterns/2` 现 302 到 `/patterns/minhe-pillow-flower`。
+- 2026-12-15 补充验证：临时账号从 `page=studio` 发起运行后，初始会话标题写入“工坊提案”，之后由 AI 标题覆盖；`/assistant` 未登录状态真实浏览器无控制台错误；线上资源版本与占位符已验证。
+- 剩余限制：图片未传入视觉模型，AI 无法“看懂”针脚；滚动隐藏与 5 秒气泡渐隐只做了代码检查和基础动作回归，未用真机逐帧录屏；`check_project.py` 仍报 Java/JSP 占比低于 50%（当前约 46.02%），不能写成通过。新增 `database/017_all_creation_assets.sql` 并已本地/生产执行。默认标题会话会在列表/详情读取时触发 AI 标题更新，失败后保留 30 秒冷却重试。
+
+## 一、当前真实状态（2026-12-10）
+
+> 以下为 2026-12-10 起的历史工作记录，保留当时口径；当前素材数量、口径与完成项以顶部 2026-12-18 检查点为准。
+
+### 1. 页面与工程
+
+- 已实现八类 Servlet/JSP 页面：展厅、图鉴、纹样档案、图版档案、数字共创工坊、我的作品、数据洞察、AI 工作台、个人中心、关于/来源。
+- `PageServlet → CatalogService → WEB-INF/views/` 服务端渲染；共享导航、页脚、来源窗口由 JSP 片段承担。
+- 活动入口是 `assets/js/site.js`；旧 `app.js` 整页路由只保留在 `docs/archive/`，不能恢复成页面主体。
+- 构建：`python -S scripts/bootstrap.py`；检查：`python -S scripts/check_project.py`；本地状态：`./status.ps1`。
+- 当前线上：`https://qxzz.kayro.cn/`，Nginx → 独立 Tomcat 10.1 WAR；MySQL 8.4；Node/Pi Agent 独立 systemd 服务。
+
+### 2. 图案与来源（必须按这个口径回答）
+
+- **58/58 张研究图版已索引**：`assets/data/source-plates.json` 58 条，对应 Figure 1–58；文件路径与引用存在性审计为 0 缺失。图版是“看原件”的完整索引，不等于 58 枚可编辑纹样。
+- **站点当前 50 枚创作素材（2026-12-18 更新）**：16 枚保留原图局部对照，34 枚由研究图版提取的 AI 提取重绘；50 枚全部用于公开图鉴、MySQL 与工坊。5 组视觉缺陷图继续隔离。
+- 27 枚来自 **14 张图版**：9、13、14、16、28（6 枚）、31、32（2 枚）、33、37（6 枚）、38、41、44（2 枚）、47、58（2 枚）。其中 **15 枚矩形取样**（含布底）、**12 枚背景剥离抠图**。
+- 其余 44 张图版没有可编辑抽取。不能把它们全部叫“未整理图案”：其中包含工具、人物、礼俗与生活背景。按图版分类是 43 张纹样/器物、7 张礼俗语境、8 张工具与生活背景；即使只看纹样/器物类，也仍有多张未做母题抽取，**所以不能说“所有图案整理好了”**。
+- **已知不能硬切的**：图 49 是居室生活场景；图 54 是礼俗长枕语境；图 50 是含多组文字与纹样的横向挂幅，没有在不带入相邻内容的前提下可独立成母题的完整裁切。它们保留图版，不冒充可编辑素材。
+- **H02**：展览页面图片的授权/来源映射仍未完成，不能进入可编辑库。
+- 6个旧演示资产（`diamond/lotus/peony/rosette/star/vine`）的公共图片、manifest记录和本地图床映射已移除；恢复文件与原记录见 [移除凭据](docs/archive/removed-unverified-demo-assets/removal-receipt.json)。图床远端对象未删除、未发布；真实刺绣原图未动。
+- 新 4 枚（图 33 花篮团花、图 47 童帽黄花、图 58 左右枕端折枝）已通过 `database/005_extra_patterns.sql` 同步到 MySQL；此前“页面 27、API/DB 23”的不一致已修正。
+
+### 3. 工坊 AI 协作（未完成，不能宣称可用）
+
+- AI 工作台的**只读**资料 Agent 已真实联调：来源、素材、DNA 三工具 + `submit_answer`，SSE 正文；AI 不直连 MySQL。
+- 工坊已加入“AI 协作”面板；`ai-service/src/server.mjs` 新增 `propose_design_edit` 工具（只允许已检索的 `assetId`、`ADD_MOTIF` / `SET_BACKGROUND`），Java `AgentServlet` 接收受控 `design` 上下文，`studio.js` 暴露 `applyProposal` 并有“应用提案（可撤销）”。
+- **工坊 AI 主链已跑通**：2026-12-10 同会话 API 返回 `SUCCEEDED`，`result.proposal.actions` 为 `ADD_MOTIF minhe-apron-peony-medallion / x=300 / y=300 / width=360`；浏览器内“应用提案 → 图层 +1 → 撤销 → 图层归零”也通过。此前一次请求曾返回 `AGENT_NO_ANSWER`，说明仍有间歇失败，超时/失败提示还需补测。`toast` 缺失已修复并部署。
+- **画布正反两面尚未实现**。当前仍是单面 `canvas + objects`；需要新增正面/背面数据与切换、渲染、保存、导出和旧稿迁移。
+
+### 4. 部署与性能（已落地）
+
+- 服务器 2 核 2G；Nginx 静态直出 + HTTP/2；Tomcat 线程 `maxThreads=50`、`minSpareThreads=10`、`acceptCount=100`；JVM `-Xms512m -Xmx512m -XX:+UseG1GC -Xss512k -XX:MaxMetaspaceSize=192m`。
+- HikariCP 连接池：`maximumPoolSize=10`、`minimumIdle=2`；MySQL `innodb_buffer_pool_size=256M`、`max_connections=40`、`performance_schema=OFF`、`innodb_log_buffer_size=8M`；保留 `innodb_flush_log_at_trx_commit=1`，没有为了性能牺牲事务持久性。
+- 前端按页加载：GSAP/ScrollTrigger 只在首页，Rough Notation 只在首页/图鉴/关于，PhotoSwipe CSS 只在纹样/图版详情；工坊 CSS 只在工坊/作品；首页预加载主图、preconnect 图床。
+- 冷缓存实测（Chrome，禁用缓存）：首页 19 请求/约 96KB；图鉴 14/42KB；工坊 30/205KB；账户 16/42KB；纹样详情 18/480KB；TTFB 约 48–129ms。不是用户宽带或持续并发保证。
+- 明确不做：HTML/登录页代理微缓存（会错缓存 CSRF/会话）；Caffeine（当前资料是启动索引，没有重复 SQL 热点）；zram（2 核上压缩开销不划算）；Redis。
+- 图床：当前 `imagebed-map.json` 有 245 条映射（含 59 张待审派生图），Nginx `sub_filter` 直连 `assets.kayro.cn`，编辑器经同一映射解析；本地图片文件保留作档案和回滚。页面不提供原图下载链接。
+
+## 用户进行中：GPT 展示复绘与图床回填（2026-12-10）
+
+用户已要求在本项目内逐张调用内置生图工具，随后明确改为“提取出的图案”，不是复画整块布片。提示词基础见 [docs/ai-redraw-prompt.md](docs/ai-redraw-prompt.md)，本次实际记录见 [redraw-report.json](src/main/webapp/assets/data/redraw-report.json)。
+
+- **只处理已有 27 枚、原图裁切完整的主体**；49/50/54 是语境图版，H02 未授权，均不得交给 GPT 补造。
+- 本批按用户指示每枚一张：提取独立透明纹样，去掉布底、器物轮廓与摄影背景；可提取完整的核心花头、主体组合或重复单元，但必须记录取舍范围，不能冒充整幅完整复绘。主体确实裁断的记 `SOURCE_INCOMPLETE`，不能补齐。
+- 原图与结果仍须 50% 叠看。新增花瓣/叶片/边饰、缺失、触边、相邻纹样、控件、颜色偏移 → 不得通过；本次尚未做叠图审核。
+- 结果不是新原件，标记 **AI 辅助展示复绘**；原图、ROI、来源和许可保留；**批准前不进入 catalog、图鉴、工坊或 AI 素材工具**。
+- 命名：`assets/images/derivatives/{asset-id}__gpt-v1.png`；同名 JSON 记录实际输入 gallery/cutout 路径及 SHA-256、提示词依据、实际尺寸、生成时间、工具、审核状态与具体提取范围。当批生成时尚未上传图床；2026-12-15 已补传并回填映射（见顶部检查点）。
+- **本批已执行**：27 枚均逐张看图；完成 17 次生图返回，保留 16 张当前 PNG + 16 份 JSON，另 1 张整块布片的初版在 `derivatives/archive/` 被替换隔离；其余 11 枚记 `SOURCE_INCOMPLETE`。27 个活动原始 cutout 哈希均仍与 manifest 相符。
+- **不能称验收通过**：当前 16 张均为 `PENDING`，输出实际为 1254×1254，未达到所请求的 2048 长边；部分结果有透明背景极淡散点、结构或颜色偏差。工具没有返回模型标识，`model=null` 并说明未披露，不能填猜测模型名。`GENERATED` 只表示真实文件已保存。
+- 第 27 枚曾因服务重启返回原始 `aborted`，检查未落盘后重试成功；报告保留该事件，最终 `FAILED=0`。不代表图像质量已通过。
+- 图床开启后已更新 `imagebed-map.json` 与 Nginx 映射并验证公开可读；派生图多数仍是 `PENDING`，除既有 16 个 `displayVariant` 已获展示确认并进入工坊外，待审派生图未加入活动 `media-manifest`、catalog 或展示层；浏览器 fetch 图床的 CORS 限制已在工坊画布用同源副本规避。
+- 派生图不会自动增加“可编辑纹样 27”数字；只有审核通过的派生记录才进展示层，原件仍是唯一文化证据。
+
+### 本批补充：当前50条来源候选，39张当前生成图
+
+- 收录现由 [刺绣筛选依据](data/curation/embroidery-selection-policy.json) 驱动，`quantityTarget` 与 `maximumCount` 均为空；构建脚本允许不合格候选被排除，不再要求所有输入必须凑入工作集。[筛选审计](data/curation/embroidery-selection-audit.json)逐条登记保留与排除依据。
+- 已定向核对H05相关正文：页220–221确认围腰口袋为彩线刺绣，页224确认头饰包含刺绣与珠饰（只选刺绣花头），页225确认钱包表面/内袋的刺绣，页218及234–235支持枕端刺绣语境。当前候选均有刺绣依据，不为降低数字误删真实刺绣；纯贴布图4/10、纸样工序图8、仅有制鞋缝合依据的图24不纳入独立刺绣纹样。原始研究图版仍保留作来源，不等于图案入选。
+- 已纠正Bao Sibeihua的身份字段：仅据原文作为枕端持有者/关联者记录，不能仅凭图注所有格认定为制作者。生成图质量审核与刺绣来源核验分别进行。
+- 本次筛选核验通过：无数量配额、每条保留记录均有刺绣依据、排除类图版未进入工作集、本地总览所有图片引用存在。全项目 `check_project.py` 本次另报 Java/JSP计入CSS占比49.67%低于50%；本轮仅改资料与筛选脚本，未改Java/JSP/CSS，不通过增加空代码处理该比例，不能将本次全量检查写成通过。
+- 在原27条之外已新增23条来源候选：第一组13条来自图5/19/21/22/27/29/34/35/43/45；第二组10条补充不同后跟片卷曲纹、鞋垫红花/蓝紫花簇/鸟形、右侧枕套花蝶、钱包金彩花枝/猫与水仙、图46两端节庆腰带花蝶。逐图查看原件与相关图注，未通读全文。
+- **来源扩充累计新增23张当前PNG＋23份同名JSON**，均由内置 `image_gen.imagegen` 逐张生成；脚本只复制、写元数据和校验，不画图或伪造PNG。蓝紫花簇初版带大面积灰背景，已另调用工具去背景并记录两阶段来源链，废版保留在派生图archive中；当前仍待审。
+- 汇总为 **50条来源候选 / 39张当前生成PNG / 11条源图不完整暂缓 / 0张审核通过**，覆盖25张来源图版。这不是50张已完成复绘，也不是50件独立实物；正式catalog与MySQL仍为原27条，新增候选未自动入库/上传/发布。
+- [本地原图/图案总览](output/embroidery-review/index.html) 可直接打开，按名称/工艺检索、只看生成图、切换白底/深底/棋盘格核查透明边缘；图片是原始文件，不是占位图。
+- [工作集清单](data/curation/embroidery-collection.json)、[文件审计](data/curation/embroidery-collection-audit.json)、[首组准确提示词](data/curation/embroidery-expansion-prompts.json)、[第二组及去背景提示词](data/curation/embroidery-additional-prompts.json)已保存。每条有原件图号/书页/路径/哈希/引用/许可，有依据的作者和工艺已填；实物制作年代和无直接依据的具体寓意留空。
+- 39张均有真实alpha通道，PNG签名/分块CRC/输出SHA与实际输入SHA已核对；仍全部PENDING。当前输出1254×1254；部分结构/颜色/透明边缘需返工，四组绿线线绣已在总览标明可见杂色/填色残留；尚未做人工叠图或浏览器总览验收。
+
+## 二、优先级任务看板
+
+### P0：未完成前不能宣称“全部做完”
+
+| ID | 任务 | 状态 | 下一步 / 验收 |
+| --- | --- | --- | --- |
+| P0-01 | AI 工坊工具链端到端 | 主链已通过；间歇失败待测 | 再跑一次正常/一次失败；确认 `toast`、proposal 应用和撤销无控制台错误；补超时文案 |
+| P0-02 | 画布正面/背面 | 未开始 | 设计 JSON 迁移；正面/背面对象、底色、切换、保存、PNG/JSON 导出、3D 与旧稿兼容；桌面/手机实测 |
+| P0-03 | 刺绣展品精选与资料整理 | 27 枚候选 / 58 张图版索引；尚未完成策展验收 | 按实物、针法、器物、代表性与许可精选；定向读相关图注/段落，逐件配原件、来源和说明；不以收齐图版为目标。透明母题只从完整主体提取；49/50/54 保留适合的语境用途，H02 无授权不硬切 |
+| P0-04 | 抠图留白返工 | 未完成 | 15 枚矩形取样 + 12 枚抠图逐张检查，目标 8–10% 留白、无相邻纹样/布边/控件；重传图床并同步映射 |
+| P0-05 | 数据一致性守卫 | 已做一次性同步 | 增加脚本/检查：JSON 27 = MySQL 27 = API 27；新增母题必须同时更新 `patterns.json`、`media-manifest.json`、`005+` migration 与图床映射 |
+| P0-06 | 文档和任务表去旧口径 | 进行中 | README、设计、API、来源、AI 架构仍有多处“23 枚/11 枚矩形/12 枚”旧数，改为 27/15/12，并注明 58 图版 ≠ 58 纹样 |
+| P0-07 | GPT 展示复绘接收与图床回填 | 16 张独立纹样 PNG 待审；11 枚源图不完整 | 查看 `redraw-report.json` 的提取范围和失败项；先解决留白、尺寸和保真问题并逐张叠图审核，通过后才更新派生记录/图床/展示标签；不补造主体 |
+| P0-08 | 图鉴“展签”快看弹层 | 代码已写，未部署 | 目录卡“展签”按钮 → 绣片/来源/许可浮层；桌面与手机、Esc/焦点、无控制台错误；未验收前不写“已上线” |
+| P0-09 | Java/JSP 比例红线 | 已加自动检查 | `scripts/check_project.py` 要求 Java/JSP vs JS ≥55%、计入 CSS ≥50%；当前 62.17% / 50.36%，低于即失败 |
+
+### P1：下一轮功能与交付
+
+| ID | 任务 | 状态 | 验收 |
+| --- | --- | --- | --- |
+| P1-01 | 头像上传图床 | 待用户提供服务器可访问 API | 512/64 JPEG 上传、公开 URL/key、失败回退；不上传原图 |
+| P1-02 | 评论 | 设计已定，未实施 | 登录用户、一级回复、纯文本 ≤500 字、5 条/分钟、可删自己的；`comment` 表 + 图版/纹样详情 |
+| P1-03 | Logo 重设计 | 「一针成页」候选 v7 已校色，未接入网站 | `output/qingxiu-logo-transparent-v7.png` 与 `qingxiu-favicon-indigo-v7.png` 均为1024px，另有64px预览；针孔内弧线与外圈同色融合，书兼作绣成的图案与知识库。`python -S scripts/correct_brand_colors.py` 通过逐像素校验：金色#C7A46D、靛青#182E43、透明通道；证据见 `output/qingxiu-v7-color-check.json`。保留旧版；未声明用户审美验收、16px辨识或网页接入通过 |
+| P1-04 | 暗/亮主题 | 未开始 | 首屏前应用、持久化、语义 tokens 覆盖 JSP/AI/弹窗/ECharts；画布底色不随主题 |
+| P1-05 | H02 来源与许可映射 | 未完成 | 有明确许可/来源才建可编辑映射；否则只做官方资料索引 |
+| P1-06 | 部署包同步 | 旧包过期 | 更新 `qingxiu-deploy-20261210`：WAR、Hikari 三个 jar、`005` migration、当前 CSS/JS、SHA256SUMS、部署说明 |
+| P1-07 | 旧图床/素材元数据清理 | 未完成 | 183 栅格映射与本地文件一致；无原图下载入口；旧演示资产不混入 27 枚 |
+| P1-08 | 公共作品展厅 | 已完成 | `/community` 服务端渲染；桌面/移动截图通过；公开作品预览、作者、日期、文案、计数均显示 |
+| P1-09 | 公开作品下载 | 已完成 | 公开展厅卡片浏览器端生成 PNG 1200px；同时下载署名/来源/许可文本；未发表作品不入页；已点击验证无控制台错误 |
+| P1-10 | 作者发表/撤回 | 已完成，UI 待登录复验 | `POST /api/works/{id}/publish` 已验证 owner 作用域和 description；页面按钮/弹窗已接线 |
+| P1-11 | 点赞 | 已完成（接口已验证） | `/api/community/works/{id}/like` 实测点赞成功、计数=1；仅公开作品 |
+| P1-12 | 评论 | 已完成（接口已验证） | 发表评论 201、读取评论 200；一级纯文本 ≤500 字；不做二级回复 |
+
+### P2：长期与运维
+
+| ID | 任务 | 状态 | 说明 |
+| --- | --- | --- | --- |
+| P2-01 | 证书续期 | 待办 | `qxzz.kayro.cn` 证书 2027-03-09 到期，提前重签并 `nginx -t` |
+| P2-02 | 数据集 manifest/覆盖矩阵 | 部分 | 原图/清洗/审核分层；项目/民族/地域/技法/母题/配色/构图矩阵；未知留空 |
+| P2-03 | AI 契约测试 | 未完成 | 假 provider、超时、取消、429/503、跨会话 404；不能只测一次成功 |
+| P2-04 | AI 写工具权限/审计 | 未完成 | DesignProposalService 服务端校验、任务表、用户归属、限流；AI 不能直接写 DB/文件 |
+| P2-05 | 容量证据 | 部分 | 区分在线人数、并发请求、AI 运行数；本机只读波次不能换算上线保证 |
+| P2-06 | 安全收尾 | 待办 | 轮换曾暴露的 DeepSeek key、收敛防火墙、确认弱口令只限本地 |
+| P2-07 | 真实设备验收 | 部分 | 触控拖拽、下载、手机长页面仍需真机；截图不能替代 |
+
+## 三、已完成并有证据
+
+- 八类页面、JSP 服务端渲染、共享导航/页脚/来源窗口；`check_project.py` 通过。
+- 58 张图版索引；27 枚可编辑纹样；27 条 MySQL pattern + 27 条 DNA；API/页面计数一致。
+- 原图像素/哈希/来源/许可字段；15 枚矩形取样、12 枚抠图；四枚新增母题有 ROI 与 `objectGroup`。
+- 工坊 JSON v3 对象模型、撤销/重做、辅助排布预览、PNG/JSON 导出、3D、保存/版本；MySQL 作品/版本 owner 隔离与 revision 409 已验证（历史记录）。
+- 账户注册/登录/退出、PBKDF2、CSRF、头像压缩缓存。
+- AI 只读 Agent 真实问答与 SSE；工坊 AI 主链已通过，间歇失败与超时文案仍待测。
+- 视觉：整屏绣品展墙、竖排题跋、拱形主绣片、朱砂手绘批注、个人中心画像墙/亚麻设置区、Rough Notation、PhotoSwipe。
+- 性能：HTTP/2、条件加载、预加载/preconnect、JVM/Tomcat/Hikari/MySQL 参数、183 图床直连；冷缓存资源计数已记录。
+
+## 四、下一个可执行步骤
+
+1. **图片整理优先**：先打开 `output/embroidery-review/index.html` 审阅50条来源候选，现有39张生成图逐张核对所选主体与来源，优先处理已标明的线绣杂色、载体残留和结构偏差；11条暂缓项留待从完整原件重裁，不为凑数补造。全部待审，不直接入库或上传映射。创作中心的刺绣布料背景纹理排在这之后。
+2. **P0-01**：补一次失败/超时路径，确认当前部署无控制台错误。
+3. **P0-02**：画布正反两面，先改数据模型与迁移，再改编辑器/保存/导出。
+4. **P0-03/P0-04/P0-08**：覆盖表、留白返工、展签弹层验收；49/50/54 不硬切。
+
+## 五、接手禁令
+
+- 不把 58 图版说成 58 纹样；不把 27 枚可编辑说成“全部图案已完成”。
+- 不把 AI 工坊主链成功当成所有失败路径完成；间歇 `AGENT_NO_ANSWER` 与超时文案仍需测试。
+- 不把画布正反两面说成已实现；当前仍是单面。
+- 不引入 Lenis、React/Vue、Tailwind/shadcn 或手绘组件库来“救风格”；当前视觉由 JSP + 手写 CSS 承担。
+- 不恢复旧 `app.js` 整页客户端路由；不重建用户删除的 `AGENT.md`。
+- 不重置数据库、不覆盖用户作品/版本；迁移脚本必须可重复执行。
+- 不在日志/文档/浏览器暴露密钥、数据库口令或用户密码。
+
+
+
+## 暂缓：邮箱换绑 + 验证码（P2）
+
+- 设置面板暂不露出邮箱换绑；先不阻塞账户基础功能。
+- 未实现邮箱换绑路由；`account_verification` 仅保留迁移占位，当前没有邮件发送代码或依赖入口。
+- 启用前需要配置 `/etc/qingxiu/app.env`：`SMTP_HOST`、`SMTP_PORT`、`SMTP_USERNAME`、`SMTP_PASSWORD`、`SMTP_FROM=noreply@kayro.cn`、`AUTH_CODE_PEPPER`。
+- 当前未发送任何真实邮件，不能宣称验证码已上线。

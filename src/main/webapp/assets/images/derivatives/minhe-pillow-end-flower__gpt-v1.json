@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-pillow-end-flower",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/gallery/minhe-pillow-end-flower.png",
+  "sourceSha256": "4cc31c147578252973f541a5d5605c0aa688385a63bcf0eb8e5c35a4db53a5fd",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:06:27.626984+00:00",
+  "fileName": "minhe-pillow-end-flower__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-pillow-end-flower__gpt-v1.png",
+  "sha256": "646295f969c609360f9f043553dae7cb3a1d533f905f529482fbb7fabaf24628",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Corrected extraction scope: central two-flower, butterfly, stems/leaves/buds composition only; all cloth, pillow silhouette and separate geometric perimeter trim excluded per user correction. Replaces rejected whole-panel redraw archived separately. Pending fidelity and alpha-edge review; actual model undisclosed, resolution below 2048px.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.235, Fig.58. Photo by Aila Pullinen.",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

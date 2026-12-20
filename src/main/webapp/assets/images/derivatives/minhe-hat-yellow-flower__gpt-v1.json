@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-hat-yellow-flower",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/gallery/minhe-hat-yellow-flower.png",
+  "sourceSha256": "a9dcbb1a33a7bda30c58235aed3918443e3a54d3d46d409176a65f1e0cc9bfdc",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:08:39.964029+00:00",
+  "fileName": "minhe-hat-yellow-flower__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-hat-yellow-flower__gpt-v1.png",
+  "sha256": "7cd772a11b88c53841e1f69d6337d35af87e7763f68bb5f4afc0a8c8e744bff8",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Extraction scope: central yellow flower head and radial blue/turquoise center only; hat cloth, piping, external leaves/stems and neighboring partial orange flower excluded. Model may have filled red cloth gaps with orange thread-like material; fidelity not approved. Pending overlay/alpha review; resolution below requested 2048px; exact model undisclosed.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.227, Fig.47. Photo by Aila Pullinen.",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

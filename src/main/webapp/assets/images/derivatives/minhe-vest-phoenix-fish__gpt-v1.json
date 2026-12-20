@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-vest-phoenix-fish",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/gallery/minhe-vest-phoenix-fish.png",
+  "sourceSha256": "474ab93b02bd3660c813ae4656cf42507b580035d82a21a59ffa2767e3addfcb",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:18:41.927081+00:00",
+  "fileName": "minhe-vest-phoenix-fish__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-vest-phoenix-fish__gpt-v1.png",
+  "sha256": "6f28e477e5059efaa3463d9d82a7095f0e0874f856cafcc8341b2acae7633d16",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Extraction scope: visible complete bird and fish only, excluding flowers, butterflies, vines and bottom clipped grass. Very low source resolution; anatomy, fins/tail and invented microdetail need critical review. Not full original composition; output model undisclosed and size recorded as returned.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.222, Fig.38. Photo by Aila Pullinen.",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

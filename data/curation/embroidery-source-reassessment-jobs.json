@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "quantityTarget": null,
+  "scope": "逐张重看原先11条待重裁项的完整原图，以刺绣证据和真实可见主体判断，不按数量补造。",
+  "jobs": [
+    {
+      "id": "minhe-layered-flower",
+      "name": "sa层瓣花卉",
+      "figure": 9,
+      "category": "花卉",
+      "maker": null,
+      "technique": "sa（原图注）",
+      "object": "sa技法绣片；K. Stuart collection",
+      "scope": "完整图版下半部的大型粉红/米黄层瓣花头，保留原有非对称层瓣，不含周围枝叶与其他花朵。",
+      "instruction": "Extract ONLY the fully visible LARGE PINK/CREAM LAYERED FLOWER HEAD in the LOWER MIDDLE of this source (not the smaller yellow flowers). Its entire petal silhouette is visible in the full plate. Keep the exact asymmetric petal lobes, pink/cream/maroon thread regions, inner folds and original tilted orientation. Remove surrounding vines/leaves/other flowers, all black/red cloth and panel edges. Do not redesign a generic peony.",
+      "batch": "ORIGINAL_SOURCE_REASSESSMENT",
+      "sourceReassessment": {
+        "previousStatus": "SOURCE_INCOMPLETE",
+        "embroideryConfirmed": true,
+        "conclusion": "FULL_PLATE_SHOWS_SELECTED_EMBROIDERED_SUBJECT",
+        "note": "原先只根据局部ROI判断不完整；本次实际查看完整研究图版，按明确所选范围提取，不补画。"
+      }
+    },
+    {
+      "id": "minhe-pillow-butterfly",
+      "name": "枕端彩蝶",
+      "figure": 32,
+      "category": "蝶形",
+      "maker": null,
+      "technique": "sa（原图注）",
+      "object": "枕端绣片；Puba Village，作者收藏",
+      "scope": "红色面板右上方完整彩蝶，包括左下翼、斑纹、触须与附属绣线，不含花枝或边框。",
+      "instruction": "Extract ONLY the COMPLETE MULTICOLORED BUTTERFLY at the UPPER RIGHT of the red panel. The FULL left/lower pink wing tips, upper turquoise wing, orange right wing and curved antennae are visible here. Copy every visible wing contour, dot, stitched region and antenna exactly. Exclude all red/black fabric, flowers, leaves and geometric edging. Do not crop wings or invent missing parts.",
+      "batch": "ORIGINAL_SOURCE_REASSESSMENT",
+      "sourceReassessment": {
+        "previousStatus": "SOURCE_INCOMPLETE",
+        "embroideryConfirmed": true,
+        "conclusion": "FULL_PLATE_SHOWS_SELECTED_EMBROIDERED_SUBJECT",
+        "note": "原先只根据局部ROI判断不完整；本次实际查看完整研究图版，按明确所选范围提取，不补画。"
+      }
+    },
+    {
+      "id": "minhe-pocket-begonia-cat",
+      "name": "海棠猫刺绣组合",
+      "figure": 37,
+      "category": "鸟兽与花卉",
+      "maker": "Nuo Shuangxihua",
+      "technique": "Pekinese stitch金线勾边（下方四组小纹样的原图注）",
+      "object": "无袖褂口袋；下排最右绣片",
+      "scope": "下排最右面板完整海棠与橙色猫形及完整相连枝叶，不含黑底、金色分隔缝或邻片。",
+      "instruction": "Extract ONLY the entire embroidered composition in the BOTTOM RIGHT compartment: pink begonia flowers and buds, original green leaves/stems, and the complete low ORANGE CAT-like figure at the bottom. Preserve the exact flat handmade orange cat silhouette and its original tiny marks; DO NOT replace it with a naturalistic cat or add eyes/whiskers/legs. All selected shapes are visible inside the source compartment. Remove black cloth, gold seams and all neighboring panels.",
+      "batch": "ORIGINAL_SOURCE_REASSESSMENT",
+      "sourceReassessment": {
+        "previousStatus": "SOURCE_INCOMPLETE",
+        "embroideryConfirmed": true,
+        "conclusion": "FULL_PLATE_SHOWS_SELECTED_EMBROIDERED_SUBJECT",
+        "note": "原先只根据局部ROI判断不完整；本次实际查看完整研究图版，按明确所选范围提取，不补画。"
+      }
+    },
+    {
+      "id": "minhe-pocket-fruits",
+      "name": "佛手石榴刺绣组合",
+      "figure": 37,
+      "category": "果实",
+      "maker": "Nuo Shuangxihua",
+      "technique": "Pekinese stitch金线勾边（下方四组小纹样的原图注）",
+      "object": "无袖褂口袋；下排最左绣片",
+      "scope": "下排最左面板内完整可见的佛手与石榴及其枝叶；严格沿可见绣线提取，不补出缝边遮住的线头。",
+      "instruction": "Extract ONLY the embroidery in the BOTTOM LEFT compartment: the actual orange Buddha's-hand/citron form, the pink pomegranate forms, original green leaves and connected branches. Keep their exact irregular source contours and thread shapes, including original stitch endings near the compartment seam. Do not turn the citron into a realistic hand or add missing fruit parts. Remove the black cloth, seams, pocket silhouette and other compartments. Where any thread is hidden by a seam, leave that endpoint unresolved, never reconstruct it.",
+      "batch": "ORIGINAL_SOURCE_REASSESSMENT",
+      "sourceReassessment": {
+        "previousStatus": "SOURCE_INCOMPLETE",
+        "embroideryConfirmed": true,
+        "conclusion": "FULL_PLATE_SHOWS_SELECTED_EMBROIDERED_SUBJECT",
+        "note": "原先只根据局部ROI判断不完整；本次实际查看完整研究图版，按明确所选范围提取，不补画。"
+      }
+    },
+    {
+      "id": "minhe-pocket-phoenix-flower",
+      "name": "凤凰牡丹刺绣组合",
+      "figure": 37,
+      "category": "鸟兽与花卉",
+      "maker": "Nuo Shuangxihua",
+      "technique": null,
+      "object": "无袖褂口袋；上排左侧绣片",
+      "scope": "上排左片完整凤凰、层瓣牡丹、蝶形与附属花叶枝条，保留完整尾羽；不含黑底和口袋缝边。",
+      "instruction": "Extract ONLY the ENTIRE embroidered scene in the UPPER LEFT compartment: complete long-tailed phoenix, large pink flower, small upper butterfly and their actual buds/leaves/branches. The complete bird tail and upper buds are visible in this full plate. Preserve all shapes, counts, relationships and handmade asymmetry. No generic phoenix anatomy, no new feathers/petals or repaired stem endings. Remove every bit of black fabric, seams and other compartments.",
+      "batch": "ORIGINAL_SOURCE_REASSESSMENT",
+      "sourceReassessment": {
+        "previousStatus": "SOURCE_INCOMPLETE",
+        "embroideryConfirmed": true,
+        "conclusion": "FULL_PLATE_SHOWS_SELECTED_EMBROIDERED_SUBJECT",
+        "note": "原先只根据局部ROI判断不完整；本次实际查看完整研究图版，按明确所选范围提取，不补画。"
+      }
+    },
+    {
+      "id": "minhe-pillow-crane-butterfly",
+      "name": "枕端鹤蝶花卉刺绣",
+      "figure": 31,
+      "category": "鸟兽与花卉",
+      "maker": null,
+      "technique": null,
+      "object": "长枕绣制端面；Minzhu Village",
+      "scope": "红色方补内的完整鹤蝶花卉场景，含原图可见的鹤脚趾；去掉布底、边饰和枕头外形。",
+      "instruction": "Extract ONLY the entire embroidered crane/butterfly/flower scene inside the RED pillow-end panel. Preserve the complete crane including the ACTUAL VISIBLE WHITE FEET AND TOES at the bottom, the upper butterfly, original flowers, leaves and blue stems in their existing relative arrangement. Copy source silhouette and original perspective/asymmetry. Do not invent any leg, foot or flower. Remove red fabric everywhere, navy pillow/carrier, surrounding ground and the separate white/green geometric frame.",
+      "batch": "ORIGINAL_SOURCE_REASSESSMENT",
+      "sourceReassessment": {
+        "previousStatus": "SOURCE_INCOMPLETE",
+        "embroideryConfirmed": true,
+        "conclusion": "FULL_PLATE_SHOWS_SELECTED_EMBROIDERED_SUBJECT",
+        "note": "原先只根据局部ROI判断不完整；本次实际查看完整研究图版，按明确所选范围提取，不补画。"
+      }
+    },
+    {
+      "id": "minhe-collar-floral-band",
+      "name": "衣领中心彩线团花",
+      "figure": 41,
+      "category": "花卉",
+      "maker": null,
+      "technique": "丝线刺绣（原图注）",
+      "object": "节庆衣领；Guanting Culture Center collection",
+      "scope": "衣领中央完整的粉/黄/紫/绿色团花及直接相连的完整小叶，不含两侧独立花蝶、黄布、包边或衣服。",
+      "instruction": "Extract ONLY the COMPLETE CENTRAL MULTICOLORED ROUND FLOWER in the middle of the yellow embroidered collar, with its directly attached complete small green leaves. Preserve its actual pink/cream/yellow/purple petal shapes and center. Exclude the separate lotus/butterfly groups at either side, yellow silk ground, black edging, turquoise garment and background. Do not reproduce the collar strip or invent missing leaves.",
+      "batch": "ORIGINAL_SOURCE_REASSESSMENT",
+      "sourceReassessment": {
+        "previousStatus": "SOURCE_INCOMPLETE",
+        "embroideryConfirmed": true,
+        "conclusion": "FULL_PLATE_SHOWS_SELECTED_EMBROIDERED_SUBJECT",
+        "note": "原先只根据局部ROI判断不完整；本次实际查看完整研究图版，按明确所选范围提取，不补画。"
+      }
+    },
+    {
+      "id": "minhe-cross-heart",
+      "name": "十字绣心形单元",
+      "figure": 14,
+      "category": "几何与心形",
+      "maker": null,
+      "technique": "十字绣（原图注）",
+      "object": "十字绣鞋垫取样；作者收藏",
+      "scope": "画面上半部右侧完整心形重复单元，含原有白色轮廓、粉红渐层、深色中心与可见交叉针脚，不含周围绿地和邻接花格。",
+      "instruction": "Extract ONLY the COMPLETE HEART in the UPPER RIGHT quadrant of the source, including its original white stepped outer stitch border, pink/red shaded heart and dark center with actual visible small white stitches. This right-hand heart is fully visible, unlike the old clipped crop. Preserve its exact asymmetry and stitch grid; do not invent a smooth ideal heart. Exclude all surrounding green cloth/lattice, red circular neighbors, insole edge, other hearts and background.",
+      "batch": "ORIGINAL_SOURCE_REASSESSMENT",
+      "sourceReassessment": {
+        "previousStatus": "SOURCE_INCOMPLETE",
+        "embroideryConfirmed": true,
+        "conclusion": "FULL_PLATE_SHOWS_SELECTED_EMBROIDERED_SUBJECT",
+        "note": "原先只根据局部ROI判断不完整；本次实际查看完整研究图版，按明确所选范围提取，不补画。"
+      }
+    },
+    {
+      "id": "minhe-bamboo-bands",
+      "name": "竹片针法黄色阶梯单元",
+      "figure": 13,
+      "category": "几何针脚",
+      "maker": null,
+      "technique": "khuleghsi ganger；竹片上横排缝绣（原图注）",
+      "object": "竹片衬垫针法局部；Nongchang Village，作者收藏",
+      "scope": "中部黄色叠阶单元（约原图x340–410、y435–505），仅取这一完整绣线单元，不把连续绣带当作缺失的独立花形。",
+      "instruction": "Extract ONE COMPLETE YELLOW STEPPED STITCH UNIT near the CENTER of the MIDDLE YELLOW-ON-PINK HORIZONTAL BAND (approximately x340-410,y435-505 in this 688x821 source). Copy the existing irregular stacked yellow thread steps and orientation exactly. This is an actual khuleghsi ganger embroidery repeat unit, NOT an invented flower or a whole cloth strip. Exclude all pink ground, neighboring repeated units, other colored rows, cloth and substrate. Do not add a perimeter or complete any missing thread.",
+      "batch": "ORIGINAL_SOURCE_REASSESSMENT",
+      "sourceReassessment": {
+        "previousStatus": "SOURCE_INCOMPLETE",
+        "embroideryConfirmed": true,
+        "conclusion": "FULL_PLATE_HAS_COMPLETE_EMBROIDERED_REPEAT_UNIT",
+        "note": "原先只根据局部ROI判断不完整；本次实际查看完整研究图版，按明确所选范围提取，不补画。"
+      }
+    },
+    {
+      "id": "minhe-insole-red-lattice",
+      "name": "红蓝白十字绣重复单元",
+      "figure": 28,
+      "category": "几何针脚",
+      "maker": null,
+      "technique": "十字绣（原图注）",
+      "object": "左起第一只鞋垫；Zhujia Village，作者收藏",
+      "scope": "左起第一只鞋垫中段一周期完整红蓝白格纹，作为重复单元记录，不声称是完整鞋垫或独立传统图式。",
+      "instruction": "Select the FIRST insole FROM LEFT. Extract ONE clearly complete CENTRAL REPEAT UNIT from its red/navy/white cross-stitched lattice, away from the physical sole edges. Preserve one full repeat of the actual white grid and navy stepped diagonal features over the red stitches, exact relative stitch positions, original irregular quadrilateral shape and orientation. Do not redraw the shoe silhouette or create a new geometric symbol, extra perimeter or seamless repetition. Exclude all other insoles, plain cloth, edging and photo background. Keep actual selected colored stitch regions, with transparency outside the defined repeat unit; no fabricated fabric backing.",
+      "batch": "ORIGINAL_SOURCE_REASSESSMENT",
+      "sourceReassessment": {
+        "previousStatus": "SOURCE_INCOMPLETE",
+        "embroideryConfirmed": true,
+        "conclusion": "FULL_PLATE_HAS_COMPLETE_EMBROIDERED_REPEAT_UNIT",
+        "note": "原先只根据局部ROI判断不完整；本次实际查看完整研究图版，按明确所选范围提取，不补画。"
+      }
+    },
+    {
+      "id": "minhe-insole-stepped",
+      "name": "阶梯十字绣重复单元",
+      "figure": 28,
+      "category": "几何针脚",
+      "maker": null,
+      "technique": "十字绣（原图注）",
+      "object": "左起第三只鞋垫；Zhujia Village，作者收藏",
+      "scope": "左起第三只鞋垫中段完整阶梯十字绣重复单元，保留白色阶梯线及原有红、绿、紫交叉针脚；不含鞋垫边缘或人为补边。",
+      "instruction": "Select the THIRD insole FROM LEFT. Extract ONE COMPLETE CENTRAL REPEAT UNIT of its existing stepped cross-stitch pattern, in the middle away from the physical sole contour: original ivory stepped lines with the actual burgundy/red, green and purple stitched regions. Preserve actual stitch counts, uneven steps, orientation and relative arrangement. Do not invent a new knot, smooth vector icon, perimeter or repeated array. Exclude all neighboring insoles, plain cloth, sole piping/carrier and background; no missing-part reconstruction.",
+      "batch": "ORIGINAL_SOURCE_REASSESSMENT",
+      "sourceReassessment": {
+        "previousStatus": "SOURCE_INCOMPLETE",
+        "embroideryConfirmed": true,
+        "conclusion": "FULL_PLATE_HAS_COMPLETE_EMBROIDERED_REPEAT_UNIT",
+        "note": "原先只根据局部ROI判断不完整；本次实际查看完整研究图版，按明确所选范围提取，不补画。"
+      }
+    }
+  ]
+}

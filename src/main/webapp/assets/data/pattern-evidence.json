@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-07",
+  "scope": "文献中的图样名称与 H05 图版/素材证据分开登记；无图片原件时禁止生成替代实物",
+  "sources": [
+    {
+      "id": "H01",
+      "title": "土族盘绣",
+      "publisher": "中国非物质文化遗产网·中国非物质文化遗产数字博物馆",
+      "url": "https://www.ihchina.cn/project_details/13993/",
+      "locator": "项目正文中盘绣常用图案的列举段落",
+      "claimType": "DOCUMENTED_MOTIF_NAME",
+      "verifiedAt": "2026-12-03"
+    },
+    {
+      "id": "H02",
+      "title": "绣在青海：青绣艺术保护传承创新发展成果展",
+      "publisher": "中国非物质文化遗产网",
+      "url": "https://www.ihchina.cn/project_details/28609.html",
+      "locator": "2023 年展览介绍中青绣品牌的范围；用于背景，不用于认证具体照片",
+      "verifiedAt": "2026-12-03"
+    },
+    {
+      "id": "H05",
+      "title": "Mangghuer Embroidery: A Vanishing Tradition（2015）",
+      "publisher": "Aila Pullinen / Asian Highlands Perspectives 36",
+      "url": "https://archive.org/download/AHP36MappingTheMonguor/AHP36Mapping%20the%20Monguor.pdf#page=199",
+      "locator": "实物图：书页 199 图9、203 图13、204 图14、207 图16、216 图28、218 图31、219 图32、222 图37–38、223 图41、225 图44 共 11 张用于取样；另登记 58 张图版（书页 192–235）。摄影署名见书页 191 脚注。许可见全书 PDF 第 2 页，CC BY-NC 3.0。民和田野资料，不等同互助盘绣工序。",
+      "verifiedAt": "2026-12-07",
+      "license": "CC BY-NC 3.0，署名、非商业使用；图片经裁取和颜色背景分离；不代表作者认可本站设计。"
+    }
+  ],
+  "records": [
+    {
+      "id": "panxiu-plum",
+      "name": "五瓣梅",
+      "category": "文献图样",
+      "sourceIds": [
+        "H01"
+      ],
+      "project": "土族盘绣",
+      "description": "名录正文列举的图样名称。尚未取得与该名称一一对应、可供本站使用的实物图片。",
+      "image": null,
+      "editable": false
+    },
+    {
+      "id": "panxiu-cloud",
+      "name": "云纹",
+      "category": "文献图样",
+      "sourceIds": [
+        "H01"
+      ],
+      "project": "土族盘绣",
+      "description": "名录正文列举的图样名称。不据此绘制或生成任意云形，再将其标为传统原样。",
+      "image": null,
+      "editable": false
+    },
+    {
+      "id": "panxiu-diamond",
+      "name": "菱形",
+      "category": "文献图样",
+      "sourceIds": [
+        "H01"
+      ],
+      "project": "土族盘绣",
+      "description": "名录正文提及菱形图样。只确认名称记载，不确认旧生成菱格图或特定配色、寓意。",
+      "image": null,
+      "editable": false
+    }
+  ]
+}

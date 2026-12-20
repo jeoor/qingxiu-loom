@@ -1,0 +1,25 @@
+# Template: Qingxiu AI service (Node / Pi 1.8.0), loopback only.
+# Copy to /etc/systemd/system/qingxiu-ai.service, adjust paths/user, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now qingxiu-ai
+# Requires ai-service/node_modules installed as the qingxiu user:
+#   cd /opt/qingxiu/ai-service && sudo -u qingxiu npm ci
+[Unit]
+Description=Qingxiu AI Service
+After=network.target qingxiu.service
+Wants=qingxiu.service
+
+[Service]
+Type=simple
+User=qingxiu
+Group=qingxiu
+WorkingDirectory=/opt/qingxiu/ai-service
+# Secrets and AGENT_PORT/AGENT_JAVA_URL live here (see deploy/env/ai.env.example).
+EnvironmentFile=/etc/qingxiu/ai.env
+ExecStart=/usr/bin/node --max-old-space-size=256 src/server.mjs
+Restart=on-failure
+RestartSec=5
+MemoryMax=384M
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

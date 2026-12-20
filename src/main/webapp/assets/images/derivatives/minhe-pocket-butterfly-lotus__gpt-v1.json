@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-pocket-butterfly-lotus",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/gallery/minhe-pocket-butterfly-lotus.png",
+  "sourceSha256": "221d64d6e2190c0402e8934f68218b4648d17c48898df0ebd34be7ffaecce631",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:13:01.729585+00:00",
+  "fileName": "minhe-pocket-butterfly-lotus__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-pocket-butterfly-lotus__gpt-v1.png",
+  "sha256": "46b459edaad95eaecd28e79aa98ade439df60533949013140fd826655fcd1fa0",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Extraction scope: complete upper pink lotus, butterfly, two upper buds and their upper leaves/stems only; lower partial orange flower, clipped lower stem and adjacent motifs omitted. This is a subcomposition, not full original crop. Model structure/color/alpha fidelity pending review; resolution below 2048px; actual model undisclosed.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.222, Fig.37. Photo by Jennifer Lai.",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

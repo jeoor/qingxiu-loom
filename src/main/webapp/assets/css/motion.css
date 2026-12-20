@@ -1,0 +1,100 @@
+/* Motion system: museum-quiet choreography; only opacity and transform. */
+:root{
+  --motion-quick:160ms;
+  --motion-base:280ms;
+  --motion-slow:600ms;
+  --motion-ease-out:cubic-bezier(.22,1,.36,1);
+  --motion-ease-in-out:cubic-bezier(.65,0,.35,1);
+  --motion-ease-in:cubic-bezier(.4,0,1,1);
+  --motion-ease-standard:cubic-bezier(.2,0,0,1);
+  --motion-stagger:45ms;
+}
+
+.motion-ready .motion-reveal{
+  opacity:0;
+  transform:translate3d(0,var(--motion-y,14px),0) scale(var(--motion-scale,1));
+  transition:
+    opacity var(--motion-duration,520ms) var(--motion-ease-out),
+    transform var(--motion-duration,520ms) var(--motion-ease-out);
+  transition-delay:var(--motion-delay,0ms);
+}
+.motion-ready .motion-reveal.is-visible,
+.motion-fallback .motion-reveal{
+  opacity:1;
+  transform:translate3d(0,0,0) scale(1);
+}
+.motion-ready .hero-copy,
+.motion-ready .hero-art{animation:none}
+
+.pattern-card,.plate-card,.work-card{
+  transition:transform var(--motion-base) var(--motion-ease-out);
+}
+.pattern-picture>img,
+.plate-picture>img,
+.home-art>img{
+  transition:transform .7s var(--motion-ease-out),filter .7s var(--motion-ease-out);
+}
+@media (hover:hover){
+  .pattern-card:hover,.pattern-card:focus-within,
+  .plate-card:hover,.plate-card:focus-within,
+  .work-card:hover,.work-card:focus-within{transform:translateY(-2px)}
+  .pattern-card:hover .pattern-picture>img,
+  .pattern-card:focus-within .pattern-picture>img,
+  .plate-card:hover .plate-picture>img,
+  .plate-card:focus-within .plate-picture>img,
+  .home-art:hover>img{transform:scale(1.025)}
+}
+
+/* Image loading: a quiet woven-paper shimmer, then a soft blur-to-clear reveal. */
+.media-frame{position:relative}
+.media-overlay{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:linear-gradient(105deg,#e7e3d8 18%,#f6f3eb 38%,#e7e3d8 58%);
+  background-size:220% 100%;
+  animation:media-shimmer 1.5s linear infinite;
+  opacity:1;
+  transition:opacity .48s var(--motion-ease-out);
+}
+.media-overlay-out{opacity:0}
+.media-frame.media-loaded .media-overlay{opacity:0}
+.media-frame.media-error{background:#e7e3d8}
+img.media-pending{
+  opacity:0;
+  filter:blur(16px);
+  transform:scale(1.04);
+  transition:
+    opacity .6s var(--motion-ease-out),
+    filter .72s var(--motion-ease-out),
+    transform .8s var(--motion-ease-out);
+}
+img.media-image-in{
+  opacity:1;
+  filter:none;
+  transform:none;
+}
+@keyframes media-shimmer{
+  from{background-position:100% 0}
+  to{background-position:-120% 0}
+}
+
+.btn:active:not(:disabled),
+.favorite:active,
+.tool-btn:active:not(:disabled),
+.material:active{transform:scale(.975)}
+.favorite{transition:color .2s var(--motion-ease-standard),transform .2s var(--motion-ease-standard)}
+.btn,.tool-btn,.material,.tabs button,.catalog-switch>a{transition-duration:var(--motion-quick),var(--motion-base)}
+.site-header nav a:after{transition-duration:var(--motion-base);transition-timing-function:var(--motion-ease-out)}
+#toast{transition-duration:var(--motion-base);transition-timing-function:var(--motion-ease-out)}
+
+@media(max-width:700px){
+  .site-header.menu-open nav{animation:motion-menu-in .28s var(--motion-ease-out) both;transform-origin:top}
+  @keyframes motion-menu-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+}
+
+
+
+/* Controlled page-leave fade; page-enter is the existing staggered reveal. */
+html.page-leaving body{opacity:0;transform:translateY(-4px);transition:opacity 140ms var(--motion-ease-out),transform 140ms var(--motion-ease-out);pointer-events:none}

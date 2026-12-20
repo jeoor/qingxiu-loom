@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-insole-cross",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/gallery/minhe-insole-cross.png",
+  "sourceSha256": "cd25e447f7a30a18672706bfd2eeff9b810293fae6e2296f8beb31ed7aeec7a5",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:09:46.318882+00:00",
+  "fileName": "minhe-insole-cross__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-insole-cross__gpt-v1.png",
+  "sha256": "42a64501ebc469b22ea07edac8fbe70c7dc1a157346043a493e8ce846b1e99da",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Extraction scope: the complete central ivory-bordered stepped blue/burgundy cross medallion only, excluding peripheral lattice, stripe and cloth. Exact step/stitch counts require overlay review; not approved. Output resolution below requested 2048px; actual model undisclosed.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.216, Fig.28. Photo by Aila Pullinen.",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

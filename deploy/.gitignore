@@ -1,0 +1,8 @@
+# Local deployment secrets and build artifacts (never commit these).
+deploy.env
+deploy.local.env
+*.env
+!deploy.env.example
+!env/*.example
+*.log
+out/

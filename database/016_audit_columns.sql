@@ -1,0 +1,16 @@
+-- Audit timestamps for mutable master tables. Immutable event/version tables intentionally omitted.
+ALTER TABLE app_user
+  ADD COLUMN updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+    ON UPDATE CURRENT_TIMESTAMP(3) AFTER created_at;
+
+ALTER TABLE pattern
+  ADD COLUMN updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+    ON UPDATE CURRENT_TIMESTAMP(3) AFTER created_at;
+
+ALTER TABLE data_source
+  ADD COLUMN updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+    ON UPDATE CURRENT_TIMESTAMP(3) AFTER created_at;
+
+ALTER TABLE ai_task
+  ADD COLUMN updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+    ON UPDATE CURRENT_TIMESTAMP(3) AFTER created_at;

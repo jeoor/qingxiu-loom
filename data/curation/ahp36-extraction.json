@@ -1,0 +1,522 @@
+{
+  "source": "Aila Pullinen, 2015, Mangghuer Embroidery: A Vanishing Tradition, AHP 36; original photos from printed pp.199 and 219",
+  "purpose": "Noncommercial coursework. Digital extraction of existing motifs; no new heritage shapes or cultural claims.",
+  "receipt": "data/curation/ahp36-extraction-receipt.json",
+  "items": [
+    {
+      "id": "minhe-layered-flower",
+      "source": "data/raw/ahp36/figure9.jpg",
+      "region": [
+        248,
+        720,
+        365,
+        350
+      ],
+      "background": "DARK_CLOTH",
+      "output": "src/main/webapp/assets/images/motifs/minhe-layered-flower.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-layered-flower.png"
+    },
+    {
+      "id": "minhe-pillow-flower",
+      "source": "data/raw/ahp36/figure32.jpg",
+      "region": [
+        180,
+        365,
+        320,
+        300
+      ],
+      "background": "RED_SILK",
+      "outline": [
+        [
+          137,
+          11
+        ],
+        [
+          161,
+          10
+        ],
+        [
+          185,
+          27
+        ],
+        [
+          214,
+          26
+        ],
+        [
+          239,
+          45
+        ],
+        [
+          248,
+          74
+        ],
+        [
+          274,
+          77
+        ],
+        [
+          294,
+          101
+        ],
+        [
+          302,
+          145
+        ],
+        [
+          291,
+          176
+        ],
+        [
+          267,
+          188
+        ],
+        [
+          279,
+          208
+        ],
+        [
+          268,
+          241
+        ],
+        [
+          242,
+          253
+        ],
+        [
+          221,
+          254
+        ],
+        [
+          209,
+          279
+        ],
+        [
+          176,
+          286
+        ],
+        [
+          150,
+          285
+        ],
+        [
+          125,
+          279
+        ],
+        [
+          112,
+          245
+        ],
+        [
+          96,
+          238
+        ],
+        [
+          73,
+          238
+        ],
+        [
+          46,
+          217
+        ],
+        [
+          36,
+          195
+        ],
+        [
+          21,
+          182
+        ],
+        [
+          10,
+          155
+        ],
+        [
+          11,
+          115
+        ],
+        [
+          24,
+          84
+        ],
+        [
+          41,
+          65
+        ],
+        [
+          69,
+          59
+        ],
+        [
+          89,
+          56
+        ],
+        [
+          105,
+          32
+        ]
+      ],
+      "output": "src/main/webapp/assets/images/motifs/minhe-pillow-flower.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-pillow-flower.png"
+    },
+    {
+      "id": "minhe-pillow-butterfly",
+      "source": "data/raw/ahp36/figure32.jpg",
+      "region": [
+        390,
+        158,
+        310,
+        247
+      ],
+      "background": "RED_SILK",
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          310,
+          0
+        ],
+        [
+          310,
+          247
+        ],
+        [
+          60,
+          247
+        ],
+        [
+          60,
+          207
+        ],
+        [
+          0,
+          207
+        ]
+      ],
+      "output": "src/main/webapp/assets/images/motifs/minhe-pillow-butterfly.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-pillow-butterfly.png"
+    },
+    {
+      "id": "minhe-bamboo-bands",
+      "name": "竹片针法彩色几何带",
+      "category": "几何",
+      "figure": 13,
+      "source": "data/raw/ahp36/plates/figure-13.jpg",
+      "region": [
+        90,
+        5,
+        490,
+        165
+      ],
+      "background": "KEEP_IMAGE",
+      "output": "src/main/webapp/assets/images/motifs/minhe-bamboo-bands.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-bamboo-bands.png"
+    },
+    {
+      "id": "minhe-cross-heart",
+      "name": "十字绣心形图块",
+      "category": "几何",
+      "figure": 14,
+      "source": "data/raw/ahp36/plates/figure-14.jpg",
+      "region": [
+        22,
+        80,
+        299,
+        344
+      ],
+      "background": "KEEP_IMAGE",
+      "output": "src/main/webapp/assets/images/motifs/minhe-cross-heart.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-cross-heart.png"
+    },
+    {
+      "id": "minhe-insole-red-lattice",
+      "name": "红底方格鞋垫图块",
+      "category": "几何",
+      "figure": 28,
+      "source": "data/raw/ahp36/plates/figure-28.jpg",
+      "region": [
+        100,
+        85,
+        125,
+        148
+      ],
+      "background": "KEEP_IMAGE",
+      "output": "src/main/webapp/assets/images/motifs/minhe-insole-red-lattice.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-insole-red-lattice.png"
+    },
+    {
+      "id": "minhe-insole-diamonds",
+      "name": "菱格鞋垫图块",
+      "category": "几何",
+      "figure": 28,
+      "source": "data/raw/ahp36/plates/figure-28.jpg",
+      "region": [
+        370,
+        85,
+        110,
+        150
+      ],
+      "background": "KEEP_IMAGE",
+      "output": "src/main/webapp/assets/images/motifs/minhe-insole-diamonds.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-insole-diamonds.png"
+    },
+    {
+      "id": "minhe-insole-stepped",
+      "name": "阶梯方格鞋垫图块",
+      "category": "几何",
+      "figure": 28,
+      "source": "data/raw/ahp36/plates/figure-28.jpg",
+      "region": [
+        603,
+        100,
+        125,
+        160
+      ],
+      "background": "KEEP_IMAGE",
+      "output": "src/main/webapp/assets/images/motifs/minhe-insole-stepped.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-insole-stepped.png"
+    },
+    {
+      "id": "minhe-insole-cross",
+      "name": "十字结构鞋垫图块",
+      "category": "几何",
+      "figure": 28,
+      "source": "data/raw/ahp36/plates/figure-28.jpg",
+      "region": [
+        884,
+        74,
+        120,
+        140
+      ],
+      "background": "KEEP_IMAGE",
+      "output": "src/main/webapp/assets/images/motifs/minhe-insole-cross.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-insole-cross.png"
+    },
+    {
+      "id": "minhe-insole-pink-grid",
+      "name": "粉色细格鞋垫图块",
+      "category": "几何",
+      "figure": 28,
+      "source": "data/raw/ahp36/plates/figure-28.jpg",
+      "region": [
+        1170,
+        140,
+        110,
+        160
+      ],
+      "background": "KEEP_IMAGE",
+      "output": "src/main/webapp/assets/images/motifs/minhe-insole-pink-grid.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-insole-pink-grid.png"
+    },
+    {
+      "id": "minhe-insole-roundels",
+      "name": "圆花格鞋垫图块",
+      "category": "几何",
+      "figure": 28,
+      "source": "data/raw/ahp36/plates/figure-28.jpg",
+      "region": [
+        1450,
+        180,
+        100,
+        145
+      ],
+      "background": "KEEP_IMAGE",
+      "output": "src/main/webapp/assets/images/motifs/minhe-insole-roundels.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-insole-roundels.png"
+    },
+    {
+      "id": "minhe-pocket-phoenix-flower",
+      "name": "凤凰与花卉绣片",
+      "category": "鸟兽",
+      "figure": 37,
+      "source": "data/raw/ahp36/plates/figure-37.jpg",
+      "region": [
+        26,
+        32,
+        388,
+        336
+      ],
+      "background": "DARK_CLOTH",
+      "output": "src/main/webapp/assets/images/motifs/minhe-pocket-phoenix-flower.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-pocket-phoenix-flower.png"
+    },
+    {
+      "id": "minhe-pocket-peacock-lotus",
+      "name": "孔雀与莲花绣片",
+      "category": "鸟兽",
+      "figure": 37,
+      "source": "data/raw/ahp36/plates/figure-37.jpg",
+      "region": [
+        426,
+        32,
+        404,
+        336
+      ],
+      "background": "DARK_CLOTH",
+      "output": "src/main/webapp/assets/images/motifs/minhe-pocket-peacock-lotus.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-pocket-peacock-lotus.png"
+    },
+    {
+      "id": "minhe-pocket-fruits",
+      "name": "佛手与石榴绣片",
+      "category": "果实",
+      "figure": 37,
+      "source": "data/raw/ahp36/plates/figure-37.jpg",
+      "region": [
+        16,
+        396,
+        182,
+        188
+      ],
+      "background": "DARK_CLOTH",
+      "output": "src/main/webapp/assets/images/motifs/minhe-pocket-fruits.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-pocket-fruits.png"
+    },
+    {
+      "id": "minhe-pocket-butterfly-peony",
+      "name": "蝴蝶与牡丹绣片",
+      "category": "花蝶",
+      "figure": 37,
+      "source": "data/raw/ahp36/plates/figure-37.jpg",
+      "region": [
+        210,
+        396,
+        206,
+        188
+      ],
+      "background": "DARK_CLOTH",
+      "output": "src/main/webapp/assets/images/motifs/minhe-pocket-butterfly-peony.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-pocket-butterfly-peony.png"
+    },
+    {
+      "id": "minhe-pocket-butterfly-lotus",
+      "name": "蝴蝶与莲花绣片",
+      "category": "花蝶",
+      "figure": 37,
+      "source": "data/raw/ahp36/plates/figure-37.jpg",
+      "region": [
+        428,
+        396,
+        206,
+        188
+      ],
+      "background": "DARK_CLOTH",
+      "output": "src/main/webapp/assets/images/motifs/minhe-pocket-butterfly-lotus.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-pocket-butterfly-lotus.png"
+    },
+    {
+      "id": "minhe-pocket-begonia-cat",
+      "name": "海棠与猫绣片",
+      "category": "鸟兽",
+      "figure": 37,
+      "source": "data/raw/ahp36/plates/figure-37.jpg",
+      "region": [
+        643,
+        396,
+        190,
+        188
+      ],
+      "background": "DARK_CLOTH",
+      "output": "src/main/webapp/assets/images/motifs/minhe-pocket-begonia-cat.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-pocket-begonia-cat.png"
+    },
+    {
+      "id": "minhe-vest-phoenix-fish",
+      "name": "凤凰金鱼花蝶绣片",
+      "category": "鸟兽",
+      "figure": 38,
+      "source": "data/raw/ahp36/plates/figure-38.png",
+      "region": [
+        5,
+        111,
+        185,
+        157
+      ],
+      "background": "DARK_CLOTH",
+      "output": "src/main/webapp/assets/images/motifs/minhe-vest-phoenix-fish.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-vest-phoenix-fish.png"
+    },
+    {
+      "id": "minhe-apron-peony-medallion",
+      "name": "围腰牡丹团花",
+      "category": "花卉",
+      "figure": 16,
+      "source": "data/raw/ahp36/plates/figure-16.jpg",
+      "region": [
+        355,
+        650,
+        230,
+        170
+      ],
+      "background": "DARK_CLOTH",
+      "output": "src/main/webapp/assets/images/motifs/minhe-apron-peony-medallion.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-apron-peony-medallion.png"
+    },
+    {
+      "id": "minhe-pillow-crane-butterfly",
+      "name": "红地鹤蝶花卉方补",
+      "category": "鸟兽",
+      "figure": 31,
+      "source": "data/raw/ahp36/plates/figure-31.jpg",
+      "region": [
+        160,
+        400,
+        430,
+        430
+      ],
+      "background": "KEEP_IMAGE",
+      "output": "src/main/webapp/assets/images/motifs/minhe-pillow-crane-butterfly.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-pillow-crane-butterfly.png"
+    },
+    {
+      "id": "minhe-collar-floral-band",
+      "name": "黄地花卉衣领绣带",
+      "category": "装饰边",
+      "figure": 41,
+      "source": "data/raw/ahp36/plates/figure-41.jpg",
+      "region": [
+        30,
+        125,
+        1040,
+        130
+      ],
+      "background": "KEEP_IMAGE",
+      "output": "src/main/webapp/assets/images/motifs/minhe-collar-floral-band.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-collar-floral-band.png"
+    },
+    {
+      "id": "minhe-wallet-symmetrical-floral",
+      "name": "黑地对称团花绣片",
+      "category": "花卉",
+      "figure": 44,
+      "source": "data/raw/ahp36/plates/figure-44.jpg",
+      "region": [
+        70,
+        445,
+        570,
+        325
+      ],
+      "background": "DARK_CLOTH",
+      "output": "src/main/webapp/assets/images/motifs/minhe-wallet-symmetrical-floral.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-wallet-symmetrical-floral.png"
+    },
+    {
+      "id": "minhe-wallet-grey-floral",
+      "name": "灰地折枝花绣片",
+      "category": "花卉",
+      "figure": 44,
+      "source": "data/raw/ahp36/plates/figure-44.jpg",
+      "region": [
+        95,
+        105,
+        505,
+        270
+      ],
+      "background": "KEEP_IMAGE",
+      "output": "src/main/webapp/assets/images/motifs/minhe-wallet-grey-floral.png",
+      "preview": "src/main/webapp/assets/images/gallery/minhe-wallet-grey-floral.png"
+    }
+  ]
+}

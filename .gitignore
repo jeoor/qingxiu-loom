@@ -1,0 +1,26 @@
+.runtime/
+.tools/
+target/
+node_modules/
+.env
+*.log
+.taste-skill/
+config/local.properties
+.dsh-drop/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+
+# Local deployment configuration and build output
+deploy/deploy.env
+deploy/*.local
+dist/
+*.local.properties
+
+# Design/agent scratch (kept out of the public repository)
+.interface-design/
+.runtime/
+.tools/

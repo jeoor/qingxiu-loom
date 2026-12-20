@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-insole-diamonds",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/gallery/minhe-insole-diamonds.png",
+  "sourceSha256": "eee35a13eb4535d5af8a3f4546d2b7655831d3f0449eda8a975d4e6425c85d84",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:10:43.262785+00:00",
+  "fileName": "minhe-insole-diamonds__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-insole-diamonds__gpt-v1.png",
+  "sha256": "185c31f5d0d9cbd07d1321787731b35c988efe4ec25758ed920ff5c2c456bfa3",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Extraction scope: single complete central burgundy/green diamond repeat with ivory stepped outline, not entire cloth repeat array. Source is very small; model stitch count and texture may deviate and are not approved. Pending overlay/alpha review; resolution below 2048px; exact model undisclosed.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.216, Fig.28. Photo by Aila Pullinen.",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

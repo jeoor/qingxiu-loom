@@ -1,0 +1,232 @@
+[
+  {
+    "id": "minhe-layered-flower",
+    "sourceSha256": "68a8ffa976f8476186668dac70283e0d83629162741cb9c15a549f9d4d90ec3c",
+    "outputSha256": "c975cb95d204d10b71031f5b388e51c3ab5b8e86ec67ea4769f2e71e13ee511a",
+    "width": 365,
+    "height": 350,
+    "retainedPixels": 90559,
+    "retainedPixelsUnchanged": true,
+    "method": "ROI + reviewed color-background mask + isolated components under 25 pixels removed; original RGB retained; no redraw or inpainting"
+  },
+  {
+    "id": "minhe-pillow-flower",
+    "sourceSha256": "306b83e852607e4e5e4f30e8c6f223705257fa42da65e9e482804d1a87f49dda",
+    "outputSha256": "74ef0dec7a8bb2bad113da30fb4f4dbd07c72b38c11610b8c42e96e7e2346897",
+    "width": 320,
+    "height": 300,
+    "retainedPixels": 51654,
+    "retainedPixelsUnchanged": true,
+    "method": "ROI + reviewed color-background mask + isolated components under 25 pixels removed; original RGB retained; no redraw or inpainting"
+  },
+  {
+    "id": "minhe-pillow-butterfly",
+    "sourceSha256": "306b83e852607e4e5e4f30e8c6f223705257fa42da65e9e482804d1a87f49dda",
+    "outputSha256": "ec38c9833b72b57d1851f2d42c90b443ec7a00cfda32a66aa80d45e7356b03c6",
+    "width": 310,
+    "height": 247,
+    "retainedPixels": 31418,
+    "retainedPixelsUnchanged": true,
+    "method": "ROI + reviewed color-background mask + isolated components under 25 pixels removed; original RGB retained; no redraw or inpainting"
+  },
+  {
+    "id": "minhe-bamboo-bands",
+    "sourceSha256": "f4a69e6d8562b8c7925240bcb50994ea605a95ae292aacd505665818089ed26c",
+    "outputSha256": "d3f16426c6c7f9c01cae516b680042f8b558320200a439bc3e47cd9c5b7a3284",
+    "width": 490,
+    "height": 165,
+    "retainedPixels": 80850,
+    "retainedPixelsUnchanged": true,
+    "method": "Reviewed rectangular image sample; all original RGB retained, cloth included; not a seamless tile"
+  },
+  {
+    "id": "minhe-cross-heart",
+    "sourceSha256": "fe411dc22e1b922e8f63615ae0d9c00a7ac062fcbff2dd5155cf2d4aa3cdd0ef",
+    "outputSha256": "7593354191b9acf0bb0b998b858e4d317ed40a09c35f722c7758638e6717e41f",
+    "width": 299,
+    "height": 344,
+    "retainedPixels": 102856,
+    "retainedPixelsUnchanged": true,
+    "method": "Reviewed rectangular image sample; all original RGB retained, cloth included; not a seamless tile"
+  },
+  {
+    "id": "minhe-insole-red-lattice",
+    "sourceSha256": "a580f932b9ef900b4b93892772abc5c8bcc85b9df296d42ecc368d53948ad156",
+    "outputSha256": "e857d83a378a0d384d080f98f4e1ee480a4d899ef4046893f24d0f31192e059c",
+    "width": 125,
+    "height": 148,
+    "retainedPixels": 18500,
+    "retainedPixelsUnchanged": true,
+    "method": "Reviewed rectangular image sample; all original RGB retained, cloth included; not a seamless tile"
+  },
+  {
+    "id": "minhe-insole-diamonds",
+    "sourceSha256": "a580f932b9ef900b4b93892772abc5c8bcc85b9df296d42ecc368d53948ad156",
+    "outputSha256": "f2477ecaa4f8d71e0a75a1f0ea31e1ff61997404495b76f7d56cac45cd6c9a67",
+    "width": 110,
+    "height": 150,
+    "retainedPixels": 16500,
+    "retainedPixelsUnchanged": true,
+    "method": "Reviewed rectangular image sample; all original RGB retained, cloth included; not a seamless tile"
+  },
+  {
+    "id": "minhe-insole-stepped",
+    "sourceSha256": "a580f932b9ef900b4b93892772abc5c8bcc85b9df296d42ecc368d53948ad156",
+    "outputSha256": "75e3b4e6a94eb8087e3f2f223616cfa395359e1e45cf6713c3917e602ea6de5c",
+    "width": 125,
+    "height": 160,
+    "retainedPixels": 20000,
+    "retainedPixelsUnchanged": true,
+    "method": "Reviewed rectangular image sample; all original RGB retained, cloth included; not a seamless tile"
+  },
+  {
+    "id": "minhe-insole-cross",
+    "sourceSha256": "a580f932b9ef900b4b93892772abc5c8bcc85b9df296d42ecc368d53948ad156",
+    "outputSha256": "a925913ba327af61a71f5fc9791cb5eb01357067e8c09a68f95cee55383b0d61",
+    "width": 120,
+    "height": 140,
+    "retainedPixels": 16800,
+    "retainedPixelsUnchanged": true,
+    "method": "Reviewed rectangular image sample; all original RGB retained, cloth included; not a seamless tile"
+  },
+  {
+    "id": "minhe-insole-pink-grid",
+    "sourceSha256": "a580f932b9ef900b4b93892772abc5c8bcc85b9df296d42ecc368d53948ad156",
+    "outputSha256": "d3320d69cb2bb9c177ec44330a64c89d28bfe3e5bd743ce647694c0ffea9355b",
+    "width": 110,
+    "height": 160,
+    "retainedPixels": 17600,
+    "retainedPixelsUnchanged": true,
+    "method": "Reviewed rectangular image sample; all original RGB retained, cloth included; not a seamless tile"
+  },
+  {
+    "id": "minhe-insole-roundels",
+    "sourceSha256": "a580f932b9ef900b4b93892772abc5c8bcc85b9df296d42ecc368d53948ad156",
+    "outputSha256": "32a6f85f239b3e5d3911a9309a159aa2d33e9d652f51d30f1b5c4b5a133f8fc2",
+    "width": 100,
+    "height": 145,
+    "retainedPixels": 14500,
+    "retainedPixelsUnchanged": true,
+    "method": "Reviewed rectangular image sample; all original RGB retained, cloth included; not a seamless tile"
+  },
+  {
+    "id": "minhe-pocket-phoenix-flower",
+    "sourceSha256": "0fe2978322b6236e616f851d4c6c6ac191b77e54e7df15d8cda29b23b4226fde",
+    "outputSha256": "efe83560f29c5553cae4946fbfa43af991e515e7e7ec44441619256a25d846c6",
+    "width": 388,
+    "height": 336,
+    "retainedPixels": 50589,
+    "retainedPixelsUnchanged": true,
+    "method": "ROI + reviewed color-background mask + isolated components under 25 pixels removed; original RGB retained; no redraw or inpainting"
+  },
+  {
+    "id": "minhe-pocket-peacock-lotus",
+    "sourceSha256": "0fe2978322b6236e616f851d4c6c6ac191b77e54e7df15d8cda29b23b4226fde",
+    "outputSha256": "c9afbc5e64d993ccd437c020c811710f754165b026e814d22bdac354d730a7ee",
+    "width": 404,
+    "height": 336,
+    "retainedPixels": 50601,
+    "retainedPixelsUnchanged": true,
+    "method": "ROI + reviewed color-background mask + isolated components under 25 pixels removed; original RGB retained; no redraw or inpainting"
+  },
+  {
+    "id": "minhe-pocket-fruits",
+    "sourceSha256": "0fe2978322b6236e616f851d4c6c6ac191b77e54e7df15d8cda29b23b4226fde",
+    "outputSha256": "cb854ce67dc9063d08843cf5e2a34aff2732ba20c8bdee192f84a0a1c63225f1",
+    "width": 182,
+    "height": 188,
+    "retainedPixels": 17336,
+    "retainedPixelsUnchanged": true,
+    "method": "ROI + reviewed color-background mask + isolated components under 25 pixels removed; original RGB retained; no redraw or inpainting"
+  },
+  {
+    "id": "minhe-pocket-butterfly-peony",
+    "sourceSha256": "0fe2978322b6236e616f851d4c6c6ac191b77e54e7df15d8cda29b23b4226fde",
+    "outputSha256": "081cc8cffb2af4a4a6d88be6c65de4387c76a66345d26f955b22aea5758d6711",
+    "width": 206,
+    "height": 188,
+    "retainedPixels": 23269,
+    "retainedPixelsUnchanged": true,
+    "method": "ROI + reviewed color-background mask + isolated components under 25 pixels removed; original RGB retained; no redraw or inpainting"
+  },
+  {
+    "id": "minhe-pocket-butterfly-lotus",
+    "sourceSha256": "0fe2978322b6236e616f851d4c6c6ac191b77e54e7df15d8cda29b23b4226fde",
+    "outputSha256": "2b9355846a1ba2422bbb0c3f78c8a1ccde08faad3d4257278c23a28bda6b3ca8",
+    "width": 206,
+    "height": 188,
+    "retainedPixels": 21708,
+    "retainedPixelsUnchanged": true,
+    "method": "ROI + reviewed color-background mask + isolated components under 25 pixels removed; original RGB retained; no redraw or inpainting"
+  },
+  {
+    "id": "minhe-pocket-begonia-cat",
+    "sourceSha256": "0fe2978322b6236e616f851d4c6c6ac191b77e54e7df15d8cda29b23b4226fde",
+    "outputSha256": "0df36ef36b5fc168ce679f7431e430c5518bad66cff35b0522d341c272ec05b3",
+    "width": 190,
+    "height": 188,
+    "retainedPixels": 16771,
+    "retainedPixelsUnchanged": true,
+    "method": "ROI + reviewed color-background mask + isolated components under 25 pixels removed; original RGB retained; no redraw or inpainting"
+  },
+  {
+    "id": "minhe-vest-phoenix-fish",
+    "sourceSha256": "98e3f3993e7e236bb0176d8d7b9f3b13613c149ab93682b4c76947ae9d1245a5",
+    "outputSha256": "90f65e6cc52ab328aeb244c305f99fbc7a0c615de17f47d8dd8268f41c1302fa",
+    "width": 185,
+    "height": 157,
+    "retainedPixels": 12754,
+    "retainedPixelsUnchanged": true,
+    "method": "ROI + reviewed color-background mask + isolated components under 25 pixels removed; original RGB retained; no redraw or inpainting"
+  },
+  {
+    "id": "minhe-apron-peony-medallion",
+    "sourceSha256": "47bbb317d04949f73e4fc178290287a1e90365befb8ea3367e84be95d4dd8091",
+    "outputSha256": "524fbcb478edd32a0179e976e795d13edec5f669a004c4a4bbd7d7365866705f",
+    "width": 230,
+    "height": 170,
+    "retainedPixels": 23197,
+    "retainedPixelsUnchanged": true,
+    "method": "ROI + reviewed color-background mask + isolated components under 25 pixels removed; original RGB retained; no redraw or inpainting"
+  },
+  {
+    "id": "minhe-pillow-crane-butterfly",
+    "sourceSha256": "bedd0665f1c1601eac25fced973e6c18375811f6a406e274c0b7108626197028",
+    "outputSha256": "77972f9d076e7442da68da6d043e1efec2548695cc6776d2d305a08307217c88",
+    "width": 430,
+    "height": 430,
+    "retainedPixels": 184900,
+    "retainedPixelsUnchanged": true,
+    "method": "Reviewed rectangular image sample; all original RGB retained, cloth included; not a seamless tile"
+  },
+  {
+    "id": "minhe-collar-floral-band",
+    "sourceSha256": "c2505083baef145f22985aced82f9a99ea70cc2c806e558b78b0f8e0383f1eb4",
+    "outputSha256": "70480e1b6e7aca2a81582824f4ee2e2510246a5b18eca224ce81da313e3d1419",
+    "width": 1040,
+    "height": 130,
+    "retainedPixels": 135200,
+    "retainedPixelsUnchanged": true,
+    "method": "Reviewed rectangular image sample; all original RGB retained, cloth included; not a seamless tile"
+  },
+  {
+    "id": "minhe-wallet-symmetrical-floral",
+    "sourceSha256": "ba5358ffef51e89c5a8978b21119fdc9c62e8b74551c3a502b801bc67ddf191b",
+    "outputSha256": "d257578f752a607b6ed106cc4631dbd2e94be4810f357c04a0275c0e0a7c391a",
+    "width": 570,
+    "height": 325,
+    "retainedPixels": 64269,
+    "retainedPixelsUnchanged": true,
+    "method": "ROI + reviewed color-background mask + isolated components under 25 pixels removed; original RGB retained; no redraw or inpainting"
+  },
+  {
+    "id": "minhe-wallet-grey-floral",
+    "sourceSha256": "ba5358ffef51e89c5a8978b21119fdc9c62e8b74551c3a502b801bc67ddf191b",
+    "outputSha256": "b0704cdea1542e228fc0344357703d4bcc62eb2239ebc373554e4a2c271bdfcc",
+    "width": 505,
+    "height": 270,
+    "retainedPixels": 136350,
+    "retainedPixelsUnchanged": true,
+    "method": "Reviewed rectangular image sample; all original RGB retained, cloth included; not a seamless tile"
+  }
+]

@@ -1,0 +1,97 @@
+{
+  "measuredAtUtc": "2026-12-03T15:41:04Z",
+  "environment": {
+    "os": "Windows-11-10.0.22631-SP0",
+    "logicalCpuCount": 20,
+    "heapMb": 512,
+    "httpMaxThreads": 64,
+    "apiConcurrentLimit": 48
+  },
+  "workload": {
+    "host": "127.0.0.1",
+    "port": 8080,
+    "routes": [
+      "/catalog",
+      "/api/catalog",
+      "/api/analytics",
+      "/studio",
+      "/api/evidence",
+      "/assets/css/product.css",
+      "/assets/images/motifs/minhe-pillow-flower.png"
+    ],
+    "secondsPerStage": 5,
+    "requestCapPerClient": 10000,
+    "plainHttpKeepAlive": true,
+    "browserAssetCache": false,
+    "database": false,
+    "aiCalls": false
+  },
+  "limitations": "Five-second localhost read-only stages; not a maximum-user guarantee, production SLA, long soak test or real database/AI capacity.",
+  "results": [
+    {
+      "concurrent_clients": 1,
+      "requests": 3199,
+      "seconds": 5.007,
+      "requests_per_second": 638.9,
+      "p50_ms": 1.07,
+      "p95_ms": 3.89,
+      "p99_ms": 5.39,
+      "non_200": 0,
+      "status_counts": {
+        "200": 3199
+      }
+    },
+    {
+      "concurrent_clients": 10,
+      "requests": 11272,
+      "seconds": 5.016,
+      "requests_per_second": 2247.2,
+      "p50_ms": 3.65,
+      "p95_ms": 10.27,
+      "p99_ms": 15.08,
+      "non_200": 0,
+      "status_counts": {
+        "200": 11272
+      }
+    },
+    {
+      "concurrent_clients": 25,
+      "requests": 9629,
+      "seconds": 5.026,
+      "requests_per_second": 1915.8,
+      "p50_ms": 11.2,
+      "p95_ms": 28.69,
+      "p99_ms": 41.15,
+      "non_200": 0,
+      "status_counts": {
+        "200": 9629
+      }
+    },
+    {
+      "concurrent_clients": 50,
+      "requests": 9420,
+      "seconds": 5.088,
+      "requests_per_second": 1851.4,
+      "p50_ms": 23.73,
+      "p95_ms": 56.39,
+      "p99_ms": 75.87,
+      "non_200": 0,
+      "status_counts": {
+        "200": 9420
+      }
+    },
+    {
+      "concurrent_clients": 100,
+      "requests": 9324,
+      "seconds": 5.147,
+      "requests_per_second": 1811.6,
+      "p50_ms": 47.9,
+      "p95_ms": 116.78,
+      "p99_ms": 161.0,
+      "non_200": 0,
+      "status_counts": {
+        "200": 9324
+      }
+    }
+  ]
+}

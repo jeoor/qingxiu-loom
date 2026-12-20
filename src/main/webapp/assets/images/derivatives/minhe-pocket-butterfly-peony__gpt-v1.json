@@ -1,0 +1,23 @@
+{
+  "assetId": "minhe-pocket-butterfly-peony",
+  "derivativeType": "AI_ASSISTED_DISPLAY_REDRAW",
+  "derivativeOf": "assets/images/gallery/minhe-pocket-butterfly-peony.png",
+  "sourceSha256": "3f6da371bc18be1e16162683bf17cfb6baab7c0a3cfb106e5a156ed2c0d07b93",
+  "promptVersion": "2026-12-10",
+  "model": null,
+  "modelDisclosure": "Built-in image_gen.imagegen returned no model identifier; actual model cannot be verified and is not guessed.",
+  "generationTool": "image_gen.imagegen",
+  "generatedAt": "2026-12-10T10:14:11.539698+00:00",
+  "fileName": "minhe-pocket-butterfly-peony__gpt-v1.png",
+  "outputPath": "assets/images/derivatives/minhe-pocket-butterfly-peony__gpt-v1.png",
+  "sha256": "3c45402976a0137ee031271afbb26f624604d7ea2c42de177f97718398c92b8b",
+  "width": 1254,
+  "height": 1254,
+  "reviewStatus": "PENDING",
+  "reviewNotes": "Extraction scope: complete central peony flower head and upper-left butterfly only, preserving relative placement. Exterior leaves, buds, branch framework and truncated upper neighboring flower omitted. Not full original composition. Pending structure/color/alpha fidelity review; resolution below 2048px; actual model undisclosed.",
+  "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
+  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
+  "attribution": "Aila Pullinen, 2015, AHP 36, p.222, Fig.37. Photo by Jennifer Lai.",
+  "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"
+}

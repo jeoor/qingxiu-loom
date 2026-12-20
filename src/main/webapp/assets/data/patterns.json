@@ -1,0 +1,1056 @@
+[
+  {
+    "id": "minhe-pillow-flower",
+    "asset": "minhe-pillow-flower",
+    "name": "枕端花卉局部",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从研究图32的花蝶枕端照片裁取。图注记为蒲巴村、作者收藏。编辑素材与研究原图同时保留，不把该局部自动命名为五瓣梅或其他传统名称。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [
+        "花卉"
+      ],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-insole-diamonds",
+    "asset": "minhe-insole-diamonds",
+    "name": "菱格鞋垫取样",
+    "category": "几何",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从研究图28的六只十字绣鞋垫照片中，取左起第二只的菱格局部。图注记朱家村、作者收藏；只记录可见组织与配色。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "几何（图像观察）",
+      "elements": [
+        "菱格",
+        "十字绣"
+      ],
+      "colors": [
+        "湖蓝",
+        "深红",
+        "米白"
+      ],
+      "composition": [
+        "交错菱格"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-insole-cross",
+    "asset": "minhe-insole-cross",
+    "name": "十字花鞋垫取样",
+    "category": "几何",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从研究图28的六只十字绣鞋垫照片中，取左起第四只的十字花局部。图注记朱家村、作者收藏；不推断该组合的名称或寓意。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "几何（图像观察）",
+      "elements": [
+        "十字花",
+        "十字绣"
+      ],
+      "colors": [
+        "深绿",
+        "湖蓝",
+        "紫红"
+      ],
+      "composition": [
+        "四方连续"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-insole-pink-grid",
+    "asset": "minhe-insole-pink-grid",
+    "name": "粉格鞋垫取样",
+    "category": "几何",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从研究图28的六只十字绣鞋垫照片中，取左起第五只的粉色细格局部。图注记朱家村、作者收藏；只记录可见的细密格纹。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "几何（图像观察）",
+      "elements": [
+        "细格纹",
+        "十字绣"
+      ],
+      "colors": [
+        "粉色",
+        "墨绿"
+      ],
+      "composition": [
+        "细密满铺"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-insole-roundels",
+    "asset": "minhe-insole-roundels",
+    "name": "圆花格鞋垫取样",
+    "category": "几何",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从研究图28的六只十字绣鞋垫照片中，取左起第六只的圆花格局部。图注记朱家村、作者收藏；名称描述可见的圆形单元。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "几何（图像观察）",
+      "elements": [
+        "圆花",
+        "十字绣"
+      ],
+      "colors": [
+        "橘红",
+        "靛蓝",
+        "米白"
+      ],
+      "composition": [
+        "圆形单元重复"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pocket-peacock-lotus",
+    "asset": "minhe-pocket-peacock-lotus",
+    "name": "孔雀莲花绣片",
+    "category": "鸟兽",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从研究图37的无袖褂口袋绣片取样，取上方右侧的孔雀与莲花局部。只记录实物照片中可见的孔雀、花叶与针脚关系。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "鸟兽（图像观察）",
+      "elements": [
+        "孔雀",
+        "莲花"
+      ],
+      "colors": [
+        "洋红",
+        "翠绿",
+        "橙黄"
+      ],
+      "composition": [
+        "主体偏中",
+        "枝蔓穿插"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pocket-butterfly-peony",
+    "asset": "minhe-pocket-butterfly-peony",
+    "name": "蝴蝶牡丹绣片",
+    "category": "花蝶",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从研究图37的口袋绣片取样，取下方左二的蝴蝶与牡丹局部。图注把该小片描述为蝴蝶与牡丹；单看图像不追加品种或寓意判断。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花蝶（图像观察）",
+      "elements": [
+        "蝴蝶",
+        "牡丹"
+      ],
+      "colors": [
+        "洋红",
+        "橙黄",
+        "翠绿"
+      ],
+      "composition": [
+        "蝶花相对"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pocket-butterfly-lotus",
+    "asset": "minhe-pocket-butterfly-lotus",
+    "name": "蝴蝶莲花绣片",
+    "category": "花蝶",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从研究图37的口袋绣片取样，取下方左三的蝴蝶与莲花局部。图注把该小片描述为蝴蝶与莲花；只记录可见对象与配色。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花蝶（图像观察）",
+      "elements": [
+        "蝴蝶",
+        "莲花"
+      ],
+      "colors": [
+        "洋红",
+        "橙红",
+        "翠绿"
+      ],
+      "composition": [
+        "蝶花相对"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-vest-phoenix-fish",
+    "asset": "minhe-vest-phoenix-fish",
+    "name": "凤凰金鱼绣片",
+    "category": "鸟兽",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从研究图38的未完成无袖褂口袋局部取样，保留凤凰、金鱼与花蝶。图注说明该口袋为 K. Stuart 收藏、尚未完成；图版原尺寸较小，仅作研究取样。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "鸟兽（图像观察）",
+      "elements": [
+        "凤凰",
+        "金鱼",
+        "花卉",
+        "蝶形"
+      ],
+      "colors": [
+        "洋红",
+        "橙黄",
+        "翠绿",
+        "湖蓝"
+      ],
+      "composition": [
+        "上下分层"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-apron-peony-medallion",
+    "asset": "minhe-apron-peony-medallion",
+    "name": "围腰牡丹团花",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从研究图16的围腰可拆口袋取样，取中央牡丹团花。图注说明口袋以 sa 技法绣牡丹、蝴蝶、桃、石榴与佛手等吉祥题材；名称只描述可见花形，不认定品种或寓意。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [
+        "牡丹",
+        "团花"
+      ],
+      "colors": [
+        "洋红",
+        "翠绿",
+        "金黄"
+      ],
+      "composition": [
+        "中心团花",
+        "枝蔓对称"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-wallet-symmetrical-floral",
+    "asset": "minhe-wallet-symmetrical-floral",
+    "name": "黑地对称团花绣片",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从研究图44的旧三折钱包取样，取中折黑地对称团花。图注说明钱包由李保寿制作，含两面牡丹与中央石榴；名称只描述可见对称花形。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [
+        "团花",
+        "石榴"
+      ],
+      "colors": [
+        "洋红",
+        "翠绿",
+        "米白"
+      ],
+      "composition": [
+        "左右对称"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-wallet-grey-floral",
+    "asset": "minhe-wallet-grey-floral",
+    "name": "灰地折枝花绣片",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从同一件三折钱包的上折取样，保留灰地折枝花与果。矩形取样含灰布底与磨损边缘；不是完整钱包展开图。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [
+        "折枝花",
+        "果实"
+      ],
+      "colors": [
+        "灰",
+        "洋红",
+        "翠绿",
+        "橙黄"
+      ],
+      "composition": [
+        "折枝横向"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-basket-bouquet",
+    "asset": "minhe-basket-bouquet",
+    "name": "花篮团花取样",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从图33的现代花篮枕套中央取完整花篮花簇，保留白布底。不把整件枕套重复计为新纹样，也不推断花名。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [
+        "花篮",
+        "团花",
+        "蝶"
+      ],
+      "colors": [
+        "洋红",
+        "朱红",
+        "叶绿",
+        "靛蓝"
+      ],
+      "composition": [
+        "花篮式",
+        "不对称折枝"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-hat-yellow-flower",
+    "asset": "minhe-hat-yellow-flower",
+    "name": "童帽黄花取样",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从图47的六瓣结构儿童帽取一块完整黑色三角花片，保留盘金边、红地与黄色花朵。没有把整顶帽拆成六件新原物。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [
+        "五瓣花",
+        "盘金边",
+        "黑地彩绣"
+      ],
+      "colors": [
+        "藤黄",
+        "朱红",
+        "松绿",
+        "藏青"
+      ],
+      "composition": [
+        "三角开光",
+        "对称帽片"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pillow-end-flower",
+    "asset": "minhe-pillow-end-flower",
+    "name": "枕端折枝花卉",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从图58左侧枕端取完整折枝花卉与蝶纹，保留深色布地和白色边饰。右侧另一枕端不并入本项。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [
+        "菊科花",
+        "蝶",
+        "折枝"
+      ],
+      "colors": [
+        "洋红",
+        "翠绿",
+        "藏青",
+        "月白"
+      ],
+      "composition": [
+        "两方连续枕端",
+        "中心折枝"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pillow-end-flower-right",
+    "asset": "minhe-pillow-end-flower-right",
+    "name": "枕端折枝花卉（右）",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "从图58右侧枕端取完整折枝花卉与蝶纹，保留深色布地和白色边饰。左侧另一枕端不并入本项。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [
+        "菊科花",
+        "蝶",
+        "折枝"
+      ],
+      "colors": [
+        "洋红",
+        "翠绿",
+        "藏青",
+        "月白"
+      ],
+      "composition": [
+        "两方连续枕端",
+        "中心折枝"
+      ],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pincushion-plum-spray",
+    "asset": "minhe-pincushion-plum-spray",
+    "name": "针垫梅花绣枝",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "仅左上红色针垫上的整组粉白梅花、黄色花心、绿色枝叶及蓝色小鸟形绣线；去掉红底、黑包边、挂绳、右侧针垫、针和流苏。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-ankle-knot-butterfly",
+    "asset": "minhe-ankle-knot-butterfly",
+    "name": "护踝结形蝶纹",
+    "category": "几何与蝶形",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "上方护踝左侧蓝色区域内完整黑线结形与蝶形图案，不提取蓝布、黑包边或其他三个相似图案。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "几何与蝶形（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-heel-twin-pink-flowers",
+    "asset": "minhe-heel-twin-pink-flowers",
+    "name": "后跟片粉花折枝",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "左上后跟片的完整两朵粉红花、花苞、叶片与浅色连接枝条；去掉黑布和后跟片形状。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-heel-orange-pink-pair",
+    "asset": "minhe-heel-orange-pink-pair",
+    "name": "后跟片橙粉双花",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "右上后跟片完整橙花与粉花及花苞、叶和细枝，不含红边或黑布。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-duoke-pink-pair",
+    "asset": "minhe-duoke-pink-pair",
+    "name": "鞋垫粉花双枝",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "最右鞋垫上半部两朵粉花、直接相连的绿色叶片与完整上方花苞；不含黄色绣底或下部紫色花簇。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-duoke-cup-flower",
+    "asset": "minhe-duoke-cup-flower",
+    "name": "鞋垫杯形粉花",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "左起第二只鞋垫最上方完整粉红杯形花头及蓝色花萼，取花头，不含绿色地绣、叶片或其他花头。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-sa-orange-butterfly",
+    "asset": "minhe-sa-orange-butterfly",
+    "name": "鞋垫橙线蝶形绣纹",
+    "category": "蝶形",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "左侧鞋垫中上部完整橙线蝶形大纹样，仅保留轮廓、内部彩线和点饰，不含枝叶、布底、上方小蝶或下方鸟形。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "蝶形（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pillow-duoke-plum-butterfly",
+    "asset": "minhe-pillow-duoke-plum-butterfly",
+    "name": "枕套粉花蝶枝",
+    "category": "花蝶",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "左半部完整粉红花枝与左侧彩蝶、底部绿色叶形绣线；不含右半花枝、白底或枕套褶边。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花蝶（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-apron-round-floral",
+    "asset": "minhe-apron-round-floral",
+    "name": "围腰中心层瓣团花",
+    "category": "团花",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "下方围腰口袋中央完整圆形层瓣大花，仅花头与瓣间原有绿色细节，不含外围小花、红地、边框或布底。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "团花（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-head-ornament-pink-flower",
+    "asset": "minhe-head-ornament-pink-flower",
+    "name": "头饰粉红花形",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "头饰左半部靠中间的一朵完整粉红花头与黄色花心；不含布带、珠穗、金属装饰、叶和相邻纹样。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-wallet-narcissus-spray",
+    "asset": "minhe-wallet-narcissus-spray",
+    "name": "钱包水仙花枝",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "最上方红地面板内完整水仙花枝：两朵黄橙花、绿叶、花苞与枝条；不含红底、钱包形状或缝边。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-duoke-red-floral-spray",
+    "asset": "minhe-duoke-red-floral-spray",
+    "name": "鞋垫红花折枝",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "最左鞋垫上半部完整红花、上方小花与相连绿叶、枝条；不含黄色地、下方蓝紫花簇与白边。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-duoke-blue-flower-cluster",
+    "asset": "minhe-duoke-blue-flower-cluster",
+    "name": "鞋垫蓝紫花簇",
+    "category": "花卉形态",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "最左鞋垫下半部完整蓝紫花簇、原有小花苞和绿色连接枝叶；名称为视觉描述，不认证花种。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉形态（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-sa-bird-curve",
+    "asset": "minhe-sa-bird-curve",
+    "name": "鞋垫彩色鸟形绣纹",
+    "category": "鸟形",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "左侧鞋垫下半部完整彩色鸟形及弯曲尾羽，不含上方蝶纹、外部枝叶、黑布或鞋垫缝边；鸟种不确定。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "鸟形（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pillow-yellow-edge-blossom",
+    "asset": "minhe-pillow-yellow-edge-blossom",
+    "name": "枕套黄边花蝶枝",
+    "category": "花蝶",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "右半完整黄边粉红花枝、右侧彩蝶和基部绿叶形绣线；不含左半粉花枝、白布或枕套形状。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花蝶（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-wallet-gold-butterfly-spray",
+    "asset": "minhe-wallet-gold-butterfly-spray",
+    "name": "钱包金彩蝶形花枝",
+    "category": "花蝶与物形",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "钱包中间黑地面板内完整金彩蝶形与物形花枝、小花苞及叶片，不含黑布、面板边线或钱包；具体物形依原图保留。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花蝶与物形（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-wallet-cat-narcissus",
+    "asset": "minhe-wallet-cat-narcissus",
+    "name": "钱包猫与水仙绣纹",
+    "category": "鸟兽与花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "最下红地面板内完整黑白猫形、水仙状黄橙花及相连绿叶枝条，去掉红布、边框与钱包形状。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "鸟兽与花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-sash-red-flower-butterfly",
+    "asset": "minhe-sash-red-flower-butterfly",
+    "name": "节庆腰带红花蝶纹",
+    "category": "花蝶",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "左侧腰带端部下方面板完整红花、浅蓝蝶、花苞绿叶和原有蓝色卷线；不含白腰带、黑底或上下边带。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花蝶（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-sash-pink-flower-butterfly",
+    "asset": "minhe-sash-pink-flower-butterfly",
+    "name": "节庆腰带粉花蝶纹",
+    "category": "花蝶",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "右侧腰带端部下方面板完整粉花、橙黄蝶、花苞和相连绿叶枝条，不含白腰带、黑底或边带。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花蝶（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-duoke-vase-attendants",
+    "asset": "minhe-duoke-vase-attendants",
+    "name": "枕套双人花瓶绣景",
+    "category": "人物与花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "取枕套中央完整绣景：左侧粉衣人物、中央花瓶与莲状花枝及底座、右侧蓝黑衣人物；不保留白布枕套、荷叶边、摄影背景。只据图注记录为礼俗用枕套，不推定人物身份或寓意。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "人物与花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-shoe-purple-flower-spray",
+    "asset": "minhe-shoe-purple-flower-spray",
+    "name": "绣鞋紫花黄叶折枝",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "仅取照片右上方正置绣鞋朝向镜头的外侧紫花、紫色小苞、黄褐色叶与连接枝；不含鞋口其他花卉、红带、白色包边、鞋底、鞋体或左下反置鞋。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-chin-rest-pink-flower",
+    "asset": "minhe-chin-rest-pink-flower",
+    "name": "圆形托枕端面粉花",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "仅取左侧圆形端面中央的完整粉红花头及其原有绿色花心细节；不取被圆形边缘截断的枝叶、紫色长枝、白布、红包边、托枕外形或右侧花头。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-bound-shoe-pale-flower",
+    "asset": "minhe-bound-shoe-pale-flower",
+    "name": "绣鞋浅粉花叶纹",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "仅取照片左下绣鞋鞋头上的浅粉色完整花卉与直接相连的绿色小叶、黄色花心；不取鞋口蓝带、周边彩色弧线、白色鞋底、系带、鞋体及右侧鞋。保留原有透视形状，不补不可见部分。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-layered-flower",
+    "asset": "minhe-layered-flower",
+    "name": "sa层瓣花卉",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "完整图版下半部的大型粉红/米黄层瓣花头，保留原有非对称层瓣，不含周围枝叶与其他花朵。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pillow-butterfly",
+    "asset": "minhe-pillow-butterfly",
+    "name": "枕端彩蝶",
+    "category": "蝶形",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "红色面板右上方完整彩蝶，包括左下翼、斑纹、触须与附属绣线，不含花枝或边框。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "蝶形（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pocket-begonia-cat",
+    "asset": "minhe-pocket-begonia-cat",
+    "name": "海棠猫刺绣组合",
+    "category": "鸟兽与花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "下排最右面板完整海棠与橙色猫形及完整相连枝叶，不含黑底、金色分隔缝或邻片。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "鸟兽与花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pocket-fruits",
+    "asset": "minhe-pocket-fruits",
+    "name": "佛手石榴刺绣组合",
+    "category": "果实",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "下排最左面板内完整可见的佛手与石榴及其枝叶；严格沿可见绣线提取，不补出缝边遮住的线头。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "果实（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pocket-phoenix-flower",
+    "asset": "minhe-pocket-phoenix-flower",
+    "name": "凤凰牡丹刺绣组合",
+    "category": "鸟兽与花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "上排左片完整凤凰、层瓣牡丹、蝶形与附属花叶枝条，保留完整尾羽；不含黑底和口袋缝边。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "鸟兽与花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-pillow-crane-butterfly",
+    "asset": "minhe-pillow-crane-butterfly",
+    "name": "枕端鹤蝶花卉刺绣",
+    "category": "鸟兽与花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "红色方补内的完整鹤蝶花卉场景，含原图可见的鹤脚趾；去掉布底、边饰和枕头外形。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "鸟兽与花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-collar-floral-band",
+    "asset": "minhe-collar-floral-band",
+    "name": "衣领中心彩线团花",
+    "category": "花卉",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "衣领中央完整的粉/黄/紫/绿色团花及直接相连的完整小叶，不含两侧独立花蝶、黄布、包边或衣服。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "花卉（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-cross-heart",
+    "asset": "minhe-cross-heart",
+    "name": "十字绣心形单元",
+    "category": "几何与心形",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "画面上半部右侧完整心形重复单元，含原有白色轮廓、粉红渐层、深色中心与可见交叉针脚，不含周围绿地和邻接花格。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "几何与心形（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-bamboo-bands",
+    "asset": "minhe-bamboo-bands",
+    "name": "竹片针法黄色阶梯单元",
+    "category": "几何针脚",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "中部黄色叠阶单元（约原图x340–410、y435–505），仅取这一完整绣线单元，不把连续绣带当作缺失的独立花形。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "几何针脚（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-insole-red-lattice",
+    "asset": "minhe-insole-red-lattice",
+    "name": "红蓝白十字绣重复单元",
+    "category": "几何针脚",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "左起第一只鞋垫中段一周期完整红蓝白格纹，作为重复单元记录，不声称是完整鞋垫或独立传统图式。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "几何针脚（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  },
+  {
+    "id": "minhe-insole-stepped",
+    "asset": "minhe-insole-stepped",
+    "name": "阶梯十字绣重复单元",
+    "category": "几何针脚",
+    "project": "民和土族传统刺绣",
+    "region": "青海·民和（文献田野范围）",
+    "description": "左起第三只鞋垫中段完整阶梯十字绣重复单元，保留白色阶梯线及原有红、绿、紫交叉针脚；不含鞋垫边缘或人为补边。",
+    "sourceType": "REAL",
+    "dna": {
+      "category": "几何针脚（图像观察）",
+      "elements": [],
+      "colors": [],
+      "composition": [],
+      "meaning": [],
+      "region": "民和；不是从图像推断的原产地认证"
+    }
+  }
+]
