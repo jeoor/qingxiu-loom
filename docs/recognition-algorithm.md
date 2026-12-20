@@ -33,7 +33,7 @@
        - 三尺度金字塔 1.0 / 0.65 / 0.42
        - FAST-9 角点（响应网格分散，每层最多 75 个）
        - 圆斑强度质心方向 + 旋转 256-bit BRIEF 描述子（4×long）
-       - Hamming 最近邻 + Lowe ratio 0.78 + 最佳距离 ≤78
+       - Hamming 最近邻 + Lowe ratio 0.78 + 最佳距离 ≤78；ratio 候选 <10 时增加互近邻回退（应对重复/几何纹样）
        - 两点 RANSAC 相似变换（旋转+均匀缩放+平移），400 次采样 + 最小二乘精化
        - 证据：matches、inliers、inlierRatio、coverage、meanError、geomValid
   → 第三层：轻量学习型融合
@@ -74,9 +74,9 @@
 
 | 指标 | 结果 |
 | --- | --- |
-| Top-1 / Top-3 | 96% / 99% |
+| Top-1 / Top-3 | 97% / 100% |
 | True-in-Top-8 | 100% |
-| EXACT 精确率 / 召回率 | 100% / 81% |
+| EXACT 精确率 / 召回率 | 100% / 88% |
 | 负候选误接受 EXACT | 0% |
 | 本地热身后延迟 | 约 56–67ms |
 
@@ -88,3 +88,13 @@
 - 没有深度 embedding/CLIP/MobileNet；没有 `matchedRegion` 可视化框；没有独立实拍评测集。
 - 参考索引仍以 gallery 图为主；未做多变体 ORB 索引（旋转/缩放由多尺度金字塔与粗变体覆盖）。
 - 后续可按评测结果再加：透视单应、独立手机实拍评测集、候选区域可视化、pHash 分桶索引（素材规模明显增大时）。
+
+重复/几何纹样（鞋垫格纹、竹片针法、领口带等）在强缩放+裁切下仍可能只拿到 0–5 个 ORB 内点，落为 SIMILAR/UNKNOWN；它们召回率 100%，不会误报 EXACT，是目前准确率的剩余短板。
+
+## 8. 外部算法对照
+
+经 Context7 核对 OpenCV 的 ORB/2-NN ratio test/RANSAC 教程与 scikit-learn 指标定义（链接见 [评测记录](recognition-evaluation.md)）：
+
+- 我们遵循了 ORB 类特征 + 最近/次近邻 ratio test + RANSAC inlier 统计的标准思路；
+- 当前差异是使用 **2 点相似变换**而非 4 点单应矩阵，因此不处理强透视；这也是下一步最明确的算法升级点；
+- 评测指标按 precision/recall/F1/confusion matrix 口径补齐，未改变运行时算法。

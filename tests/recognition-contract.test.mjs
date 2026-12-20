@@ -63,7 +63,7 @@ test('tiny learned model, trainer, docs and highlights are present and consisten
   assert.equal(model.training.testPairs, 400);
   assert.ok(trainer.includes('class RecognitionTrainer') && trainer.includes('fitLogistic('), 'offline trainer must exist');
   assert.ok(algorithm.includes('已实现两阶段基线') && algorithm.includes('三尺度金字塔'), 'algorithm doc must reflect implemented design');
-  assert.ok(evaluation.includes('Top-1') && evaluation.includes('96%') && evaluation.includes('负候选误接受为 EXACT'), 'evaluation report must document held-out metrics');
+  assert.ok(evaluation.includes('Top-1') && evaluation.includes('97%') && evaluation.includes('88%') && evaluation.includes('负候选误接受为 EXACT'), 'evaluation report must document held-out metrics');
   for (const phrase of ['两阶段纹样识别算法', '轻量学习型融合/拒识模型', '工坊 3D 纸帽', 'AI 工坊操作补全', '站长角色管理', '所有亮点']) {
     assert.ok(highlights.includes(phrase) || phrase === '所有亮点', `highlights doc missing ${phrase}`);
   }

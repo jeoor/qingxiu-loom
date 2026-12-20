@@ -99,6 +99,12 @@ Copy-Item deploy\deploy.env.example deploy\deploy.env
 | `QINGXIU_DB_CREATE` | `1` | 目标库不存在时自动创建（全新安装） |
 | `QINGXIU_DB_BASELINE` | `0` | `1` 时本次迁移只做 baseline（已有库首次接入用，之后改回 `0`） |
 | `QINGXIU_SYNC_ASSETS_CMD` | 空（不执行） | 可选：仅当你用 Nginx 从自己的本地静态目录（如 `/var/www/qingxiu-assets`）提供 `/assets/` 时，填你自己的同步命令（幂等、失败非零）。默认资源随 WAR 本地提供，无需同步/图床 |
+
+> **Nginx 静态目录务必配置同步**：若 `nginx` 的 `/assets/` 指向 `/var/www/qingxiu-assets`（server 模板可能这样配置），只更新 WAR 会让 HTML/JSP 是新的、JS/CSS 仍是旧的。示例（仅在启用该静态目录时）：
+> ```bash
+> QINGXIU_SYNC_ASSETS_CMD=rm -rf /tmp/qingxiu-assets-sync && mkdir -p /tmp/qingxiu-assets-sync && unzip -q -o /opt/tomcat/webapps/ROOT.war 'assets/*' -d /tmp/qingxiu-assets-sync && rsync -a --delete /tmp/qingxiu-assets-sync/assets/ /var/www/qingxiu-assets/assets/ && chown -R qingxiu:qingxiu /var/www/qingxiu-assets/assets
+> ```
+> 2026-12-20 生产曾因漏配该同步导致浏览器继续加载旧 `chat-image.js`/`studio.js`（旧 dHash、旧纸模弹窗）；已手工同步并验证。
 | `QINGXIU_HEALTH_URL` / `QINGXIU_AI_HEALTH_URL` | `http://127.0.0.1:8080/api/health` / `http://127.0.0.1:8787/health` | 服务端本机健康检查地址 |
 | `QINGXIU_APP_HOME` / `_APP_USER` | `/opt/qingxiu` / `qingxiu` | 服务器应用目录与运行用户（与 systemd 模板一致） |
 | `QINGXIU_TOMCAT_HOME` / `_WAR_PATH` | `/opt/tomcat` / `/opt/tomcat/webapps/ROOT.war` | 外部 Tomcat 路径；未显式设置 WAR 路径时随 `TOMCAT_HOME` 推导 |

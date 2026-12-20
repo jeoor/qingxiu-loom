@@ -185,6 +185,10 @@ public final class OrbLite {
     public static Verification verify(List<Keypoint> query, List<Keypoint> reference) {
         if (query.size() < 4 || reference.size() < 4) return Verification.empty();
         List<Pair> pairs = new ArrayList<>();
+        int[] bestRefForQuery = new int[query.size()];
+        int[] bestDistanceForQuery = new int[query.size()];
+        java.util.Arrays.fill(bestRefForQuery, -1);
+        java.util.Arrays.fill(bestDistanceForQuery, Integer.MAX_VALUE);
         for (int i = 0; i < query.size(); i++) {
             int best = Integer.MAX_VALUE, second = Integer.MAX_VALUE, bestIndex = -1;
             for (int j = 0; j < reference.size(); j++) {
@@ -194,6 +198,35 @@ public final class OrbLite {
             }
             if (bestIndex >= 0 && best <= 78 && best <= second * 0.78) {
                 pairs.add(new Pair(i, bestIndex, best));
+            }
+            bestRefForQuery[i] = bestIndex;
+            bestDistanceForQuery[i] = best;
+        }
+        // Repetitive/geometric motifs often have near-identical descriptors at several places, so
+        // Lowe's ratio test rejects valid correspondences. When few ratio pairs survive, add
+        // mutual-nearest matches and let RANSAC decide; this preserves precision on rich motifs.
+        if (pairs.size() < 10 && reference.size() <= 512) {
+            int[] bestQueryForRef = new int[reference.size()];
+            int[] bestRefDistance = new int[reference.size()];
+            java.util.Arrays.fill(bestQueryForRef, -1);
+            java.util.Arrays.fill(bestRefDistance, Integer.MAX_VALUE);
+            for (int j = 0; j < reference.size(); j++) {
+                int best = Integer.MAX_VALUE, bestIndex = -1;
+                for (int i = 0; i < query.size(); i++) {
+                    int distance = hamming(query.get(i).descriptor(), reference.get(j).descriptor());
+                    if (distance < best) { best = distance; bestIndex = i; }
+                }
+                bestQueryForRef[j] = bestIndex;
+                bestRefDistance[j] = best;
+            }
+            java.util.Set<Long> seen = new java.util.HashSet<>();
+            for (Pair pair : pairs) seen.add(((long) pair.q() << 32) | pair.r());
+            for (int i = 0; i < query.size(); i++) {
+                int j = bestRefForQuery[i];
+                if (j < 0 || bestDistanceForQuery[i] > 90) continue;
+                if (bestQueryForRef[j] != i || bestRefDistance[j] > 90) continue;
+                if (!seen.add(((long) i << 32) | j)) continue;
+                pairs.add(new Pair(i, j, bestDistanceForQuery[i]));
             }
         }
         if (pairs.size() < 2) return Verification.empty();

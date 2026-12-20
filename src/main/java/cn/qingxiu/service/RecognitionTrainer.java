@@ -145,6 +145,18 @@ public final class RecognitionTrainer {
         finalMetrics = evaluate(testQueries, weights, bias, bestExact, bestSimilar);
         System.out.println("calibrated exactThreshold=" + round(bestExact) + " similarThreshold=" + round(bestSimilar));
         System.out.println("calibrated metrics " + finalMetrics);
+        for (Query query : testQueries) {
+            Pair positive = query.pairs().stream().filter(Pair::positive).findFirst().orElse(null);
+            if (positive == null) continue;
+            double s = score(positive.x(), weights, trainedBias);
+            String rel = relation(positive.x(), s, bestExact, bestSimilar);
+            if (rel.equals("EXACT")) continue;
+            double inliers = positive.x()[4] * 15.0;
+            double coverage = positive.x()[6] * 0.35;
+            System.out.println("MISS asset=" + assets.get(query.assetId()).id() + " variant=" + query.variant()
+                + " recall=" + round(positive.x()[0]) + " inliers~" + round(inliers) + " ratio=" + round(positive.x()[5])
+                + " coverage~" + round(coverage) + " geom=" + round(positive.x()[9]) + " score=" + round(s) + " rel=" + rel);
+        }
 
         Map<String, Object> model = new LinkedHashMap<>();
         model.put("version", "logistic-fusion-v1");
