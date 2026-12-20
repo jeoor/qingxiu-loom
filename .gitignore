@@ -27,3 +27,7 @@ dist/
 
 # Generated brand/review artifacts (local only; published assets live under src/main/webapp/assets)
 output/
+
+# Python bytecode / caches
+__pycache__/
+*.pyc
