@@ -9,8 +9,9 @@
 - **逐页统一**：作品页 SSR 骨架 + 错误重试/预览 spinner/全部异步按钮 busy；个人中心数据面板/日历/作品网格（共享 spinner+shimmer）+ 错误/重试 + 偏好/密码/注销/退出/登录按钮 busy；展厅预览 shimmer、详情/评论加载与失败重试、点赞/删除/下载/发表 busy（图标按钮只禁用 + aria-busy）；AI 工作台历史/会话加载+失败重试、回答 pending 气泡 spinner、附件识别状态、发送 aria-busy；AI 悬浮框/工坊 AI 状态 spinner + 发送 aria-busy；洞察 6 张图表统一加载 + 失败重试；通知先开弹层再加载/失败重试/全部已读 busy；辅助排布预览加载/失败重试；站长操作 busy；图片加载器扩展到 quick-view/弹层/排布/上传预览，动态 `src`/`hidden` 重新挂 shimmer。
 - **错误页统一**：新增 `ErrorServlet` + `pages/error.jsp`，web.xml 将 400/403/404/500 映射到 `/error`，复用站点布局与 `.ui-loading--error` 语言（含返回展厅/图鉴/工坊）；删除无样式 `not-found.html`；404 实测返回 404 状态并展示统一错误页。
 - **验证**：本地 + 生产真实 Chrome，1440 与 390 各 8 页（首页/图鉴/展厅/作品/AI 工作台/个人中心/洞察/工坊）加载后 0 残留 loader、0 坏图、0 横向溢出、0 console/network/exception；`.hero-copy`/`.page-heading`/`.studio-top`/`.kpi-row`/`.chart-panel` 等首屏 opacity 恒 1 且无 `motion-reveal`；生产评论接口阻断→统一错误+重试→恢复 3 条评论（重试已验证）；快速查看图片 `.media-frame.media-loaded` 且 overlay 移除；本地 404 浏览器检查通过。尚未重跑真实 DeepSeek 写操作 E2E（本轮未改 AI 协议/后端工具，只改前端状态与错误复制）；未测 Safari/Firefox/真机；登录态作品/账户/历史会话的加载态只做了代码审计与生产游客路径验证。
-- **Java/JSP 占比（用户要求关注）**：当前 `scripts/check_project.py` 为 **43.79%**（Java/JSP 7562 行；JS 5787；CSS 3921；`server/JS` 56.65% 仍过 55% 门槛，含 CSS 43.79% 仍低于 50% 内部目标）；新增的加载/错误/空态标记尽量落在 JSP（作品/账户/助手/展厅/洞察/工坊/布局），本轮新增 `ErrorServlet` 与 `error.jsp` 增加真实服务端代码，未用空壳代码或格式技巧凑数。GitHub 把 JSP 归为 HTML，已在 `.gitattributes` 将 `*.jsp/*.jspf` 显式标为 `linguist-language=Java`（JSP 是服务端 Java 视图层），便于按 Java/JSP 合并阅读；`check_project` 仍如实失败。
-- **生产发布（最终包）**：构建并部署 `qingxiu-20261220-unified-loading2.war`（备份 `ROOT-before-unified-loading2-*`；前一版 `unified-loading` 也已备份）；生产 `/api/health` 200；评论接口阻断时显示“评论暂时无法读取 / 网络连接中断，请检查网络后重试。/ 重试”，解除阻断后重试恢复 3 条评论；快速查看图片 `media-frame media-loaded` 且 overlay 移除；404 返回统一错误页；8 页生产审计 0 残留 loader/0 坏图/0 溢出/0 console/network/exception。`.gitattributes` 将 JSP 映射为 Java（GitHub 语言统计在推送后重算）；`check_project` 仍仅既有 43.79% 比例门禁失败。公开仓库提交与 CI 见下一次推送记录。
+- **Java/JSP 占比（用户要求关注）**：当前 `scripts/check_project.py` 为 **45.49%**（Java/JSP 8101 行；JS 5787；CSS 3919；`server/JS` 58.33% 已过 55% 门槛；含 CSS 45.49% 仍低于 50% 内部目标）。本轮把加载/错误/空态标记尽量放在 JSP，并新增 `ErrorServlet`、`ReviewServlet`、`error.jsp`、把 107KB 的 `embroidery-review` 页面转为服务端 JSP（+539 服务端行），未用空壳代码或格式技巧凑数；`check_project` 仍如实失败。GitHub Linguist 本来就将 JSP 归入 Java（所以语言条不单列 JSP）；此前 HTML 13.8% 不是 JSP，而是两份生成的 review HTML：已把站点对照页改为 `WEB-INF/views/pages/embroidery-review.jsp`，移除 `output/` 重复生成物并忽略，仓库不再跟踪任何 `.html` 文件；`.gitattributes` 不再做无用的 linguist 覆盖。
+- **文件整理（用户要求，不重复/后缀正确）**：`src/main/webapp/embroidery-review.html` → `WEB-INF/views/pages/embroidery-review.jsp`，新增 `ReviewServlet` 映射 `/embroidery-review` 与旧 `/embroidery-review.html` 别名，链接同步（图鉴、工坊）；`scripts/build_embroidery_collection.py` 改为输出 JSP；`output/`（26 个生成文件：review 复制页、品牌过程稿、生成文本）整体移出公开仓库并加入 `.gitignore`；`not-found.html` 已由 `ErrorServlet + error.jsp` 取代；docs 中 `output/` 引用改为“本地生成物、已忽略”；`favicon.svg` 等引用核对存在。`data/raw` 与 `assets/images` 中 65 组相同哈希是“原始证据 + 站点发布副本”的有意保留（来源审计需要），不是冗余生成物。当前仓库 `git ls-files "*.html"` 为空。
+- **生产发布（最终包）**：构建并部署 `qingxiu-20261220-review-jsp.war`（含统一加载/错误状态、`ErrorServlet`、`ReviewServlet`、review 页 JSP 化；备份 `ROOT-before-review-jsp-*`，前序 `unified-loading*` 也已备份）；生产 `/api/health` 200；`/embroidery-review` 与旧 `/embroidery-review.html` 均 200（50 组对照、无旧 HTML 引用）；`/no-such-page` 404 统一错误页；评论接口阻断→“评论暂时无法读取 / 网络连接中断，请检查网络后重试。/ 重试”→解除后恢复 3 条评论；快速查看图片 `media-frame media-loaded` 且 overlay 移除；8 页生产审计 0 残留 loader/0 坏图/0 溢出/0 console/network/exception。`check_project` 为 **45.49%**（仅既有比例门禁失败；`server/JS` 58.33% 通过）；GitHub 语言统计将在本次推送后重算（JSP 本已归入 Java；HTML 来源已移除，仓库无跟踪 `.html`）。
 
 ## 上一检查点（2026-12-20 第四增量，视觉收口、开源工程化与发布）
 
@@ -78,7 +79,7 @@
 ## 续接起点
 
 - 当前活动工作以顶部“最新交付检查点（2026-12-20）”为准；素材生成队列保持暂停，下面的图片提取记录是历史。下一次继续时先检查用户是否有新的 UI/业务验收要求，不要自动恢复生图。
-- 刺绣图案对照已接入站点。`scripts/build_embroidery_collection.py` 同时生成原本的审阅页与 `src/main/webapp/embroidery-review.html`，纹样图鉴可直接打开。网页有50组原始图版与待审提取图，每组保留出处和使用条件。5枚有明显残色的图保留在审阅记录中。桌面和手机尺寸已验证图鉴入口、搜索和底色切换。已在本地 Tomcat 验证，线上发布仍待安排。当前项目范围检查报告 Java/JSP 含 CSS 行数占比 47.08%，低于 50%。
+- 刺绣图案对照已接入站点。`scripts/build_embroidery_collection.py` 同时生成本地审阅页（`output/`，已忽略）与站点服务端页面 `src/main/webapp/WEB-INF/views/pages/embroidery-review.jsp`（路由 `/embroidery-review`），纹样图鉴可直接打开。网页有50组原始图版与待审提取图，每组保留出处和使用条件。5枚有明显残色的图保留在审阅记录中。桌面和手机尺寸已验证图鉴入口、搜索和底色切换。已在本地 Tomcat 验证，线上发布仍待安排。当前项目范围检查报告 Java/JSP 含 CSS 行数占比 47.08%，低于 50%。
 
 **最新续接检查点（2026-12-15）**：用户已恢复任务，并再次明确主要工作是处理/提取图片，网页只同步结果，不继续扩展页面工程。
 
@@ -88,7 +89,7 @@
 - **下一步仍以图片为主**：先处理已有边缘残色和结构保真；需要新来源时挑完整、有针脚依据的母题，不重复无效绿线生成，不按条数凑数。透明修图只用内置生图，未用代码画图或改像素。
 - 恢复检查：启动脚本Java编译通过、localhost:8080可启动；`check_project.py`当前已有Java/JSP含CSS占比49.53%失败，与本轮图像文件无关，未为比例改代码。展示页在1440×1000、390×844浏览器验证搜索、底色和问题记录展开；后续新图只做文件/来源校验，不能据此称图像质量验收。以下暂停记录及16/39张等为历史。
 
-**历史暂停检查点（2026-12-11，已于12月15日恢复）**：停止发起生图请求，恢复须等用户明确继续。当前已保存 **50 枚图案的 v1 PNG + 同名来源 JSON**，展示 HTML `output/embroidery-review/index.html` 为 **46 组原图/提取图对照，另4枚明显绿色残留隔离，审核通过0**。原来11项已实际重看完整图版并重新提取，`SOURCE_INCOMPLETE=0`；旧局部ROI判断已纠正，以 `data/curation/embroidery-source-reassessment-jobs.json` 及 collection 审计为准，不能再报告11张未生成。暂停前已为 `minhe-sole-green-backstitch-flower`、`minhe-heel-pekinese-scroll`、`minhe-heel-gourd-pair` 各生成并另存一张 `__gpt-v2.png` 和JSON，仍有明显绿色残留，均未替换主展示；因此是50枚图案，另3张返工版本，不能报53枚图案。记录和完整提示词见 `data/curation/embroidery-retry-review.json`。第4枚 `minhe-heel-green-gourd-scroll` 尚未发起本轮返工。**下一步**：先判断如何解决绿色线绣透明残留，避免重复无效生成；其后复核结构/颜色/留白，再更新该展示HTML并实际浏览器检查。原图/来源保留，现有站点原件窗口及图版档案可看原件；本批生成图未写入catalog/MySQL/图床，站点活动16与此待审工作集50是不同统计。以下早期16/39张和11待重裁记录属于历史，不能用于当前数量回答。
+**历史暂停检查点（2026-12-11，已于12月15日恢复）**：停止发起生图请求，恢复须等用户明确继续。当前已保存 **50 枚图案的 v1 PNG + 同名来源 JSON**，本地审阅 HTML `output/embroidery-review/index.html`（已忽略）为 **46 组原图/提取图对照，另4枚明显绿色残留隔离，审核通过0**。原来11项已实际重看完整图版并重新提取，`SOURCE_INCOMPLETE=0`；旧局部ROI判断已纠正，以 `data/curation/embroidery-source-reassessment-jobs.json` 及 collection 审计为准，不能再报告11张未生成。暂停前已为 `minhe-sole-green-backstitch-flower`、`minhe-heel-pekinese-scroll`、`minhe-heel-gourd-pair` 各生成并另存一张 `__gpt-v2.png` 和JSON，仍有明显绿色残留，均未替换主展示；因此是50枚图案，另3张返工版本，不能报53枚图案。记录和完整提示词见 `data/curation/embroidery-retry-review.json`。第4枚 `minhe-heel-green-gourd-scroll` 尚未发起本轮返工。**下一步**：先判断如何解决绿色线绣透明残留，避免重复无效生成；其后复核结构/颜色/留白，再更新该展示HTML并实际浏览器检查。原图/来源保留，现有站点原件窗口及图版档案可看原件；本批生成图未写入catalog/MySQL/图床，站点活动16与此待审工作集50是不同统计。以下早期16/39张和11待重裁记录属于历史，不能用于当前数量回答。
 
 **工作名称**：青绣知作。Java/JSP/Tomcat 为业务主体，MySQL 为资料与作品库，Pi/DeepSeek 为可替换 AI 适配层。视觉方向是“可操作的数字博物馆”：靛青展墙、亚麻布面、绣线金、朱砂批注、真实绣片优先。
 
@@ -197,7 +198,7 @@
 - 在原27条之外已新增23条来源候选：第一组13条来自图5/19/21/22/27/29/34/35/43/45；第二组10条补充不同后跟片卷曲纹、鞋垫红花/蓝紫花簇/鸟形、右侧枕套花蝶、钱包金彩花枝/猫与水仙、图46两端节庆腰带花蝶。逐图查看原件与相关图注，未通读全文。
 - **来源扩充累计新增23张当前PNG＋23份同名JSON**，均由内置 `image_gen.imagegen` 逐张生成；脚本只复制、写元数据和校验，不画图或伪造PNG。蓝紫花簇初版带大面积灰背景，已另调用工具去背景并记录两阶段来源链，废版保留在派生图archive中；当前仍待审。
 - 汇总为 **50条来源候选 / 39张当前生成PNG / 11条源图不完整暂缓 / 0张审核通过**，覆盖25张来源图版。这不是50张已完成复绘，也不是50件独立实物；正式catalog与MySQL仍为原27条，新增候选未自动入库/上传/发布。
-- [本地原图/图案总览](output/embroidery-review/index.html) 可直接打开，按名称/工艺检索、只看生成图、切换白底/深底/棋盘格核查透明边缘；图片是原始文件，不是占位图。
+- 站点 `/embroidery-review`（原 `output/embroidery-review/index.html` 本地审阅产物已忽略）可直接打开，按名称/工艺检索、只看生成图、切换白底/深底/棋盘格核查透明边缘；图片是原始文件，不是占位图。
 - [工作集清单](data/curation/embroidery-collection.json)、[文件审计](data/curation/embroidery-collection-audit.json)、[首组准确提示词](data/curation/embroidery-expansion-prompts.json)、[第二组及去背景提示词](data/curation/embroidery-additional-prompts.json)已保存。每条有原件图号/书页/路径/哈希/引用/许可，有依据的作者和工艺已填；实物制作年代和无直接依据的具体寓意留空。
 - 39张均有真实alpha通道，PNG签名/分块CRC/输出SHA与实际输入SHA已核对；仍全部PENDING。当前输出1254×1254；部分结构/颜色/透明边缘需返工，四组绿线线绣已在总览标明可见杂色/填色残留；尚未做人工叠图或浏览器总览验收。
 
@@ -223,7 +224,7 @@
 | --- | --- | --- | --- |
 | P1-01 | 头像上传图床 | 待用户提供服务器可访问 API | 512/64 JPEG 上传、公开 URL/key、失败回退；不上传原图 |
 | P1-02 | 评论 | 设计已定，未实施 | 登录用户、一级回复、纯文本 ≤500 字、5 条/分钟、可删自己的；`comment` 表 + 图版/纹样详情 |
-| P1-03 | Logo 重设计 | 「一针成页」候选 v7 已校色，未接入网站 | `output/qingxiu-logo-transparent-v7.png` 与 `qingxiu-favicon-indigo-v7.png` 均为1024px，另有64px预览；针孔内弧线与外圈同色融合，书兼作绣成的图案与知识库。`python -S scripts/correct_brand_colors.py` 通过逐像素校验：金色#C7A46D、靛青#182E43、透明通道；证据见 `output/qingxiu-v7-color-check.json`。保留旧版；未声明用户审美验收、16px辨识或网页接入通过 |
+| P1-03 | Logo 重设计 | 「一针成页」候选 v7 已校色，未接入网站 | 发布资产 `src/main/webapp/assets/images/brand/qingxiu-logo.png`、`qingxiu-mark.png` 与 favicon 系列已接入（过程稿在本地 `output/`，已忽略）；针孔内弧线与外圈同色融合，书兼作绣成的图案与知识库。`python -S scripts/correct_brand_colors.py` 通过逐像素校验：金色#C7A46D、靛青#182E43、透明通道；证据见 `output/qingxiu-v7-color-check.json`。保留旧版；未声明用户审美验收、16px辨识或网页接入通过 |
 | P1-04 | 暗/亮主题 | 未开始 | 首屏前应用、持久化、语义 tokens 覆盖 JSP/AI/弹窗/ECharts；画布底色不随主题 |
 | P1-05 | H02 来源与许可映射 | 未完成 | 有明确许可/来源才建可编辑映射；否则只做官方资料索引 |
 | P1-06 | 部署包同步 | 旧包过期 | 更新 `qingxiu-deploy-20261210`：WAR、Hikari 三个 jar、`005` migration、当前 CSS/JS、SHA256SUMS、部署说明 |
@@ -259,7 +260,7 @@
 
 ## 四、下一个可执行步骤
 
-1. **图片整理优先**：先打开 `output/embroidery-review/index.html` 审阅50条来源候选，现有39张生成图逐张核对所选主体与来源，优先处理已标明的线绣杂色、载体残留和结构偏差；11条暂缓项留待从完整原件重裁，不为凑数补造。全部待审，不直接入库或上传映射。创作中心的刺绣布料背景纹理排在这之后。
+1. **图片整理优先**：先打开 `/embroidery-review`（本地审阅产物 `output/` 已忽略）审阅50条来源候选，现有39张生成图逐张核对所选主体与来源，优先处理已标明的线绣杂色、载体残留和结构偏差；11条暂缓项留待从完整原件重裁，不为凑数补造。全部待审，不直接入库或上传映射。创作中心的刺绣布料背景纹理排在这之后。
 2. **P0-01**：补一次失败/超时路径，确认当前部署无控制台错误。
 3. **P0-02**：画布正反两面，先改数据模型与迁移，再改编辑器/保存/导出。
 4. **P0-03/P0-04/P0-08**：覆盖表、留白返工、展签弹层验收；49/50/54 不硬切。

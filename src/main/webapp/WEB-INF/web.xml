@@ -33,6 +33,8 @@
   <servlet-mapping><servlet-name>pages</servlet-name><url-pattern>/home</url-pattern><url-pattern>/catalog</url-pattern><url-pattern>/patterns/*</url-pattern><url-pattern>/plates/*</url-pattern><url-pattern>/studio</url-pattern><url-pattern>/works</url-pattern><url-pattern>/insights</url-pattern><url-pattern>/assistant</url-pattern><url-pattern>/recognize</url-pattern><url-pattern>/account</url-pattern><url-pattern>/community</url-pattern><url-pattern>/about</url-pattern><url-pattern>/privacy</url-pattern><url-pattern>/admin</url-pattern></servlet-mapping>
   <servlet><servlet-name>error</servlet-name><servlet-class>cn.qingxiu.web.ErrorServlet</servlet-class><load-on-startup>13</load-on-startup></servlet>
   <servlet-mapping><servlet-name>error</servlet-name><url-pattern>/error</url-pattern></servlet-mapping>
+  <servlet><servlet-name>review</servlet-name><servlet-class>cn.qingxiu.web.ReviewServlet</servlet-class><load-on-startup>14</load-on-startup></servlet>
+  <servlet-mapping><servlet-name>review</servlet-name><url-pattern>/embroidery-review</url-pattern><url-pattern>/embroidery-review.html</url-pattern></servlet-mapping>
   <welcome-file-list><welcome-file>index.jsp</welcome-file></welcome-file-list>
   <session-config><session-timeout>120</session-timeout><cookie-config><http-only>true</http-only></cookie-config><tracking-mode>COOKIE</tracking-mode></session-config>
   <error-page><error-code>400</error-code><location>/error</location></error-page>

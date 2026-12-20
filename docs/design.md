@@ -35,7 +35,7 @@
 - favicon：`favicon-64.png` / `favicon-32.png`
 - 主屏：`apple-touch-icon.png`、`icon-192.png`、`icon-512.png`、`maskable-512.png`
 - Manifest：`assets/site.webmanifest`
-- 审阅记录：`output/qingxiu-v7-color-check.json`
+- 审阅记录：色彩核对为本地生成物（`output/` 已忽略、不入库）；以发布资产与截图为准。
 
 图形含义：
 

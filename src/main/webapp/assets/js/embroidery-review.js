@@ -1,3 +1,7 @@
+import {initImageLoading} from './image-loader.js?v=20261220b';
+
+initImageLoading();
+
 const search = document.querySelector("#search");
 const filterStatus = document.querySelector("#filter-status");
 const cards = document.querySelectorAll("main > article");

@@ -24,3 +24,6 @@ dist/
 .interface-design/
 .runtime/
 .tools/
+
+# Generated brand/review artifacts (local only; published assets live under src/main/webapp/assets)
+output/

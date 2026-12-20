@@ -32,8 +32,6 @@
 *.zip binary
 *.pdf binary
 
-# GitHub Linguist classifies JSP as HTML. In this project JSP is the server-side
-# Java view layer (with Servlet/Service/DAO), so expose JSP under Java in
-# language statistics instead of making Java + JSP look like static HTML.
-*.jsp linguist-language=Java
-*.jspf linguist-language=Java
+# GitHub Linguist groups Java Server Pages (.jsp) under Java automatically; no
+# linguist-language override is needed. Generated review HTML under output/ is
+# ignored; the public review page is WEB-INF/views/pages/embroidery-review.jsp.

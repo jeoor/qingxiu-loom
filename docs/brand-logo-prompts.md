@@ -149,10 +149,8 @@
 
 文件：
 
-- `output/qingxiu-logo-transparent-v7.png`：1024×1024，透明背景，金色主图形
-- `output/qingxiu-favicon-indigo-v7.png`：1024×1024，靛青底
-- `qingxiu-favicon-preview-64-v7.png`：64×64 预览
-- 网站资产：`assets/images/brand/qingxiu-logo.png`、`qingxiu-mark.png`、`favicon-64.png`、`favicon-32.png`、`apple-touch-icon.png`、`icon-192.png`、`icon-512.png`
+- 发布资产：`src/main/webapp/assets/images/brand/qingxiu-logo.png`、`qingxiu-mark.png`、`favicon-64.png`、`favicon-32.png`、`apple-touch-icon.png`、`icon-192.png`、`icon-512.png`
+- 生成过程稿与预览图属于本地审阅产物（`output/` 已忽略，不随仓库发布）；仓库只保留最终发布资产，避免重复文件。
 
 图形寓意：
 

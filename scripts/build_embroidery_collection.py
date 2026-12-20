@@ -289,7 +289,7 @@ for number, record in enumerate(display_records, 1):
 review = ROOT / "output/embroidery-review/index.html"
 review.parent.mkdir(parents=True, exist_ok=True)
 page_start = '''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>刺绣图案整理 · 本地审阅</title><link rel="icon" href="../../src/main/webapp/assets/images/favicon.svg" type="image/svg+xml"><style>
+<title>刺绣图案整理 · 本地审阅</title><link rel="icon" href="../../src/main/webapp/assets/images/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../src/main/webapp/assets/css/ui-state.css"><link rel="stylesheet" href="../../src/main/webapp/assets/css/motion.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#f6f3ec;color:#172c35;font:15px/1.7 system-ui,sans-serif}header,main{max-width:1280px;margin:auto;padding:28px}h1{font-family:serif;font-size:32px;margin:0}header{border-bottom:1px solid #bbb}button,input{font:inherit;padding:7px 12px;margin:4px;border:1px solid #9ca6a7;background:white;color:inherit;border-radius:3px}button{cursor:pointer}input{width:min(100%,320px)}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}article{border:1px solid #c9c8bd;background:#fff;padding:18px;min-width:0}h2{font:600 21px/1.4 serif;margin:0}.status{margin:4px 0 14px;color:#725124}.images{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;min-width:0}figure>a{display:block;height:250px;border:1px solid #ddd;background:#eee}.motif{background-color:white;background-image:conic-gradient(#dfe4e5 25%,transparent 0 50%,#dfe4e5 0 75%,transparent 0);background-size:20px 20px}body[data-bg="white"] .motif{background:white}body[data-bg="dark"] .motif{background:#172c35}img{width:100%;height:100%;object-fit:contain}figcaption{font-size:13px;color:#526167}dl{display:grid;grid-template-columns:112px 1fr;gap:8px;font-size:14px}dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}details{border-top:1px solid #ddd;padding-top:8px;font-size:13px}details p{overflow-wrap:anywhere}a{color:#125e74}.issue{color:#a13625}article[hidden]{display:none}@media(max-width:800px){main{grid-template-columns:1fr;padding:14px}header{padding:20px}.images figure>a{height:210px}dl{grid-template-columns:92px 1fr}}
 </style><header><h1>刺绣图案整理 · 本地审阅</h1>'''
 controls = '''<div><button type="button" data-bg="check">棋盘格</button><button type="button" data-bg="white">白底</button><button type="button" data-bg="dark">深底</button>
@@ -304,13 +304,14 @@ issue_panel+
 controls + card_grid +
 '<script defer src="../../src/main/webapp/assets/js/embroidery-review.js"></script></html>', encoding="utf-8")
 
-site_page = WEB / "embroidery-review.html"
+site_page = WEB / "WEB-INF/views/pages/embroidery-review.jsp"
 site_header = page_start.replace("刺绣图案整理 · 本地审阅", "刺绣图案对照")
 site_header = site_header.replace("<header><h1>", '<header><a href="catalog">← 返回纹样图鉴</a><h1>')
 site_intro = (f"<p>民和土族刺绣 · {len(display_records)} 组原图与提取图</p>"
     "<p>每组附研究图版、文献出处和使用条件。AI 辅助提取图仍待保真复核。</p>")
-site_page.write_text((site_header + site_intro + controls + card_grid
-    + '<script defer src="assets/js/embroidery-review.js"></script></html>')
+site_page.write_text(('<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>\n'
+    + site_header + site_intro + controls + card_grid
+    + '<script type="module" src="assets/js/embroidery-review.js?v=20261220a"></script></html>')
     .replace('href="../../src/main/webapp/', 'href="/')
     .replace('src="../../src/main/webapp/', 'src="/'), encoding="utf-8")
 print(json.dumps(summary, ensure_ascii=False))
