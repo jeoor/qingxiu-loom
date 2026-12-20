@@ -13,6 +13,30 @@
 - **测试**：新增 `tests/adaptive-ai-trigger-contract.test.mjs`（2 项：胶囊/上下文/弹窗让位；评论区 AI 按钮/拟稿 API/只填不发表/关闭清理/错误重试/去元说明）；全部契约测试 **29/29 PASS**；`check_project` 47.30%（Java/JSP 9339；JS 6407；CSS 3999；`server/JS` 59.31%，含 CSS 仍低于 50% 内部目标）。
 - **本地训练实验（2026-12-21）**：用 uv + CPU PyTorch 本机训练约 8.4 万参数小 CNN（50 类 × 96 增强 = 4800 训练；独立增强测试 1200）：Top-1 90.0%、Top-3 94.75%；但开放集置信度分离不足（正确样本中位数 0.254，非图鉴图版 OOD 最大 0.672），**未启用**、不参与 EXACT/SIMILAR 判定，状态标记 `experimental-not-enabled`；权重 `recognition-cnn.json` 与脚本 `training/recognition/` 已提交并随 WAR 到生产静态目录；详见 `docs/recognition-evaluation.md §7` 与 `training/recognition/README.md`。- **限制**：评论拟稿是独立的 /api/agent/runs 草稿流，不进入全站 AI 会话历史；草稿不会自动发表，需用户编辑后点“发表评论”；模型偶发 `AGENT_NO_ANSWER` 时显示重试；其他页面仍为胶囊，未逐页做更多内联入口。
 
+## 下一步计划（2026-12-21，纯算法升级；不做 CNN、不训练视觉模型）
+
+用户 2026-12-21 明确：没有要求训练 CNN，要求的是**设计算法**；CNN 实验只是我的误解，不再投入。下一步按以下顺序继续，从“几何验证升级”开始，不新增训练数据、不引入 OpenCV/ONNX/GPU，不改 AI 入口与数据库：
+
+1. **几何验证升级（P1，先做）**
+   - 在 `OrbLite` 中把/补充 2 点相似变换为 **3 点仿射 RANSAC**（旋转+缩放+剪切+平移，6 参数），强透视再评估是否上 **4 点单应 DLT + RANSAC**；保留相似变换作为低内点回退；
+   - 采样/重投影误差/内点统计沿用现有口径（360 次采样、≤5.5px、内点≥6、ratio≥0.25、coverage≥1/16），输出 `transform` 证据；不放松误接受；
+   - 用同一套 `RecognitionTrainer` held-out（100 queries/400 pairs）对比：Top-1、Top-3、EXACT 精确率/召回率、负候选误接受 EXACT；不低于当前（97/100/100/88/0）才保留。
+
+2. **低纹理/重复纹样兜底验证（P2）**
+   - 只针对 ORB 几何失败的候选（当前 12 条漏检：鞋垫格纹、竹片针法、领口带等）；
+   - 用 **64×64 灰度梯度方向/幅值粗网格** 做模板相关（8 个粗变体 + 小范围平移/缩放搜索，无训练），得到 `textureScore`/`textureMargin`；
+   - 仅当“召回一致 + textureScore/Margin 高于在负样本上校准的阈值”才允许升级关系；目标 EXACT 召回 90%+ 且负候选误接受 EXACT 仍为 0；不达标不启用。
+
+3. **评测与上线门槛（P3）**
+   - 同一套 held-out + 新随机种子独立增强集；目标：EXACT 精确率 ≥99%、误接受 ≤1%（优先 0）、Top-3 ≥99%、热身后 <120ms；不达标不上线；
+   - 更新 `docs/recognition-algorithm.md`、`docs/recognition-evaluation.md`、`docs/highlights.md`、`TASKS.md`；新增/更新契约测试；部署后同步 `/var/www/qingxiu-assets/assets` 并验证。
+
+4. **边界与清理**
+   - 不启用 CNN：`recognition-cnn.json` 保持 `experimental-not-enabled`，不进入识别链路；若用户确认不需要，可随后移除权重/训练脚本/实验记录，当前不擅自删除；
+   - 衍生图/重绘图不混入原件 gallery；若要做衍生图参考索引，只能标 SIMILAR，另行评估，不阻塞 P1/P2。
+
+**明天续接入口**：读本段与顶部检查点，先运行 `python -S scripts/check_project.py` 和现有契约测试，确认工作区干净后从 P1（`OrbLite` 仿射 RANSAC）开始；不要重新启动 CNN 训练。
+
 ## 上一检查点（2026-12-20 第十一增量，带图提问：图片显示 + DeepSeek 视觉对照）
 
 - **用户问题**：截图里只显示 `[上传图片：image.png；浏览器图样识别：...]` 文本，图片未正常显示；希望有图片输入时，AI 用视觉能力把图片与算法结果对照后再回答。
@@ -160,7 +184,7 @@
 
 ## 续接起点
 
-- 当前活动工作以顶部“最新交付检查点（2026-12-20）”为准；素材生成队列保持暂停，下面的图片提取记录是历史。下一次继续时先检查用户是否有新的 UI/业务验收要求，不要自动恢复生图。
+- 当前活动工作以顶部“最新交付检查点（2026-12-21 第十二增量）”与“下一步计划（2026-12-21，纯算法升级；不做 CNN、不训练视觉模型）”为准；素材生成队列保持暂停，下面的图片提取记录是历史。下一次继续时先检查用户是否有新的 UI/业务验收要求，不要自动恢复生图；算法升级从 P1（OrbLite 仿射 RANSAC）开始。
 - 刺绣图案对照已接入站点。`scripts/build_embroidery_collection.py` 同时生成本地审阅页（`output/`，已忽略）与站点服务端页面 `src/main/webapp/WEB-INF/views/pages/embroidery-review.jsp`（路由 `/embroidery-review`），纹样图鉴可直接打开。网页有50组原始图版与待审提取图，每组保留出处和使用条件。5枚有明显残色的图保留在审阅记录中。桌面和手机尺寸已验证图鉴入口、搜索和底色切换。已在本地 Tomcat 验证，线上发布仍待安排。当前项目范围检查报告 Java/JSP 含 CSS 行数占比 47.08%，低于 50%。
 
 **最新续接检查点（2026-12-15）**：用户已恢复任务，并再次明确主要工作是处理/提取图片，网页只同步结果，不继续扩展页面工程。
