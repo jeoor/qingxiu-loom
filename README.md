@@ -229,7 +229,7 @@ python3 -S scripts/check_project.py
 python3 -S tests/http_smoke.py       # 本地服务启动后
 ```
 
-- **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 规模占比约 44.58% < 50%** 的内部辅助目标；不会为了数字复制空壳代码，也不把它写成通过。
+- **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 规模占比约 44.57% < 50%** 的内部辅助目标；不会为了数字复制空壳代码，也不把它写成通过。
 - 真实 DeepSeek + 真实浏览器的写操作、评论删除、选项按钮 E2E 证据与生产验证记录见 [TASKS.md](TASKS.md)；其中 `TASKS.md` 是开发/交付记录，包含内部运行数据与生产操作日志，不是对外功能承诺。
 - 未验证/边界：未接入多模态视觉模型；识别是演示级 9×8 dHash；AI 模型偶发 `AGENT_NO_ANSWER`；选项只服务当前作答，服务端历史回放不保留选项按钮；部分 3D/图片行为需真实浏览器验收。
 
