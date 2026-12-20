@@ -2,7 +2,7 @@ import {newId} from './ids.js';
 import {registerPageActions} from './site-commands.js?v=20261220a';
 import {base,escapeHtml as e,toast} from './api.js?v=20261220a';
 import {setBusy} from './ui-state.js?v=20261220b';
-import {ensureComposition,makeMotifObject,galleryUrl,validateComposition,canvasSettings,isStudioAsset} from './raster-assets.js?v=20261220a';
+import {ensureComposition,makeMotifObject,galleryUrl,validateComposition,canvasSettings,isStudioAsset} from './raster-assets.js?v=20261220b';
 import {createPatternEditor} from './pattern-editor.js?v=20261220a';
 import {openArrangement} from './arrangement-dialog.js?v=20261220b';
 import {closeDetails} from './dialogs.js';

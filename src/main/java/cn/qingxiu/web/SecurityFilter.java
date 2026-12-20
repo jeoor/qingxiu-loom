@@ -29,6 +29,7 @@ public final class SecurityFilter implements Filter {
         // never allow arbitrary schemes/hosts from configuration.
         String assetCdnOrigin = AppConfig.get("ASSET_CDN_ORIGIN", "").strip();
         if (!assetCdnOrigin.matches("https://[A-Za-z0-9.-]+(?::\\d{1,5})?")) assetCdnOrigin = "";
+        req.setAttribute("assetCdnOrigin", assetCdnOrigin);
         String assetCdnSource = assetCdnOrigin.isEmpty() ? "" : " " + assetCdnOrigin;
         res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" + assetCdnSource + "; font-src 'self'; connect-src 'self'" + assetCdnSource + "; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
         String context = req.getContextPath();

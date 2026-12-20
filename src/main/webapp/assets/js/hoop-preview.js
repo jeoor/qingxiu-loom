@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three/three.module.js';
 import {OrbitControls} from '../vendor/three/OrbitControls.js';
-import {composeCanvas} from './raster-assets.js?v=20261220a';
+import {composeCanvas} from './raster-assets.js?v=20261220b';
 
 /** A procedural embroidery hoop. Uses the same canvas/object document as the flat editor and PNG export. */
 export function createHoopPreview(host, onUnavailable) {

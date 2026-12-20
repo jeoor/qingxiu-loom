@@ -8,6 +8,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title><c:out value="${pageTitle}"/> · 青绣知作</title>
   <meta name="description" content="有来源的青绣图样资料与可控数字共创。查阅原件，理解纹样，再开始自己的设计。">
+  <meta name="qingxiu-asset-cdn" content="<c:out value='${assetCdnOrigin}'/>">
   <link rel="icon" type="image/webp" sizes="64x64" href="${base}assets/images/favicon-64.png">
   <link rel="icon" type="image/webp" sizes="32x32" href="${base}assets/images/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="${base}assets/images/apple-touch-icon.png">
@@ -57,7 +58,6 @@
   <script type="module" src="${base}assets/js/site.js?v=20261220e"></script>
 </body>
 </html>
-
 
 
 

@@ -3,11 +3,22 @@ import {base} from './api.js?v=20261220a';
 
 let manifest,imagebedMap={};
 const images = new Map();
+function assetCdnOrigin(){
+  if(typeof document==='undefined'||typeof document.querySelector!=='function')return '';
+  const meta=document.querySelector('meta[name="qingxiu-asset-cdn"]');
+  const value=meta?.content?.trim()||'';
+  if(!value)return '';
+  try{
+    const url=new URL(value);
+    return url.protocol==='https:'?url.origin:'';
+  }catch{return '';}
+}
 export async function loadMediaManifest(){
   if(!manifest){
+    const cdnOrigin=assetCdnOrigin();
     const [mediaResponse,mapResponse]=await Promise.all([
-      fetch(`${base}assets/data/media-manifest.json?v=20261220a`,{cache:'no-cache'}),
-      fetch(`${base}assets/data/imagebed-map.json?v=20261220a`,{cache:'no-cache'}).catch(()=>null)
+      fetch(`${base}assets/data/media-manifest.json?v=20261220b`,{cache:'no-cache'}),
+      cdnOrigin?fetch(`${base}assets/data/imagebed-map.json?v=20261220b`,{cache:'no-cache'}).catch(()=>null):Promise.resolve(null)
     ]);
     if(!mediaResponse.ok)throw new Error('素材清单暂不可用');
     manifest=(await mediaResponse.json()).assets;
@@ -18,7 +29,16 @@ export async function loadMediaManifest(){
 function assetSrc(pathValue){
   if(!pathValue)return '';
   if(/^https?:\/\//i.test(pathValue))return pathValue;
-  return imagebedMap[pathValue]?.url||base+pathValue;
+  // Historical imagebed URLs are only an explicit opt-in for deployments that
+  // configure ASSET_CDN_ORIGIN; clones and local dev always serve bundled assets.
+  const cdnOrigin=assetCdnOrigin();
+  if(cdnOrigin){
+    const mapped=imagebedMap[pathValue]?.url;
+    if(mapped){
+      try{if(new URL(mapped).origin===cdnOrigin)return mapped;}catch{/* fall through to local */}
+    }
+  }
+  return base+pathValue;
 }
 function approvedDisplayVariant(entry){
   const variant=entry?.displayVariant;
