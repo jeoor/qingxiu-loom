@@ -471,10 +471,10 @@
 <dt>出处与使用条件</dt><dd>Aila Pullinen, 2015, AHP 36, Fig.15, p.205. Photo: Aila Pullinen.<br>CC BY-NC 3.0 · <a href="https://archive.org/download/AHP36MappingTheMonguor/AHP36Mapping%20the%20Monguor.pdf#page=205">来源文献</a></dd></dl>
 <details><summary>原图注及文件记录</summary><p lang="en">Figure 15. Ma Tianxi&#x27;s shoes for bound feet. The vamp&#x27;s size is about fifteen centimeters and made of black cotton with black ties and embroidered in silk showing motifs of butterfly and begonia. The sole, which is about two centimeters high, is made of densely layered, stitched cotton.</p><p>minhe-bound-shoe-pale-flower<br>源图 SHA-256：d8f3dc3a4f1415deef01c18b5578e5edba8a8a83ff9c852cebe7dbe14127d5fd</p></details>
 </article>
-<article data-generated="1"><h2>40　sa层瓣花卉</h2>
+<article data-generated="1"><h2>40　层瓣花卉局部</h2>
 <p class="status">新增资料 · 已保存 PNG，待审</p>
 
-<div class="images"><figure><a href="/assets/images/plates/ahp36-fig09.jpg"><img loading="lazy" src="/assets/images/plates/ahp36-fig09.jpg" alt="sa层瓣花卉 原始图版"></a><figcaption>原始图版 · 图9</figcaption></figure><figure><a class="motif" href="/assets/images/derivatives/minhe-layered-flower__gpt-v1.png"><img loading="lazy" src="/assets/images/derivatives/minhe-layered-flower__gpt-v1.png" alt="sa层瓣花卉 待审提取图"></a><figcaption>AI 辅助提取 · 待审核</figcaption></figure></div><dl><dt>原器物 / 背景</dt><dd>sa技法绣片；K. Stuart collection</dd>
+<div class="images"><figure><a href="/assets/images/plates/ahp36-fig09.jpg"><img loading="lazy" src="/assets/images/plates/ahp36-fig09.jpg" alt="层瓣花卉局部 原始图版"></a><figcaption>原始图版 · 图9</figcaption></figure><figure><a class="motif" href="/assets/images/derivatives/minhe-layered-flower__gpt-v1.png"><img loading="lazy" src="/assets/images/derivatives/minhe-layered-flower__gpt-v1.png" alt="层瓣花卉局部 待审提取图"></a><figcaption>AI 辅助提取 · 待审核</figcaption></figure></div><dl><dt>原器物 / 背景</dt><dd>sa技法绣片；K. Stuart collection</dd>
 <dt>作者</dt><dd>未确定</dd><dt>工艺</dt><dd>sa（原图注）</dd>
 <dt>刺绣依据</dt><dd>原图注明确记述刺绣、针法或缝绣操作；与所选原件图像逐张对应。（原文页码：199）</dd>
 <dt>年代</dt><dd>实物制作年代未确定；研究文献出版于2015年。</dd><dt>寓意</dt><dd>暂无该图案具体寓意的直接依据，待补证。</dd>

@@ -2531,7 +2531,7 @@
     },
     {
       "assetId": "minhe-layered-flower",
-      "name": "sa层瓣花卉",
+      "name": "层瓣花卉局部",
       "batch": "ORIGINAL_SOURCE_REASSESSMENT",
       "category": "花卉",
       "maker": null,
@@ -2587,7 +2587,7 @@
         "conclusion": "FULL_PLATE_SHOWS_SELECTED_EMBROIDERED_SUBJECT",
         "note": "原先只根据局部ROI判断不完整；本次实际查看完整研究图版，按明确所选范围提取，不补画。"
       },
-      "originalName": "sa层瓣花卉"
+      "originalName": "层瓣花卉局部"
     },
     {
       "assetId": "minhe-pillow-butterfly",

@@ -21,6 +21,8 @@ const model = JSON.parse(read('src/main/webapp/assets/data/recognition-model.jso
 const highlights = read('docs/highlights.md');
 const evaluation = read('docs/recognition-evaluation.md');
 const algorithm = read('docs/recognition-algorithm.md');
+const patterns = JSON.parse(read('src/main/webapp/assets/data/patterns.json'));
+const manifest = JSON.parse(read('src/main/webapp/assets/data/media-manifest.json'));
 
 test('two-stage recognition: fast recall Top-8, multi-scale ORB-lite, RANSAC and rejection', () => {
   assert.ok(service.includes('private static final int TOP_K = 8;'), 'must only send Top-8 to geometry verification');
@@ -66,4 +68,13 @@ test('tiny learned model, trainer, docs and highlights are present and consisten
     assert.ok(highlights.includes(phrase) || phrase === '所有亮点', `highlights doc missing ${phrase}`);
   }
   assert.ok(highlights.includes('recognition-evaluation.md') && highlights.includes('recognition-algorithm.md'), 'highlights must link recognition evidence');
+});
+
+test('layered-flower display label is corrected without cheating applied migrations', () => {
+  const row = patterns.find(item => item.asset === 'minhe-layered-flower');
+  const media = manifest.assets.find(item => item.id === 'minhe-layered-flower');
+  assert.equal(row?.name, '层瓣花卉局部');
+  assert.equal(media?.label, '层瓣花卉局部');
+  assert.ok(fs.existsSync(path.join(root, 'database/020_rename_layered_flower.sql')), 'must add a new rename migration instead of editing applied 017');
+  assert.ok(fs.readFileSync(path.join(root, 'database/017_all_creation_assets.sql'), 'utf8').includes('sa层瓣花卉'), '017 must keep its original checksum content');
 });
