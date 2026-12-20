@@ -108,6 +108,10 @@ export function mountStudioAi() {
   const ask = document.getElementById('studio-ai-ask');
   const cancel = document.getElementById('studio-ai-cancel');
   const status = document.getElementById('studio-ai-status');
+  const setStatus = text => {
+    status.textContent = text || '';
+    status.classList.toggle('is-loading', /^正在/.test(text || ''));
+  };
   const result = document.getElementById('studio-ai-result');
   const context = document.getElementById('studio-ai-context');
   let runId = null;
@@ -117,7 +121,7 @@ export function mountStudioAi() {
   const ready = !!session.agentEnabled;
   open.onclick = () => {
     context.textContent = currentContext();
-    status.textContent = ready ? '写下你的问题，AI 会结合当前画布给建议。' : 'AI 暂未配置。';
+    setStatus(ready ? '写下你的问题，AI 会结合当前画布给建议。' : 'AI 暂未配置。');
     ask.disabled = !ready;
     question.disabled = !ready;
     dialog.show();
@@ -133,13 +137,14 @@ export function mountStudioAi() {
     timeout = null;
     runId = null;
     ask.disabled = !ready;
+    ask.removeAttribute('aria-busy');
     cancel.hidden = true;
     cancel.disabled = false;
   }
 
   function showError(code) {
     result.innerHTML = `<div class="agent-error">${e(errorText(code))}</div>`;
-    status.textContent = '';
+    setStatus('');
     finish();
   }
 
@@ -162,7 +167,7 @@ export function mountStudioAi() {
     if (!pendingProposal) return;
     const response = window.__studioAi?.applyProposal(pendingProposal);
     if (!response?.ok) {
-      status.textContent = response?.message || '提案无法应用到当前画布。';
+    setStatus(response?.message || '提案无法应用到当前画布。');
       return;
     }
     setOffer(null);
@@ -253,7 +258,7 @@ export function mountStudioAi() {
       question.value = `版面审查未通过：${preflight.issues.join('；')}。请基于当前画布重新提案，最多 6 个操作；图案必须完整位于画布内并避开已有图案，不要重复失败方案。`;
       question.focus();
     };
-    status.textContent = '';
+    setStatus('');
     renderReview();
     finish();
     if (plan) handleAgentPlan(plan);
@@ -325,12 +330,12 @@ export function mountStudioAi() {
     if (!ready || runId || ask.disabled) return;
     const text = question.value.trim();
     if (!text) { question.focus(); return; }
-    ask.disabled = true;
+    ask.disabled = true;ask.setAttribute('aria-busy','true');
     cancel.hidden = false;
     result.innerHTML = '';
     liveTrace = [];
     renderProcess([], '正在检索素材…');
-    status.textContent = '正在结合当前画布整理建议…';
+    setStatus('正在结合当前画布整理建议…');
     try {
       const created = await api('agent/runs', {
         method: 'POST',
@@ -375,7 +380,7 @@ export function mountStudioAi() {
     cancel.disabled = true;
     try { await api(`agent/runs/${encodeURIComponent(id)}/cancel`, { method: 'POST' }); } catch {}
     result.innerHTML = '<p class="research-welcome">已取消这次建议。</p>';
-    status.textContent = '';
+    setStatus('');
     finish();
   };
 

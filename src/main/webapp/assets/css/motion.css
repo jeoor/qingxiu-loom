@@ -52,9 +52,9 @@
   inset:0;
   z-index:2;
   pointer-events:none;
-  background:linear-gradient(105deg,#e7e3d8 18%,#f6f3eb 38%,#e7e3d8 58%);
-  background-size:220% 100%;
-  animation:media-shimmer 1.5s linear infinite;
+  background:var(--ui-loading-shimmer,linear-gradient(105deg,#e7e3d8 18%,#f6f3eb 38%,#e7e3d8 58%));
+  background-size:var(--ui-loading-shimmer-size,220% 100%);
+  animation:ui-shimmer 1.5s linear infinite;
   opacity:1;
   transition:opacity .48s var(--motion-ease-out);
 }
@@ -75,10 +75,6 @@ img.media-image-in{
   filter:none;
   transform:none;
 }
-@keyframes media-shimmer{
-  from{background-position:100% 0}
-  to{background-position:-120% 0}
-}
 
 .btn:active:not(:disabled),
 .favorite:active,
@@ -96,5 +92,8 @@ img.media-image-in{
 
 
 
-/* Controlled page-leave fade; page-enter is the existing staggered reveal. */
-html.page-leaving body{opacity:0;transform:translateY(-4px);transition:opacity 140ms var(--motion-ease-out),transform 140ms var(--motion-ease-out);pointer-events:none}
+/* Controlled page-leave: keep the page readable and show the top thread instead
+   of blanking <body>. A full opacity fade made slow navigations look like a white
+   flash; only a gentle content dim + route progress now signals the transition. */
+html.page-leaving main{opacity:.78;transition:opacity 140ms var(--motion-ease-out)}
+html.page-leaving body{pointer-events:none}

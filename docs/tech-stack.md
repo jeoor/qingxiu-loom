@@ -95,11 +95,12 @@ src/main/java/cn/qingxiu/
 src/main/webapp/
   WEB-INF/views/  JSP 页面与公共片段
   assets/       CSS / ES Modules / vendor / 图片与数据
+  assets/css/ui-state.css + assets/js/ui-state.js  统一加载/错误/按钮 busy 与路由进度
 ai-service/     Node/Pi Agent 服务（server.mjs、package.json、启动/冒烟）
 database/       SQL 基线、增量迁移、迁移脚本与说明
 deploy/         环境检查、Unix/Windows 部署、systemd 模板
 docs/           架构、API、数据库、AI、设计、部署与来源文档
-scripts/        依赖/编译、检查、截图、素材导入与图床脚本
+scripts/        依赖/编译、检查、截图、素材导入与（可选）CDN 映射脚本
 tests/          纯前端契约与 HTTP 冒烟测试
 ```
 
@@ -108,7 +109,7 @@ tests/          纯前端契约与 HTTP 冒烟测试
 - 纯前端/契约：`node --test tests/editor-contract.test.mjs tests/work-store.test.mjs`。
 - 编译与 Java：`python3 -S scripts/bootstrap.py`；`python3 -S tests/http_smoke.py`（需本地服务/数据）。
 - AI：`ai-service/src/smoke.mjs`（需 DeepSeek key）；真实 DeepSeek + 浏览器 E2E 证据见 `TASKS.md`。
-- 项目检查：`python3 -S scripts/check_project.py`。**已知未通过**：Java/JSP 规模占比约 **44.57%** 低于内部 50% 辅助目标；不能写成通过，也不为了数字复制空壳代码。
+- 项目检查：`python3 -S scripts/check_project.py`。**已知未通过**：Java/JSP 规模占比约 **43.79%** 低于内部 50% 辅助目标；不能写成通过，也不为了数字复制空壳代码。
 - 已知边界：未接入多模态视觉模型；识别为演示级 dHash；AI 模型偶发 `AGENT_NO_ANSWER`；选项按钮只服务当前作答、历史回放不保留；three.js/PhotoSwipe 按需加载；生产完整写路径需在临时账号验收后清理。
 
 ## 6. 相关文档

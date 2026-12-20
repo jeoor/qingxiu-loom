@@ -23,15 +23,17 @@
   <link rel="stylesheet" href="${base}assets/css/dialogs.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/product.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/source-archive.css?v=20261220a">
-  <link rel="stylesheet" href="${base}assets/css/motion.css?v=20261220a">
-  <link rel="stylesheet" href="${base}assets/css/embroidery.css?v=20261220a">
+  <link rel="stylesheet" href="${base}assets/css/motion.css?v=20261220b">
+  <link rel="stylesheet" href="${base}assets/css/embroidery.css?v=20261220b">
   <link rel="stylesheet" href="${base}assets/css/ai-widget.css?v=20261220b">
   <link rel="stylesheet" href="${base}assets/css/site-commands.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/notifications.css?v=20261220a">
-  <link rel="stylesheet" href="${base}assets/css/polish.css?v=20261220d">
+  <link rel="stylesheet" href="${base}assets/css/polish.css?v=20261220e">
+  <link rel="stylesheet" href="${base}assets/css/ui-state.css?v=20261220a">
   <c:if test="${page eq 'pattern' or page eq 'plate'}"><link rel="stylesheet" href="${base}assets/vendor/photoswipe/photoswipe.css?v=5.4.4"></c:if>
 </head>
 <body data-base="${base}" data-page="${page}">
+  <div class="ui-route-progress" aria-hidden="true"></div>
   <jsp:include page="fragments/icons.jsp"/>
   <a href="#main" class="skip-link">跳到主要内容</a>
   <jsp:include page="fragments/navigation.jsp"/>
@@ -51,11 +53,10 @@
   <c:if test="${page eq 'home' or page eq 'catalog' or page eq 'about' or page eq 'pattern'}">
     <script src="${base}assets/vendor/rough-notation/rough-notation.iife.js?v=0.5.1"></script>
   </c:if>
-  <script type="module" src="${base}assets/js/auth-dialog.js?v=20261220a"></script>
-  <script type="module" src="${base}assets/js/site.js?v=20261220d"></script>
+  <script type="module" src="${base}assets/js/auth-dialog.js?v=20261220b"></script>
+  <script type="module" src="${base}assets/js/site.js?v=20261220e"></script>
 </body>
 </html>
-
 
 
 

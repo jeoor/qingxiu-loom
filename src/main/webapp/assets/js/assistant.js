@@ -1,6 +1,7 @@
 import {api,base,connect,session,toast} from './api.js?v=20261220a';
 import {compressChatImage} from './chat-image.js?v=20261220a';
 import {handleAgentPlan,registerPageActions} from './site-commands.js?v=20261220a';
+import {setLoading,setError,clearState} from './ui-state.js?v=20261220b';
 
 const DEFAULT_TITLES = new Set(['资料对话','数字展厅','图鉴识图','工坊提案','展厅赏析','AI 档案','AI 工作台']);
 
@@ -135,7 +136,11 @@ export async function mountAssistant() {
     input.style.height = 'auto';
     input.style.height = Math.min(180, Math.max(76, input.scrollHeight)) + 'px';
   };
-  const setStatus = text => { if (status) status.textContent = text || ''; };
+  const setStatus = text => {
+    if (!status) return;
+    status.textContent = text || '';
+    status.classList.toggle('is-loading', /^正在/.test(text || ''));
+  };
   const setTitle = title => {
     current.title = title || '资料对话';
     if (titleNode) titleNode.textContent = current.title;
@@ -143,6 +148,7 @@ export async function mountAssistant() {
   const paintComposer = () => {
     const unavailable = busy || !ready;
     send.disabled = unavailable || imageBusy;
+    send.setAttribute('aria-busy', String(unavailable || imageBusy));
     input.disabled = unavailable;
     if (imagePick) imagePick.disabled = unavailable || imageBusy;
     if (fileInput) fileInput.disabled = unavailable || imageBusy;
@@ -162,12 +168,15 @@ export async function mountAssistant() {
     if (!attachment) {
       attachmentImage?.removeAttribute('src');
       if (attachmentName) attachmentName.textContent = '';
-      if (attachmentNote) attachmentNote.textContent = '';
+      if (attachmentNote) { attachmentNote.textContent = ''; attachmentNote.classList.remove('is-loading'); }
       return;
     }
     if (attachmentImage) attachmentImage.src = attachment.previewUrl;
     if (attachmentName) attachmentName.textContent = attachment.name;
-    if (attachmentNote) attachmentNote.textContent = attachment.note || '';
+    if (attachmentNote) {
+      attachmentNote.textContent = attachment.note || '';
+      attachmentNote.classList.toggle('is-loading', /^正在/.test(attachment.note || ''));
+    }
   };
   const clearAttachment = () => {
     attachmentToken++;
@@ -204,12 +213,12 @@ export async function mountAssistant() {
           attachment.state = 'none';
           attachment.note = '图鉴里没有足够接近的记录';
         }
-        if (attachmentNote) attachmentNote.textContent = attachment.note;
+        if (attachmentNote) { attachmentNote.textContent = attachment.note; attachmentNote.classList.remove('is-loading'); }
       } catch {
         if (token !== attachmentToken || !attachment) return;
         attachment.state = 'unavailable';
         attachment.note = '图样识别暂不可用，仍可随问题一并提交文件名';
-        if (attachmentNote) attachmentNote.textContent = attachment.note;
+        if (attachmentNote) { attachmentNote.textContent = attachment.note; attachmentNote.classList.remove('is-loading'); }
       }
     } catch (error) {
       if (token === attachmentToken) toast(error.message || '图片处理失败');
@@ -251,6 +260,7 @@ export async function mountAssistant() {
   };
   const renderHistory = items => {
     historyItems = Array.isArray(items) ? items : [];
+    clearState(list);
     list.innerHTML = '';
     if (!historyItems.length) {
       list.innerHTML = '<p class="assistant-history-empty">还没有保存的对话。直接问一句，登录后的对话会自动归档在这里。</p>';
@@ -286,13 +296,14 @@ export async function mountAssistant() {
   };
   const refreshHistory = async () => {
     if (!session.authenticated) return [];
+    if (!historyItems.length) setLoading(list,{compact:true,title:'正在读取历史对话…'});
     try {
       const data = await api('agent/conversations');
       const items = Array.isArray(data.items) ? data.items : [];
       renderHistory(items);
       return items;
     } catch (error) {
-      if (!historyItems.length) list.innerHTML = '<p class="assistant-history-empty">历史对话暂不可用，请稍后重试。</p>';
+      if (!historyItems.length) setError(list,{title:'历史对话暂不可用',detail:'不影响直接提问；请稍后重试。',retry:()=>{refreshHistory();}});
       return historyItems;
     }
   };
@@ -302,9 +313,12 @@ export async function mountAssistant() {
     if (found && found.title) setTitle(found.title);
   };
   const loadConversation = async id => {
+    setBusy(true);
+    setLoading(messages,{compact:true,title:'正在载入会话…'});
     try {
       const data = await api(`agent/conversations/${encodeURIComponent(id)}`);
       const rows = Array.isArray(data?.messages) ? data.messages : [];
+      clearState(messages);
       clearAttachment();
       current.conversationId = String(data?.conversation?.id || id);
       setTitle(data?.conversation?.title || '资料对话');
@@ -320,7 +334,10 @@ export async function mountAssistant() {
         syncConversationMeta(current.conversationId);
       }
     } catch (error) {
+      setError(messages,{title:'会话载入失败',detail:error.message||'请稍后重试。',retry:()=>loadConversation(id)});
       toast(error.message || '对话载入失败');
+    } finally {
+      setBusy(false);
     }
   };
   const allowPath = raw => {
@@ -375,6 +392,7 @@ export async function mountAssistant() {
     if (stream) { stream.close(); stream = null; }
     runId = null; activeText = '';
     if (activeBubble) {
+      activeArticle?.classList.remove('is-pending');
       activeBubble.classList.remove('is-streaming');
       if (error) {
         activeBubble.textContent = errorText(error);
@@ -392,6 +410,7 @@ export async function mountAssistant() {
     const result = data?.result || {};
     const answer = typeof result.answer === 'string' && result.answer.trim() ? result.answer.trim() : '没有得到可展示的回答。';
     let target = activeArticle;
+    activeArticle?.classList.remove('is-pending');
     if (activeBubble) activeBubble.textContent = answer;
     else { target = appendMessage('assistant', answer); activeArticle = target; }
     const patterns = Array.isArray(result.patterns) ? result.patterns : [];
@@ -440,6 +459,7 @@ export async function mountAssistant() {
           const payload = JSON.parse(event.data);
           if (payload.type === 'delta') {
             activeText += payload.text || '';
+            activeArticle?.classList.remove('is-pending');
             if (activeBubble) activeBubble.textContent = activeText;
             scrollMessages();
           } else if (payload.type === 'done') {
@@ -478,6 +498,7 @@ export async function mountAssistant() {
     appendMessage('user', visible);
     const article = appendMessage('assistant', '正在查资料…');
     activeArticle = article;
+    article.classList.add('is-pending');
     activeBubble = article.querySelector('.assistant-chat-text');
     activeBubble?.classList.add('is-streaming');
     input.value = '';
@@ -580,7 +601,7 @@ export async function mountAssistant() {
   const connected = await connect().catch(() => null);
   if (!connected) {
     if (status) { status.className = 'agent-status off'; status.textContent = 'AI 状态暂不可用'; }
-    list.innerHTML = '<p class="assistant-history-empty">登录后查看历史会话；历史暂不可用不影响普通看展。</p>';
+    setError(list,{title:'AI 状态暂不可用',detail:'登录后查看历史会话；历史暂不可用不影响普通看展。',retry:()=>location.reload()});
     setBusy(false);
     return;
   }

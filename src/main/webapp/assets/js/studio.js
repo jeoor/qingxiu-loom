@@ -1,9 +1,10 @@
 import {newId} from './ids.js';
 import {registerPageActions} from './site-commands.js?v=20261220a';
 import {base,escapeHtml as e,toast} from './api.js?v=20261220a';
+import {setBusy} from './ui-state.js?v=20261220b';
 import {ensureComposition,makeMotifObject,galleryUrl,validateComposition,canvasSettings,isStudioAsset} from './raster-assets.js?v=20261220a';
 import {createPatternEditor} from './pattern-editor.js?v=20261220a';
-import {openArrangement} from './arrangement-dialog.js?v=20261220a';
+import {openArrangement} from './arrangement-dialog.js?v=20261220b';
 import {closeDetails} from './dialogs.js';
 
 export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,onExportJson}){
@@ -53,10 +54,10 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
     host.classList.toggle('is-three',mode==='3d');root.querySelector('.canvas-ground').classList.toggle('has-three',mode==='3d');
     root.querySelector('#canvas-hint').textContent=mode==='3d'?'数字构图预览':design.objects.length?'拖动图案调整位置，右侧可改大小和角度。':'选择一枚图案，开始你的绣样。';
     const slot=document.createElement('div');slot.className='studio-stage-slot is-loading';slot.setAttribute('aria-busy','true');
-    const panel=document.createElement('div');panel.className='canvas-preparing';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');
-    const spinner=document.createElement('span');spinner.className='canvas-loader';spinner.setAttribute('aria-hidden','true');
-    const title=document.createElement('strong');title.textContent=mode==='3d'?'正在准备 3D 预览…':'正在生成画布…';
-    const detail=document.createElement('small');detail.textContent=mode==='3d'?'加载立体预览':'载入可编辑画布';
+    const panel=document.createElement('div');panel.className='canvas-preparing ui-loading ui-loading--dark';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');
+    const spinner=document.createElement('span');spinner.className='ui-spinner ui-spinner--lg ui-spinner--dark';spinner.setAttribute('aria-hidden','true');
+    const title=document.createElement('strong');title.className='ui-loading__title';title.textContent=mode==='3d'?'正在准备 3D 预览…':'正在生成画布…';
+    const detail=document.createElement('small');detail.className='ui-loading__detail';detail.textContent=mode==='3d'?'加载立体预览':'载入可编辑画布';
     panel.append(spinner,title,detail);slot.append(panel);host.replaceChildren(slot);
     const settle=()=>{slot.classList.remove('is-loading');slot.removeAttribute('aria-busy');host.classList.remove('is-loading','is-error');host.removeAttribute('aria-busy');};
     try{
@@ -72,6 +73,7 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
       toast(error.message||'画布暂不可用');
       if(mode==='3d'){setMode('flat');return;}
       slot.classList.remove('is-loading');slot.classList.add('is-error');slot.setAttribute('aria-busy','false');
+      panel.classList.add('ui-loading--error');
       const message=slot.querySelector('.canvas-preparing strong');if(message)message.textContent='画布暂时不可用';
       const hint=slot.querySelector('.canvas-preparing small');if(hint)hint.textContent='请刷新页面重试；草稿已保存';
       host.classList.remove('is-loading');host.classList.add('is-error');
@@ -115,16 +117,22 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
   async function save(options){
     if(saving)return false;
     saving=true;
-    const buttons=[root.querySelector('#save-design'),root.querySelector('#save-copy')];
-    buttons.forEach(button=>button.disabled=true);
+    const saveButton=root.querySelector('#save-design'),copyButton=root.querySelector('#save-copy');
+    setBusy(saveButton,true,options.copy?'':'正在保存…');
+    setBusy(copyButton,true,options.copy?'正在另存…':'');
     try{
       persist();
       if(await onSave(options)){design=structuredClone(getDesign());update();return true;}
       return false;
-    }finally{saving=false;buttons.forEach(button=>button.disabled=false);}
+    }finally{saving=false;setBusy(saveButton,false);setBusy(copyButton,false);}
   }
   root.querySelector('#save-design').onclick=()=>save({copy:false});root.querySelector('#save-copy').onclick=()=>save({copy:true});
-  root.querySelector('#export-design').onclick=()=>{persist();onExport();};root.querySelector('#export-json').onclick=()=>{persist();onExportJson();};
+  root.querySelector('#export-design').onclick=async()=>{
+    const button=root.querySelector('#export-design');if(button.disabled)return;
+    persist();setBusy(button,true,'正在导出…');
+    try{await onExport();}finally{setBusy(button,false);}
+  };
+  root.querySelector('#export-json').onclick=()=>{persist();onExportJson();};
   root.querySelector('#select-canvas').onclick=()=>{
     selectedId=null;editor?.select(null);refreshSelection();
     if(window.matchMedia('(max-width:700px)').matches){document.querySelector('[data-studio-sheet="canvas"]')?.click();return;}
@@ -453,7 +461,5 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
   update();setMode('flat');
   return ()=>{alive=false;++viewToken;closeDetails(true);clearTimeout(saveTimer);persist();editor?.dispose();hoop?.dispose();if(window.__studioAi===aiBridge)window.__studioAi=null;};
 }
-
-
 
 

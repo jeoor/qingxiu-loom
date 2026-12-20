@@ -1,4 +1,5 @@
 import {api,base,toast} from './api.js?v=20261220a';
+import {setLoading,setError,clearState,setBusy} from './ui-state.js?v=20261220b';
 
 // Signed-in header bell: list/dialog, unread badge and periodic refresh.
 // Notifications are in-app only; the unread count is polled only while the tab is visible.
@@ -34,6 +35,7 @@ export function mountNotifications(){
 
   function render(){
     if(!list)return;
+    clearState(list);
     list.innerHTML=items.length?items.map(item=>{
       const meta=actionFor(item);
       const workId=encodeURIComponent(item.workId||'');
@@ -78,11 +80,14 @@ export function mountNotifications(){
     return inFlight;
   }
 
-  async function open(){
-    if(dialog?.open)return;
-    await refresh(true);
+  async function loadForDialog(){
+    if(!items.length&&list)setLoading(list,{compact:true,title:'正在读取通知…'});
+    const ok=await refresh(true);
+    if(!ok&&!items.length){
+      if(list)setError(list,{title:'通知暂时无法读取',detail:'请稍后重试；已有未读状态会保留。',retry:()=>{loadForDialog();}});
+      return;
+    }
     render();
-    if(dialog){dialog.showModal();document.body.classList.add('dialog-open');}
     if(items.some(item=>!item.read)){
       try{
         await api('notifications/read',{method:'POST'});
@@ -94,11 +99,20 @@ export function mountNotifications(){
       }
     }
   }
+  async function open(){
+    if(dialog?.open)return;
+    if(dialog){dialog.showModal();document.body.classList.add('dialog-open');}
+    await loadForDialog();
+  }
 
   document.querySelectorAll('[data-notification-open]').forEach(button=>button.addEventListener('click',open));
-  document.querySelector('[data-notification-read]')?.addEventListener('click',async()=>{
+  document.querySelector('[data-notification-read]')?.addEventListener('click',async event=>{
+    const button=event.currentTarget;
+    if(button.disabled)return;
+    setBusy(button,true,'正在标记…');
     try{await api('notifications/read',{method:'POST'});items=items.map(item=>({...item,read:true}));paintCount(0);render();toast('通知已全部标为已读');}
     catch(error){toast(error.message||'操作失败');}
+    finally{setBusy(button,false);}
   });
 
   startPolling();

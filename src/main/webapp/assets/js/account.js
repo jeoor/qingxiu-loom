@@ -2,6 +2,7 @@ import {api,apiUpload,connect,readLocal,writeLocal,toast,session,base,escapeHtml
 import {listWorks,listLocalWorks} from './work-store.js?v=20261220a';
 import {loadMediaManifest,composeCanvas,isStudioAsset} from './raster-assets.js?v=20261220a';
 import {registerPageActions} from './site-commands.js?v=20261220a';
+import {setLoading,setError,clearState,setBusy} from './ui-state.js?v=20261220b';
 
 const authMessages={
   USERNAME_TAKEN:'这个用户名已被使用，请换一个。',
@@ -129,7 +130,9 @@ export async function mountAccount(){
 
   document.getElementById('preferences-form').onsubmit=async event=>{
     event.preventDefault();
+    const button=event.submitter;
     const nickname=name.value.trim().slice(0,30);
+    if(button)setBusy(button,true,'正在保存…');
     try{
       writeLocal('preferences',{nickname,cloth:cloth.value});
       if(session.authenticated){
@@ -144,6 +147,8 @@ export async function mountAccount(){
     }catch(error){
       document.getElementById('preference-state').textContent='';
       toast(authMessages[error.code]||error.message||'保存失败，请重试');
+    }finally{
+      if(button)setBusy(button,false);
     }
   };
 
@@ -164,6 +169,7 @@ export async function mountAccount(){
     if(!notifyState)return;
     notifyState.textContent=message||'';
     notifyState.classList.toggle('is-error',Boolean(error));
+    notifyState.classList.toggle('is-loading',/^正在/.test(message||''));
   }
   function readNotifyInputs(){
     const preferences={};
@@ -206,7 +212,7 @@ export async function mountAccount(){
     const preferences=readNotifyInputs();
     if(Object.keys(preferences).length!==4){setNotifyState('提醒设置不完整，请刷新后重试。',{error:true});return;}
     notifySaving=true;
-    if(notifySave)notifySave.disabled=true;
+    if(notifySave){notifySave.disabled=true;notifySave.setAttribute('aria-busy','true');}
     if(notifyRetry)notifyRetry.hidden=true;
     setNotifyState('正在保存提醒设置…');
     try{
@@ -221,7 +227,7 @@ export async function mountAccount(){
       toast(message);
     }finally{
       notifySaving=false;
-      if(notifySave)notifySave.disabled=!notifyLoaded;
+      if(notifySave){notifySave.disabled=!notifyLoaded;notifySave.removeAttribute('aria-busy');}
       if(notifyRetry)notifyRetry.hidden=notifyLoaded;
     }
   });
@@ -281,12 +287,12 @@ export async function mountAccount(){
     const current=currentPassword.value,next=newPassword.value,again=confirmPassword.value;
     if(next.length<8){passwordState.textContent='新密码至少 8 个字符。';return;}
     if(next!==again){passwordState.textContent='两次输入的新密码不一致。';return;}
-    const button=event.currentTarget;button.disabled=true;passwordState.textContent='正在更新…';
+    const button=event.currentTarget;setBusy(button,true);passwordState.textContent='正在更新…';
     try{
       await api('profile/password',{method:'POST',body:JSON.stringify({currentPassword:current,newPassword:next})});
       currentPassword.value='';newPassword.value='';confirmPassword.value='';passwordState.textContent='密码已更新。';toast('密码已更新');
     }catch(error){passwordState.textContent=error.message||'密码更新失败';}
-    finally{button.disabled=false;}
+    finally{setBusy(button,false);}
   };
 
   const deleteDialog=document.getElementById('account-delete-dialog');
@@ -295,11 +301,11 @@ export async function mountAccount(){
     const button=event.currentTarget,state=document.getElementById('account-delete-state');
     const password=document.getElementById('delete-password').value,confirmation=document.getElementById('delete-confirm').value.trim();
     if(!password||confirmation!=='注销'){state.textContent='请输入当前密码，并输入“注销”确认。';return;}
-    button.disabled=true;state.textContent='正在删除账户与相关数据…';
+    setBusy(button,true,'正在注销…');state.textContent='正在删除账户与相关数据…';
     try{
       await api('profile/delete-account',{method:'POST',body:JSON.stringify({password,confirmation})});
       location.href=base;
-    }catch(error){state.textContent=error.message||'注销失败，数据没有删除';button.disabled=false;}
+    }catch(error){state.textContent=error.message||'注销失败，数据没有删除';setBusy(button,false);}
   };
 
   avatarUpload.onclick=()=>avatarInput.click();
@@ -347,7 +353,11 @@ export async function mountAccount(){
         try{const catalog=await timedApi('catalog',3000);catalogItems=Array.isArray(catalog.items)?catalog.items:[];}catch{}
       }
       try{renderAccountDashboard(works,server?.calendar||null,server?.stats||null);}
-      catch(error){console.error('account dashboard render failed',error);}
+      catch(error){
+        console.error('account dashboard render failed',error);
+        const calendar=document.getElementById('account-calendar');
+        if(calendar){calendar.classList.remove('is-loading');calendar.setAttribute('aria-busy','false');}
+      }
       finally{
         const dashboard=document.querySelector('.account-dashboard');
         if(dashboard){dashboard.classList.remove('is-loading');dashboard.setAttribute('aria-busy','false');}
@@ -448,6 +458,7 @@ export async function mountAccount(){
   async function renderAccountWorks(){
     const grid=document.getElementById('account-work-grid');
     if(!grid)return;
+    setLoading(grid,{compact:true,title:'正在读取作品…'});
     const local=listLocalWorks();
     let remote=[];
     try{remote=await listWorks();}catch(error){remote=[];}
@@ -456,15 +467,17 @@ export async function mountAccount(){
     const visible=works.filter(work=>work&&work.design);
     scheduleAccountDashboard(visible);
     if(!visible.length){
+      clearState(grid);
       grid.innerHTML=`<div class="account-work-empty"><div class="account-empty-hoop" aria-hidden="true"><span class="account-empty-icon"></span></div>${session.authenticated?'<p>还没有作品。</p>':''}<a class="btn secondary" href="${base}studio">开始创作</a></div>`;
       return;
     }
-    grid.innerHTML=visible.map(work=>`<a class="account-work" href="${base}works"><div class="account-work-picture"><img alt="${e(work.title||'我的作品')}" hidden data-account-preview="${e(work.id)}"><span class="field-help" data-account-preview-note="${e(work.id)}">准备预览…</span></div><div class="account-work-body"><small>${e(new Date(work.updatedAt||Date.now()).toLocaleDateString('zh-CN'))} · V${Number(work.versionCount||work.versions?.length||1)}</small><h3>${e(work.title||'我的青绣创作')}</h3><p>${session.authenticated&&!localOnly?'已保存到账户':'本机草稿'}</p></div></a>`).join('');
+    clearState(grid);
+    grid.innerHTML=visible.map(work=>`<a class="account-work" href="${base}works"><div class="account-work-picture"><img alt="${e(work.title||'我的作品')}" hidden data-account-preview="${e(work.id)}"><div class="field-help ui-loading ui-loading--inline" data-account-preview-note="${e(work.id)}"><span class="ui-spinner ui-spinner--sm"></span><span class="ui-loading__title">准备预览…</span></div></div><div class="account-work-body"><small>${e(new Date(work.updatedAt||Date.now()).toLocaleDateString('zh-CN'))} · V${Number(work.versionCount||work.versions?.length||1)}</small><h3>${e(work.title||'我的青绣创作')}</h3><p>${session.authenticated&&!localOnly?'已保存到账户':'本机草稿'}</p></div></a>`).join('');
     for(const work of visible){
       const image=grid.querySelector(`[data-account-preview="${CSS.escape(String(work.id))}"]`),note=grid.querySelector(`[data-account-preview-note="${CSS.escape(String(work.id))}"]`);
-    if(!work.design.objects?.every(item=>isStudioAsset(item.asset))){if(note)note.textContent='旧图案未核验';continue;}
+    if(!work.design.objects?.every(item=>isStudioAsset(item.asset))){if(note){note.classList.remove('ui-loading','ui-loading--inline');note.textContent='旧图案未核验';}continue;}
       try{const canvas=await composeCanvas(work.design,520);if(image.isConnected){image.src=canvas.toDataURL('image/webp',.86);image.hidden=false;if(note)note.hidden=true;}}
-      catch{if(note)note.textContent='预览暂不可用';}
+      catch{if(note){note.classList.remove('ui-loading','ui-loading--inline');note.textContent='预览暂不可用';}}
     }
   }
 
@@ -478,6 +491,10 @@ export async function mountAccount(){
   }catch(error){
     setUser(null);
     result.textContent='账户服务暂不可用：'+(error.message||'请稍后重试');result.classList.add('is-error');
+    const grid=document.getElementById('account-work-grid');
+    if(grid)setError(grid,{title:'账户服务暂不可用',detail:error.message||'请稍后重试。',retry:()=>location.reload()});
+    const dashboard=document.querySelector('.account-dashboard');
+    if(dashboard){dashboard.classList.remove('is-loading');dashboard.setAttribute('aria-busy','false');}
   }
 
   toggle.onclick=()=>{const show=password.type==='password';password.type=show?'text':'password';toggle.textContent=show?'隐藏':'显示';toggle.setAttribute('aria-label',show?'隐藏密码':'显示密码');toggle.setAttribute('aria-pressed',String(show));};
@@ -487,7 +504,9 @@ export async function mountAccount(){
     const action=authMode;
     const account=username.value.trim(),secret=password.value;
     if(!account||!secret){result.textContent='请填写用户名和密码。';result.classList.add('is-error');return;}
-    result.textContent=action==='register'?'正在创建账户…':'正在登录…';result.classList.remove('is-error');
+    result.textContent='';result.classList.remove('is-error');
+    setBusy(submit,true,action==='register'?'正在创建账户…':'正在登录…');
+    [username,password,display,toggle,modeSwitch].forEach(control=>{if(control)control.disabled=true;});
     try{
       await api(`auth/${action}`,{method:'POST',body:JSON.stringify({username:account,password:secret,displayName:display.value.trim()})});
       password.value='';password.type='password';toggle.textContent='显示';toggle.setAttribute('aria-pressed','false');
@@ -497,17 +516,19 @@ export async function mountAccount(){
       sessionStorage.setItem('qingxiu:account-flash',action==='register'?'注册成功，欢迎加入青绣知作！':'已登录');
       location.reload();
     }catch(error){
+      setBusy(submit,false);
+      [username,password,display,toggle,modeSwitch].forEach(control=>{if(control)control.disabled=false;});
       result.textContent=authMessages[error.code]||error.message||'账户操作失败，请重试。';result.classList.add('is-error');
     }
   };
 
   logout.onclick=async()=>{
     if(logout.disabled)return;
-    logout.disabled=true;
+    setBusy(logout,true,'正在退出…');
     try{await api('auth/logout',{method:'POST'});location.reload();}
-    catch(error){result.textContent=authMessages[error.code]||error.message||'退出失败，请重试。';result.classList.add('is-error');logout.disabled=false;}
+    catch(error){result.textContent=authMessages[error.code]||error.message||'退出失败，请重试。';result.classList.add('is-error');setBusy(logout,false);}
   };
 
-  dialog.addEventListener('close',()=>{password.value='';password.type='password';toggle.textContent='显示';toggle.setAttribute('aria-pressed','false');setAuthMode('login');});
+  dialog.addEventListener('close',()=>{setBusy(submit,false);[username,password,display,toggle,modeSwitch].forEach(control=>{if(control)control.disabled=false;});password.value='';password.type='password';toggle.textContent='显示';toggle.setAttribute('aria-pressed','false');setAuthMode('login');});
   markReady();
 }

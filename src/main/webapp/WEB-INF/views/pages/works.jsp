@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
-<div class="wrap page"><div class="page-heading"><div><h1>我的灵感档案</h1><p>留住每一次创作，也留住它的来路。</p></div><a class="btn primary" href="${base}studio?new=1">开始新创作</a></div><div class="works-notice" id="works-notice"></div><div id="works-list"><div class="empty-state large"><h2>你的创作，从这里积累。</h2><a class="btn secondary" href="${base}studio">打开共创工坊</a></div></div></div>
+<div class="wrap page"><div class="page-heading"><div><h1>我的灵感档案</h1><p>留住每一次创作，也留住它的来路。</p></div><a class="btn primary" href="${base}studio?new=1">开始新创作</a></div><div class="works-notice" id="works-notice"></div><div id="works-list" aria-busy="true" data-ui-state="loading"><div class="works-skeleton-grid" aria-hidden="true"><div class="ui-skeleton ui-skeleton--card"></div><div class="ui-skeleton ui-skeleton--card"></div><div class="ui-skeleton ui-skeleton--card"></div></div><div class="ui-loading ui-loading--inline works-loading-label"><span class="ui-spinner ui-spinner--sm"></span><span class="ui-loading__title">正在读取作品…</span></div></div></div>
 <dialog id="publish-dialog" class="detail-dialog publish-dialog" aria-labelledby="publish-title">
   <div class="detail-shell">
     <header class="detail-header"><div><span>发表作品</span><h2 id="publish-title">把作品放进共创展厅</h2></div><button class="dialog-close" data-dialog-close aria-label="关闭发表窗口">×</button></header>
@@ -8,4 +8,3 @@
     </div>
   </div>
 </dialog>
-

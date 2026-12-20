@@ -28,10 +28,21 @@ export function initMotion(){
   );
   if(!nodes.length)return;
 
-  nodes.forEach((node,index)=>{
+  // Never hide content that is already in (or near) the first viewport. Adding
+  // motion-reveal after first paint would make visible pages flash blank before
+  // their fade-in; only below-fold sections are staged for scroll reveal.
+  const viewportHeight=window.innerHeight||document.documentElement.clientHeight||0;
+  const revealNodes=nodes.filter(node=>{
+    const rect=node.getBoundingClientRect();
+    if(!rect.width&&!rect.height)return false;
+    return rect.top>=viewportHeight*.94||rect.bottom<=0;
+  });
+  if(!revealNodes.length)return;
+
+  revealNodes.forEach((node,index)=>{
     node.classList.add('motion-reveal');
     const hero=node.matches('.hero-copy,.hero-art,.home-art');
-    const card=node.matches('.pattern-card,.plate-card,.work-card,.material-panel,.canvas-panel,.properties-panel');
+    const card=node.matches('.pattern-card,.plate-card,.work-card');
     node.style.setProperty('--motion-delay',`${(index%6)*45}ms`);
     node.style.setProperty('--motion-y',hero?'22px':card?'14px':'10px');
     node.style.setProperty('--motion-scale',hero?'1.012':'1');
@@ -46,6 +57,5 @@ export function initMotion(){
     }
   },{threshold:.07,rootMargin:'0px 0px -6% 0px'});
 
-  nodes.forEach(node=>observer.observe(node));
+  revealNodes.forEach(node=>observer.observe(node));
 }
-

@@ -351,26 +351,17 @@ body[data-page="catalog"] .catalog-toolbar { padding-bottom: 12px; }
 .studio-canvas .canvas-preparing,
 .studio-stage-slot.is-loading .canvas-preparing{
   width:100%;height:100%;min-height:0;padding:24px;margin:0;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
   background:radial-gradient(circle at 50% 44%,rgba(201,168,111,.14),transparent 48%),var(--ink);
-  color:var(--paper);text-align:center;
 }
-.canvas-loader{
-  width:30px;height:30px;border-radius:50%;
-  border:2px solid rgba(212,175,110,.28);border-top-color:#e0bd83;
-  animation:canvas-preparing-spin .9s linear infinite;
-}
-.canvas-preparing strong{font:500 16px/1.5 var(--serif);letter-spacing:.08em;color:#f7efdf}
-.canvas-preparing small{font-size:11px;line-height:1.7;letter-spacing:.06em;color:#c9bca7}
+.studio-canvas .canvas-preparing .ui-loading__title{font-size:16px;color:#f7efdf}
+.studio-canvas .canvas-preparing .ui-loading__detail{color:#c9bca7}
 .studio-stage-slot.is-loading{width:100%;height:100%;background:var(--ink)}
-.studio-canvas.is-error .canvas-loader{display:none}
-.studio-canvas.is-error .canvas-preparing strong{color:#f2c9c1}
-@keyframes canvas-preparing-spin{to{transform:rotate(360deg)}}
+.studio-canvas.is-error .ui-spinner{display:none}
+.studio-canvas.is-error .canvas-preparing .ui-loading__title{color:#f2c9c1}
 @media(max-width:700px){
   .studio-canvas .canvas-preparing,
   .studio-stage-slot.is-loading .canvas-preparing{min-height:0;padding:18px;gap:8px}
-  .canvas-loader{width:26px;height:26px}
-  .canvas-preparing strong{font-size:15px}
+  .studio-canvas .canvas-preparing .ui-loading__title{font-size:15px}
 }
 
 /* 画布提示行预留高度，避免加载占位与就绪画布上下跳动 */
@@ -378,3 +369,14 @@ body[data-page="catalog"] .catalog-toolbar { padding-bottom: 12px; }
 
 /* 工坊是应用型页面：任何情况下都不做整页 reveal 隐藏，避免“先显示 → 变空白 → 淡入”的闪烁 */
 body[data-page="studio"] .motion-reveal{opacity:1!important;transform:none!important;transition:none!important}
+
+/* 作品档案 / 账户作品：统一加载与预览占位 */
+.works-skeleton-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px}
+.works-skeleton-grid .ui-skeleton--card{min-height:320px}
+.works-loading-label{justify-content:center;padding:14px 0 0}
+.work-preview .work-blocked-preview{margin:0;width:100%;height:100%;justify-content:center;padding:16px;color:var(--ink-soft)}
+.work-preview .work-blocked-preview .ui-loading__title{color:var(--ink-soft);font-size:12px}
+.account-work-picture .field-help{display:block;padding:12px}
+.account-work-picture .ui-loading--inline{margin:0;padding:0}
+@media(max-width:900px){.works-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.works-skeleton-grid{grid-template-columns:1fr}}

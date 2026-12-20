@@ -317,9 +317,30 @@ CSS 变量实际定义在 `assets/css/app.css` 的 `:root`，品牌 Logo 的色�
 - 可撤销操作：提示“可撤销”并真的保留撤销栈
 - Toast 不遮挡画布底部操作；移动端固定在安全区上方
 
+### 7.5 统一加载与异步状态（2026-12-20）
+
+- **唯一实现**：`assets/css/ui-state.css` + `assets/js/ui-state.js`。页面只决定“在哪里显示”，不自行发明加载颜色、转圈、骨架或按钮 busy 样式。
+- **组件**：`.ui-loading`（块级，`--inline` 行内、`--compact` 紧凑、`--dark` 深色画布、`--error` 失败）、`.ui-spinner`（`--sm/--lg/--dark`）、`.ui-skeleton`（`--line/--title/--block/--card`）、`button.ui-busy`、`.ui-route-progress`；JS 导出 `setLoading` / `setError` / `clearState` / `setBusy` / `withBusy`，加载用 `role=status`、失败用 `role=alert`，并设置 `aria-busy`。
+- **页面进入与离场**：首屏内容不再由 `motion.js` 在首帧后补加 `motion-reveal` 隐藏；只有初始视口之外的内容做滚动揭示。链接离场不再把 `body` 淡到透明，而是保留可读内容（`main` 轻降到 .78）、`aria-busy=true` 并在顶部显示 1 根 2px 绣线进度线；新页 `pageshow` 复位。不再出现“先显示 → 白屏/空白 → 淡入”。
+- **图片**：`image-loader.js` 统一接管 `.pattern-picture/.plate-picture/.home-art/.hero-art/.archive-visual/.work-preview/.quick-view-figure/.community-detail-preview/.arrange-preview/#upload-preview/.material>span` 等容器（含弹层/快速查看）；动态 `src`/`hidden` 变更会重新挂 shimmer；失败保留 `.media-error` 占位，不出现坏图破框。
+- **画布**：SSR 与 3D/平面切换共用整块画布尺寸的深色加载态（阶段文案“准备画布 → 加载素材 → 读取草稿 → 生成画布”）；失败在画布内给出“画布加载失败/暂时不可用”，并保留草稿；就绪前后位置/尺寸一致。
+- **页面/区域覆盖**：
+  - 作品页 `/works`：SSR 骨架卡片 + 行内状态；读取失败带重试；预览生成行内 spinner；打开/恢复/删除/发表/另存/导入/导出按钮 `ui-busy`。
+  - 个人中心 `/account`：数据面板/创作日历/作品网格三处加载态（共享 spinner + 共享 shimmer）；读取失败页面内错误 + 重试；账户偏好/密码/注销/退出/登录按钮 busy。
+  - 共创展厅 `/community`：作品预览 shimmer、详情预览加载、评论列表 `compact` 加载 + 失败重试；点赞/删除/下载/发表按钮 busy（图标按钮只禁用 + `aria-busy`）。
+  - AI 工作台 `/assistant`：历史列表与当前会话加载/失败重试；回答中的待处理气泡共用 spinner；附件识别/压缩状态行内 spinner；发送控件 `aria-busy`。
+  - 全站 AI 悬浮框 / 工坊 AI：连接、压缩、检索、生成状态带共享 spinner；运行中发送控件 `aria-busy`；工坊 AI 状态由 `studio-ai.js` 统一切换 `is-loading`。
+  - 数据洞察 `/insights`：6 张图表先渲染共享加载态再绘制；接口/图表组件失败时每张图表面板显示错误 + 重试（重载页面）。
+  - 通知：点击铃铛先打开弹层再加载，列表显示加载/失败重试；“全部标为已读”带 busy。
+  - 登录/注册、辅助排布预览、站长操作：提交按钮或预览区域统一使用 shared busy/loading/error；辅助排布失败可重试。
+  - 错误页：`ErrorServlet` + `pages/error.jsp` 接管 400/403/404/500，使用同一套布局与 `.ui-loading--error` 语言，替换原无样式 `not-found.html`。
+- **数据/长任务**：所有错误状态都在原区域说明原因并给出可行下一步（重试/返回/重新打开），不把失败伪装成空数据，也不用整页遮罩阻塞普通浏览。
+- **边界**：不使用全局单例 loading 遮盖；不做“点了按钮整页变白”；不因网络慢而清空已有内容（除用户主动切换到新会话/新作品）；核心动效仍按用户决定固定启用。
+- **验证**：本地 + 生产真实 Chrome 桌面/390 移动审计 8 个页面（首页/图鉴/展厅/作品/AI 工作台/个人中心/洞察/工坊）：加载后无残留 loading、无坏图、无横向溢出、无 console/network 错误；`.studio-top/.studio-layout` 与首屏标题/图表 opacity 恒为 1；评论失败→重试、404 页面、快速查看图片、路由进度线均实测。
+
 ## 8. 动效规范
 
-- **不采用未启用的 View Transition API**；链接离场使用受控的 140ms opacity + 4px 位移，随后正常导航
+- **不采用未启用的 View Transition API**；链接离场保留内容可读（`main` 轻降至 .78）+ 顶部绣线进度线，140ms 后正常导航；不再把 `body` 淡到透明
 - 新页面使用已有 stagger reveal：
   - 首屏主视觉 680ms
   - 卡片 440ms

@@ -25,7 +25,7 @@
       <div class="community-grid">
         <c:forEach items="${communityWorks.items}" var="work">
           <article class="community-card" id="work-${work.id}" data-work-id="${work.id}" data-work-title="<c:out value='${work.title}'/>" data-community-author-role="${work.authorRole}" data-community-author="<c:out value='${work.author}'/>" data-community-design="<c:out value='${work.design}' escapeXml='true'/>" data-published-at="${work.publishedAt}" data-like-count="${work.likeCount}" data-comment-count="${work.commentCount}">
-            <div class="community-preview is-loading" data-community-preview data-community-comments="${work.id}" data-community-title="<c:out value='${work.title}'/>" role="button" tabindex="0" aria-label="打开《<c:out value='${work.title}'/>》的讨论" aria-busy="true"><span class="community-preview-skeleton" aria-hidden="true"><i></i><i></i><i></i></span><p>正在显影作品…</p></div>
+            <div class="community-preview is-loading" data-community-preview data-community-comments="${work.id}" data-community-title="<c:out value='${work.title}'/>" role="button" tabindex="0" aria-label="打开《<c:out value='${work.title}'/>》的讨论" aria-busy="true"><div class="ui-loading ui-loading--inline community-preview-loading"><span class="ui-spinner ui-spinner--sm"></span><span class="ui-loading__title">正在显影作品…</span></div></div>
             <div class="community-body">
               <div class="community-byline">
                 <span class="community-avatar">
@@ -63,13 +63,13 @@
     <div class="detail-body community-detail-body">
       <div class="community-detail-grid">
         <div class="community-detail-visual">
-          <div id="community-detail-preview" class="community-detail-preview"><p class="field-help">正在显影作品…</p></div>
+          <div id="community-detail-preview" class="community-detail-preview"><div class="ui-loading ui-loading--inline"><span class="ui-spinner ui-spinner--sm"></span><span class="ui-loading__title">正在显影作品…</span></div></div>
           <h3 id="community-detail-title"></h3>
           <p id="community-detail-author" class="community-detail-author"></p>
         </div>
         <div class="community-detail-discussion">
           <p id="community-comments-owner" class="community-comments-owner"></p>
-          <div id="community-comments-list" class="community-comments-list"><p class="field-help">正在读取评论…</p></div>
+          <div id="community-comments-list" class="community-comments-list"><div class="ui-loading ui-loading--compact"><span class="ui-spinner ui-spinner--sm"></span><span class="ui-loading__title">正在读取评论…</span></div></div>
           <form id="community-comment-form"><label class="sr-only" for="community-comment-body">评论</label><textarea id="community-comment-body" maxlength="500" rows="3" placeholder="写下你对这件作品的具体感受，或引用一条评论继续讨论"></textarea><div class="community-comment-actions"><button class="btn primary" type="submit">发表评论</button><c:if test="${not signedIn}"><span class="comment-as-guest">未登录将以“游客”显示</span></c:if></div></form>
         </div>
       </div>

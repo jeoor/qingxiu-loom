@@ -2,6 +2,7 @@ import {api,base,escapeHtml as e,toast,download,session} from './api.js?v=202612
 import {loadMediaManifest,isStudioAsset,composeCanvas,composeExportCanvas,withSourceReferences,attributionText} from './raster-assets.js?v=20261220a';
 import {getDraft,saveDraft,freshDesign,listWorks,listLocalWorks,importLocalWorks,saveWork,openWork,restoreVersion,prepareDraftContext,deleteWork} from './work-store.js?v=20261220a';
 import {registerPageActions} from './site-commands.js?v=20261220a';
+import {setError,clearState,setBusy} from './ui-state.js?v=20261220b';
 
 function canvasLoadingText(text){
   const line=document.querySelector('#studio-canvas.is-loading [data-canvas-loading-text]');
@@ -13,6 +14,7 @@ function canvasLoadingFailed(text){
   if(!host)return;
   host.classList.add('is-error');
   host.removeAttribute('aria-busy');
+  host.querySelector('.canvas-preparing')?.classList.add('ui-loading--error');
   const line=host.querySelector('[data-canvas-loading-text]');
   if(line)line.textContent=text;
   const hint=host.querySelector('.canvas-preparing small');
@@ -24,7 +26,7 @@ export async function mountEditorPage(page){
     const isStudio=page==='studio';
     // Start independent work early so the loading stage can move to the canvas sooner.
     const workbench=isStudio?api('workbench'):null;
-    const studioModule=isStudio?import('./studio.js?v=20261220c'):null;
+    const studioModule=isStudio?import('./studio.js?v=20261220d'):null;
     if(isStudio)canvasLoadingText('正在加载工坊素材…');
     await loadMediaManifest();
     if(isStudio)canvasLoadingText('正在读取草稿…');
@@ -120,10 +122,11 @@ function registerWorksActions(){
 
 async function renderWorks(){
   const root=document.querySelector('#works-list'),notice=document.querySelector('#works-notice');
+  if(!root)return;
   registerWorksActions();
   let works=[];
   try{works=await listWorks();worksSnapshot=works;}
-  catch(error){worksSnapshot=[];root.innerHTML=`<div class="empty-state large"><h2>作品暂时无法载入</h2><p>${e(error.message||'请检查网络和登录状态后重试。')}</p></div>`;return;}
+  catch(error){worksSnapshot=[];setError(root,{title:'作品暂时无法载入',detail:error.message||'请检查网络和登录状态后重试。',retry:()=>renderWorks()});return;}
   if(session.authenticated){
     const local=listLocalWorks();
     notice.innerHTML=local.length?`<button class="text-link" id="import-local-works" type="button">导入已有作品（${local.length}）</button>`:'';
@@ -132,15 +135,17 @@ async function renderWorks(){
   }
   const importButton=document.querySelector('#import-local-works');
   if(importButton)importButton.onclick=async()=>{
-    importButton.disabled=true;
+    setBusy(importButton,true,'正在导入…');
     try{const result=await importLocalWorks();await renderWorks();toast(`已导入 ${result.imported} 件已有作品${result.failed?`，${result.failed} 件失败`:''}`);}
-    catch(error){importButton.disabled=false;toast(error.message||'导入失败，请重试');}
+    catch(error){setBusy(importButton,false);toast(error.message||'导入失败，请重试');}
   };
   if(!works.length){
+    clearState(root);
     root.innerHTML=`<div class="empty-state large"><h2>${session.authenticated?'还没有云端作品。':'你的创作，从这里积累。'}</h2><p>打开工坊，选择图案，保存第一份版本。</p><a class="btn secondary" href="${base}studio">打开共创工坊</a></div>`;
     return;
   }
-  root.innerHTML=`<div class="pattern-grid works-grid">${works.map(work=>`<article class="work-card" data-work-id="${e(work.id)}" data-work-title="${e(work.title||'我的青绣创作')}"><div class="work-preview"><img data-preview="${e(work.id)}" alt="作品平面预览" hidden><p data-preview-note="${e(work.id)}" class="work-blocked-preview">正在准备预览…</p></div><div class="work-body"><small>${e(new Date(work.updatedAt).toLocaleString('zh-CN'))} · ${Number(work.versionCount||work.versions?.length||0)} 个版本 · ${Number(work.likeCount)||0} 赞 · ${Number(work.commentCount)||0} 评论</small><h2>${e(work.title)}</h2><div class="work-actions"><button class="btn secondary" data-open-work="${e(work.id)}">继续编辑</button><button class="text-link" data-history="${e(work.id)}" aria-expanded="false">版本历史</button><button class="text-link" data-export-work="${e(work.id)}">导出设计文件</button><button class="text-link" data-publish="${e(work.id)}">${work.visibility==='PUBLIC'?'撤回发表':'发表到共创展厅'}</button><button class="text-link danger" data-delete-work="${e(work.id)}">删除作品</button></div>${Array.isArray(work.likedBy)&&work.likedBy.length?`<p class="work-liked-by">${work.likedBy.map(name=>e(name)).join('、')} 赞了此作品</p>`:''}<div class="version-list" id="history-${e(work.id)}" hidden>${(work.versions||[]).map((version,index)=>`<div><span>V${e(version.versionNo??index+1)} · ${e(new Date(version.date).toLocaleString('zh-CN'))}</span><button data-restore-work="${e(work.id)}" data-version="${e(version.id)}">恢复此版</button></div>`).join('')}</div></div></article>`).join('')}</div>`;
+  clearState(root);
+  root.innerHTML=`<div class="pattern-grid works-grid">${works.map(work=>`<article class="work-card" data-work-id="${e(work.id)}" data-work-title="${e(work.title||'我的青绣创作')}"><div class="work-preview"><img data-preview="${e(work.id)}" alt="作品平面预览" hidden><div data-preview-note="${e(work.id)}" class="work-blocked-preview ui-loading ui-loading--inline"><span class="ui-spinner ui-spinner--sm"></span><span class="ui-loading__title">正在准备预览…</span></div></div><div class="work-body"><small>${e(new Date(work.updatedAt).toLocaleString('zh-CN'))} · ${Number(work.versionCount||work.versions?.length||0)} 个版本 · ${Number(work.likeCount)||0} 赞 · ${Number(work.commentCount)||0} 评论</small><h2>${e(work.title)}</h2><div class="work-actions"><button class="btn secondary" data-open-work="${e(work.id)}">继续编辑</button><button class="text-link" data-history="${e(work.id)}" aria-expanded="false">版本历史</button><button class="text-link" data-export-work="${e(work.id)}">导出设计文件</button><button class="text-link" data-publish="${e(work.id)}">${work.visibility==='PUBLIC'?'撤回发表':'发表到共创展厅'}</button><button class="text-link danger" data-delete-work="${e(work.id)}">删除作品</button></div>${Array.isArray(work.likedBy)&&work.likedBy.length?`<p class="work-liked-by">${work.likedBy.map(name=>e(name)).join('、')} 赞了此作品</p>`:''}<div class="version-list" id="history-${e(work.id)}" hidden>${(work.versions||[]).map((version,index)=>`<div><span>V${e(version.versionNo??index+1)} · ${e(new Date(version.date).toLocaleString('zh-CN'))}</span><button data-restore-work="${e(work.id)}" data-version="${e(version.id)}">恢复此版</button></div>`).join('')}</div></div></article>`).join('')}</div>`;
   for(const work of works){
     const image=[...root.querySelectorAll('[data-preview]')].find(item=>item.dataset.preview===work.id),note=[...root.querySelectorAll('[data-preview-note]')].find(item=>item.dataset.previewNote===work.id);
     if(!work.design||!Array.isArray(work.design.objects)||work.design.objects.some(item=>!isStudioAsset(item.asset))){note.textContent='旧图案未核验，保留参数并暂停图像展示';continue;}
@@ -156,11 +161,12 @@ async function renderWorks(){
       if(!/^\d+$/.test(String(work.id))){state.textContent='这件作品还没有同步到账户，请先在工坊保存版本，再发表到共创展厅。';return;}
       if(!/^\d{1,18}$/.test(String(work.id||''))){toast('请先保存到账户，再发表到共创展厅');return;}
       const published=publishDialog.dataset.published!=='true';
-      submit.disabled=true;state.textContent=published?'正在发表…':'正在撤回…';
+      setBusy(submit,true,published?'正在发表…':'正在撤回…');state.textContent='';
       try{
         await api(`works/${encodeURIComponent(work.id)}/publish`,{method:'POST',body:JSON.stringify({published,description:document.getElementById('publish-description').value})});
+        setBusy(submit,false);
         publishDialog.close();toast(published?'已发表到共创展厅':'已从共创展厅撤回');await renderWorks();
-      }catch(error){state.textContent=error.message||'操作失败，请重试。';submit.disabled=false;}
+      }catch(error){state.textContent=error.message||'操作失败，请重试。';setBusy(submit,false);}
     };
   }
   root.onclick=async event=>{
@@ -178,24 +184,21 @@ async function renderWorks(){
         submit.textContent=published?'确认撤回':'发表到共创展厅';
         dialog.showModal();document.body.classList.add('dialog-open');
       }
-      if(button.dataset.openWork){await openWork(button.dataset.openWork);location.href=base+'studio';}
+      if(button.dataset.openWork){setBusy(button,true,'正在打开…');await openWork(button.dataset.openWork);location.href=base+'studio';}
       if(button.dataset.history){const region=document.getElementById('history-'+button.dataset.history);region.hidden=!region.hidden;button.setAttribute('aria-expanded',String(!region.hidden));}
-      if(button.dataset.restoreWork){button.disabled=true;const work=works.find(item=>item.id===button.dataset.restoreWork);const count=await restoreVersion(button.dataset.restoreWork,button.dataset.version,Number(work.revision??work.versions?.length??0));await renderWorks();toast(`已恢复为 V${count}，原历史保留`);}
+      if(button.dataset.restoreWork){setBusy(button,true,'恢复中…');const work=works.find(item=>item.id===button.dataset.restoreWork);const count=await restoreVersion(button.dataset.restoreWork,button.dataset.version,Number(work.revision??work.versions?.length??0));await renderWorks();toast(`已恢复为 V${count}，原历史保留`);}
       if(button.dataset.exportWork){const work=works.find(item=>item.id===button.dataset.exportWork);download(new Blob([JSON.stringify(work.design,null,2)],{type:'application/json'}),'青绣知作-设计参数.json');}
       if(button.dataset.deleteWork){
         const work=works.find(item=>item.id===button.dataset.deleteWork);if(!work)return;
         if(!confirm(`确定删除作品「${work.title}」吗？删除后，它的全部版本、点赞、评论和通知都会移除，且无法恢复。`))return;
-        button.disabled=true;
+        setBusy(button,true,'删除中…');
         await deleteWork(work.id);
         await renderWorks();
         toast('作品已删除');
       }
-    }catch(error){button.disabled=false;toast(error.message||'保存失败，请稍后重试');}
+    }catch(error){setBusy(button,false);toast(error.message||'保存失败，请稍后重试');}
   };
 }
-
-
-
 
 
 

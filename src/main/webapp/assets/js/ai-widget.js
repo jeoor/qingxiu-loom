@@ -248,11 +248,15 @@ export function mountAiWidget() {
       articleState.set(article, message);
     });
   };
-  const setStatus = (text) => { status.textContent = text || ''; };
+const setStatus = (text) => {
+  status.textContent = text || '';
+  status.classList.toggle('is-loading', /^正在/.test(text || ''));
+};
   const saveMessages = () => { state.messages = state.messages.slice(-MAX_MESSAGES); save(); };
   const setBusy = (value) => {
     busy = value;
     send.disabled = value || !ready;
+    send.setAttribute('aria-busy', String(value || !ready));
     input.disabled = value || !ready;
     fileInput.disabled = value || !ready;
   };

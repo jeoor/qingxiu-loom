@@ -1,0 +1,198 @@
+/* Unified loading / error / busy visual system.
+   Tokens belong to the 靛青 · 纸白 · 绣线金 material world; page modules use the
+   shared classes instead of inventing local spinners, shimmer colors or copy. */
+:root {
+  --ui-loading-pad: 28px 20px;
+  --ui-loading-gap: 10px;
+  --ui-loading-track: rgba(177, 131, 79, .24);
+  --ui-loading-accent: var(--gold);
+  --ui-loading-shimmer: linear-gradient(105deg, #e7e3d8 18%, #f6f3eb 38%, #e7e3d8 58%);
+  --ui-loading-shimmer-size: 220% 100%;
+  --ui-loading-ink: var(--ink);
+  --ui-loading-muted: var(--ink-soft);
+  --ui-loading-error: #963f37;
+  --ui-route-height: 2px;
+}
+
+.ui-spinner {
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--ui-loading-track);
+  border-top-color: var(--ui-loading-accent);
+  animation: ui-spin .9s linear infinite;
+}
+.ui-spinner--sm { width: 13px; height: 13px; border-width: 1.5px; }
+.ui-spinner--lg { width: 30px; height: 30px; }
+.ui-spinner--dark { border-color: rgba(224, 189, 131, .28); border-top-color: #e0bd83; }
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+
+.ui-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-loading-gap);
+  min-height: 120px;
+  padding: var(--ui-loading-pad);
+  color: var(--ui-loading-muted);
+  text-align: center;
+}
+.ui-loading__title {
+  margin: 0;
+  font: 500 15px/1.5 var(--serif);
+  letter-spacing: .06em;
+  color: var(--ui-loading-ink);
+}
+.ui-loading__detail {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: .04em;
+  color: var(--ui-loading-muted);
+}
+.ui-loading--inline {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  padding: 8px 0;
+  text-align: left;
+}
+.ui-loading--inline .ui-loading__title {
+  font: 400 12px/1.6 var(--sans);
+  letter-spacing: .04em;
+  color: var(--ui-loading-muted);
+}
+.ui-loading--inline .ui-loading__detail { font-size: 11px; }
+.ui-loading--compact { min-height: 72px; padding: 14px 12px; gap: 8px; }
+.ui-loading--compact .ui-loading__title { font-size: 13px; }
+.ui-loading--dark { background: var(--ink); color: #f7efdf; }
+.ui-loading--dark .ui-loading__title { color: #f7efdf; }
+.ui-loading--dark .ui-loading__detail { color: #c9bca7; }
+.ui-loading--error .ui-spinner { display: none; }
+.ui-loading--error { min-height: 96px; }
+.ui-loading--error .ui-loading__title { color: var(--ui-loading-error); }
+.ui-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 2px; }
+.ui-state-retry {
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  transition: background .18s, color .18s, border-color .18s;
+}
+.ui-state-retry:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.ui-state-retry:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* Woven-paper skeleton used by lists, previews and charts. */
+.ui-skeleton {
+  background: var(--ui-loading-shimmer);
+  background-size: var(--ui-loading-shimmer-size);
+  animation: ui-shimmer 1.5s linear infinite;
+  border-radius: var(--radius);
+}
+.ui-skeleton--line { height: 12px; margin: 7px 0; }
+.ui-skeleton--title { height: 20px; width: 38%; margin: 0 auto 10px; }
+.ui-skeleton--block { min-height: 120px; }
+.ui-skeleton--card { min-height: 220px; border: 1px solid var(--line); background-color: #fbfaf6; }
+.ui-skeleton--pill { height: 30px; width: 86px; display: inline-block; vertical-align: middle; }
+@keyframes ui-shimmer { from { background-position: 100% 0; } to { background-position: -120% 0; } }
+
+/* Busy controls: text buttons show one shared inline spinner; icon-only buttons
+   keep their glyph and use aria-busy + disabled. Content is restored by ui-state.js. */
+button.ui-busy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: progress;
+}
+button.ui-busy::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  opacity: .72;
+  animation: ui-spin .8s linear infinite;
+}
+button[aria-busy="true"] { cursor: progress; }
+button[aria-busy="true"]:not(.ui-busy):not(:disabled) { opacity: .62; }
+button[aria-busy="true"]:disabled { opacity: .72; }
+
+/* MPA route transition: a slim thread at the top instead of blanking the page. */
+.ui-route-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 300;
+  height: var(--ui-route-height);
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .12s linear;
+}
+.ui-route-progress::before {
+  content: "";
+  display: block;
+  width: 42%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--gold), var(--red), var(--gold), transparent);
+  animation: ui-route-thread 1.15s ease-in-out infinite;
+}
+html.page-leaving .ui-route-progress { opacity: 1; }
+@keyframes ui-route-thread {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(280%); }
+}
+
+/* Assistant / AI pending bubble: one shared spinner before the status line. */
+.assistant-chat-message.is-pending .assistant-chat-text{display:flex;align-items:center;gap:8px}
+.assistant-chat-message.is-pending .assistant-chat-text::before{
+  content:"";flex:none;width:11px;height:11px;border-radius:50%;
+  border:1.5px solid var(--ui-loading-track);border-top-color:var(--ui-loading-accent);
+  animation:ui-spin .9s linear infinite;
+}
+/* AI status lines: one shared inline spinner whenever the copy starts with 正在. */
+:is(#ai-widget-status,#agent-status,#studio-ai-status,#assistant-chat-attachment-note,#notification-preferences-state).is-loading{display:inline-flex;align-items:center;gap:6px}
+:is(#ai-widget-status,#agent-status,#studio-ai-status,#assistant-chat-attachment-note,#notification-preferences-state).is-loading::before{
+  content:"";flex:none;width:11px;height:11px;border-radius:50%;
+  border:1.5px solid var(--ui-loading-track);border-top-color:var(--ui-loading-accent);
+  animation:ui-spin .9s linear infinite;
+}
+.chart > .ui-loading--inline{height:100%;justify-content:center;padding:0}
+
+@media (max-width: 700px) {
+  .ui-loading { padding: 20px 14px; min-height: 96px; }
+  .ui-loading--inline { padding: 8px 0; min-height: 0; }
+  .ui-loading--compact { min-height: 64px; padding: 12px 10px; }
+}
+
+/* Page-level error state (400/403/404/500) shares the same visual language as
+   every in-page failure state; rendered by ErrorServlet inside the normal shell. */
+.error-page{display:grid;place-items:center;min-height:calc(100vh - var(--header) - 230px);padding-block:56px 88px}
+.error-page .ui-loading{
+  width:min(100%,640px);min-height:0;padding:42px 28px;gap:12px;margin:0;
+  border:1px solid var(--line);border-radius:2px 30px 2px 20px;
+  background:radial-gradient(circle at 50% 0,rgba(201,168,111,.12),transparent 55%),#fbf8f1;
+}
+.error-page .error-code{font:400 62px/1 Georgia,serif;color:var(--gold);letter-spacing:.04em}
+.error-page .eyebrow{color:var(--gold);font-size:10px;letter-spacing:.18em}
+.error-page .ui-loading--error .ui-loading__title,
+.error-page .ui-loading__title{font-size:clamp(26px,3vw,34px);color:var(--ink);letter-spacing:.04em}
+.error-page .ui-loading__detail{max-width:460px;font-size:14px;line-height:1.95;color:var(--ink-soft)}
+.error-page .error-actions{align-items:center;gap:12px;margin-top:8px}
+@media(max-width:700px){
+  .error-page{padding-block:36px 64px}
+  .error-page .ui-loading{padding:30px 18px}
+  .error-page .error-code{font-size:48px}
+  .error-page .ui-state-actions{flex-direction:column;align-items:stretch}
+  .error-page .ui-state-actions .text-link{justify-content:center}
+}

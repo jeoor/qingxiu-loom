@@ -1,4 +1,5 @@
 import {api} from './api.js?v=20261220a';
+import {setBusy} from './ui-state.js?v=20261220b';
 
 const messages={
   USERNAME_TAKEN:'这个用户名已被使用，请换一个。',
@@ -94,7 +95,9 @@ export function mountAuthDialog(){
     const action=authMode;
     const account=username.value.trim(),secret=password.value;
     if(!account||!secret){result.textContent='请填写用户名和密码。';result.classList.add('is-error');return;}
-    result.textContent=action==='register'?'正在创建账户…':'正在登录…';result.classList.remove('is-error');
+    result.textContent='';result.classList.remove('is-error');
+    setBusy(submit,true,action==='register'?'正在创建账户…':'正在登录…');
+    [username,password,display,toggle,modeSwitch].forEach(control=>{if(control)control.disabled=true;});
     try{
       await api(`auth/${action}`,{method:'POST',body:JSON.stringify({username:account,password:secret,displayName:display.value.trim()})});
       password.value='';password.type='password';
@@ -103,10 +106,14 @@ export function mountAuthDialog(){
       sessionStorage.setItem('qingxiu:account-flash',action==='register'?'注册成功，欢迎加入青绣知作！':'已登录');
       location.reload();
     }catch(error){
+      setBusy(submit,false);
+      [username,password,display,toggle,modeSwitch].forEach(control=>{if(control)control.disabled=false;});
       result.textContent=messages[error.code]||error.message||'账户操作失败，请重试。';result.classList.add('is-error');
     }
   };
   dialog.addEventListener('close',()=>{
+    setBusy(submit,false);
+    [username,password,display,toggle,modeSwitch].forEach(control=>{if(control)control.disabled=false;});
     password.value='';password.type='password';
     toggle.textContent='显示';toggle.setAttribute('aria-pressed','false');
     setMode('login');

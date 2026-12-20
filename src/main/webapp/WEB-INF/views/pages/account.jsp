@@ -21,7 +21,7 @@
       <p class="account-portrait-note">把喜欢的纹样留下，也把自己的版本留下。</p>
     </aside>
     <div class="account-dashboard is-loading" aria-busy="true">
-      <p class="account-loading-note">正在整理作品数据</p>
+      <div class="account-loading-note ui-loading ui-loading--inline" role="status" aria-live="polite"><span class="ui-spinner ui-spinner--sm"></span><span class="ui-loading__title">正在整理作品数据</span></div>
       <div class="account-stat-grid">
         <div><span>作品</span><strong id="stat-works">0</strong><small>件</small></div>
         <div><span>版本</span><strong id="stat-versions">0</strong><small>个</small></div>
@@ -34,7 +34,7 @@
       </div>
       <section class="account-calendar is-loading" id="account-calendar" aria-busy="true" aria-labelledby="account-calendar-title">
         <div class="account-calendar-head"><div><span class="eyebrow">创作日历</span><h3 id="account-calendar-title"><strong id="calendar-total">0</strong> 次创作更新</h3></div></div>
-        <div class="account-calendar-loading" aria-hidden="true"><span>正在整理创作记录</span><i></i><i></i><i></i></div><div class="account-calendar-frame">
+        <div class="account-calendar-loading" aria-hidden="true"><span class="ui-spinner ui-spinner--sm"></span><span>正在整理创作记录</span></div><div class="account-calendar-frame">
           <div class="calendar-weekdays" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
           <div class="calendar-scroll"><div id="calendar-months" class="calendar-months"></div><div id="calendar-weeks" class="calendar-weeks"></div></div>
         </div>
@@ -47,7 +47,7 @@
 
   <section class="account-works" aria-labelledby="account-works-title">
     <div class="account-works-head"><div><span>作品</span><h2 id="account-works-title">我的作品</h2></div><a class="text-link" href="${base}works">管理作品 ↗</a></div>
-    <div id="account-work-grid" class="account-work-grid"></div>
+    <div id="account-work-grid" class="account-work-grid" aria-busy="true" data-ui-state="loading"><div class="ui-loading ui-loading--compact"><span class="ui-spinner ui-spinner--sm"></span><span class="ui-loading__title">正在读取作品…</span></div></div>
   </section>
 </div>
 

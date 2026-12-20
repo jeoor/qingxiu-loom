@@ -1,18 +1,24 @@
-const FRAME_SELECTOR='.pattern-picture,.plate-picture,.home-art,.hero-art,.archive-visual,.work-preview,.material>span,.plate-related a,.account-avatar,.reference-view';
-let seen=new WeakSet();
+const FRAME_SELECTOR='.pattern-picture,.plate-picture,.home-art,.hero-art,.archive-visual,.work-preview,.quick-view-figure,.community-detail-preview,.arrange-preview,#upload-preview,.material>span,.plate-related a,.account-avatar,.reference-view';
+const seen=new WeakMap();
 
 function frameFor(img){
   return img.closest(FRAME_SELECTOR)||img.parentElement;
 }
 
 function prepare(img){
-  if(!(img instanceof HTMLImageElement)||seen.has(img))return;
+  if(!(img instanceof HTMLImageElement))return;
   const src=img.currentSrc||img.src||'';
   if(!src||src.startsWith('data:')||/\.svg(?:$|\?)/i.test(src))return;
-  if(img.closest('dialog')||img.hidden)return;
-  seen.add(img);
+  if(img.hidden)return;
+  if(seen.get(img)===src)return;
   const frame=frameFor(img);
   if(!frame)return;
+  seen.set(img,src);
+  // The same <img> may be reused by quick view / upload previews with a new src.
+  [...frame.children].filter(node=>node.classList.contains('media-overlay')).forEach(node=>node.remove());
+  frame.classList.remove('media-loaded','media-error');
+  img.classList.remove('media-image-in','media-pending');
+  delete img.dataset.mediaReady;
   frame.classList.add('media-frame');
   const overlay=document.createElement('span');
   overlay.className='media-overlay';
@@ -58,11 +64,15 @@ export function initImageLoading(){
   scan();
   const observer=new MutationObserver(records=>{
     for(const record of records){
+      if(record.type==='attributes'){
+        if(record.target instanceof HTMLImageElement)prepare(record.target);
+        continue;
+      }
       for(const node of record.addedNodes){
         if(node.nodeType===1)scan(node);
       }
     }
   });
   observer.observe(document.body,{childList:true,subtree:true});
+  observer.observe(document.body,{attributes:true,attributeFilter:['src','hidden'],subtree:true});
 }
-

@@ -1,7 +1,7 @@
 import {api,base,connect,readLocal,writeLocal,toast} from './api.js?v=20261220a';
 import {initSiteCommands} from './site-commands.js?v=20261220a';
-import {initMotion} from './motion.js?v=20261220d';
-import {initImageLoading} from './image-loader.js?v=20261220a';
+import {initMotion} from './motion.js?v=20261220e';
+import {initImageLoading} from './image-loader.js?v=20261220b';
 import {initScrollMotion} from './scroll-motion.js?v=20261220a';
 import {initHandNotes} from './hand-notes.js?v=20261220a';
 initHandNotes();
@@ -61,6 +61,7 @@ if(location.hash.startsWith('#/')){
   window.addEventListener('pageshow', () => {
     leaving = false;
     document.documentElement.classList.remove('page-leaving');
+    document.getElementById('main')?.removeAttribute('aria-busy');
   });
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
@@ -74,6 +75,7 @@ if(location.hash.startsWith('#/')){
     if (url.origin !== location.origin || url.pathname === location.pathname && url.search === location.search && url.hash) return;
     leaving = true;
     document.documentElement.classList.add('page-leaving');
+    document.getElementById('main')?.setAttribute('aria-busy','true');
     setTimeout(() => location.assign(url.href), 140);
   });
   const focusReturn=new WeakMap();
@@ -93,23 +95,22 @@ if(location.hash.startsWith('#/')){
   if(location.hash==='#sources')document.querySelector('[data-dialog-open="sources-dialog"]')?.click();
   try{
     const page=document.body.dataset.page;
-    if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261220c');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261220b');mountStudioAi();}}
-    if(page==='insights'){const {mountInsights}=await import('./insights.js?v=20261220a');await mountInsights();}
+    if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261220d');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261220c');mountStudioAi();}}
+    if(page==='insights'){const {mountInsights}=await import('./insights.js?v=20261220b');await mountInsights();}
     if(page==='pattern'){const {mountPattern}=await import('./pattern.js?v=20261220a');await mountPattern();}
-    if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261220b');await mountAssistant();}
-    if(page==='account'){const {mountAccount}=await import('./account.js?v=20261220a');mountAccount();}
+    if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261220c');await mountAssistant();}
+    if(page==='account'){const {mountAccount}=await import('./account.js?v=20261220b');mountAccount();}
     if(page==='catalog'){const {mountQuickView}=await import('./quick-view.js?v=20261220a');mountQuickView();}
-    if(page==='community'){const {mountCommunity}=await import('./community.js?v=20261220a');await mountCommunity();}
-    if(page==='admin'){const {mountAdmin}=await import('./admin.js?v=20261220a');mountAdmin();}
-    if(document.querySelector('[data-notification-open]')){const {mountNotifications}=await import('./notifications.js?v=20261220a');mountNotifications();}
+    if(page==='community'){const {mountCommunity}=await import('./community.js?v=20261220b');await mountCommunity();}
+    if(page==='admin'){const {mountAdmin}=await import('./admin.js?v=20261220b');mountAdmin();}
+    if(document.querySelector('[data-notification-open]')){const {mountNotifications}=await import('./notifications.js?v=20261220b');mountNotifications();}
     if(document.querySelector('.pswp-gallery')){const {initDetailZoom}=await import('./detail-zoom.js?v=20261220a');initDetailZoom();}
   }catch(error){toast(error.message||'页面增强暂不可用，已保留页面与资料内容');}
   try{await initSiteCommands();}catch{/* site-command runtime is an enhancement; never block the page */}
   if(document.getElementById('ai-widget')){
-    try{const {mountAiWidget}=await import('./ai-widget.js?v=20261220b');mountAiWidget();}catch{/* widget is an enhancement */}
+    try{const {mountAiWidget}=await import('./ai-widget.js?v=20261220c');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }
-
 
 
 

@@ -3,7 +3,7 @@
 <div class="wrap page assistant-page">
   <div class="assistant-intro">
     <div><span class="eyebrow">AI 工作台</span><h1>直接对话，让线索留成档案。</h1><p>在这里直接向青绣 AI 提问或上传纹样图片；会话按时间归档，标题由 AI 根据对话内容自动生成。</p></div>
-    <span id="agent-status" class="agent-status">正在准备…</span>
+    <span id="agent-status" class="agent-status is-loading">正在准备…</span>
   </div>
 
   <div class="assistant-archive">
@@ -11,7 +11,7 @@
       <div class="assistant-history-head"><h2>会话档案树</h2><button class="assistant-new-chat" type="button" id="assistant-new-chat">新对话</button></div>
       <p class="assistant-history-note">标题由 AI 根据对话内容自动生成</p>
       <div class="assistant-history-list" id="assistant-history-list">
-        <p class="assistant-history-empty">正在读取历史对话…</p>
+        <div class="ui-loading ui-loading--compact" aria-busy="true"><span class="ui-spinner ui-spinner--sm"></span><span class="ui-loading__title">正在读取历史对话…</span></div>
       </div>
     </aside>
 

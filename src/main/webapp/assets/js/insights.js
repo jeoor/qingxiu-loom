@@ -1,5 +1,6 @@
 import {api,base} from './api.js?v=20261220a';
 import {registerPageActions} from './site-commands.js?v=20261220a';
+import {setError,clearState} from './ui-state.js?v=20261220b';
 
 const FOCUSABLE_CHARTS=new Set(['registry-chart','asset-category-chart','dna-dimension-chart','sample-chart','color-chart','category-dna-chart']);
 const focusTimers=new WeakMap();
@@ -30,13 +31,21 @@ function focusChart(chartId){
 }
 
 export async function mountInsights(){
+  try{return await renderInsights();}
+  catch(error){
+    document.querySelectorAll('.chart').forEach(element=>setError(element,{title:'图表暂时无法绘制',detail:error.message||'请稍后重试。',retry:()=>location.reload()}));
+    throw error;
+  }
+}
+
+async function renderInsights(){
   const data=await api('analytics');
   if(!window.echarts)await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=base+'assets/vendor/echarts.min.js';script.onload=resolve;script.onerror=()=>reject(new Error('图表组件暂不可用'));document.head.append(script);});
   const reduced=false;
   const ink='#182E43', muted='#607078', gold='#BE925B';
   const common={animation:!reduced,color:['#1c3a4f','#b1834f','#3f7269','#a94b43'],textStyle:{fontFamily:'Microsoft YaHei, sans-serif',color:muted},axisLine:{lineStyle:{color:'#b9a98f'}},axisTick:{lineStyle:{color:'#b9a98f'}},tooltip:{trigger:'item'},aria:{enabled:true}};
   const charts=[];
-  function create(id,option){const element=document.getElementById(id);if(!element)return null;const chart=echarts.init(element,null,{renderer:'svg'});chart.setOption({...common,...option});charts.push(chart);return chart;}
+  function create(id,option){const element=document.getElementById(id);if(!element)return null;element.replaceChildren();clearState(element);const chart=echarts.init(element,null,{renderer:'svg'});chart.setOption({...common,...option});charts.push(chart);return chart;}
   const total=data.assetCount||0;
 
   create('registry-chart',{legend:{bottom:10,icon:'circle'},title:{text:String(total+(data.documentCount||0)),subtext:'条登记记录',left:'center',top:'35%',textStyle:{fontSize:34,fontWeight:400,color:ink},subtextStyle:{fontSize:12}},series:[{type:'pie',radius:['55%','76%'],center:['50%','46%'],label:{show:false},data:[{name:'数字提取图案',value:total},{name:'文献名称',value:data.documentCount||0}]}]});
@@ -85,7 +94,6 @@ export async function mountInsights(){
   const observer=new ResizeObserver(()=>charts.forEach(chart=>chart.resize()));document.querySelectorAll('.chart').forEach(element=>observer.observe(element));
   window.addEventListener('pagehide',()=>{observer.disconnect();charts.forEach(chart=>chart.dispose());},{once:true});
 }
-
 
 
 

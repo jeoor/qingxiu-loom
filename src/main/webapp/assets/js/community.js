@@ -1,6 +1,7 @@
 import {api,base,download,escapeHtml as e,session,toast} from './api.js?v=20261220a';
 import {loadMediaManifest,composeCanvas,composeExportCanvas,withSourceReferences,attributionText,isStudioAsset} from './raster-assets.js?v=20261220a';
 import {registerPageActions} from './site-commands.js?v=20261220a';
+import {setLoading,setError,clearState,setBusy} from './ui-state.js?v=20261220b';
 
 export async function mountCommunity(){
   const manifestPromise=loadMediaManifest().catch(()=>null);
@@ -22,7 +23,7 @@ export async function mountCommunity(){
     card._design=design;
     const preview=card.querySelector('[data-community-preview]');
     if(!preview)continue;
-    if(!design||!Array.isArray(design.objects)){preview.classList.remove('is-loading');preview.removeAttribute('aria-busy');preview.innerHTML='<p>作品参数暂不可用。</p>';continue;}
+    if(!design||!Array.isArray(design.objects)){preview.classList.remove('is-loading');setError(preview,{title:'作品参数暂不可用',detail:''});continue;}
     const width=Number(design.canvas?.width)||1200;
     const height=Number(design.canvas?.height)||1000;
     preview.style.setProperty('--community-ratio',String(Math.min(1.45,Math.max(.78,width/height))));
@@ -34,16 +35,15 @@ export async function mountCommunity(){
       const design=card._design;
       const preview=card.querySelector('[data-community-preview]');
       if(!preview||!design||!Array.isArray(design.objects))return;
-      const fail=message=>{preview.classList.remove('is-loading');preview.removeAttribute('aria-busy');preview.innerHTML=`<p>${message}</p>`;};
+      const fail=message=>{preview.classList.remove('is-loading');setError(preview,{title:message,detail:''});};
       if(!manifest){fail('作品预览暂不可用。');return;}
   if(design.objects.some(item=>!isStudioAsset(item.asset))){fail('旧图案未核验，暂时无法显影。');return;}
       try{
         const canvas=await composeCanvas(design,620);
-        if(preview.isConnected){preview.innerHTML='';preview.append(canvas);}
+        if(preview.isConnected){preview.innerHTML='';clearState(preview);preview.append(canvas);}
         card._previewCanvas=canvas;
         if(commentsFor===card.dataset.workId&&dialog?.open)updateDetailPreview(canvas);
         preview.classList.remove('is-loading');
-        preview.removeAttribute('aria-busy');
       }catch{fail('作品预览暂不可用。');}
     }));
   }
@@ -91,19 +91,25 @@ export async function mountCommunity(){
     if(detailPreview){
       const source=card?._previewCanvas||card?.querySelector('.community-preview canvas');
       if(source)updateDetailPreview(source);
-      else detailPreview.innerHTML=`<p class="field-help">${card?.querySelector('.community-preview.is-loading')?'正在显影作品…':'这件作品的预览暂不可用。'}</p>`;
+      else if(card?.querySelector('.community-preview.is-loading'))setLoading(detailPreview,{inline:true,title:'正在显影作品…'});
+      else setError(detailPreview,{title:'作品预览暂不可用',detail:''});
     }
     const ownerLabel=document.getElementById('community-comments-owner');
     if(ownerLabel) ownerLabel.innerHTML=commentsOwner?`讨论区 · 作品作者 <strong>${e(commentsOwner)}</strong>${card?.dataset.communityAuthorRole==='ADMIN'?'<span class="role-badge admin">管理员</span>':''}`:'';
-    if(list) list.innerHTML='<p class="field-help">正在读取评论…</p>';
+    if(list) setLoading(list,{compact:true,title:'正在读取评论…'});
     if(dialog) dialog.showModal();
     document.body.classList.add('dialog-open');
+    await loadComments(workId,targetCommentId);
+  }
+
+  async function loadComments(workId,targetCommentId){
+    if(list)setLoading(list,{compact:true,title:'正在读取评论…'});
     try{
       const data=await api(`community/works/${encodeURIComponent(workId)}/comments`);
       renderComments(data.items||[]);
       if(targetCommentId)revealComment(targetCommentId);
     }catch(error){
-      if(list) list.innerHTML=`<p class="field-help">${e(error.message||'评论暂不可用')}</p>`;
+      if(list)setError(list,{title:'评论暂时无法读取',detail:error.message||'请稍后重试。',retry:()=>loadComments(workId,targetCommentId)});
     }
   }
 
@@ -111,6 +117,7 @@ export async function mountCommunity(){
     if(!detailPreview||!source)return;
     const copy=document.createElement('canvas');copy.width=source.width;copy.height=source.height;
     copy.getContext('2d')?.drawImage(source,0,0);
+    clearState(detailPreview);
     detailPreview.replaceChildren(copy);
   }
 
@@ -146,6 +153,7 @@ export async function mountCommunity(){
       const deleteButton=item.mine===true?`<button type="button" class="comment-delete" data-delete-comment="${e(item.id)}" aria-label="删除自己的评论" title="删除这条评论">删除</button>`:'';
       return `<article class="community-comment" id="comment-${e(item.id)}" data-comment-id="${e(item.id)}" style="--comment-depth:${Math.min(depth,4)}"><span class="community-avatar">${item.avatarKey?`<img src="${base}avatar/${item.avatarKey}?size=64" alt="">`:e((item.author||'游').slice(0,1))}</span><div class="comment-main"><strong>${e(item.author||'游客')}</strong>${item.authorRole==='ADMIN'?'<span class="role-badge admin">管理员</span>':''}${parentLine}<p>${e(item.body)}</p><small>${e(date)}</small><div class="comment-actions"><button type="button" class="comment-reply" data-reply-comment="${e(item.id)}" data-reply-author="${e(item.author||'游客')}" aria-label="评论这条评论" title="评论这条评论">${icon('comment')}</button>${deleteButton}</div>${childHtml}</div></article>`;
     };
+    clearState(list);
     list.innerHTML=roots.length?roots.map(item=>renderNode(item,0)).join(''):'<p class="field-help">还没有评论，写下第一条。</p>';
     if(form) form.dataset.workId=commentsFor||'';
   }
@@ -230,12 +238,12 @@ export async function mountCommunity(){
     if(filter){applyFilter(filter.dataset.communityFilter);return;}
     const like=event.target.closest('[data-community-like]');
     if(like){
-      like.disabled=true;
+      setBusy(like,true,'',{spinner:false});
       try{
         const data=await api(`community/works/${encodeURIComponent(like.dataset.communityLike)}/like`,{method:'POST'});
         paintLikeState(like.dataset.communityLike,!!data.liked,data.likeCount);
       }catch(error){toast(error.message||'点赞失败');}
-      finally{like.disabled=false;}
+      finally{setBusy(like,false);}
       return;
     }
     const deleteButton=event.target.closest('[data-delete-comment]');
@@ -245,14 +253,14 @@ export async function mountCommunity(){
       if(!/^\d{1,18}$/.test(commentId)||!/^\d{1,18}$/.test(workId)){toast('评论暂时无法删除，请刷新后重试');return;}
       if(deleteButton.disabled)return;
       if(!window.confirm('删除这条评论吗？删除后无法恢复。'))return;
-      deleteButton.disabled=true;
+      setBusy(deleteButton,true);
       let result;
       try{result=await deleteComment(workId,commentId);}
-      catch(error){deleteButton.disabled=false;toast(readableDeleteError(error,'评论删除失败，请稍后重试').message);return;}
+      catch(error){setBusy(deleteButton,false);toast(readableDeleteError(error,'评论删除失败，请稍后重试').message);return;}
       applyDeleteCount(workId,result);
       clearReplyTarget(commentId);
       try{await refreshComments(workId);toast('评论已删除');}
-      catch{toast('评论已删除，评论列表刷新失败，请重新打开评论区');}
+      catch{setBusy(deleteButton,false);toast('评论已删除，评论列表刷新失败，请重新打开评论区');}
       return;
     }
     const comments=event.target.closest('[data-community-comments]');
@@ -261,7 +269,7 @@ export async function mountCommunity(){
     if(downloadButton){
       const card=downloadButton.closest('[data-work-id]'),design=card?._design;
       if(!design){toast('作品参数暂不可用');return;}
-      downloadButton.disabled=true;
+      setBusy(downloadButton,true,'',{spinner:false});
       try{
         const canvas=await composeExportCanvas(design,1200),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
         if(!blob)throw new Error('图像生成失败');
@@ -273,7 +281,7 @@ export async function mountCommunity(){
         if(credits)download(new Blob([credits],{type:'text/plain;charset=utf-8'}),'青绣知作-来源与许可.txt');
         toast('作品与来源文本已下载');
       }catch(error){toast(error.message||'下载失败');}
-      finally{downloadButton.disabled=false;}
+      finally{setBusy(downloadButton,false);}
     }
   });
 
@@ -302,14 +310,14 @@ export async function mountCommunity(){
       if(!workId){toast('请先打开一件作品');return;}
       if(!text){toast('先写一句评论');body.focus();return;}
       const submit=form.querySelector('button[type=submit]');
-      submit.disabled=true;
+      setBusy(submit,true,'正在发表…');
       try{
         await createComment(workId,text,replyTo?.id||null);
         body.value='';replyTo=null;document.getElementById('community-reply-note')?.remove();
         await refreshComments(workId);
         toast('评论已发表');
       }catch(error){toast(error.message||'评论发表失败');}
-      finally{submit.disabled=false;}
+      finally{setBusy(submit,false);}
     };
   }
 

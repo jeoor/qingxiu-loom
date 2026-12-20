@@ -31,3 +31,9 @@
 *.war binary
 *.zip binary
 *.pdf binary
+
+# GitHub Linguist classifies JSP as HTML. In this project JSP is the server-side
+# Java view layer (with Servlet/Service/DAO), so expose JSP under Java in
+# language statistics instead of making Java + JSP look like static HTML.
+*.jsp linguist-language=Java
+*.jspf linguist-language=Java
