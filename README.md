@@ -46,7 +46,7 @@
 | 共创展厅 | 公开作品、点赞、评论/引用回复、评论删除自己的评论；软删除占位保留回复；通知直达评论；新作品/评论/回复/点赞四类提醒偏好 |
 | 账户与安全 | 注册/登录/登出、BCrypt cost 12（旧 PBKDF2 机会式升级）、会话/CSRF、头像上传、消息提醒、账户安全；密码/会话规则在服务端执行 |
 | AI 协作 | 只读资料/作品/评论工具、受控 `propose_design_edit`、**23 个站点动作**（含工坊清空、环绕/行列排布、导出 JSON、纸模直接打印等）；作品管理、评论/回复/删除、点赞、提醒设置；需要确认的动作走确认框；选项按钮直显候选/草稿；SSE 流式回答、超时/忙/无答案降级 |
-| AI 三个入口 | 全站悬浮框、`/assistant` AI 工作台、工坊 AI 面板；`/assistant` 与 `/studio` 不重复挂载全站悬浮框；共享 `site-commands.js` 确认/claim/result 运行时；图片上传/粘贴先做两阶段纹样识别，**同时把 384px JPEG 缩略图作为图像输入交给 `deepseek-flash`（支持 vision）**，让模型把视觉观察与算法结果对照后回答；对话气泡显示图片，登录用户历史加密保存缩略图（原图不上传、不训练） |
+| AI 三个入口 | 全站自适应 AI 入口（主页/通用页为织纹胶囊，按页面换“问纹样 / 识图 / 问作品 / 读数据”等文案；评论区弹窗内变为“✦ AI 回复”按钮并展开纸色拟稿卡，只填入评论框不自动发表）、`/assistant` AI 工作台、工坊 AI 面板；`/assistant` 与 `/studio` 不重复挂载全站入口；共享 `site-commands.js` 确认/claim/result 运行时；图片上传/粘贴先做两阶段纹样识别，**同时把 384px JPEG 缩略图作为图像输入交给 `deepseek-flash`（支持 vision）**，让模型把视觉观察与算法结果对照后回答；对话气泡显示图片，登录用户历史加密保存缩略图（原图不上传、不训练） |
 | 管理 | 站长后台、审核、用户与内容维护；**用户角色下拉支持 USER/ADMIN 修改**（不能改自己、至少保留一名启用管理员、事务锁与令牌吊销）；权限在服务端校验 |
 | 数据洞察 | 目录/色彩/分类/来源等聚合与 ECharts；在线人数为最近 2 分钟浏览器 Session 窗口计数 |
 
@@ -225,13 +225,13 @@ tests/                      editor-contract、work-store、http_smoke 等
 ```bash
 python3 -S scripts/bootstrap.py
 find src/main/webapp/assets/js -name '*.js' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
-node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs tests/recognition-contract.test.mjs tests/ai-image-vision-contract.test.mjs
+node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs tests/recognition-contract.test.mjs tests/ai-image-vision-contract.test.mjs tests/adaptive-ai-trigger-contract.test.mjs
 (cd ai-service && npm ci && npm run check)
 python3 -S scripts/check_project.py
 python3 -S tests/http_smoke.py       # 本地服务启动后
 ```
 
-- **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 规模占比约 47.74% < 50%** 的内部辅助目标（Java/JSP 9336 行、JS 6265、CSS 3955；`server/JS` 59.84% 已过 55% 门槛；含 CSS 为 47.74%）。不会为了数字复制空壳代码，也不把它写成通过。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
+- **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 规模占比约 47.30% < 50%** 的内部辅助目标（Java/JSP 9339 行、JS 6407、CSS 3999；`server/JS` 59.31% 已过 55% 门槛；含 CSS 为 47.30%）。不会为了数字复制空壳代码，也不把它写成通过。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
 - 真实 DeepSeek + 真实浏览器的写操作、评论删除、选项按钮 E2E 证据与生产验证记录见 [TASKS.md](TASKS.md)；其中 `TASKS.md` 是开发/交付记录，包含内部运行数据与生产操作日志，不是对外功能承诺。
 - 未验证/边界：**识别算法本身**不是多模态视觉模型（是自研两阶段算法 + 轻量逻辑回归，无独立实拍评测集、无透视单应/SIMILAR 框）；带图提问时由 `deepseek-flash` 的 vision 能力做视觉对照，但当前只传 384px JPEG 缩略图，历史消息的旧图片不会重新送入模型；AI 模型偶发 `AGENT_NO_ANSWER`；选项只服务当前作答；部分 3D/图片行为需真实浏览器验收。
 

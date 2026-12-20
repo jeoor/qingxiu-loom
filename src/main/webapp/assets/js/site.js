@@ -101,17 +101,16 @@ if(location.hash.startsWith('#/')){
     if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261220f');await mountAssistant();}
     if(page==='account'){const {mountAccount}=await import('./account.js?v=20261220c');mountAccount();}
     if(page==='catalog'){const {mountQuickView}=await import('./quick-view.js?v=20261220b');mountQuickView();}
-    if(page==='community'){const {mountCommunity}=await import('./community.js?v=20261220c');await mountCommunity();}
+    if(page==='community'){const {mountCommunity}=await import('./community.js?v=20261220e');await mountCommunity();}
     if(page==='admin'){const {mountAdmin}=await import('./admin.js?v=20261220c');mountAdmin();}
     if(document.querySelector('[data-notification-open]')){const {mountNotifications}=await import('./notifications.js?v=20261220b');mountNotifications();}
     if(document.querySelector('.pswp-gallery')){const {initDetailZoom}=await import('./detail-zoom.js?v=20261220a');initDetailZoom();}
   }catch(error){toast(error.message||'页面增强暂不可用，已保留页面与资料内容');}
   try{await initSiteCommands();}catch{/* site-command runtime is an enhancement; never block the page */}
   if(document.getElementById('ai-widget')){
-    try{const {mountAiWidget}=await import('./ai-widget.js?v=20261220f');mountAiWidget();}catch{/* widget is an enhancement */}
+    try{const {mountAiWidget}=await import('./ai-widget.js?v=20261220g');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }
-
 
 
 

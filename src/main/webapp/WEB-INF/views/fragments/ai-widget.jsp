@@ -45,9 +45,10 @@
       <div class="ai-widget-meta"><span id="ai-widget-status" class="is-loading">正在连接…</span><small>Enter 发送 · Shift + Enter 换行</small></div>
     </form>
   </section>
-  <button class="ai-widget-orb" id="ai-widget-orb" type="button" aria-label="打开青绣 AI 助手" title="打开青绣 AI 助手">
-    <span class="ai-orb-ring" aria-hidden="true"></span>
-    <img src="${base}assets/images/brand/qingxiu-mark.png" alt="" width="30" height="30">
-    <span class="ai-orb-count"><span id="ai-presence-count">—</span></span>
+  <button class="ai-widget-capsule" id="ai-widget-orb" type="button" aria-label="打开青绣 AI 助手" title="打开青绣 AI 助手" aria-expanded="false">
+    <span class="ai-capsule-mark" aria-hidden="true"><img src="${base}assets/images/brand/qingxiu-mark.png" alt="" width="24" height="24"></span>
+    <span class="ai-capsule-copy"><strong id="ai-widget-capsule-label">青绣 AI</strong><small id="ai-widget-capsule-hint">问纹样 · 找来源</small></span>
+    <span class="ai-capsule-live" aria-label="在线人数"><i aria-hidden="true"></i><span id="ai-presence-count">—</span></span>
+    <span class="ai-capsule-arrow" aria-hidden="true">↗</span>
   </button>
 </div>

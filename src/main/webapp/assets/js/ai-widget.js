@@ -84,17 +84,17 @@ function buildClarifyBox(suggestions, used = false) {
 function loadState() {
   try {
     const raw = sessionStorage.getItem(KEY);
-    if (!raw) return {minimized: !isMobile(), open: false, conversationId: null, messages: [], guideClosed: false};
+    if (!raw) return {minimized: true, open: false, conversationId: null, messages: [], guideClosed: false};
     const value = JSON.parse(raw);
     return {
-      minimized: Boolean(value.minimized),
-      open: Boolean(value.open),
+      minimized: true,
+      open: false,
       conversationId: value.conversationId ? String(value.conversationId) : null,
       messages: Array.isArray(value.messages) ? value.messages.slice(-MAX_MESSAGES) : [],
       guideClosed: Boolean(value.guideClosed)
     };
   } catch {
-    return {minimized: !isMobile(), open: false, conversationId: null, messages: [], guideClosed: false};
+    return {minimized: true, open: false, conversationId: null, messages: [], guideClosed: false};
   }
 }
 
@@ -114,7 +114,19 @@ function pageInfo() {
     works: '我的作品', insights: '数据洞察', account: '个人中心', about: '关于与来源', privacy: '隐私说明'
   };
   const label = labels[page] || document.title.replace(/ · 青绣知作$/, '') || '青绣知作';
-  return {page, path, patternId, label: patternId ? `${label} · ${patternId}` : label};
+  const capsule = ({
+    home: ['问纹样 · 找来源', '青绣 AI'],
+    catalog: ['识图 · 比对馆藏', '青绣 AI'],
+    pattern: ['问这枚纹样', '青绣 AI'],
+    plate: ['问这张图版', '青绣 AI'],
+    community: ['问作品 · 聊赏析', '青绣 AI'],
+    works: ['问作品 · 理版本', '青绣 AI'],
+    insights: ['问 AI 读数据', '青绣 AI'],
+    account: ['问 AI 答疑问', '青绣 AI'],
+    about: ['问来源 · 明边界', '青绣 AI'],
+    privacy: ['问隐私与数据', '青绣 AI']
+  })[page] || ['问纹样 · 找来源', '青绣 AI'];
+  return {page, path, patternId, label: patternId ? `${label} · ${patternId}` : label, capsuleHint: capsule[0], capsuleLabel: capsule[1]};
 }
 
 function guideText(page, path) {
@@ -154,6 +166,8 @@ export function mountAiWidget() {
   const minimize = document.getElementById('ai-widget-minimize');
   const threadCollapse = document.getElementById('ai-widget-collapse-thread');
   const orb = document.getElementById('ai-widget-orb');
+  const capsuleLabel = document.getElementById('ai-widget-capsule-label');
+  const capsuleHint = document.getElementById('ai-widget-capsule-hint');
   const historyButton = document.getElementById('ai-widget-history');
   const fileInput = document.getElementById('ai-widget-file');
   const attachmentBox = document.getElementById('ai-widget-attachment');
@@ -176,6 +190,9 @@ export function mountAiWidget() {
   let lastScrollY = window.scrollY, downward = 0;
 
   contextLabel.textContent = page.label;
+  if (capsuleLabel) capsuleLabel.textContent = page.capsuleLabel;
+  if (capsuleHint) capsuleHint.textContent = page.capsuleHint;
+  if (orb) orb.setAttribute('aria-label', `打开青绣 AI 助手：${page.capsuleHint}`);
   const save = () => saveState(state);
   const scrollThread = () => { thread.scrollTop = thread.scrollHeight; };
   const hideGuide = () => { guide.hidden = true; clearTimeout(guideTimer); };

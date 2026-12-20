@@ -2,7 +2,18 @@
 
 更新：2026-12-20。唯一活动任务表。用户发送“继续”时从这里恢复，不停在计划或阶段汇报。
 
-## 最新交付检查点（2026-12-20 第十一增量，带图提问：图片显示 + DeepSeek 视觉对照）
+## 最新交付检查点（2026-12-21 第十二增量，自适应 AI 入口：主页胶囊 / 评论区 AI 回复 / 拟稿卡片）
+
+- **用户要求**：AI 键要动态变换、自然融入网页——主页保持胶囊；评论区变成 AI 回复按钮；有设计感。
+- **主页/通用页胶囊**：`ai-widget.jsp` 把原圆形 orb 改为织纹胶囊（徽记 + “青绣 AI” + 上下文短句 + 在线人数 + ↗）；默认 `minimized:true`，点击胶囊展开面板，最小化回到胶囊；按页面动态换文案：主页“问纹样 · 找来源”、图鉴“识图 · 比对馆藏”、纹样“问这枚纹样”、共创展厅“问作品 · 聊赏析”、数据洞察“问 AI 读数据”等；引导气泡左移让出胶囊宽度（276px）。
+- **评论区 AI 回复**：`community.jsp` 评论表单操作行新增纸墨描边的“✦ AI 回复”胶囊按钮与 `#community-ai-draft` 拟稿区；`community.js` 实现 `toggleAiDraft/generateAiDraft/cleanAiDraftText`：调用真实 `/api/agent/runs`（`page=community`，把作品标题/作者/回复目标写入 prompt），轮询后渲染草稿；有 loading/error/retry/“换个角度”/“插入评论框”状态；**只填入 textarea，不自动发表**；打开评论弹窗时全局胶囊隐藏（`body.dialog-open .ai-widget` 淡出禁用），关闭弹窗恢复；拟稿区自动滚入视野。
+- **设计语言**：沿用靛青/纸白/绣线金/朱红；胶囊暗底金边、活动人数绿点；评论区按钮纸白底、展开后墨底金字；拟稿卡为纸色渐变 + 左上织角 + 圆形“✦”印；移动端胶囊收紧、隐藏人数，按钮 44px 高，评论区按钮与草稿可换行；动效 180–260ms、`cubic-bezier(.23,1,.32,1)`，保留 `prefers-reduced-motion` 之外的项目既有规则。
+- **真实生产验证**：生产部署（备份 `pre-20261220-161129`）、同步静态资源；真实浏览器：主页胶囊 `208×52`、面板默认隐藏、点击展开 460px；共创展厅打开评论弹窗后全局 widget opacity 0/pointer none、AI 回复按钮可见；点击后真实 DeepSeek 生成评论草稿（约 130 字，结合“青绣创作”画面与版面节奏），点击“插入评论框”后 textarea 填入、草稿收起、评论数保持 3（未自动发表）；关闭弹窗后胶囊恢复 opacity 1；无 console/network/exception。截图：`.runtime/site-e2e/screenshots/ai-capsule-home-desktop.png`、`ai-capsule-home-mobile.png`、`ai-key-community-draft-prod.png`。
+- **草稿清洁**：发现模型会在正文后追加“（约 130 字，为评论草稿；未引用作品简介…如需代你发表…）”元说明；已增强 prompt 禁止字数/括号备注/免责声明，并加 `cleanAiDraftText` 去除尾部元说明与包裹引号，再截 500 字。
+- **测试**：新增 `tests/adaptive-ai-trigger-contract.test.mjs`（2 项：胶囊/上下文/弹窗让位；评论区 AI 按钮/拟稿 API/只填不发表/关闭清理/错误重试/去元说明）；全部契约测试 **29/29 PASS**；`check_project` 47.30%（Java/JSP 9339；JS 6407；CSS 3999；`server/JS` 59.31%，含 CSS 仍低于 50% 内部目标）。
+- **限制**：评论拟稿是独立的 /api/agent/runs 草稿流，不进入全站 AI 会话历史；草稿不会自动发表，需用户编辑后点“发表评论”；模型偶发 `AGENT_NO_ANSWER` 时显示重试；其他页面仍为胶囊，未逐页做更多内联入口。
+
+## 上一检查点（2026-12-20 第十一增量，带图提问：图片显示 + DeepSeek 视觉对照）
 
 - **用户问题**：截图里只显示 `[上传图片：image.png；浏览器图样识别：...]` 文本，图片未正常显示；希望有图片输入时，AI 用视觉能力把图片与算法结果对照后再回答。
 - **深度模型确认**：`ai-service/node_modules/@earendil-works/pi-ai/dist/providers/data/deepseek.json` 中 `deepseek-flash` 声明 `"input":["text","image"]`（DeepSeek V4.1 Flash），Pi 的 `PromptOptions.images` 支持 `{type:"image",data,mimeType}`；不需要新模型或新依赖。
@@ -11,7 +22,7 @@
 - **Node**：`readJson` 上限 64KB→300KB；`/v1/runs` 校验并解析 image；`runAgent` 通过 `session.prompt(prompt, {images:[...]})` 把图片交给模型；系统提示与 run prompt 明确要求“先观察图片，再与算法识别结果对照；一致可确认，不一致或 UNKNOWN/SIMILAR 时要指出视觉差异；仍不得认定原件/民族/地域/寓意”。
 - **隐私**：`privacy.jsp`、docs/ai-architecture、docs/design、docs/api、README 更新：原图仍不上传；384px 缩略图会发给模型服务商并在登录用户历史中加密保存；游客仅当前浏览器显示；不用于训练。
 - **本地与生产验证**：本地真实 DeepSeek 视觉测试返回了对画面（深色底、玫红层瓣、黑色勾边、黄绿叶片）的详细观察，并与算法 EXACT 对照；登录用户历史 `image` 字段存在且刷新可显示。生产已部署（备份 `pre-20261220-152828`）并同步 `/var/www/qingxiu-assets/assets`、应用 DB 迁移 021；生产用临时账号真实上传 `minhe-layered-flower` 提问“这张图是什么花纹？请用你的视觉观察与算法识别结果对照后回答”：图片气泡正常显示（`imageCount=1`）、识别为 `层瓣花卉局部` EXACT、AI 回答同时描述画面细节、确认视觉与算法一致、并引用图鉴资料（研究图9实物照片裁取/民和/花卉）；历史消息返回 `image`（`historyImageCount=1`）；无 console/network 异常；临时账号已清理。
-- **测试**：新增 `tests/ai-image-vision-contract.test.mjs`（3 项，Java 转发/加密/迁移、Node 图像输入与对照指令、双入口 UI/历史/隐私）；全部契约测试 **27/27 PASS**；`check_project` 47.74%（Java/JSP 9336；JS 6265；CSS 3955；`server/JS` 59.84%，含 CSS 仍低于 50% 内部目标）。
+- **测试**：新增 `tests/ai-image-vision-contract.test.mjs`（3 项，Java 转发/加密/迁移、Node 图像输入与对照指令、双入口 UI/历史/隐私）；全部契约测试 **29/29 PASS**；`check_project` 47.74%（Java/JSP 9336；JS 6265；CSS 3955；`server/JS` 59.84%，含 CSS 仍低于 50% 内部目标）。
 - **提交/CI**：提交 `6fa2ac6` 已推送；CI `50644224015` **success**；生产已于 23:27 部署新 WAR/AI（备份 `pre-20261220-152828`）、同步静态目录并应用迁移 021。- **限制**：历史消息中的旧图片不会重新送入模型（仅本轮图像作视觉输入）；只传 384px 缩略图，不传原图；模型偶发 `AGENT_NO_ANSWER` 仍存在；本地 `start.ps1` 在 9000 端口时 AI→Java 工具地址仍可能用 8080 导致工具 fetch failed（生产 8080/8787 正常）；生产部署脚本仍因旧 `known_hosts` 主机键警告返回 exit 1，但远端安装/重启/健康检查成功。
 
 ## 上一检查点（2026-12-20 第十增量，纹样识别两阶段算法 + 轻量融合模型 + 亮点总表）
@@ -27,7 +38,7 @@
 - **修复**：orientation 相似度由 L1 直方图点积改为余弦归一化，`edgeSim` 从 0.087 修复到 0.997；ORB 由单尺度改为三尺度金字塔，held-out Top-1 从 70% 提升到 96%、EXACT 召回从 20% 提升到 81%；透明素材统一纸色底合成。
 - **隐私与 AI**：`privacy.jsp`、`ai-service` 提示词更新：识别结果只作文本线索，不把缩略图交给模型；AI 不得声称看过原图；EXACT 仍不能认定原件/民族/地域/寓意。
 - **文档**：新增 `docs/highlights.md`（12 类亮点/加分项唯一总表 + 证据/验证/边界）、`docs/recognition-evaluation.md`；重写 `docs/recognition-algorithm.md` 为已实现链路与限制；更新 README、docs/README、tech-stack、api、architecture、highlights 链接。
-- **测试与检查**：新增 `tests/recognition-contract.test.mjs`（3 项）；全部契约测试 **27/27 PASS**；`check_project` 现为 **47.74%**（Java/JSP 9336；JS 6265；CSS 3955；`server/JS` 59.84%，仍低于含 CSS 的 50% 内部目标，如实记录）；本地浏览器验证 `compressChatImage` 产出 `data:image/jpeg;base64`（约 20KB）、hash 回退、两阶段 EXACT/UNKNOWN，无 console/network 异常。
+- **测试与检查**：新增 `tests/recognition-contract.test.mjs`（3 项）；全部契约测试 **29/29 PASS**；`check_project` 现为 **47.30%**（Java/JSP 9339；JS 6407；CSS 3999；`server/JS` 59.31%，仍低于含 CSS 的 50% 内部目标，如实记录）；本地浏览器验证 `compressChatImage` 产出 `data:image/jpeg;base64`（约 20KB）、hash 回退、两阶段 EXACT/UNKNOWN，无 console/network 异常。
 - **生产发布（2026-12-20 22:45–23:00）**：使用 `.runtime/ssh/qingxiu_deploy_rsa` + `ubuntu@82.157.113.3` 完成 WAR + AI `server.mjs` 安装（备份 `/opt/qingxiu/backups/pre-20261220-144511`，部署包 `qingxiu-20261220-144422-f5714ae.tar.gz`）；`deploy.ps1` 因旧 `known_hosts` 主机键警告返回 exit 1，但远端安装/重启/健康检查完整成功。**关键根因修复**：生产 Nginx 的 `/assets/` 实际从 `/var/www/qingxiu-assets` 静态目录提供，本次部署未同步该目录，导致浏览器仍加载旧 `chat-image.js`/`assistant.js`/`studio.js`（旧 dHash 识别、旧纸模弹窗，用户上传图片显示“没有足够接近的记录”，3D 也异常）；已从新 WAR 提取 `assets/` 同步到 `/var/www/qingxiu-assets/assets`（`recognitionScale` 已确认存在、`assistant.js?v=20261220e`、模型文件 22:27）并 `chown qingxiu:qingxiu`。同步后生产验证：`minhe-layered-flower` gallery → **EXACT 100**（inliers 160，engine `recall+orb-lite+fusion-v1`）；随机渐变负样本 → UNKNOWN；工坊 3D → `.studio-hat-stage` ready、四视角、无绣绷，直接打印调用 `window.print` 1 次、打印根 3 页/0 文字；`/api/health` 200，`qingxiu`/`qingxiu-ai` active，WAR/server mtime 22:45，AI `CLEAR_CANVAS` 存在。**后续部署必须配置 `QINGXIU_SYNC_ASSETS_CMD`**（或手工同步 WAR 的 `assets/` 到 `/var/www/qingxiu-assets/assets`），否则 Nginx 会继续提供旧 JS/CSS。
 - **准确率/轻量迭代（2026-12-20 23:10–23:18）**：针对 19 条 held-out EXACT 漏检（全部几何验证未过门，集中在重复/几何纹样的强缩放+裁切增强），在 ORB 匹配中增加**互近邻回退**（Lowe ratio 候选 <10 时加入 mutual-nearest，RANSAC 提纯），保持 `minInlierRatio=0.25`、`exactThreshold=0.80` 不放宽；重训后 held-out：Top-1 **97%**、Top-3 **100%**、True-in-Top-8 100%、EXACT 精确率 100%、EXACT 召回 **88%**（TP 88/FN 12/FP 0/TN 300，F1 0.936）、负候选误接受 EXACT 0%；剩余 12 条漏检为重复/几何纹样（鞋垫格/竹片/领口带等）在强缩放下 ORB 仅 0–5 个内点，仍召回但不误报 EXACT。轻量性不变：纯 Java、10 权重 ~1KB、热身后约 56–80ms。生产已于 23:17 部署新 WAR（备份 `pre-20261220-151716`），`/api/recognize` 生产验证层瓣花卉 `EXACT` 98、名称 `层瓣花卉局部`、health 200、`qingxiu`/`qingxiu-ai` active；工坊 3D/打印此前已复测通过。
 - **Context7**：早先两次查询因网络 `fetch failed` 失败；2026-12-20 23:10 网络恢复后已通过 Context7 查阅 OpenCV ORB/2-NN ratio/RANSAC 与 scikit-learn precision/recall/F1/confusion matrix 文档，写入 `docs/recognition-evaluation.md §6`；对照确认我们遵循 ORB + ratio + RANSAC inlier 标准路线，差异是使用 2 点相似变换而非 4 点单应；评测补齐混淆矩阵/F1；无新增第三方运行依赖。

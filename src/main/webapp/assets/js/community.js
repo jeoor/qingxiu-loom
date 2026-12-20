@@ -13,7 +13,10 @@ export async function mountCommunity(){
   const detailPreview=document.getElementById('community-detail-preview');
   const detailTitle=document.getElementById('community-detail-title');
   const detailAuthor=document.getElementById('community-detail-author');
+  const aiDraft=document.getElementById('community-ai-draft');
+  const aiReplyButton=document.getElementById('community-ai-reply');
   let commentsFor=null,commentsOwner=null,replyTo=null;
+  let aiDraftToken=0,aiDraftTimer=null,aiDraftRunId=null,aiDraftText='';
   const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
   const cards=[...document.querySelectorAll('.community-card')];
 
@@ -80,6 +83,7 @@ export async function mountCommunity(){
   }
 
   async function openComments(workId,title,targetCommentId){
+    closeAiDraft();
     commentsFor=workId;
     const card=document.querySelector(`[data-work-id="${workId}"]`);
     commentsOwner=card?.dataset.communityAuthor||'';
@@ -119,6 +123,121 @@ export async function mountCommunity(){
     copy.getContext('2d')?.drawImage(source,0,0);
     clearState(detailPreview);
     detailPreview.replaceChildren(copy);
+  }
+
+  function aiDraftFrame(status,title,hint){
+    return `<header class="community-ai-draft-head"><span class="community-ai-draft-seal" aria-hidden="true">✦</span><span class="community-ai-draft-title"><strong>${e(title)}</strong><small>${e(hint)}</small></span><button type="button" class="community-ai-draft-close" id="community-ai-draft-close" aria-label="收起 AI 草稿">×</button></header><div class="community-ai-draft-body ${status}" id="community-ai-draft-body"></div><div class="community-ai-draft-foot" id="community-ai-draft-foot" hidden></div>`;
+  }
+
+  function closeAiDraft(){
+    aiDraftToken++;
+    if(aiDraftTimer){clearTimeout(aiDraftTimer);aiDraftTimer=null;}
+    aiDraftRunId=null;aiDraftText='';
+    if(aiDraft){aiDraft.hidden=true;aiDraft.innerHTML='';}
+    aiReplyButton?.setAttribute('aria-expanded','false');
+  }
+
+  function setAiDraftBusy(footNote){
+    if(!aiDraft)return;
+    aiDraft.hidden=false;
+    aiReplyButton?.setAttribute('aria-expanded','true');
+    aiDraft.innerHTML=aiDraftFrame('is-loading','青绣 AI · 评论草稿','先拟稿 · 由你决定是否发表');
+    const bodyNode=document.getElementById('community-ai-draft-body');
+    if(bodyNode){bodyNode.innerHTML='<span class="ui-spinner ui-spinner--sm" aria-hidden="true"></span><span>正在读作品与讨论，拟一条有温度的评论…</span>';}
+    if(footNote&&aiDraft.querySelector('.community-ai-draft-title small'))aiDraft.querySelector('.community-ai-draft-title small').textContent=footNote;
+  }
+
+  function renderAiDraftError(message){
+    if(!aiDraft)return;
+    aiDraft.innerHTML=aiDraftFrame('is-error','青绣 AI · 评论草稿','这次没有拟成 · 可以重试');
+    const bodyNode=document.getElementById('community-ai-draft-body');
+    if(bodyNode)bodyNode.textContent=message||'AI 暂时没有给出草稿，请稍后重试。';
+    const foot=document.getElementById('community-ai-draft-foot');
+    if(foot){
+      foot.hidden=false;
+      foot.innerHTML='<button type="button" class="community-ai-draft-insert" id="community-ai-draft-retry">重新拟稿</button><button type="button" class="community-ai-draft-secondary" id="community-ai-draft-again">换个角度</button><span class="community-ai-draft-note">不会自动发表</span>';
+    }
+  }
+
+  function renderAiDraftAnswer(answer){
+    if(!aiDraft)return;
+    aiDraft.innerHTML=aiDraftFrame('','青绣 AI · 评论草稿','读一遍 · 改成你的语气再发表');
+    const bodyNode=document.getElementById('community-ai-draft-body');
+    if(bodyNode)bodyNode.textContent=answer;
+    const foot=document.getElementById('community-ai-draft-foot');
+    if(foot){
+      foot.hidden=false;
+      foot.innerHTML='<button type="button" class="community-ai-draft-insert" id="community-ai-draft-insert">插入评论框</button><button type="button" class="community-ai-draft-secondary" id="community-ai-draft-again">换个角度</button><span class="community-ai-draft-note">不会自动发表</span>';
+    }
+    requestAnimationFrame(()=>aiDraft.scrollIntoView({block:'nearest',behavior:'smooth'}));
+  }
+
+  function cleanAiDraftText(answer){
+    let text=String(answer||'').trim()
+      .replace(/^\*\*评论草稿\*\*\s*/,'')
+      .replace(/^(?:评论草稿|评论正文|草稿)[:：]\s*/,'')
+      .replace(/^["“]|["”]$/g,'')
+      .trim();
+    text=text.replace(/\s*[（(][^（）()]*(?:草稿|字数|约\s*\d+\s*字|如需|代你?发表|未引用|未涉及|AI)[^（）()]*[）)]\s*$/g,'').trim();
+    text=text.replace(/\n+[^\n]*(?:如需我|如需让|是否需要我|需要我帮你|评论草稿|约\s*\d+\s*字|代你?发表)[^\n]*$/g,'').trim();
+    return text.replace(/^["“]|["”]$/g,'').trim();
+  }
+
+  function aiDraftPrompt(tone){
+    const workId=String(commentsFor||form?.dataset.workId||'').trim();
+    const title=String(document.getElementById('community-comments-title')?.textContent||'作品评论').trim();
+    const author=String(commentsOwner||'').trim();
+    let text=`请为共创展厅的作品《${title}》${author?`（作者 ${author}）`:''}拟一条可直接编辑的中文评论草稿，约 60–140 字。${tone==='again'?'换一个更口语、更具体的角度，不要重复上一版。':''}要求：围绕作品主题与画面感受，具体、有温度、不过度夸张；不要编造作品事实，不要声称看过原图，不要认定民族、地域或文化寓意。只输出评论正文本身；不要标题、引号、字数说明、括号备注、免责声明或“如需代你发表”之类的话，也不要提及 AI、系统提示或作品简介字段。`;
+    if(replyTo?.author){
+      const quote=String(replyTo.body||'').replace(/\s+/g,' ').slice(0,80);
+      text+=`这是回复 @${replyTo.author} 的评论${quote?`（「${quote}」）`:''}，请自然延续讨论。`;
+    }
+    return {text:text.slice(0,600),workId,title};
+  }
+
+  async function generateAiDraft(tone){
+    if(!aiDraft)return;
+    const token=++aiDraftToken;
+    if(aiDraftTimer){clearTimeout(aiDraftTimer);aiDraftTimer=null;}
+    const {text,workId,title}=aiDraftPrompt(tone);
+    if(!/^\d{1,18}$/.test(workId)){setAiDraftBusy();renderAiDraftError('请先打开一件作品再让 AI 拟稿。');return;}
+    setAiDraftBusy(tone==='again'?'换个角度 · 正在重拟':'先拟稿 · 由你决定是否发表');
+    try{
+      const created=await api('agent/runs',{method:'POST',body:JSON.stringify({question:text,page:'community',pageLabel:`共创展厅 · ${title}`})});
+      if(token!==aiDraftToken)return;
+      aiDraftRunId=created.runId;
+      let attempts=0;
+      const poll=async()=>{
+        if(token!==aiDraftToken)return;
+        if(++attempts>100){renderAiDraftError('AI 拟稿超时了，稍后再试一次。');return;}
+        try{
+          const run=await api(`agent/runs/${encodeURIComponent(aiDraftRunId)}`);
+          if(token!==aiDraftToken)return;
+          if(run.status==='SUCCEEDED'){
+            const answer=String(run.result?.answer||'').trim();
+            if(!answer){renderAiDraftError('AI 没有返回草稿，请再试一次。');return;}
+            aiDraftText=cleanAiDraftText(answer).slice(0,500);
+            renderAiDraftAnswer(aiDraftText);
+            return;
+          }
+          if(['FAILED','CANCELLED','TIMEOUT'].includes(run.status)){renderAiDraftError(run.error==='AGENT_NOT_CONFIGURED'?'AI 暂未配置，暂时不能拟稿。':'AI 暂时没有给出草稿，请稍后重试。');return;}
+          aiDraftTimer=setTimeout(poll,900);
+        }catch(error){
+          if(token!==aiDraftToken)return;
+          renderAiDraftError(error.message||'AI 暂时无法连接，请稍后重试。');
+        }
+      };
+      aiDraftTimer=setTimeout(poll,650);
+    }catch(error){
+      if(token!==aiDraftToken)return;
+      renderAiDraftError(error.code==='AGENT_NOT_CONFIGURED'?'AI 暂未配置，暂时不能拟稿。':(error.message||'AI 暂时无法连接，请稍后重试。'));
+    }
+  }
+
+  function toggleAiDraft(){
+    if(!aiDraft)return;
+    if(!aiDraft.hidden){closeAiDraft();return;}
+    generateAiDraft();
   }
 
   function revealComment(commentId){
@@ -234,6 +353,19 @@ export async function mountCommunity(){
   }
 
   document.addEventListener('click',async event=>{
+    if(event.target.closest('#community-ai-reply')){toggleAiDraft();return;}
+    if(event.target.closest('#community-ai-draft-close')){closeAiDraft();return;}
+    if(event.target.closest('#community-ai-draft-retry')){generateAiDraft();return;}
+    if(event.target.closest('#community-ai-draft-again')){generateAiDraft('again');return;}
+    if(event.target.closest('#community-ai-draft-insert')){
+      if(!aiDraftText||!body){toast('AI 草稿还没有准备好');return;}
+      body.value=aiDraftText.slice(0,500);
+      body.dispatchEvent(new Event('input',{bubbles:true}));
+      closeAiDraft();
+      body.focus();
+      toast('已填入评论框，可修改后发表');
+      return;
+    }
     const filter=event.target.closest('[data-community-filter]');
     if(filter){applyFilter(filter.dataset.communityFilter);return;}
     const like=event.target.closest('[data-community-like]');
@@ -314,6 +446,7 @@ export async function mountCommunity(){
       try{
         await createComment(workId,text,replyTo?.id||null);
         body.value='';replyTo=null;document.getElementById('community-reply-note')?.remove();
+        closeAiDraft();
         await refreshComments(workId);
         toast('评论已发表');
       }catch(error){toast(error.message||'评论发表失败');}
@@ -403,6 +536,7 @@ export async function mountCommunity(){
     }
   });
   window.addEventListener('resize',()=>{clearTimeout(layoutMasonry._timer);layoutMasonry._timer=setTimeout(layoutMasonry,120)},{passive:true});
+  dialog?.addEventListener('close',()=>{closeAiDraft();});
   void paintPreviews();
   const focusWork=new URLSearchParams(location.search).get('work');
   const focusComment=(location.hash.match(/^#comment-(\d+)$/)||[])[1]||'';

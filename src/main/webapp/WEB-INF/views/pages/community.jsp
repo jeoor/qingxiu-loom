@@ -70,7 +70,9 @@
         <div class="community-detail-discussion">
           <p id="community-comments-owner" class="community-comments-owner"></p>
           <div id="community-comments-list" class="community-comments-list"><div class="ui-loading ui-loading--compact"><span class="ui-spinner ui-spinner--sm"></span><span class="ui-loading__title">正在读取评论…</span></div></div>
-          <form id="community-comment-form"><label class="sr-only" for="community-comment-body">评论</label><textarea id="community-comment-body" maxlength="500" rows="3" placeholder="写下你对这件作品的具体感受，或引用一条评论继续讨论"></textarea><div class="community-comment-actions"><button class="btn primary" type="submit">发表评论</button><c:if test="${not signedIn}"><span class="comment-as-guest">未登录将以“游客”显示</span></c:if></div></form>
+          <form id="community-comment-form"><label class="sr-only" for="community-comment-body">评论</label><textarea id="community-comment-body" maxlength="500" rows="3" placeholder="写下你对这件作品的具体感受，或引用一条评论继续讨论"></textarea>
+            <section class="community-ai-draft" id="community-ai-draft" aria-live="polite" hidden></section>
+            <div class="community-comment-actions"><button class="btn primary" type="submit">发表评论</button><button class="community-ai-reply" id="community-ai-reply" type="button" aria-controls="community-ai-draft" aria-expanded="false"><span class="ai-reply-spark" aria-hidden="true">✦</span><span>AI 回复</span></button><c:if test="${not signedIn}"><span class="comment-as-guest">未登录将以“游客”显示</span></c:if></div></form>
         </div>
       </div>
     </div>

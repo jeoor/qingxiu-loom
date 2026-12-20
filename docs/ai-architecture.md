@@ -435,6 +435,7 @@ ai-widget（全站）
 
 - 桌面默认印章球，移动默认单行胶囊；输入聚焦、展开对话时禁止自动隐藏。滚动监听用 `requestAnimationFrame`，不新增后端请求。
 - 悬浮框和 `/assistant` 直聊都支持上传图片；共享模块 `assets/js/chat-image.js` 在浏览器用 `<canvas>` 把图片压缩到最长边 800px（显示/预览）并生成最长边 384px 的 JPEG 缩略图（识别/模型用），再调用 `POST /api/recognize` 比对站内图鉴。发送时缩略图作为 `image` 随 `/api/agent/runs` 发送，Java 校验后转发给 Node；Node 通过 `PromptOptions.images` 把图像输入交给 `deepseek-flash`（模型目录声明 `input:["text","image"]`），并明确要求模型先观察图片、再与算法识别结果对照：一致可确认；不一致或算法 UNKNOWN/SIMILAR 时要说明视觉差异。原图仍不上传；EXACT 只表示强几何对应，不得据此认定原件/民族/地域/寓意。
+- **自适应 AI 入口**：全站 AI 入口默认是左下/右下织纹胶囊（`ai-widget-capsule`，默认 minimized，按 `pageInfo` 切换上下文文案）；点击展开面板，最小化回到胶囊。任何 `dialog[open]`（`body.dialog-open`）时全局胶囊淡出、不拦截点击；共创展厅评论表单内提供 `#community-ai-reply`（“✦ AI 回复”）与 `#community-ai-draft` 纸色拟稿卡，点击调用 `/api/agent/runs`（`page=community`，作品标题/作者/回复目标写入问题），轮询结果后渲染草稿，提供“换个角度 / 重试 / 插入评论框”；**只写入 `#community-comment-body`，不自动提交**，关闭弹窗时清理并恢复全局胶囊。`cleanAiDraftText` 去除模型追加的字数/免责声明等元说明；该草稿流不进入全局 AI 会话历史。
 - 有登录会话时，`conversationId` 用于把多轮消息写入 `ai_conversation` / 消息表；未登录只保存在当前浏览器。
 - `/assistant` 页面内直聊通过 `GET /api/agent/conversations` 和 `GET /api/agent/conversations/{id}` 读取当前用户历史；可直接新对话、发送问题、上传/粘贴/拖放图片、显示流式回答和失败提示。当前页面与侧栏标题会在 AI 标题生成后自动刷新。发送后附件条清空；登录用户的历史消息会加密保存提问文本、识别线索与 384px 缩略图（`ai_message.image`，迁移 021），再次打开会话时在气泡中显示图片；游客只在当前浏览器会话显示。历史旧图不会重新送入模型，只有本轮附带图像作为视觉输入。
 - 会话标题默认先写来源页对应的初始标题，之后由 Java `AiConversationService.maybeAutoTitle` 异步生成 AI 标题：Node 的 `/v1/title` 使用 DeepSeek，输入前 8 条消息，输出清洗并限制长度；Java 仅替换默认标题集合中的标题，失败保留默认标题并对同一会话冷却 30 秒。无新增数据库迁移。
