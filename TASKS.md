@@ -11,7 +11,7 @@
 - **真实生产验证**：生产部署（备份 `pre-20261220-161129`）、同步静态资源；真实浏览器：主页胶囊 `208×52`、面板默认隐藏、点击展开 460px；共创展厅打开评论弹窗后全局 widget opacity 0/pointer none、AI 回复按钮可见；点击后真实 DeepSeek 生成评论草稿（约 130 字，结合“青绣创作”画面与版面节奏），点击“插入评论框”后 textarea 填入、草稿收起、评论数保持 3（未自动发表）；关闭弹窗后胶囊恢复 opacity 1；无 console/network/exception。截图：`.runtime/site-e2e/screenshots/ai-capsule-home-desktop.png`、`ai-capsule-home-mobile.png`、`ai-key-community-draft-prod.png`。
 - **草稿清洁**：发现模型会在正文后追加“（约 130 字，为评论草稿；未引用作品简介…如需代你发表…）”元说明；已增强 prompt 禁止字数/括号备注/免责声明，并加 `cleanAiDraftText` 去除尾部元说明与包裹引号，再截 500 字。
 - **测试**：新增 `tests/adaptive-ai-trigger-contract.test.mjs`（2 项：胶囊/上下文/弹窗让位；评论区 AI 按钮/拟稿 API/只填不发表/关闭清理/错误重试/去元说明）；全部契约测试 **29/29 PASS**；`check_project` 47.30%（Java/JSP 9339；JS 6407；CSS 3999；`server/JS` 59.31%，含 CSS 仍低于 50% 内部目标）。
-- **限制**：评论拟稿是独立的 /api/agent/runs 草稿流，不进入全站 AI 会话历史；草稿不会自动发表，需用户编辑后点“发表评论”；模型偶发 `AGENT_NO_ANSWER` 时显示重试；其他页面仍为胶囊，未逐页做更多内联入口。
+- **本地训练实验（2026-12-21）**：用 uv + CPU PyTorch 本机训练约 8.4 万参数小 CNN（50 类 × 96 增强 = 4800 训练；独立增强测试 1200）：Top-1 90.0%、Top-3 94.75%；但开放集置信度分离不足（正确样本中位数 0.254，非图鉴图版 OOD 最大 0.672），**未启用**、不参与 EXACT/SIMILAR 判定，状态标记 `experimental-not-enabled`；权重 `recognition-cnn.json` 与脚本 `training/recognition/` 已提交并随 WAR 到生产静态目录；详见 `docs/recognition-evaluation.md §7` 与 `training/recognition/README.md`。- **限制**：评论拟稿是独立的 /api/agent/runs 草稿流，不进入全站 AI 会话历史；草稿不会自动发表，需用户编辑后点“发表评论”；模型偶发 `AGENT_NO_ANSWER` 时显示重试；其他页面仍为胶囊，未逐页做更多内联入口。
 
 ## 上一检查点（2026-12-20 第十一增量，带图提问：图片显示 + DeepSeek 视觉对照）
 

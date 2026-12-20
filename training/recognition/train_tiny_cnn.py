@@ -256,14 +256,14 @@ def main() -> None:
     val_images: list[Image.Image] = []
     val_labels: list[int] = []
     for label, image in enumerate(base_images):
-        for _ in range(16):
-            val_images.append(augment(image, random.Random(SEED + 500 + label), 0.75))
+        for index in range(16):
+            val_images.append(augment(image, random.Random(SEED + 500 + label * 100 + index), 0.75))
             val_labels.append(label)
     test_images: list[Image.Image] = []
     test_labels: list[int] = []
     for label, image in enumerate(base_images):
-        for _ in range(24):
-            local = random.Random(SEED + 1000 + label)
+        for index in range(24):
+            local = random.Random(SEED + 1000 + label * 100 + index)
             # independent held-out transforms: stronger crop/rotation/JPEG-ish blur + occasional 90-degree rotation
             img = augment(image, local, 1.0)
             if local.random() < 0.25:
@@ -313,8 +313,8 @@ def main() -> None:
     print("val", json.dumps(val_metrics, ensure_ascii=False)[:600])
     print("test", json.dumps(test_metrics, ensure_ascii=False)[:600])
     # Conservative fallback threshold: require high confidence and a clear margin; calibrate on OOD max.
-    threshold = max(0.80, round(min(0.97, test_metrics["oodMaxProb"] + 0.10), 2))
-    margin_threshold = max(0.30, round(min(0.80, test_metrics["oodMaxMargin"] + 0.15), 2))
+    threshold = max(0.80, round(min(0.995, test_metrics["oodMaxProb"] + 0.02), 3))
+    margin_threshold = max(0.30, round(min(0.95, test_metrics["oodMaxMargin"] + 0.02), 3))
     thresholds = {"minProb": threshold, "minMargin": margin_threshold}
     export_model(model, classes, {"val": {k: v for k, v in val_metrics.items() if k not in ("wrong", "oodTop")},
                                   "test": {k: v for k, v in test_metrics.items() if k not in ("wrong", "oodTop")},

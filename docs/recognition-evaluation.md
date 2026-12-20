@@ -92,3 +92,12 @@
 1. 我们的第二层与 OpenCV 标准路线一致的部分：ORB 类局部特征、最近邻 + 次近邻 ratio test（我们取 0.78）、RANSAC 提纯匹配并统计 inliers；`coverage` 相当于在参考图网格上统计 inlier 的空间分布。
 2. 差异：OpenCV 常用 4 点单应矩阵 + 透视变换，我们当前是 **2 点相似变换**（旋转+均匀缩放+平移），所以不能处理强透视；也没有生成 `matchedRegion`；这是已知限制与后续升级点。
 3. 评测指标定义按 scikit-learn 的 precision/recall/F1/confusion matrix 口径对齐；上表补充了混淆矩阵与 F1 0.895。
+
+## 7. 本地小型 CNN 实验（未启用）
+
+为验证“本机训练 + 权重推送到服务器”的路线，额外训练了一个约 8.4 万参数的小 CNN（4 层卷积 + 全局平均池化 + 50 类线性层），BN 折叠后导出为 `assets/data/recognition-cnn.json`（约 1.7MB）；训练脚本与复现步骤见 `training/recognition/README.md`。
+
+- 训练：50 枚 gallery 素材 × 96 个增强 = 4800 张；测试集 1200 张（24/类，独立随机增强）；
+- 结果：Top-1 **90.0%**、Top-3 **94.75%**；正确样本置信度中位数 0.254，非图鉴图版 OOD 最大置信度 0.672；
+- 结论：**不启用**。开放集置信度分离不足，若作 EXACT 兜底会破坏“负候选误接受 EXACT = 0”的安全属性；权重文件状态标记为 `experimental-not-enabled`，线上识别仍走两阶段 + 逻辑回归。
+- 后续：更多真实/困难负样本、开放集校准（温度缩放/能量分数）、Java 推理与 Java held-out 评测。
