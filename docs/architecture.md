@@ -151,7 +151,7 @@ MySQL 与演示 Repository 在**启动配置时二选一**。启用了 MySQL 而
 │  ├─ assets/js/                # 浏览器增强模块
 │  │  ├─ site.js                # 全站导航、弹窗、收藏等增强
 │  │  ├─ studio.js / editor-page.js / pattern-editor.js / arrangement*.js
-│  │  ├─ raster-assets.js / work-store.js / hoop-preview.js
+│  │  ├─ raster-assets.js / work-store.js / hat-pattern.js（3D 纸帽 + A4 打印）
 │  │  └─ insights.js / assistant.js / account.js / api.js
 │  ├─ assets/vendor/            # 锁定 ECharts 与许可
 │  └─ WEB-INF/

@@ -28,6 +28,12 @@ API 相对 JSP 注入的应用上下文寻址，支持根路径或 `/qingxiu/`�
 | 版本 | `POST /api/works/{id}/versions` 创建不可变快照；`POST /api/works/{id}/restore` 带 versionId / expectedRevision，恢复新增版本 |
 | 统计 | `GET /api/analytics`，返回 KPI、类别、地域、DNA 维度覆盖、色彩频次、取样方式、来源素材数和类别×维度矩阵；没有虚构时间序列或访问量 |
 | 后台 | `/api/admin/*`，先后端验证 ADMIN，再执行业务与审计 |
+
+站长用户管理接口（每次请求重新校验 ADMIN，POST 需 CSRF）：
+
+- `POST /api/admin/users/{id}/status`，Body `{status:"ACTIVE"|"DISABLED"}`；不能停用当前站长；成功后撤销目标记住登录令牌。
+- `POST /api/admin/users/{id}/role`，Body `{role:"USER"|"ADMIN"}`；事务内 `FOR UPDATE` 锁定目标，不能修改当前站长自己的角色，降级管理员时校验至少保留一名启用管理员；成功后撤销目标记住登录令牌并返回 `{ok:true, role}`；角色只能为 `USER` / `ADMIN`。
+- 失败：未登录/非管理员 401/403；目标不存在 404；本人角色/非法角色/最后一个管理员 400（`CANNOT_CHANGE_OWN_ROLE` / `BAD_ROLE` / `LAST_ADMIN`）；数据库不可用 503。
 Pi 服务已在本机回环运行，由 Tomcat 代理；浏览器不持有模型密钥或直接调用 Agent 内部接口。
 
 ### 首版只读 Agent 接口（已实现 2026-12-07）

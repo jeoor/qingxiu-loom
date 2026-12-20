@@ -35,6 +35,9 @@ const expectedActions = [
   'studio.redo',
   'studio.save_design',
   'studio.export_png',
+  'studio.export_json',
+  'studio.print_papercraft',
+  'studio.arrange',
   'works.publish',
   'works.unpublish',
   'works.delete',
@@ -57,7 +60,7 @@ const hostModules = {
   account: 'account.js'
 };
 
-test('server registry is the single route/action whitelist (10 routes, 20 actions)', () => {
+test('server registry is the single route/action whitelist (10 routes, 23 actions)', () => {
   assert.deepEqual(routes.map(item => item.name).sort(), [...expectedRoutes].sort());
   assert.deepEqual(actions.map(item => item.type).sort(), [...expectedActions].sort());
   assert.equal(new Set(actions.map(item => item.type)).size, actions.length, 'action types must be unique');
@@ -71,8 +74,8 @@ test('server confirmation/auth policy matches the browser runtime confirmation p
   const serverConfirm = actions.filter(item => item.requiresConfirmation).map(item => item.type).sort();
   assert.deepEqual(setValues('CONFIRM_REQUIRED_ACTIONS'), serverConfirm);
   assert.deepEqual(serverConfirm, [
-    'community.comment', 'community.delete_comment', 'studio.apply_proposal', 'studio.save_design',
-    'works.delete', 'works.publish', 'works.restore_version', 'works.unpublish'
+    'community.comment', 'community.delete_comment', 'studio.apply_proposal', 'studio.arrange',
+    'studio.save_design', 'works.delete', 'works.publish', 'works.restore_version', 'works.unpublish'
   ]);
   assert.deepEqual(setValues('DESTRUCTIVE_ACTIONS'), ['community.delete_comment', 'works.delete']);
   const serverAuth = actions.filter(item => item.requiresAuth).map(item => item.type).sort();
@@ -114,6 +117,10 @@ test('Node tools, Java plan APIs and storage migration stay wired together', () 
   for (const fragment of ['name: "get_site_capabilities"', 'name: "submit_site_plan"', 'name: "submit_answer"', '"site-capabilities"', '"site-plan"']) {
     assert.ok(server.includes(fragment), `ai-service missing ${fragment}`);
   }
+  for (const fragment of ['studio.print_papercraft', 'studio.export_json', 'studio.arrange', 'CLEAR_CANVAS']) {
+    assert.ok(server.includes(fragment), `ai-service prompt missing ${fragment}`);
+  }
+  assert.ok(!server.includes('studio.preview_papercraft'), 'papercraft no longer exposes a separate preview dialog action');
   assert.ok(!/name: "navigate_page"/.test(server), 'legacy navigate_page must stay removed');
   const tools = read('src/main/java/cn/qingxiu/web/AgentToolServlet.java');
   assert.ok(tools.includes('site-capabilities') && tools.includes('site-plan'), 'internal plan tools must stay exposed');

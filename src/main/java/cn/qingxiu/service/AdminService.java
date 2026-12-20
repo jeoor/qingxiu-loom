@@ -97,6 +97,68 @@ public final class AdminService {
         RememberService.revokeAll(targetId);
     }
 
+    /**
+     * Change a user's role. Only an active admin may call this; a station owner cannot
+     * change their own role and the last active admin cannot be demoted, so the console
+     * cannot lock itself out. Remember tokens of the target are revoked after commit.
+     */
+    public static void setUserRole(long adminId, long targetId, String role) throws AdminException {
+        requireAdmin(adminId);
+        if (adminId == targetId) throw new AdminException(400, "CANNOT_CHANGE_OWN_ROLE", "不能修改当前站长自己的角色");
+        if (!"USER".equals(role) && !"ADMIN".equals(role)) throw new AdminException(400, "BAD_ROLE", "角色只能是 USER 或 ADMIN");
+        boolean changed = false;
+        boolean committed = false;
+        try (Connection con = connection()) {
+            boolean previousAutoCommit = con.getAutoCommit();
+            con.setAutoCommit(false);
+            try {
+                String currentRole;
+                try (PreparedStatement ps = con.prepareStatement(
+                    "SELECT role FROM app_user WHERE id=? AND deleted_at IS NULL FOR UPDATE")) {
+                    ps.setLong(1, targetId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) throw new AdminException(404, "USER_NOT_FOUND", "用户不存在");
+                        currentRole = rs.getString(1);
+                    }
+                }
+                if (role.equals(currentRole)) {
+                    con.commit();
+                    committed = true;
+                    return;
+                }
+                if ("ADMIN".equals(currentRole) && "USER".equals(role)) {
+                    try (PreparedStatement ps = con.prepareStatement(
+                        "SELECT COUNT(*) FROM app_user WHERE role='ADMIN' AND status='ACTIVE' AND deleted_at IS NULL AND id<>?")) {
+                        ps.setLong(1, targetId);
+                        try (ResultSet rs = ps.executeQuery()) {
+                            if (!rs.next() || rs.getInt(1) < 1) throw new AdminException(400, "LAST_ADMIN", "至少保留一个启用中的管理员，不能降级最后一个管理员");
+                        }
+                    }
+                }
+                try (PreparedStatement ps = con.prepareStatement(
+                    "UPDATE app_user SET role=? WHERE id=? AND deleted_at IS NULL")) {
+                    ps.setString(1, role);
+                    ps.setLong(2, targetId);
+                    if (ps.executeUpdate() != 1) throw new AdminException(404, "USER_NOT_FOUND", "用户不存在");
+                }
+                con.commit();
+                committed = true;
+                changed = true;
+            } catch (AdminException error) {
+                try { con.rollback(); } catch (SQLException ignored) { }
+                throw error;
+            } catch (SQLException error) {
+                try { con.rollback(); } catch (SQLException ignored) { }
+                throw error;
+            } finally {
+                try { con.setAutoCommit(previousAutoCommit); } catch (SQLException ignored) { }
+            }
+        } catch (SQLException error) {
+            throw new AdminException(503, "ADMIN_DB_UNAVAILABLE", "用户角色更新失败");
+        }
+        if (committed && changed) RememberService.revokeAll(targetId);
+    }
+
     private static List<Map<String, Object>> query(Connection con, String sql) throws SQLException {
         List<Map<String, Object>> rows = new ArrayList<>();
         try (PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {

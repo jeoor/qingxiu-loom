@@ -1,5 +1,5 @@
 import {base} from './api.js?v=20261220a';
-import {registerPageActions} from './site-commands.js?v=20261220a';
+import {registerPageActions} from './site-commands.js?v=20261220b';
 
 function quickViewPath(assetId){
   try{return new URL(`${base||'/'}patterns/${encodeURIComponent(assetId)}`,location.href).pathname;}

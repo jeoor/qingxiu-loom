@@ -66,7 +66,7 @@
 ### 3.4 AI Agent 方法与协议（已实现）
 
 - **工具白名单**：只读工具（来源/素材/六维 DNA/我的作品/公开作品/评论）+ `propose_design_edit` + `submit_site_plan` + `submit_answer`；工具预算/轮次限制；工具返回的正文按不可信资料处理。
-- **站点动作**：20 个动作（导航/工坊/作品/评论/点赞/账户提醒）；动作属于目标路由；Java 在创建计划时校验对象、登录、归属、公开状态、版本/父评论/评论归属；计划 TTL 600 秒，`PLANNED→CLAIMED→APPLIED/FAILED/CANCELLED`，单次 claim/result，浏览器不重复执行。
+- **站点动作**：23 个动作（导航/工坊/作品/评论/点赞/账户提醒；工坊含清空、环绕/行列排布、导出 JSON、纸模预览/打印）；动作属于目标路由；Java 在创建计划时校验对象、登录、归属、公开状态、版本/父评论/评论归属；计划 TTL 600 秒，`PLANNED→CLAIMED→APPLIED/FAILED/CANCELLED`，单次 claim/result，浏览器不重复执行。
 - **回答选项协议**：`submit_answer.suggestions` 最多 3 项，支持字符串或 `{label,prompt}`；Node 归一化为对象数组；`label` 是短标签，`prompt` 以 label 开头并携完整草稿/候选内容，界面把 label 后的内容直接显示在按钮内；点击发送完整 `prompt` 开启下一轮（自包含，刷新/游客/多入口可用）。该协议是轮次暂停，不长期占用模型连接；服务端历史只存 answer，不保留选项按钮。
 - **确认与破坏性**：发布/撤回/删除/恢复作品、评论、删除评论需确认；`works.delete`/`community.delete_comment` 额外“我已知晓：删除后无法恢复”复选框；点赞/提醒设置/打开设置为自动；确认前不写入。
 - **失败与降级**：`AGENT_NO_ANSWER`（模型未给出答案/轮次耗尽且无 plan）、SSE 断开轮询兜底、忙/超时/未配置/试用用尽等可读错误；有合法 plan 但缺最终 answer 时保留 plan。
@@ -106,10 +106,10 @@ tests/          纯前端契约与 HTTP 冒烟测试
 
 ## 5. 测试与质量
 
-- 纯前端/契约：`node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs`（分别校验站点命令 10 路由/20 动作与确认/鉴权/宿主/API 接线，以及工坊纸模 600×130 mm 几何、3 页 A4、无文字纸面、梯形搭边和预览/打印接线）。
+- 纯前端/契约：`node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs`（分别校验站点命令 10 路由/23 动作与确认/鉴权/宿主/API 接线，工坊纸模 600×130 mm 几何/3 页 A4/无文字纸面/梯形搭边/3D 纸帽与直接打印接线，AI 提案 CLEAR_CANVAS 清空，工坊 AI 覆盖清空/排布/导出 JSON/纸模打印，以及站长修改角色接口与页面安全约束）。
 - 编译与 Java：`python3 -S scripts/bootstrap.py`；`python3 -S tests/http_smoke.py`（需本地服务/数据）。
 - AI：`ai-service/src/smoke.mjs`（需 DeepSeek key）；真实 DeepSeek + 浏览器 E2E 证据见 `TASKS.md`。
-- 项目检查：`python3 -S scripts/check_project.py`。**已知未通过**：Java/JSP 规模占比约 **44.49%** 低于内部 50% 辅助目标；不能写成通过，也不为了数字复制空壳代码。
+- 项目检查：`python3 -S scripts/check_project.py`。**已知未通过**：Java/JSP 规模占比约 **44.64%** 低于内部 50% 辅助目标；不能写成通过，也不为了数字复制空壳代码。
 - 已知边界：未接入多模态视觉模型；识别为演示级 dHash；AI 模型偶发 `AGENT_NO_ANSWER`；选项按钮只服务当前作答、历史回放不保留；three.js/PhotoSwipe 按需加载；生产完整写路径需在临时账号验收后清理。
 
 ## 6. 相关文档

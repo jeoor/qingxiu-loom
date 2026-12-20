@@ -1,16 +1,17 @@
 import {newId} from './ids.js';
-import {registerPageActions} from './site-commands.js?v=20261220a';
+import {registerPageActions} from './site-commands.js?v=20261220b';
 import {base,escapeHtml as e,toast} from './api.js?v=20261220a';
 import {setBusy} from './ui-state.js?v=20261220b';
-import {ensureComposition,makeMotifObject,galleryUrl,validateComposition,canvasSettings,isStudioAsset} from './raster-assets.js?v=20261220b';
+import {ensureComposition,makeMotifObject,galleryUrl,validateComposition,canvasSettings,isStudioAsset,loadMotifImage} from './raster-assets.js?v=20261220b';
 import {createPatternEditor} from './pattern-editor.js?v=20261220a';
 import {openArrangement} from './arrangement-dialog.js?v=20261220b';
+import {proposeArrangement} from './arrangement.js?v=20261220a';
 import {closeDetails} from './dialogs.js';
 
 export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,onExportJson}){
   const first=patterns.find(p=>p.id===getDesign().patternId);
   let design=ensureComposition(structuredClone(getDesign()),first?.asset),selectedId=null;
-  let editor=null,hoop=null,mode='flat',viewToken=0,alive=true,past=[],future=[],rangeBefore=null,transformBefore=null,saveTimer;
+  let editor=null,hatView=null,mode='flat',viewToken=0,alive=true,past=[],future=[],rangeBefore=null,transformBefore=null,saveTimer,printing=false;
   const patternByAsset=asset=>patterns.find(p=>p.asset===asset)||{name:'图案'};
   const host=root.querySelector('#studio-canvas');
   function selected(){return design.objects.find(x=>x.id===selectedId);}
@@ -33,9 +34,9 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
     root.querySelector('#motif-layers').innerHTML=[...design.objects].reverse().map(object=>`<button data-select-layer="${object.id}" class="${object.id===selectedId?'selected':''}"><img src="${galleryUrl(object.asset)}" alt=""><span>${e(patternByAsset(object.asset).name)}</span></button>`).join('')||'<p class="field-help">从左侧添加第一枚图案。</p>';
     root.querySelector('#canvas-size').value=canvasSettings(design).width;
     root.querySelector('#work-title').value=design.title||'我的青绣创作';
-    root.querySelector('#canvas-hint').textContent=mode==='3d'?'数字构图预览':design.objects.length?'拖动图案调整位置，右侧可改大小和角度。':'选择一枚图案，开始你的绣样。';
+    root.querySelector('#canvas-hint').textContent=mode==='3d'?'纸帽 3D 成品预览':design.objects.length?'拖动图案调整位置，右侧可改大小和角度。':'选择一枚图案，开始你的绣样。';
     root.querySelectorAll('[data-cloth]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cloth===design.canvas.background)));
-    refreshSelection();editor?.update(design,selectedId);hoop?.update(first?.asset,design);
+    refreshSelection();editor?.update(design,selectedId);hatView?.update(design);
     clearTimeout(saveTimer);root.querySelector('#draft-state').textContent='正在保存…';saveTimer=setTimeout(persist,450);
   }
   function commit(next,remember=true){if(remember){past.push(structuredClone(design));if(past.length>50)past.shift();future=[];}design=next;update();}
@@ -48,11 +49,11 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
     const next=structuredClone(design);next.objects.push(item);selectedId=item.id;commit(next);toast('图案已添加，可独立拖动和旋转');
   }
   async function setMode(nextMode){
-    const ticket=++viewToken;mode=nextMode;const oldEditor=editor;editor=null;hoop?.dispose();hoop=null;if(oldEditor)await oldEditor.dispose();
+    const ticket=++viewToken;mode=nextMode;const oldEditor=editor;editor=null;hatView?.dispose();hatView=null;if(oldEditor)await oldEditor.dispose();
     if(!alive||ticket!==viewToken)return;
     root.querySelectorAll('[data-mode]').forEach(button=>{button.classList.toggle('selected',button.dataset.mode===mode);button.setAttribute('aria-pressed',String(button.dataset.mode===mode));});
     host.classList.toggle('is-three',mode==='3d');root.querySelector('.canvas-ground').classList.toggle('has-three',mode==='3d');
-    root.querySelector('#canvas-hint').textContent=mode==='3d'?'数字构图预览':design.objects.length?'拖动图案调整位置，右侧可改大小和角度。':'选择一枚图案，开始你的绣样。';
+    root.querySelector('#canvas-hint').textContent=mode==='3d'?'纸帽 3D 成品预览':design.objects.length?'拖动图案调整位置，右侧可改大小和角度。':'选择一枚图案，开始你的绣样。';
     const slot=document.createElement('div');slot.className='studio-stage-slot is-loading';slot.setAttribute('aria-busy','true');
     const panel=document.createElement('div');panel.className='canvas-preparing ui-loading ui-loading--dark';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');
     const spinner=document.createElement('span');spinner.className='ui-spinner ui-spinner--lg ui-spinner--dark';spinner.setAttribute('aria-hidden','true');
@@ -65,8 +66,8 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
         const instance=await createPatternEditor(slot,{onBeforeChange(){transformBefore=structuredClone(design);},onCommit(next,id){if(transformBefore){past.push(transformBefore);future=[];transformBefore=null;}selectedId=id;commit(next,false);},onSelect(id){if(id===selectedId)return;selectedId=id;refreshSelection();},onError:toast});
         if(!alive||ticket!==viewToken){instance?.dispose();return;}editor=instance;editor?.update(design,selectedId);
       }else{
-        const {createHoopPreview}=await import('./hoop-preview.js?v=20261220a');if(!alive||ticket!==viewToken)return;
-        slot.textContent='';hoop=createHoopPreview(slot,message=>{toast(message);setMode('flat');});hoop?.update(first?.asset,design);
+        const {createStudioHatPreview}=await import('./hat-pattern.js?v=20261220e');if(!alive||ticket!==viewToken)return;
+        slot.textContent='';hatView=createStudioHatPreview(slot,message=>{toast(message);setMode('flat');});hatView?.update(design);
       }
       settle();
     }catch(error){
@@ -165,6 +166,13 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
 
       for (let index = 0; index < proposal.actions.length; index++) {
         const action = proposal.actions[index];
+        if (action.type === 'CLEAR_CANVAS') {
+          const had = Array.isArray(next.objects) ? next.objects.length : 0;
+          next.objects = [];
+          if (had) changed = true;
+          steps.push({ index: index + 1, ok: true, message: had ? `清空画布图案（${had} 枚）` : '画布已是空的' });
+          continue;
+        }
         if (action.type === 'SET_BACKGROUND') {
           const color = String(action.color || '').toUpperCase();
           if (!allowed.has(color)) {
@@ -417,6 +425,28 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
   document.querySelectorAll('[data-clear-design]').forEach(button => button.onclick = requestClear);
   document.getElementById('clear-design-confirm')?.addEventListener('click', clearDesign);
 
+  async function printPapercraft(trigger) {
+    if (printing) throw new Error('正在生成纸模，请稍候');
+    const buttons = [trigger, root.querySelector('#studio-print-open'), ...root.querySelectorAll('[data-studio-print]')].filter(Boolean);
+    printing = true;
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+      toast('正在生成 3 页 A4 纸模…');
+      const {printHatPattern} = await import('./hat-pattern.js?v=20261220e');
+      const count = await printHatPattern(structuredClone(design));
+      toast(`已生成 ${count} 页 A4 纸模，正在打开打印窗口`);
+      return true;
+    } catch (error) {
+      toast(error?.message || '纸模生成失败，请稍后重试');
+      throw error;
+    } finally {
+      printing = false;
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  }
+  root.querySelector('#studio-print-open')?.addEventListener('click', event => { printPapercraft(event.currentTarget).catch(() => {}); });
+  root.querySelectorAll('[data-studio-print]').forEach(button => button.addEventListener('click', () => { printPapercraft(button).catch(() => {}); }));
+
   const appliedPlanIds = new Set();
   let proposalApplying = false;
   function applyProposalFromPlan(action, plan) {
@@ -454,12 +484,32 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
       if (action?.copy !== undefined && typeof action.copy !== 'boolean') throw new Error('另存副本参数不合法');
       await aiBridge.saveDesign(action?.copy === true);
     },
-    'studio.export_png': async () => { await aiBridge.exportPng(); }
+    'studio.export_png': async () => { await aiBridge.exportPng(); },
+    'studio.export_json': async () => { onExportJson(); },
+    'studio.print_papercraft': async () => { await printPapercraft(null); },
+    'studio.arrange': async action => {
+      const objectId = String(action?.objectId ?? '').trim();
+      const item = design.objects.find(object => object.id === objectId);
+      if (!item) throw new Error('找不到要排布的图案，请先确认设计中的图案');
+      const kind = String(action?.kind ?? '');
+      if (!['ring', 'grid'].includes(kind)) throw new Error('排布方式只支持 ring 或 grid');
+      const count = action?.count === undefined ? 6 : Number(action.count);
+      const rows = action?.rows === undefined ? 2 : Number(action.rows);
+      const columns = action?.columns === undefined ? 3 : Number(action.columns);
+      const gap = action?.gap === undefined ? 24 : Number(action.gap);
+      if (!Number.isInteger(gap) || gap < 8 || gap > 80) throw new Error('排布间距必须在 8–80 之间');
+      if (kind === 'ring' && (!Number.isInteger(count) || count < 2 || count > 12)) throw new Error('环绕排布数量必须在 2–12 之间');
+      if (kind === 'grid' && (![rows, columns].every(Number.isInteger) || rows < 1 || rows > 4 || columns < 1 || columns > 4)) throw new Error('行列排布行列必须在 1–4 之间');
+      const source = await loadMotifImage(item.asset);
+      const candidate = proposeArrangement(design, objectId, {kind, count, rows, columns, gap, ratio: source.height / source.width});
+      selectedId = objectId;
+      commit(candidate.design);
+      toast(`已应用${kind === 'ring' ? '环绕' : '行列'}排布，可逐个编辑或一次撤销`);
+      return true;
+    }
   });
 
   window.__studioAi = aiBridge;
   update();setMode('flat');
-  return ()=>{alive=false;++viewToken;closeDetails(true);clearTimeout(saveTimer);persist();editor?.dispose();hoop?.dispose();if(window.__studioAi===aiBridge)window.__studioAi=null;};
+  return ()=>{alive=false;++viewToken;closeDetails(true);clearTimeout(saveTimer);persist();editor?.dispose();hatView?.dispose();if(window.__studioAi===aiBridge)window.__studioAi=null;};
 }
-
-

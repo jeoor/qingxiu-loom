@@ -1,6 +1,6 @@
 import {api,base,connect,session,toast} from './api.js?v=20261220a';
 import {compressChatImage} from './chat-image.js?v=20261220a';
-import {handleAgentPlan} from './site-commands.js?v=20261220a';
+import {handleAgentPlan} from './site-commands.js?v=20261220b';
 
 const KEY = 'qingxiu:ai-widget-v2';
 const MAX_MESSAGES = 40;

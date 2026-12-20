@@ -1,5 +1,5 @@
 import {api,escapeHtml as e,session,toast} from './api.js?v=20261220a';
-import {handleAgentPlan} from './site-commands.js?v=20261220a';
+import {handleAgentPlan} from './site-commands.js?v=20261220b';
 
 const errorText = code => ({
   AGENT_NOT_CONFIGURED: 'AI 暂未配置，请稍后再试。',

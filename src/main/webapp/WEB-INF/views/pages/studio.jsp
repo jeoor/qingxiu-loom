@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <div class="studio-page studio-v2">
-  <div class="studio-top"><a class="studio-back" href="${base}works" aria-label="返回我的作品">←</a><div><h1>数字共创工坊</h1><label class="design-name"><span>作品名称</span><input id="work-title" value="我的青绣创作" maxlength="60" aria-label="作品名称"></label><span id="draft-state">草稿</span></div><div class="studio-actions"><button class="text-link studio-clear" type="button" data-clear-design>清空</button><button class="text-link" id="studio-pattern-open">预览与打印</button><button class="text-link" id="studio-ai-open">AI 协作</button><button class="text-link" id="save-copy">另存副本</button><button class="btn secondary" id="export-design">导出作品</button><button class="btn primary" id="save-design">保存版本</button></div></div>
+  <div class="studio-top"><a class="studio-back" href="${base}works" aria-label="返回我的作品">←</a><div><h1>数字共创工坊</h1><label class="design-name"><span>作品名称</span><input id="work-title" value="我的青绣创作" maxlength="60" aria-label="作品名称"></label><span id="draft-state">草稿</span></div><div class="studio-actions"><button class="text-link studio-clear" type="button" data-clear-design>清空</button><button class="text-link" id="studio-print-open">打印纸模</button><button class="text-link" id="studio-ai-open">AI 协作</button><button class="text-link" id="save-copy">另存副本</button><button class="btn secondary" id="export-design">导出作品</button><button class="btn primary" id="save-design">保存版本</button></div></div>
 <div class="studio-layout">
     <aside class="material-panel" data-studio-panel="materials"><button class="studio-sheet-close" type="button" data-sheet-close>收起</button><div class="panel-title">图案素材<span>${catalog.workbenchAssetCount} 枚 AI 提取重绘</span></div><div class="material-list">
       <c:forEach items="${catalog.workbenchAssets}" var="entry"><button class="material" draggable="true" data-add-asset="${entry.asset}" aria-label="添加<c:out value='${entry.name}'/> AI 提取重绘"><span><img src="${base}${entry.displayImage}" alt="<c:out value='${entry.name}'/> AI 提取重绘" loading="lazy" decoding="async"></span><strong><c:out value="${entry.name}"/></strong><small><c:out value="${entry.category}"/> · AI 重绘</small></button></c:forEach>
@@ -38,7 +38,7 @@
   <button type="button" data-studio-sheet="canvas"><span>画布</span><small>尺寸与底色</small></button>
   <button type="button" data-studio-sheet="layers"><span>图层</span><small>对象与排布</small></button>
   <button type="button" data-clear-design><span>清空</span><small>可撤销</small></button>
-  <button type="button" data-studio-pattern><span>纸模</span><small>预览/打印</small></button>
+  <button type="button" data-studio-print><span>打印</span><small>纸模</small></button>
   <button type="button" data-studio-ai><span>AI</span><small>协作</small></button>
 </nav>
 <dialog id="clear-design-dialog" class="detail-dialog clear-design-dialog" aria-labelledby="clear-design-title">
@@ -48,39 +48,6 @@
       <p class="clear-design-copy">画面中的全部图案、作品名和底色会恢复为初始状态。清空后仍可用撤销恢复，保存前不会覆盖服务器版本。</p>
       <div class="clear-design-actions"><button class="btn secondary" type="button" data-dialog-close>取消</button><button class="btn primary danger" type="button" id="clear-design-confirm">确认清空</button></div>
     </div>
-  </div>
-</dialog>
-<dialog id="hat-pattern-dialog" class="detail-dialog hat-pattern-dialog" aria-labelledby="hat-pattern-title">
-  <div class="detail-shell">
-    <header class="detail-header"><div><span>纸模预览与打印</span><h2 id="hat-pattern-title">当代桶形帽 · A4 纸模</h2></div><button class="dialog-close" data-dialog-close aria-label="关闭纸模预览">×</button></header>
-    <div class="detail-body hat-pattern-body">
-      <div class="hat-pattern-head">
-        <p class="hat-pattern-note">把当前创作直接印在 3 页 A4 纸模上；纸面只有花纹、裁切线和<strong>梯形涂胶搭边</strong>，不印文字。当代桶形手工示意，<strong>非民族传统帽型</strong>；纹样来源与许可见作品署名。</p>
-        <div class="hat-pattern-tabs" role="tablist" aria-label="纸模预览方式">
-          <button type="button" role="tab" data-hat-tab="3d" class="selected" aria-selected="true">成品预览</button>
-          <button type="button" role="tab" data-hat-tab="sheets" aria-selected="false">A4 纸样 · 3 页</button>
-        </div>
-      </div>
-      <section class="hat-pattern-panel" data-hat-panel="3d">
-        <div class="hat-pattern-stage-wrap"><div id="hat-pattern-stage" class="hat-pattern-stage"></div><span class="hat-pattern-stage-note">3D 为纸模成品示意</span></div>
-        <div class="hat-pattern-views" role="group" aria-label="三维视角">
-          <button type="button" data-hat-view="front" class="selected">正面</button>
-          <button type="button" data-hat-view="side">侧面</button>
-          <button type="button" data-hat-view="top">俯视</button>
-          <button type="button" data-hat-view="inside">内部</button>
-          <span class="hat-pattern-tip">拖动旋转 · 滚轮缩放</span>
-        </div>
-      </section>
-      <section class="hat-pattern-panel" data-hat-panel="sheets" hidden>
-        <div id="hat-pattern-sheets" class="hat-pattern-sheets"></div>
-      </section>
-      <p id="hat-pattern-status" class="hat-pattern-status" role="status"></p>
-    </div>
-    <footer class="detail-footer hat-pattern-footer">
-      <span class="hat-pattern-meta">A4 横向 · 1:1 · 3 页；打印选 100% 实际大小</span>
-      <button type="button" class="btn secondary" data-dialog-close>关闭</button>
-      <button type="button" class="btn primary" id="hat-pattern-print">打印 / 另存 PDF</button>
-    </footer>
   </div>
 </dialog>
 <dialog id="studio-ai-dialog" class="detail-dialog studio-ai-dialog" aria-labelledby="studio-ai-title">

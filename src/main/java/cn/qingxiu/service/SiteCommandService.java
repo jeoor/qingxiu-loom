@@ -58,7 +58,7 @@ public final class SiteCommandService {
     private static final Set<String> SERVER_FIELDS = Set.of("planId", "userId", "ownerId", "sessionId", "sessionHash", "runId", "expiresAt", "status", "path", "requiresConfirmation", "createdAt", "claimedAt", "completedAt");
     private static final Set<String> DB_CHECKED_ACTIONS = Set.of("works.publish", "works.unpublish", "works.delete", "works.restore_version", "community.comment", "community.set_like", "community.delete_comment");
 
-    private static final Set<String> DESIGN_ACTION_TYPES = Set.of("ADD_MOTIF", "UPDATE_MOTIF", "REMOVE_MOTIF", "DUPLICATE_MOTIF", "REORDER_MOTIF", "SET_CANVAS", "SET_BACKGROUND");
+    private static final Set<String> DESIGN_ACTION_TYPES = Set.of("CLEAR_CANVAS", "ADD_MOTIF", "UPDATE_MOTIF", "REMOVE_MOTIF", "DUPLICATE_MOTIF", "REORDER_MOTIF", "SET_CANVAS", "SET_BACKGROUND");
     private static final Set<String> DESIGN_ACTION_FIELDS = Set.of("type", "objectId", "assetId", "x", "y", "width", "height", "rotation", "flipX", "flipY", "color", "background", "position");
 
     private static final String LOCK_SQL = "SELECT owner_id, session_hash, status, plan_json, UNIX_TIMESTAMP(expires_at) AS expires_epoch FROM ai_site_command_plan WHERE id=? FOR UPDATE";
@@ -177,6 +177,16 @@ public final class SiteCommandService {
             boolParam("copy", false, "true=另存副本，默认 false")
         )));
         addAction(rows, new ActionDef("studio.export_png", "studio", false, false, "导出当前设计为 PNG", List.of()));
+        addAction(rows, new ActionDef("studio.export_json", "studio", false, false, "导出当前设计参数与来源引用为 JSON 文件", List.of()));
+        addAction(rows, new ActionDef("studio.print_papercraft", "studio", false, false, "按当前创作生成 3 页 A4 纸模并打开浏览器打印对话框（由用户在系统打印框中确认）", List.of()));
+        addAction(rows, new ActionDef("studio.arrange", "studio", true, false, "对指定图案做环绕/行列排布（需确认；只复制所选图案，其余图层保留）", List.of(
+            stringParam("objectId", true, 80, "当前画布图案 ID，必须来自 design.objects[].id"),
+            enumParam("kind", true, List.of("ring", "grid"), "ring=环绕、grid=行列"),
+            intParam("count", "环绕总枚数 2–12"),
+            intParam("rows", "行列排布行数 1–4"),
+            intParam("columns", "行列排布列数 1–4"),
+            intParam("gap", "图案间距 8–80，默认 24")
+        )));
         addAction(rows, new ActionDef("works.publish", "works", true, true, "发布作品到共创展厅（需确认；仅作品所有者）", List.of(
             idParam("workId", true, "1–18 位数字作品 ID（来自 list_my_works）"),
             stringParam("description", false, 800, "发布简介，可选，≤800 字；缺省时页面沿用现有简介")
@@ -716,12 +726,35 @@ public final class SiteCommandService {
                         normalizedAction.addProperty(name, value.getAsBoolean());
                     }
                     case "object" -> normalizedAction.add("proposal", validateProposal(value));
+                    case "integer" -> {
+                        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) throw invalid("BAD_ACTION_PARAM", "动作「" + type + "」的字段「" + name + "」必须是整数");
+                        double number = value.getAsDouble();
+                        if (!Double.isFinite(number) || number != Math.rint(number) || Math.abs(number) > 1_000_000) throw invalid("BAD_ACTION_PARAM", "动作「" + type + "」的字段「" + name + "」必须是整数");
+                        normalizedAction.addProperty(name, (int) number);
+                    }
                     default -> throw invalid("BAD_ACTION", "动作定义不合法");
                 }
             }
             if (type.equals("catalog.open_quick_view")) {
                 String assetId = normalizedAction.get("assetId").getAsString();
                 if (!assetExists(catalog, assetId)) throw invalid("ASSET_NOT_FOUND", "纹样素材「" + assetId + "」不存在或未通过核验");
+            }
+            if (type.equals("studio.arrange")) {
+                String kind = normalizedAction.get("kind").getAsString();
+                if (normalizedAction.has("gap")) {
+                    int gap = normalizedAction.get("gap").getAsInt();
+                    if (gap < 8 || gap > 80) throw invalid("BAD_ACTION_PARAM", "studio.arrange 的 gap 必须在 8–80 之间");
+                }
+                if (kind.equals("ring")) {
+                    if (!normalizedAction.has("count")) throw invalid("BAD_ACTION_PARAM", "环绕排布需要 count（2–12）");
+                    int count = normalizedAction.get("count").getAsInt();
+                    if (count < 2 || count > 12) throw invalid("BAD_ACTION_PARAM", "环绕排布 count 必须在 2–12 之间");
+                } else {
+                    if (!normalizedAction.has("rows") || !normalizedAction.has("columns")) throw invalid("BAD_ACTION_PARAM", "行列排布需要 rows 与 columns（各 1–4）");
+                    int rows = normalizedAction.get("rows").getAsInt();
+                    int columns = normalizedAction.get("columns").getAsInt();
+                    if (rows < 1 || rows > 4 || columns < 1 || columns > 4) throw invalid("BAD_ACTION_PARAM", "行列排布 rows/columns 必须在 1–4 之间");
+                }
             }
             normalized.add(normalizedAction);
         }

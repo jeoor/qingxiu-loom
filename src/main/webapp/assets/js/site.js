@@ -1,5 +1,5 @@
 import {api,base,connect,readLocal,writeLocal,toast} from './api.js?v=20261220a';
-import {initSiteCommands} from './site-commands.js?v=20261220a';
+import {initSiteCommands} from './site-commands.js?v=20261220b';
 import {initMotion} from './motion.js?v=20261220e';
 import {initImageLoading} from './image-loader.js?v=20261220b';
 import {initScrollMotion} from './scroll-motion.js?v=20261220a';
@@ -95,24 +95,22 @@ if(location.hash.startsWith('#/')){
   if(location.hash==='#sources')document.querySelector('[data-dialog-open="sources-dialog"]')?.click();
   try{
     const page=document.body.dataset.page;
-    if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261220d');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261220c');mountStudioAi();try{const {mountHatPattern}=await import('./hat-pattern.js?v=20261220c');mountHatPattern();}catch{/* papercraft preview stays optional */}}}
-    if(page==='insights'){const {mountInsights}=await import('./insights.js?v=20261220b');await mountInsights();}
-    if(page==='pattern'){const {mountPattern}=await import('./pattern.js?v=20261220a');await mountPattern();}
-    if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261220c');await mountAssistant();}
-    if(page==='account'){const {mountAccount}=await import('./account.js?v=20261220b');mountAccount();}
-    if(page==='catalog'){const {mountQuickView}=await import('./quick-view.js?v=20261220a');mountQuickView();}
-    if(page==='community'){const {mountCommunity}=await import('./community.js?v=20261220b');await mountCommunity();}
-    if(page==='admin'){const {mountAdmin}=await import('./admin.js?v=20261220b');mountAdmin();}
+    if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261220h');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261220d');mountStudioAi();}}
+    if(page==='insights'){const {mountInsights}=await import('./insights.js?v=20261220c');await mountInsights();}
+    if(page==='pattern'){const {mountPattern}=await import('./pattern.js?v=20261220b');await mountPattern();}
+    if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261220d');await mountAssistant();}
+    if(page==='account'){const {mountAccount}=await import('./account.js?v=20261220c');mountAccount();}
+    if(page==='catalog'){const {mountQuickView}=await import('./quick-view.js?v=20261220b');mountQuickView();}
+    if(page==='community'){const {mountCommunity}=await import('./community.js?v=20261220c');await mountCommunity();}
+    if(page==='admin'){const {mountAdmin}=await import('./admin.js?v=20261220c');mountAdmin();}
     if(document.querySelector('[data-notification-open]')){const {mountNotifications}=await import('./notifications.js?v=20261220b');mountNotifications();}
     if(document.querySelector('.pswp-gallery')){const {initDetailZoom}=await import('./detail-zoom.js?v=20261220a');initDetailZoom();}
   }catch(error){toast(error.message||'页面增强暂不可用，已保留页面与资料内容');}
   try{await initSiteCommands();}catch{/* site-command runtime is an enhancement; never block the page */}
   if(document.getElementById('ai-widget')){
-    try{const {mountAiWidget}=await import('./ai-widget.js?v=20261220c');mountAiWidget();}catch{/* widget is an enhancement */}
+    try{const {mountAiWidget}=await import('./ai-widget.js?v=20261220d');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }
-
-
 
 
 

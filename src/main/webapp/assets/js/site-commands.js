@@ -19,6 +19,7 @@ const NAVIGATION_FALLBACK_MS = 8000;
 const CONFIRM_REQUIRED_ACTIONS = new Set([
   'studio.apply_proposal',
   'studio.save_design',
+  'studio.arrange',
   'works.publish',
   'works.unpublish',
   'works.delete',
@@ -528,6 +529,10 @@ function actionTitle(action) {
     case 'studio.redo': return '重做上一步操作';
     case 'studio.save_design': return action.copy ? '另存设计副本' : '保存设计版本';
     case 'studio.export_png': return '导出 PNG 图片';
+    case 'studio.export_json': return '导出设计文件';
+    case 'studio.preview_papercraft': return '预览纸模';
+    case 'studio.print_papercraft': return '打印 A4 纸模';
+    case 'studio.arrange': return String(action.kind) === 'grid' ? '行列排布图案' : '环绕排布图案';
     case 'works.publish': return '发布作品到共创展厅';
     case 'works.unpublish': return '撤回发表';
     case 'works.delete': return '删除作品';
@@ -582,6 +587,17 @@ function actionDetail(action) {
       return action.copy ? '将当前设计保存为一份新副本' : '将当前设计保存为新版本';
     case 'studio.export_png':
       return '导出当前画布为 PNG 图片';
+    case 'studio.export_json':
+      return '导出当前设计参数、对象与来源引用 JSON';
+    case 'studio.preview_papercraft':
+      return '打开当前创作的 3D 桶形纸帽与 3 页 A4 纸样预览';
+    case 'studio.print_papercraft':
+      return '按当前创作生成 3 页 A4 纸样并打开浏览器打印窗口；需在系统打印框中确认';
+    case 'studio.arrange': {
+      const kind = String(action.kind ?? '');
+      if (kind === 'grid') return `行列排布：${Number(action.rows) || 0} 行 × ${Number(action.columns) || 0} 列 · 间距 ${Number(action.gap) || 24}`;
+      return `环绕排布：共 ${Number(action.count) || 0} 枚 · 间距 ${Number(action.gap) || 24}`;
+    }
     case 'works.publish': {
       const description = typeof safe.description === 'string' ? clipText(safe.description, 80) : '';
       return `${workDisplay(safe)}\n${description ? `简介摘要：${description}` : '简介：沿用作品现有简介'}`;
@@ -608,6 +624,10 @@ function actionHint(action) {
   if (type === 'studio.apply_proposal') return '确认后将写入当前画布，可撤销一次。';
   if (type === 'studio.save_design') return '写入后沿用现有归属、版本与冲突校验。';
   if (type === 'studio.export_png') return '将在浏览器生成并下载 PNG 文件。';
+  if (type === 'studio.export_json') return '将在浏览器生成并下载设计参数 JSON 文件。';
+  if (type === 'studio.preview_papercraft') return '只打开预览，不修改画布，也不会自动打印。';
+  if (type === 'studio.print_papercraft') return '将按当前创作生成 3 页 A4 横向纸样并打开系统打印窗口；可在打印框中取消。';
+  if (type === 'studio.arrange') return '将把所选图案替换为多枚排布，其余图层保留；可一次撤销。';
   if (type === 'works.publish') return '确认后作品将公开展示在共创展厅，可随时撤回。';
   if (type === 'works.unpublish') return '撤回后作品将从共创展厅隐藏，作品本身、版本与评论仍保留。';
   if (type === 'works.delete') return '此操作不可撤销，删除后无法恢复；请确认已备份重要内容。';
@@ -640,6 +660,8 @@ function describeDesignAction(action) {
       return `画布 ${Number(action.width) || 0}×${Number(action.height) || 0} / 底色 ${text(action.background || action.color) || '未指定'}`;
     case 'SET_BACKGROUND':
       return `更换底色 ${text(action.color) || '未指定'}`;
+    case 'CLEAR_CANVAS':
+      return '清空画布全部图案';
     default:
       return action.type ? `设计动作 ${String(action.type)}` : '无法识别的设计动作';
   }

@@ -410,6 +410,7 @@ AI 工坊的目标不是单次问答，而是受限的“观察 → 检索 → �
 - `ADD_MOTIF`：加入已核验素材，必须满足半宽 + 24px 安全区
 - `UPDATE_MOTIF`：按上下文 `objects[].id` 调整已有图案的 `x/y/width/rotation/flipX/flipY`，也可替换为已核验素材
 - `REMOVE_MOTIF`、`DUPLICATE_MOTIF`、`REORDER_MOTIF`：移除、复制、置顶/置底
+- `CLEAR_CANVAS`：清空当前画布全部图案（不改画布尺寸/底色；2026-12-20 补；用户明确说“清空/重新开始”时必须用它，不能用 SET_BACKGROUND/ADD_MOTIF 冒充清空）
 - 总图案上限 12；超过预算立即停止
 - 客户端逐条做几何审查；任一步失败，整份提案不提交
 - 审查结果是确定性版面检查，不是多模态视觉审美判断
@@ -529,6 +530,9 @@ Java 返回/持久化的 canonical plan：
 - `studio.undo` / `studio.redo`
 - `studio.save_design { copy?: boolean }`
 - `studio.export_png`
+- `studio.export_json`
+- `studio.print_papercraft`
+- `studio.arrange { objectId, kind: ring|grid, count?, rows?, columns?, gap? }`（需确认；只替换所选图案，其余图层保留）
 - `works.publish { workId, description? }`（作品所有者；需确认；description≤800，省略时沿用现有简介）
 - `works.unpublish { workId }`（作品所有者；需确认；保留作品与历史）
 - `works.delete { workId }`（作品所有者；需确认 + 破坏性二次确认；删除作品及版本/评论/点赞/通知，不可恢复）
@@ -545,7 +549,7 @@ Java 返回/持久化的 canonical plan：
 
 - `database/018_site_command_plan.sql`：`ai_site_command_plan` 表，保存计划 ID、owner、session hash、run、路由、目标路径、计划 JSON、状态、创建/过期/领取/完成时间与错误；不建到 `app_user` 的外键。
 - `SiteCommandService`：v1 路由/动作白名单的唯一服务端来源，同时供 `capabilities()`、`AgentToolServlet` 和公开计划 API 使用；校验参数、对象存在性、动作数量/字段、proposal 结构，生成 path，持久化并处理 claim/result 状态机。
-- 内部工具：`POST /internal/agent/tools/site-capabilities` 返回版本化路由/动作清单（20 个动作，含 `requiresAuth`）；`POST /internal/agent/tools/site-plan` 创建计划；读取端点 `POST /internal/agent/tools/my-works`、`/community-works`、`/work-comments` 供模型解析作品/评论对象。全部沿用 HMAC 与活跃 run 校验；身份只取当前 run 的内存 owner/session，不读请求体。
+- 内部工具：`POST /internal/agent/tools/site-capabilities` 返回版本化路由/动作清单（23 个动作，含 `requiresAuth`）；`POST /internal/agent/tools/site-plan` 创建计划；读取端点 `POST /internal/agent/tools/my-works`、`/community-works`、`/work-comments` 供模型解析作品/评论对象。全部沿用 HMAC 与活跃 run 校验；身份只取当前 run 的内存 owner/session，不读请求体。
 - 公开 API：`POST /api/agent/plans/{planId}/claim`、`POST /api/agent/plans/{planId}/result`；归属校验在当前 HTTP Session 上执行，CSRF 由 `SecurityFilter` 负责。
 - 浏览器 `site-commands.js`：
   - 页面模块挂载时调用 `registerPageActions(route, handlers)`；运行时只调用已注册的处理器，不执行模型生成的 DOM/JS。
@@ -566,7 +570,7 @@ Java 返回/持久化的 canonical plan：
 ### 15.7 验证与已知限制
 
 - 本地已做：Java 计划 API 331 项 + 并发 12 项（task-1）；真实浏览器 AI 场景与运行时 16 项（`.runtime/site-e2e/`）；真实 DeepSeek 自由创作（取消/确认、工坊面板）在 task-8 修订后复测通过；2026-12-20 写操作扩展：后端隔离测试 208 PASS、Node 工具/假 provider 82+33 PASS、运行时 mock 38 PASS、旧运行时 16/16 PASS，真实 DeepSeek + 浏览器验证发布/撤回/删除/恢复版本、评论、点赞、账户设置 9 个命令（证据 `.runtime/site-write-e2e/` 与 `.runtime/site-e2e/evidence/write-real-*.json`）；50 枚素材和 5 组缺陷图隔离回归通过。
-- 2026-12-20 统一加载/AI 去重后回归：真实浏览器 runtime 16/16 PASS（含跨页 quick view、同页筛选/参考图/焦点图表、工坊提案确认/取消、保存确认、撤销/重做/3D、错误中止、缺失处理器、过期、归属不符、重复 claim、in-flight 防重、非法路径与畸形计划）；工坊改用自身 AI 面板后测试不再要求全站悬浮框；`tests/site-command-contract.test.mjs` 在 CI 中无 MySQL/DeepSeek 校验 10 路由/20 动作、确认/鉴权策略、页面动作宿主、Node→Java 端点与迁移；同时修复了 manifest 图标相对路径 404 与本地克隆误用历史图床的问题（仅当显式配置 `ASSET_CDN_ORIGIN` 时才使用 `imagebed-map.json`，默认全部本地资源）。
+- 2026-12-20 统一加载/AI 去重后回归：真实浏览器 runtime 16/16 PASS（含跨页 quick view、同页筛选/参考图/焦点图表、工坊提案确认/取消、保存确认、撤销/重做/3D、错误中止、缺失处理器、过期、归属不符、重复 claim、in-flight 防重、非法路径与畸形计划）；工坊改用自身 AI 面板后测试不再要求全站悬浮框；`tests/site-command-contract.test.mjs` 在 CI 中无 MySQL/DeepSeek 校验 10 路由/23 动作、确认/鉴权策略、页面动作宿主、Node→Java 端点与迁移；同时修复了 manifest 图标相对路径 404 与本地克隆误用历史图床的问题（仅当显式配置 `ASSET_CDN_ORIGIN` 时才使用 `imagebed-map.json`，默认全部本地资源）。
 - 已知限制：账户注销、修改密码、退出登录、管理员/审核操作仍需用户到页面手动处理；评论删除已支持用户端手动与登录用户 AI 删除（游客可手动删自己的游客评论，不能通过 AI 删除）；`catalog.p`、`community.work` 仅做白名单，越界页可能 404 或回退第 1 页；真实 DeepSeek 在短时间密集调用时可能返回空结果（`AGENT_NO_ANSWER`），属于模型服务波动，客户端会显示错误；AI 生成提案与公开写操作仍需确认，删除必须额外勾选不可恢复；发布/撤回/删除/恢复/评论的对象在创建计划时校验归属/公开性，执行时仍由业务 API 校验 revision/登录/CSRF；`works.*` 只操作已同步账户的作品，本地草稿不可操作。
 
 ### 14.2 导航 Action（历史；已由站点命令计划替代）
@@ -687,7 +691,7 @@ flowchart LR
 
 ### 16.8 边界与路线
 
-- **已实现**：单目标路由计划协议、受控写操作（作品/评论/点赞/提醒设置，20 动作）、只读对象解析、确认/破坏性二次确认、回答选项按钮（字符串/`{label,prompt}`，三入口）、真实模型与浏览器验收。
+- **已实现**：单目标路由计划协议、受控写操作（作品/评论/点赞/提醒设置，23 动作）、只读对象解析、确认/破坏性二次确认、回答选项按钮（字符串/`{label,prompt}`，三入口）、真实模型与浏览器验收。
 - **有意未实现**：mid-run 阻塞式 `ask_user` 工具（保持同一 run 连接/等待）；当前用“结束本轮 + 自包含选项”的轮次暂停达到同样 HITL 效果，架构上更耐刷新/游客/多入口。若未来需要同一 run 内续跑，再引入 pending question/answer 端点与 SSE 事件，不改变现有 plan/answer 权威边界。
 - **已知缺口**：服务端历史回放不保存 `suggestions`；评论删除确认框在评论区未打开时摘要回退“评论 #ID”；真实模型偶发 `AGENT_NO_ANSWER`；三入口各自内联选项归一化/渲染（共享前端 AI 模块可作为下一阶段重构）。
 - **视觉/字体的独立任务**：字体视觉升级按用户 2026-12-20 指示暂缓；Noto Serif/Sans 方案不采用（用户认为不够艺术）；艺术字体方向待用户确定后按 task-21 单独接入，不阻塞 AI 协议。

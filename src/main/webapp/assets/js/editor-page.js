@@ -1,7 +1,7 @@
 import {api,base,escapeHtml as e,toast,download,session} from './api.js?v=20261220a';
 import {loadMediaManifest,isStudioAsset,composeCanvas,composeExportCanvas,withSourceReferences,attributionText} from './raster-assets.js?v=20261220b';
 import {getDraft,saveDraft,freshDesign,listWorks,listLocalWorks,importLocalWorks,saveWork,openWork,restoreVersion,prepareDraftContext,deleteWork} from './work-store.js?v=20261220a';
-import {registerPageActions} from './site-commands.js?v=20261220a';
+import {registerPageActions} from './site-commands.js?v=20261220b';
 import {setError,clearState,setBusy} from './ui-state.js?v=20261220b';
 
 function canvasLoadingText(text){
@@ -26,7 +26,7 @@ export async function mountEditorPage(page){
     const isStudio=page==='studio';
     // Start independent work early so the loading stage can move to the canvas sooner.
     const workbench=isStudio?api('workbench'):null;
-    const studioModule=isStudio?import('./studio.js?v=20261220d'):null;
+    const studioModule=isStudio?import('./studio.js?v=20261220h'):null;
     if(isStudio)canvasLoadingText('正在加载工坊素材…');
     await loadMediaManifest();
     if(isStudio)canvasLoadingText('正在读取草稿…');
@@ -199,8 +199,6 @@ async function renderWorks(){
     }catch(error){setBusy(button,false);toast(error.message||'保存失败，请稍后重试');}
   };
 }
-
-
 
 
 

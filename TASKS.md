@@ -2,7 +2,23 @@
 
 更新：2026-12-20。唯一活动任务表。用户发送“继续”时从这里恢复，不停在计划或阶段汇报。
 
-## 最新交付检查点（2026-12-20 第七增量，工坊纸模预览与 A4 打印接入）
+## 最新交付检查点（2026-12-20 第九增量，3D 纸帽替换预览弹层 + 站长改角色）
+
+- **3D 预览改为纸帽**：工坊“平面编辑 / 3D 预览”的 3D 视图不再使用原 `hoop-preview.js` 绣绷，而是实时渲染当前创作的桶形纸帽（正面/侧面/俯视/内部，懒加载 Three.js，共用纹样合成与圆顶内衬）；`studio.js` 的 `setMode('3d')` 改为 `createStudioHatPreview`，提示改为“纸帽 3D 成品预览”。原 `hoop-preview.js` 文件保留但不再被引用。
+- **打印不再需要预览**：移除 `hat-pattern-dialog` 弹窗、3D/A4 预览页签和 `studio.preview_papercraft` 动作；顶部按钮改为“打印纸模”，手机 dock 改为“打印/纸模”，点击后 `printHatPattern(design)` 直接生成 3 页 A4 纸样并调用 `window.print()`；AI 的 `studio.print_papercraft` 同样直接打印；AI “看 3D 纸帽”改走 `studio.switch_view {view:'3d'}`。站点动作从 24 调整为 **23**；`studio.print_papercraft`/`studio.export_json`/`studio.arrange` 保留。
+- **实测**：本地浏览器 3D tab 渲染 `.studio-hat-stage canvas`（4 个视角按钮），无绣绷/弹窗；点击“打印纸模”后 `window.print` 调用 1 次、无对话框、打印根 3 页且纸面 0 文字、无 console/network 异常。
+- **站长修改角色**：`AdminService.setUserRole`（ADMIN 二次校验、事务 `FOR UPDATE`、禁止改自己、仅允许 USER/ADMIN、降级时校验至少保留一名启用管理员、成功后吊销目标记住令牌）；`AdminServlet` 新增 `POST /api/admin/users/{id}/role`；`PageServlet` 传 `adminSelfId`；`admin.jsp` 角色列改为下拉（自己的下拉禁用、操作列显示“当前账号”）；`admin.js` change 后确认、POST、失败恢复原值、成功刷新。本地临时账号实测：USER→ADMIN 成功、ADMIN→USER 成功、改自己 400 `CANNOT_CHANGE_OWN_ROLE`、非法角色 400 `BAD_ROLE`、停用自己 400 `CANNOT_DISABLE_SELF`；临时账号已清理，未改动现有用户。新增 `tests/admin-role-contract.test.mjs`（2 项）。
+- **回归**：全部契约测试 **20/20 PASS**（editor 3、work-store 3、site-command 5、studio-papercraft 3、studio-ai-clear 2、studio-ai-full 2、admin-role 2）；`check_project` 为 **44.64%**（Java/JSP 8209；JS 6228；CSS 3951；`server/JS` 56.86%，仍过 55% 门槛；含 CSS 低于 50% 为已知项）。- **待办/未验证**：生产部署与真实浏览器回归、AI 完整工具链的真实模型复测、实际物理打印/纸帽粘合、admin 角色变更的生产账号实测（生产不创建测试账号）；`site-commands.js` 仍保留未使用的 `studio.preview_papercraft` 文案分支（无服务端动作，不影响运行）。
+
+## 上一检查点（2026-12-20 第八增量，AI 工坊操作补全；预览动作已由第九增量移除）
+
+- **问题**：用户要求“清空画布然后随便设计最后打印”，AI 只能给出 SET_BACKGROUND + ADD_MOTIF，旧图案不会被删，且没有纸模打印动作；用户指出“AI 要都可以做（除账号相关）”。
+- **清空能力**：`propose_design_edit` 新增设计动作 `CLEAR_CANVAS`（Node schema/校验/摘要 + Java `DESIGN_ACTION_TYPES` + 浏览器 `reviewProposal`），只清空 objects、不改画布尺寸/底色，置于其余动作前；`SET_BACKGROUND`/`ADD_MOTIF` 不再被当作清空。AI 提示词明确要求用户说清空/重新开始时使用 CLEAR_CANVAS。
+- **工坊 AI 动作补全**：站点动作从 20 增至 **24**（第九增量移除 `studio.preview_papercraft` 后为 **23**）：新增 `studio.preview_papercraft`（已被移除）、`studio.print_papercraft`（生成 3 页 A4 纸模并打开系统打印框）、`studio.export_json`（导出设计参数 JSON）、`studio.arrange {objectId, kind: ring|grid, count?, rows?, columns?, gap?}`（需确认；调用共享 `proposeArrangement`，按素材真实宽高比排布，只替换所选图案）；Java 校验整数/排布范围、`site-commands` 确认集/文案、`studio.js` 处理器、Node 提示词与 `submit_site_plan` 描述全部同步；配合已有 apply_proposal/switch_view/undo/redo/save_design/export_png，工坊 AI 覆盖清空、增删改、复制、图层、画布/底色、撤销重做、保存/另存、导出 PNG/JSON、3D/平面、纸模打印、环绕/行列排布。账号相关（打开设置/开关提醒）保持既有最小能力；改密/退出/注销/管理员仍不开放。
+- **回归验证**：新增 `tests/studio-ai-full-contract.test.mjs`（2 项：24 动作/处理器/提示词/确认覆盖 + `proposeArrangement` 环绕/行列几何与其他图层保留）、`tests/studio-ai-clear-contract.test.mjs`（2 项）；全部契约测试 18/18 PASS；本地浏览器验证 `reviewProposal([CLEAR_CANVAS, SET_BACKGROUND, ADD_MOTIF])` 通过并应用（2 枚→1 枚）、`preview()` 打开 3 页预览、`print()` 调用 `window.print` 且打印根 3 页/0 文字、对话框保持；无 console/network 异常。AI 服务的真实模型复测与生产发布见下一记录。
+- **说明**：AI “操作要全”以**业务动作**为边界：页面导航、工坊编辑/排布/保存/导出/预览打印、作品管理、展厅筛选/互动、洞察聚焦、助手新会话；账号与管理员操作不开放；选择图层、拖动/缩放交互、图片放大/下载等瞬态 UI 操作不作为站点动作。
+
+## 上一检查点（2026-12-20 第七增量，工坊纸模预览与 A4 打印接入）
 
 - **新功能**：工坊顶部“预览与打印”和手机 dock“纸模”入口，弹窗含“成品预览 / A4 纸样 · 3 页”两页签。成品预览用**当前设计**在浏览器实时生成 3D 桶形纸帽（正面/侧面/俯视/内部，懒加载 Three.js）；纸样页显示 3 张 A4 预览；点击“打印 / 另存 PDF”只打印纸模。纸样不含任何文字/页码：帽子 600×130 mm、帽口带 30 mm、圆顶半径 600/(2π)=95.49 mm；第 1 页帽身 0–275 mm、第 2 页帽身 275–550 mm + 横放的 50 mm 尾段、第 3 页只有整圆帽顶；梯形涂胶搭边用于页间、收口和顶边粘圆顶。纹样来自当前创作（`composeCanvas`）；对话框标注“当代桶形手工示意，非民族传统帽型”，来源/许可见作品署名；不改数据库、不改作品、不增加服务端常驻计算。
 - **实现文件**：新增 `src/main/webapp/assets/js/hat-pattern.js`（当前设计合成、3D 纸帽、3 页 SVG、圆顶内衬/帽口带/内部视角、懒加载 Three.js、独立打印根）；新增 `assets/css/hat-pattern.css`（弹窗/预览 + `@page A4 landscape 6mm` 打印，`body > *:not(#hat-pattern-print-root)` 隐藏站点）；`studio.jsp` 增顶部按钮、手机 dock 和弹窗；`site.js` 在工坊挂载；`layout.jsp` 仅 studio 加载 CSS 并 bump 版本（site.js `20261220h`、hat-pattern.js `20261220c`）。未改 AI 动作白名单/服务端计划逻辑。
@@ -14,12 +30,12 @@
 
 ## 上一检查点（2026-12-20 第六增量，站点级 AI 命令路由回归与本地化修复）
 
-- **目标核对**：站点级 AI 命令路由已具备共享能力注册（`SiteCommandService` 10 路由/20 动作 + `site-commands.js` 页面宿主）、服务端计划校验/持久化（`018_site_command_plan`、claim/result 状态机、归属/过期/单次消费）、三入口统一运行时（`handleAgentPlan` → 跨页 pending → `initSiteCommands` claim/确认/执行/回执）、确认与破坏性二次确认、幂等/并发保护、结果审计字段和 8 个带动作页面宿主（catalog/pattern/community/assistant/insights/studio/works/account）；home/plate 仅导航，无动作宿主。
+- **目标核对**：站点级 AI 命令路由已具备共享能力注册（`SiteCommandService` 10 路由/23 动作 + `site-commands.js` 页面宿主）、服务端计划校验/持久化（`018_site_command_plan`、claim/result 状态机、归属/过期/单次消费）、三入口统一运行时（`handleAgentPlan` → 跨页 pending → `initSiteCommands` claim/确认/执行/回执）、确认与破坏性二次确认、幂等/并发保护、结果审计字段和 8 个带动作页面宿主（catalog/pattern/community/assistant/insights/studio/works/account）；home/plate 仅导航，无动作宿主。
 - **真实浏览器 runtime 回归（本地，2026-12-20）**：修复测试夹具对工坊全站悬浮框的旧假设（工坊已改自带 AI 面板）后，`run-runtime.mjs` **16/16 PASS**：跨页 quick view、同页展厅筛选、同页参考图、空动作跨页、同页洞察聚焦、提案跨页取消、同页提案确认、确认兜底与保存取消、工坊撤销/重做/3D、处理器失败中止后续、缺失处理器、过期、归属不符、重复 claim 回放、in-flight 防重、非法路径/畸形计划；计划 claim/result 均真实落库，截图/证据在 `.runtime/site-e2e/`（本地产物）。
 - **回归中发现的真实问题并修复**：
   1. `site.webmanifest` 图标用了 `assets/images/...`，相对 manifest 解析成 `/assets/assets/images/...` 404；改为 `images/icon-192.png` / `images/icon-512.png` / `images/maskable-512.png`。
   2. 本地未配置 `ASSET_CDN_ORIGIN` 时，`raster-assets.js` 仍读取历史 `imagebed-map.json` 把工坊图案指到 `assets.kayro.cn`，被新 CSP 拦截；现在 `SecurityFilter` 将已校验的 `ASSET_CDN_ORIGIN` 作为请求属性输出到 `<meta name="qingxiu-asset-cdn">`，`raster-assets.js` 仅在该 origin 与映射 URL 同源时使用 CDN，否则全部走仓库本地资源；生产仍保留图床配置。
-- **CI 回归守卫**：新增 `tests/site-command-contract.test.mjs`（5 项，纯 Node，无需 MySQL/DeepSeek）：服务端 10 路由/20 动作唯一清单、确认/鉴权策略与浏览器 `CONFIRM_REQUIRED_ACTIONS`/`DESTRUCTIVE_ACTIONS` 一致、每个动作在目标页面模块有注册处理器、三入口均调用 `handleAgentPlan` 且 `initSiteCommands` 在页面挂载后执行、Node 工具/Java 内部工具/公开 claim-result API/迁移表接线；已加入 CI 与 README/CONTRIBUTING/tech-stack 测试命令。
+- **CI 回归守卫**：新增 `tests/site-command-contract.test.mjs`（5 项，纯 Node，无需 MySQL/DeepSeek）：服务端 10 路由/23 动作唯一清单、确认/鉴权策略与浏览器 `CONFIRM_REQUIRED_ACTIONS`/`DESTRUCTIVE_ACTIONS` 一致、每个动作在目标页面模块有注册处理器、三入口均调用 `handleAgentPlan` 且 `initSiteCommands` 在页面挂载后执行、Node 工具/Java 内部工具/公开 claim-result API/迁移表接线；已加入 CI 与 README/CONTRIBUTING/tech-stack 测试命令。
 - **验证**：`node --test tests/site-command-contract.test.mjs` 5/5；`run-runtime.mjs` 16/16；本地重新启动后无 CDN 请求/无 CSP 拦截；生产发布与 CI 见下一次记录。既有服务端隔离测试（331+12、208 等）与真实 DeepSeek 写操作 E2E 证据沿用 `.runtime`，本轮未改 AI 工具/动作语义，仅修复资源解析与测试夹具。
 - **生产发布与最终验证**：部署 `qingxiu-20261220-ai-routing-regression.war`（备份 `ROOT-before-ai-routing-regression-*`）；生产 `/api/health` 200；`/studio` 的 `qingxiu-asset-cdn` meta 为 `https://assets.kayro.cn`、`site.webmanifest` 为 `images/icon-*` 且三个图标 200；真实 Chrome 打开工坊：50 枚素材全部来自 `https://assets.kayro.cn`、0 坏图、0 CSP/console/network 错误、`#ai-widget=false`、`#studio-ai-open=true`；本地纯 JS 契约 11/11（editor 3 + work-store 3 + site-command 5）；`run-runtime.mjs` 16/16；CI 结果见本次推送。`check_project` 为 44.49%（Java/JSP 8138 行；JS 6179；CSS 3976；`server/JS` 56.84%；含 CSS 仍低于 50% 的已知项）。
 - **待补/限制**：`home`/`plate` 无页面动作（只支持导航）；`catalog.p`/`community.work` 越界回退限制沿用 §15.7；真实 DeepSeek 本轮未重新调用（只读/写操作真实模型路径沿用第六增量之前的证据；本轮只修复资源解析与测试夹具，未改 AI 工具/动作语义）；现有 Java 隔离测试仍依赖 MySQL 环境，CI 只跑纯契约测试。

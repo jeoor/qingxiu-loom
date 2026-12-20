@@ -1,5 +1,5 @@
 import {api,base} from './api.js?v=20261220a';
-import {registerPageActions} from './site-commands.js?v=20261220a';
+import {registerPageActions} from './site-commands.js?v=20261220b';
 import {setError,clearState} from './ui-state.js?v=20261220b';
 
 const FOCUSABLE_CHARTS=new Set(['registry-chart','asset-category-chart','dna-dimension-chart','sample-chart','color-chart','category-dna-chart']);

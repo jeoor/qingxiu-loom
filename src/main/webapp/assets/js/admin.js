@@ -2,6 +2,25 @@ import {api,toast} from './api.js?v=20261220a';
 import {setBusy} from './ui-state.js?v=20261220b';
 
 export function mountAdmin(){
+  document.addEventListener('change',async event=>{
+    const select=event.target.closest('[data-admin-role]');
+    if(!select||select.disabled)return;
+    const previous=select.dataset.current||'',next=select.value,username=select.dataset.username||'该用户';
+    if(next===previous)return;
+    const warning=next==='ADMIN'?'，对方将获得站长后台权限':'';
+    if(!confirm(`将「${username}」的角色从 ${previous} 改为 ${next}？${warning}`)){select.value=previous;return;}
+    select.disabled=true;
+    try{
+      const result=await api(`admin/users/${encodeURIComponent(select.dataset.adminRole)}/role`,{method:'POST',body:JSON.stringify({role:next})});
+      select.dataset.current=result&&result.role?result.role:next;
+      toast('角色已更新');
+      location.reload();
+    }catch(error){
+      select.value=previous;
+      select.disabled=false;
+      toast(error.message||'角色更新失败');
+    }
+  });
   document.addEventListener('click',async event=>{
     const comment=event.target.closest('[data-admin-comment]');
     if(comment){

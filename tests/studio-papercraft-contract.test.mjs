@@ -45,22 +45,21 @@ test('papercraft geometry is closed and fits A4 landscape', () => {
 
 test('printed A4 sheets contain no text and never reference duplicated SVG ids', () => {
   assert.ok(!/<text\b/.test(js), 'pattern sheets must not print any text');
-  assert.ok(js.includes("patternPages(art, 'hat-preview')") && js.includes("patternPages(art, 'hat-print')"), 'preview and print must use separate SVG id prefixes');
-  assert.ok(js.includes('url(#${prefix}-glue)') && js.includes('clip-path="url(#${prefix}-top)"'), 'preview/print clip and pattern ids must be namespaced');
+  assert.ok(js.includes("patternPages(art, 'hat-print')") && !js.includes("patternPages(art, 'hat-preview')"), 'only the print root is built; no separate preview sheets');
+  assert.ok(js.includes('url(#${prefix}-glue)') && js.includes('clip-path="url(#${prefix}-top)"'), 'print clip and pattern ids must be namespaced');
   assert.ok(css.includes('@page{size:A4 landscape;margin:6mm}'), 'print must be A4 landscape');
   assert.ok(css.includes('width:285mm;height:198mm'), 'print sheets must be 285 × 198 mm (A4 minus 6 mm margins)');
   assert.ok(css.includes('body > *:not(#hat-pattern-print-root){display:none!important}'), 'print must hide the site and keep only the print root');
 });
 
-test('studio entry, dialog, lazy 3D and print wiring stay connected', () => {
-  for (const fragment of ['id="studio-pattern-open"', 'id="hat-pattern-dialog"', 'id="hat-pattern-print"', 'data-studio-pattern', 'data-hat-tab="sheets"', 'data-hat-view="inside"']) {
-    assert.ok(jsp.includes(fragment), `studio.jsp missing ${fragment}`);
-  }
+test('studio 3D toggle renders the hat and print runs directly', () => {
+  assert.ok(jsp.includes('id="studio-print-open"') && jsp.includes('data-studio-print'), 'studio top/mobile print buttons must exist');
+  assert.ok(!jsp.includes('hat-pattern-dialog'), 'the standalone papercraft preview dialog is removed');
   assert.ok(layout.includes('assets/css/hat-pattern.css'), 'layout must load papercraft CSS');
   assert.ok(/page eq 'studio'/.test(layout), 'layout should scope papercraft assets to studio');
-  assert.ok(site.includes("import('./hat-pattern.js?v=") && site.includes('mountHatPattern()'), 'studio page must mount the papercraft dialog');
+  assert.ok(!site.includes('mountHatPattern'), 'studio page no longer mounts a papercraft preview dialog');
+  assert.ok(js.includes('export function createStudioHatPreview(') && js.includes('export async function printHatPattern('), 'hat module must export the studio 3D preview and direct print');
   assert.ok(js.includes("import('../vendor/three/three.module.js')"), 'Three.js must load lazily for the papercraft preview');
   assert.ok(!/from '\.\.\/vendor\/three/.test(js), 'Three.js must not be a static import');
-  assert.ok(js.includes('window.__studioAi?.getDesign?.()'), 'papercraft must use the current studio design');
   assert.ok(js.includes("import {composeCanvas} from './raster-assets.js"), 'papercraft texture must be composed from the current design');
 });

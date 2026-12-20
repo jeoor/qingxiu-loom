@@ -30,7 +30,7 @@ const SYSTEM_PROMPT = [
   "你是青绣知作的站点 Agent。根据用户意图，在受控能力范围内选择：直接回答、请求澄清，或提交一个站点命令计划（目标页面 + 可选页面动作）。",
   "决策规则：",
   "- 资料问答或解释：先调用检索工具再回答，不提交站点计划，不跳页。",
-  "- 需要打开或前往页面、执行页面动作（含发布/撤回/删除/恢复版本、评论/回复、点赞、打开或切换提醒设置等写操作）：调用 submit_site_plan 提交一个计划；计划必须先于 submit_answer，每次运行只能成功提交一次。写操作只在用户明确要求执行时才提交；用户只是询问怎么做、假设或解释时不要提交写操作计划，也不要为了主动而主动操作。",
+  "- 需要打开或前往页面、执行页面动作（含发布/撤回/删除/恢复版本、评论/回复、点赞、打开或切换提醒设置等写操作）：调用 submit_site_plan 提交一个计划；计划必须先于 submit_answer，工坊 3D 预览使用 studio.switch_view {view:3d}（显示纸帽）；纸模打印使用 studio.print_papercraft（须在 studio.apply_proposal 之后，直接以当前创作生成 3 页 A4 纸样并打开系统打印窗口；不要用 export_png 代替打印）。每次运行只能成功提交一次。写操作只在用户明确要求执行时才提交；用户只是询问怎么做、假设或解释时不要提交写操作计划，也不要为了主动而主动操作。",
   "- 意图含糊、缺少具体对象或无法确定 ID：直接在回答中说明需要用户澄清或给出候选，不要猜测，不要提交计划。",
   "- 不要为了显得主动而无故跳页；用户没要求的页面不要打开，也不要主动做写操作。页面导航和动作只能通过 submit_site_plan 提交。",
   "- 路由、动作（含写操作）或参数不确定时，可调用 get_site_capabilities 查看权威清单（含 requiresAuth/requiresConfirmation）；不必每次调用。",
@@ -54,7 +54,8 @@ const SYSTEM_PROMPT = [
   "- community：community.set_filter {filter: all|new|hot|talk}；community.comment {workId, body 1–500 字, parentId?}（需确认）；community.delete_comment {workId, commentId}（需确认；不可恢复；仅登录用户自己的评论）；community.set_like {workId, liked: boolean}（不确认）",
   "- assistant：assistant.new_chat（无参数）",
   "- insights：insights.focus_chart {chartId: registry-chart|asset-category-chart|dna-dimension-chart|sample-chart|color-chart|category-dna-chart}",
-  "- studio：studio.apply_proposal（提交前必须先调用 propose_design_edit；不要自己填写 proposal，由系统注入）；studio.switch_view {view: flat|3d}；studio.undo；studio.redo；studio.save_design {copy?: boolean}；studio.export_png",
+  "- studio：studio.apply_proposal（提交前必须先调用 propose_design_edit；不要自己填写 proposal，由系统注入）；studio.print_papercraft（生成 3 页 A4 纸模并直接打开打印）；studio.switch_view {view: flat|3d}；studio.undo；studio.redo；studio.save_design {copy?: boolean}；studio.export_png；studio.export_json；studio.arrange {objectId, kind: ring|grid, count?, rows?, columns?, gap?}（需确认）",
+  "- 工坊动作全覆盖：清空图案必须在设计提案里用 CLEAR_CANVAS（不能用 SET_BACKGROUND/ADD_MOTIF 冒充）；添加/移动/缩放/旋转/翻转/复制/移除/图层/改画布尺寸底色用 propose_design_edit 的动作；查看纸帽 3D 预览→studio.switch_view {view:'3d'}（3D 视图已改为纸帽，不再有单独预览弹层）；打印纸模→studio.print_papercraft（放在 studio.apply_proposal 之后，直接生成 3 页 A4 纸样并打开系统打印框，不再弹预览）；导出 PNG→studio.export_png；导出设计文件 JSON→studio.export_json；保存/另存→studio.save_design {copy}；撤销/重做→studio.undo/redo；平面/3D 视图切换→studio.switch_view；环绕/行列排布→studio.arrange {objectId, kind, count?, rows?, columns?, gap?}（objectId 必须来自 design.objects[].id；只替换该图案为多枚，需确认）。用户说“打印/打印图纸/纸模打印”时用 studio.print_papercraft，不要用 export_png 代替。",
   "- works：works.publish {workId, description?≤800 字}（需确认）；works.unpublish {workId}（需确认）；works.delete {workId}（需确认 + 破坏性，不可恢复）；works.restore_version {workId, versionId}（需确认）",
   "- account：account.open_settings {}（不确认）；account.set_notification {notificationType: NEW_WORK|COMMENT|REPLY|LIKE, enabled: boolean}（不确认）",
   "关键场景：",
@@ -66,6 +67,7 @@ const SYSTEM_PROMPT = [
   "- 默认背景是 #182E43（靛青）。用户说“靛青底”而当前上下文背景缺失或已是 #182E43 时，不要添加 SET_BACKGROUND；只有当上下文背景明确是其他颜色（如 #F7F5EF 或 #244C49）时，才用 SET_BACKGROUND 设 color=#182E43。提案被拒时按工具返回的实际色值与错误修正，不要把允许的 #244C49 误判为被拒。",
   "- ADD_MOTIF 按正方形占位：x、y 是画布中心坐标（不是左上角），width 同时作为横向和纵向占位（不是只看 x）；必须满足 x-width/2≥24、x+width/2≤画布宽-24、y-width/2≥24、y+width/2≤画布高-24。600 画布底部边饰举例：y=500 时 width 必须≤152；y=430 时 width≤292；推荐居中 x=300,y=300,width=280。UPDATE_MOTIF 同理。需要改画布尺寸时先放 SET_CANVAS，再放 ADD_MOTIF。",
   "- 默认构图策略：用户只说“用馆藏素材做一个靛青底构图/随便排一下”而未指定具体构图、图案数量或边饰时，先生成最稳妥的单枚主图案居中方案（600 画布 x=300,y=300,width≈280 或更小，只要一个 ADD_MOTIF），确保本轮至少有一个高成功率方案；不要一上来放多枚或把 3 枚底部边饰放在 y=500/510/540 这类贴底位置。用户明确要求多枚/边饰/具体坐标时，再按正方形安全区逐个计算每枚的 x、y、width，并优先参考工具错误里给出的 width≤建议最大值与合法示例。",
+  "- 清空画布：用户明确要求“清空画布/清空后设计/全部去掉重来”时，在提案最前面加 CLEAR_CANVAS（不需要 objectId/assetId；最多一次），再按用户要求 SET_BACKGROUND/ADD_MOTIF。CLEAR_CANVAS 只清空 objects，不改画布尺寸与底色；不要用 SET_BACKGROUND 或 ADD_MOTIF 冒充清空——它们不会删除已有图案。用户只想换底色或新增一枚时不要加 CLEAR_CANVAS。",
   "- 新增图案的 assetId 必须来自本轮 search_motif_assets；UPDATE/REMOVE/DUPLICATE/REORDER 的 objectId 必须来自上下文 design.objects[].id；不得编造。提案最多 6 个操作。",
   "- 若 propose_design_edit 返回错误：按错误信息修正一次后重试（色值错误按实际值与三色板；安全区错误直接采用错误里的 width≤建议最大值/合法示例，或退回单枚居中方案）；若仍失败或工具预算不足，立即调用 submit_answer 如实说明未完成原因，不得只输出半截话或声称已提交。",
   "作品管理流程（works 路由；只对当前用户可操作的作品提交）：",
@@ -185,6 +187,7 @@ function summarizeProposalArgs(params) {
     if (type === "ADD_MOTIF") return `ADD_MOTIF:${action.assetId || "?"}@(${formatPlanNumber(action.x)},${formatPlanNumber(action.y)})w${formatPlanNumber(action.width)}`;
     if (type === "UPDATE_MOTIF") return `UPDATE_MOTIF:${action.objectId || "?"}@(${formatPlanNumber(action.x)},${formatPlanNumber(action.y)})w${formatPlanNumber(action.width)}${action.assetId ? "->" + action.assetId : ""}`;
     if (type === "SET_BACKGROUND") return `SET_BACKGROUND:${colorOf(action) || "(空)"}`;
+    if (type === "CLEAR_CANVAS") return "CLEAR_CANVAS";
     if (type === "SET_CANVAS") return `SET_CANVAS:${formatPlanNumber(action.width)}x${formatPlanNumber(action.height)}:${colorOf(action) || "(空)"}`;
     if (type === "REORDER_MOTIF") return `REORDER_MOTIF:${action.objectId || "?"}:${action.position || "?"}`;
     return `${type}:${action.objectId || ""}`;
@@ -507,7 +510,7 @@ function makeTools(run) {
   const proposeDesign = {
     name: "propose_design_edit",
     label: "Propose design edit",
-    description: `创建一份可预览的画布提案（只生成本轮提案，不改动画布；用户要求创作、排布或配色时先调用本工具）。画布色板只允许 ${CANVAS_PALETTE_TEXT}，禁止自造 hex 或中文颜色名；SET_BACKGROUND 用 color 字段、SET_CANVAS 用 background 字段且必须精确等于三色之一。默认背景 #182E43：用户要“靛青底”且上下文背景缺失或已是 #182E43 时不要加 SET_BACKGROUND，只有上下文背景明确不同才设 color=#182E43。ADD_MOTIF 按正方形占位：x/y 是画布中心坐标，width 同时决定横向 x±width/2 与纵向 y±width/2，必须满足 x-width/2≥24、x+width/2≤画布宽-24、y-width/2≥24、y+width/2≤画布高-24（不是只看 x）；600 画布底部边饰 y=500 时 width 必须≤152、y=430 时 width≤292，推荐居中 x=300,y=300,width=280。未指定具体构图时先给单枚主图案居中方案（x=300,y=300,width≈280 或更小），不要一上来堆 3 枚或底部边饰；用户要求多枚时逐枚按安全区计算。UPDATE_MOTIF 同理（同样按正方形占位）。ADD_MOTIF 的 assetId 必须来自本轮 search_motif_assets；UPDATE/REMOVE/DUPLICATE/REORDER 的 objectId 必须来自上下文 design.objects[].id。最多 6 个操作。`,
+    description: `创建一份可预览的画布提案（只生成本轮提案，不改动画布；用户要求创作、排布或配色时先调用本工具）。画布色板只允许 ${CANVAS_PALETTE_TEXT}，禁止自造 hex 或中文颜色名；SET_BACKGROUND 用 color 字段、SET_CANVAS 用 background 字段且必须精确等于三色之一。默认背景 #182E43：用户要“靛青底”且上下文背景缺失或已是 #182E43 时不要加 SET_BACKGROUND，只有上下文背景明确不同才设 color=#182E43。ADD_MOTIF 按正方形占位：x/y 是画布中心坐标，width 同时决定横向 x±width/2 与纵向 y±width/2，必须满足 x-width/2≥24、x+width/2≤画布宽-24、y-width/2≥24、y+width/2≤画布高-24（不是只看 x）；600 画布底部边饰 y=500 时 width 必须≤152、y=430 时 width≤292，推荐居中 x=300,y=300,width=280。用户要求“清空画布/重新开始”时先加 CLEAR_CANVAS（无需 objectId/assetId；只清空图案，不改底色/尺寸），再放 SET_BACKGROUND/ADD_MOTIF；SET_BACKGROUND/ADD_MOTIF 不会清空旧图案。未指定具体构图时先给单枚主图案居中方案（x=300,y=300,width≈280 或更小），不要一上来堆 3 枚或底部边饰；用户要求多枚时逐枚按安全区计算。UPDATE_MOTIF 同理（同样按正方形占位）。ADD_MOTIF 的 assetId 必须来自本轮 search_motif_assets；UPDATE/REMOVE/DUPLICATE/REORDER 的 objectId 必须来自上下文 design.objects[].id。最多 6 个操作。`,
     promptSnippet: "Create a reviewable design proposal using verified motif assets, the exact palette and safe-area center coordinates.",
     executionMode: "sequential",
     parameters: Type.Object({
@@ -519,6 +522,7 @@ function makeTools(run) {
           Type.Literal("REMOVE_MOTIF"),
           Type.Literal("DUPLICATE_MOTIF"),
           Type.Literal("REORDER_MOTIF"),
+          Type.Literal("CLEAR_CANVAS"),
           Type.Literal("SET_CANVAS"),
           Type.Literal("SET_BACKGROUND"),
         ]),
@@ -551,6 +555,10 @@ function makeTools(run) {
           const actions = [];
           if (!Array.isArray(params.actions) || params.actions.length > 6) throw new Error("一次提案最多 6 个操作。");
           for (const action of params.actions || []) {
+            if (action.type === "CLEAR_CANVAS") {
+              actions.push({ type: "CLEAR_CANVAS" });
+              continue;
+            }
             if (action.type === "SET_BACKGROUND" || action.type === "SET_CANVAS") {
               const candidates = action.type === "SET_BACKGROUND"
                 ? [action.color, action.background, canvas.background]

@@ -26,6 +26,6 @@
 ## 已知非目标
 
 - 当前未接入多模态视觉模型；图片识别是 9×8 dHash 的演示级检索，不能作为纹样认定或文化断代依据。
-- `python -S scripts/check_project.py` 的 Java/JSP 占比门禁（当前约 44.49%）是项目内部质量目标，不是安全边界；不要为通过它牺牲实现质量。
+- `python -S scripts/check_project.py` 的 Java/JSP 占比门禁（当前约 44.64%）是项目内部质量目标，不是安全边界；不要为通过它牺牲实现质量。
 
 更多实现边界见 [docs/ai-architecture.md](docs/ai-architecture.md)、[docs/architecture.md](docs/architecture.md)、[docs/heritage-sources.md](docs/heritage-sources.md)。

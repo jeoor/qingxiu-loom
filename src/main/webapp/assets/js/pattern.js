@@ -1,5 +1,5 @@
 import {base} from './api.js?v=20261220a';
-import {registerPageActions} from './site-commands.js?v=20261220a';
+import {registerPageActions} from './site-commands.js?v=20261220b';
 
 export async function mountPattern(){
   registerPageActions('pattern',{

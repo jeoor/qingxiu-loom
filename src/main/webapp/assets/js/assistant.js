@@ -1,6 +1,6 @@
 import {api,base,connect,session,toast} from './api.js?v=20261220a';
 import {compressChatImage} from './chat-image.js?v=20261220a';
-import {handleAgentPlan,registerPageActions} from './site-commands.js?v=20261220a';
+import {handleAgentPlan,registerPageActions} from './site-commands.js?v=20261220b';
 import {setLoading,setError,clearState} from './ui-state.js?v=20261220b';
 
 const DEFAULT_TITLES = new Set(['资料对话','数字展厅','图鉴识图','工坊提案','展厅赏析','AI 档案','AI 工作台']);

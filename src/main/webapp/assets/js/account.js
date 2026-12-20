@@ -1,7 +1,7 @@
 import {api,apiUpload,connect,readLocal,writeLocal,toast,session,base,escapeHtml as e} from './api.js?v=20261220a';
 import {listWorks,listLocalWorks} from './work-store.js?v=20261220a';
 import {loadMediaManifest,composeCanvas,isStudioAsset} from './raster-assets.js?v=20261220b';
-import {registerPageActions} from './site-commands.js?v=20261220a';
+import {registerPageActions} from './site-commands.js?v=20261220b';
 import {setLoading,setError,clearState,setBusy} from './ui-state.js?v=20261220b';
 
 const authMessages={

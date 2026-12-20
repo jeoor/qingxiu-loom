@@ -67,6 +67,16 @@ public final class AdminServlet extends HttpServlet {
                 send(res, 200, Map.of("ok", true));
                 return;
             }
+            var role = path.matches("/users/\\d{1,18}/role");
+            if (role) {
+                long id = Long.parseLong(path.split("/")[2]);
+                JsonObject input = body(req);
+                JsonElement value = input.get("role");
+                String nextRole = value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isString() ? value.getAsString() : "";
+                AdminService.setUserRole(adminId, id, nextRole);
+                send(res, 200, Map.of("ok", true, "role", nextRole));
+                return;
+            }
             send(res, 404, Map.of("code", "NOT_FOUND", "error", "接口不存在"));
         } catch (AdminService.AdminException failure) {
             send(res, failure.status(), error(failure));

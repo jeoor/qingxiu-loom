@@ -103,7 +103,7 @@ public final class PageServlet extends HttpServlet {
         request.setAttribute("isAdmin",isAdmin);
         if(page.equals("admin")){
             if(!isAdmin){response.sendError(403,"只有站长可以进入管理页");return;}
-            try{request.setAttribute("adminData",AdminService.load((Long)authId));}
+            try{request.setAttribute("adminSelfId",authId);request.setAttribute("adminData",AdminService.load((Long)authId));}
             catch(AdminService.AdminException error){response.sendError(error.status(),error.getMessage());return;}
         }
         String query=Objects.toString(request.getParameter("q"),"").strip();
