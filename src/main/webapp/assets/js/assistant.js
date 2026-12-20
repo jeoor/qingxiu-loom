@@ -1,5 +1,5 @@
 import {api,base,connect,session,toast} from './api.js?v=20261220a';
-import {compressChatImage} from './chat-image.js?v=20261220a';
+import {compressChatImage} from './chat-image.js?v=20261220b';
 import {handleAgentPlan,registerPageActions} from './site-commands.js?v=20261220b';
 import {setLoading,setError,clearState} from './ui-state.js?v=20261220b';
 
@@ -202,13 +202,13 @@ export async function mountAssistant() {
         note: '正在和图鉴比对图样…'
       });
       try {
-        const matches = await api('recognize', {method: 'POST', body: JSON.stringify({hash: compressed.hash})});
+        const matches = await api('recognize', {method: 'POST', body: JSON.stringify({hash: compressed.hash, thumb: compressed.thumb})});
         if (token !== attachmentToken || !attachment) return;
         const match = Array.isArray(matches.matches) ? matches.matches[0] : null;
         if (match) {
           attachment.state = 'matched';
-          attachment.recognition = {id: match.id, name: match.name};
-          attachment.note = `最接近：${match.name}（${match.id}）`;
+          attachment.recognition = {id: match.id, name: match.name, relation: match.relation || 'SIMILAR'};
+          attachment.note = `最接近：${match.name}（${match.id}）${match.relation === 'EXACT' ? ' · 强几何对应' : ' · 形态相近'}`;
         } else {
           attachment.state = 'none';
           attachment.note = '图鉴里没有足够接近的记录';
@@ -479,7 +479,7 @@ export async function mountAssistant() {
   const questionFor = (text, source = attachment) => {
     if (!source) return text;
     const recognized = source.state === 'matched' && source.recognition
-      ? `${source.recognition.name}（${source.recognition.id}）`
+      ? `${source.recognition.name}（${source.recognition.id}，${source.recognition.relation || 'SIMILAR'}）`
       : source.state === 'unavailable' ? '图样识别暂不可用'
         : source.state === 'none' ? '未匹配到登记纹样'
           : '图样识别未完成';

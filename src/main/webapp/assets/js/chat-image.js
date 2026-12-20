@@ -25,6 +25,8 @@ export function compressChatImage(file) {
       const small = document.createElement('canvas');
       small.width = 9; small.height = 8;
       const hashContext = small.getContext('2d', {willReadFrequently: true});
+      hashContext.fillStyle = '#F7F5EF';
+      hashContext.fillRect(0, 0, 9, 8);
       hashContext.drawImage(bitmap, 0, 0, 9, 8);
       const pixels = hashContext.getImageData(0, 0, 9, 8).data;
       const lum = [];
@@ -38,8 +40,18 @@ export function compressChatImage(file) {
           bit++;
         }
       }
+      // Recognition thumbnail: compressed JPEG, never the original file; sent only for in-memory matching.
+      const recognitionScale = Math.min(1, 384 / Math.max(bitmap.width, bitmap.height));
+      const recognition = document.createElement('canvas');
+      recognition.width = Math.max(1, Math.round(bitmap.width * recognitionScale));
+      recognition.height = Math.max(1, Math.round(bitmap.height * recognitionScale));
+      const recognitionContext = recognition.getContext('2d');
+      recognitionContext.fillStyle = '#F7F5EF';
+      recognitionContext.fillRect(0, 0, recognition.width, recognition.height);
+      recognitionContext.drawImage(bitmap, 0, 0, recognition.width, recognition.height);
+      const thumb = recognition.toDataURL('image/jpeg', .82);
       bitmap.close();
-      resolve({blob, width: canvas.width, height: canvas.height, hash: bits.toString(16).padStart(16, '0')});
+      resolve({blob, thumb, width: canvas.width, height: canvas.height, hash: bits.toString(16).padStart(16, '0')});
     } catch (error) {
       reject(new Error(error?.message === '图片压缩失败' ? error.message : '图片无法读取，请换一张 JPG、PNG 或 WebP'));
     }

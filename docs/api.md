@@ -29,6 +29,16 @@ API 相对 JSP 注入的应用上下文寻址，支持根路径或 `/qingxiu/`�
 | 统计 | `GET /api/analytics`，返回 KPI、类别、地域、DNA 维度覆盖、色彩频次、取样方式、来源素材数和类别×维度矩阵；没有虚构时间序列或访问量 |
 | 后台 | `/api/admin/*`，先后端验证 ADMIN，再执行业务与审计 |
 
+### 纹样识别
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| `POST /api/recognize` | Body `{thumb?: "data:image/jpeg;base64,..." 或纯 base64, hash?: 16位hex}`；同时提供时优先 `thumb`；CSRF 由 SecurityFilter 校验；无匹配返回 `{matches:[], relation:"UNKNOWN", engine}`；错误：`BAD_HASH`/`BAD_IMAGE` 400、`IMAGE_TOO_LARGE`/请求过大 413、`RECOGNIZE_UNAVAILABLE` 503 |
+
+- 新版路径：浏览器压缩为最长边 384px JPEG 缩略图（`#F7F5EF` 纸色底），内存解码、识别、丢弃；不落盘、不写库、不用于训练。客户端生成 384px；服务端限制 `thumb` 解码后 ≤180KB、边长 8–2048px。
+- 识别：第一层 pHash + Lab 颜色直方图 + 梯度方向直方图召回 Top-8；第二层纯 Java ORB-lite（三尺度金字塔）+ RANSAC 相似变换；第三层 10 维逻辑回归融合；返回 `matches[]` 含 `relation`（`EXACT/SIMILAR`）、`confidence`、`evidence`（matches/inliers/inlierRatio/coverage/meanError/geomValid/modelScore/model），顶层 `relation` 与 `engine`（`recall+orb-lite+fusion-v1`）。
+- 旧版兼容：仅 `hash` 时走 9×8 dHash 汉明 ≤14 Top-3，`engine:"legacy-dhash"`，`relation:"LEGACY_HASH"`；匹配项保留原字段。接口不保存用户原图；识别结果只是 AI 的文本线索。
+
 站长用户管理接口（每次请求重新校验 ADMIN，POST 需 CSRF）：
 
 - `POST /api/admin/users/{id}/status`，Body `{status:"ACTIVE"|"DISABLED"}`；不能停用当前站长；成功后撤销目标记住登录令牌。

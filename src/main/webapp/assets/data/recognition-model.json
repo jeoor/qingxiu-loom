@@ -1,0 +1,41 @@
+{
+  "version": "logistic-fusion-v1",
+  "features": [
+    "recallScore",
+    "pHashSim",
+    "colorSim",
+    "edgeSim",
+    "inliersNorm",
+    "inlierRatio",
+    "coverageNorm",
+    "reprojectionQuality",
+    "matchesNorm",
+    "geomValid"
+  ],
+  "weights": [
+    0.0045,
+    -0.9636,
+    1.36,
+    -0.8347,
+    2.4611,
+    0.6771,
+    2.5049,
+    -1.0792,
+    1.4964,
+    2.4932
+  ],
+  "bias": -2.1355,
+  "exactThreshold": 0.8,
+  "similarThreshold": 0.5,
+  "minInliers": 6,
+  "minInlierRatio": 0.25,
+  "minCoverage": 0.0625,
+  "training": {
+    "augmentations": 6,
+    "trainQueries": 200,
+    "assets": 50,
+    "testPairs": 400,
+    "trainPairs": 800,
+    "testQueries": 100
+  }
+}

@@ -1,5 +1,5 @@
 import {api,base,connect,session,toast} from './api.js?v=20261220a';
-import {compressChatImage} from './chat-image.js?v=20261220a';
+import {compressChatImage} from './chat-image.js?v=20261220b';
 import {handleAgentPlan} from './site-commands.js?v=20261220b';
 
 const KEY = 'qingxiu:ai-widget-v2';
@@ -293,12 +293,12 @@ const setStatus = (text) => {
       if (isMobile()) { state.open = true; applyLayout(); }
       setStatus('正在和图鉴比对图样…');
       try {
-        const matches = await api('recognize', {method: 'POST', body: JSON.stringify({hash: compressed.hash})});
+        const matches = await api('recognize', {method: 'POST', body: JSON.stringify({hash: compressed.hash, thumb: compressed.thumb})});
         const match = Array.isArray(matches.matches) ? matches.matches[0] : null;
         if (!attachment) return;
         if (match) {
-          attachment.recognition = {id: match.id, name: match.name};
-          attachmentNote.textContent = `最接近：${match.name}（${match.id}）`;
+          attachment.recognition = {id: match.id, name: match.name, relation: match.relation || 'SIMILAR'};
+          attachmentNote.textContent = `最接近：${match.name}（${match.id}）${match.relation === 'EXACT' ? ' · 强几何对应' : ' · 形态相近'}`;
         } else {
           attachmentNote.textContent = '图鉴里没有足够接近的记录';
         }
@@ -316,7 +316,7 @@ const setStatus = (text) => {
     const parts = [`当前页面：${page.label}`];
     if (page.patternId) parts.push(`当前纹样：${page.patternId}`);
     if (source) {
-      const recognized = source.recognition ? `${source.recognition.name}（${source.recognition.id}）` : '未匹配到登记纹样';
+      const recognized = source.recognition ? `${source.recognition.name}（${source.recognition.id}，${source.recognition.relation || 'SIMILAR'}）` : '未匹配到登记纹样';
       parts.push(`用户上传图片：${source.name}；浏览器已压缩到最长边 800px；图样识别结果：${recognized}`);
     }
     return `[${parts.join('；')}] ${text}`.slice(0, 600);

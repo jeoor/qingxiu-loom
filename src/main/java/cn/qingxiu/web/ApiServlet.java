@@ -6,8 +6,10 @@ import cn.qingxiu.service.Db;
 import cn.qingxiu.service.PatternRecognitionService;
 import cn.qingxiu.service.PresenceService;
 import com.google.gson.*;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
 import java.io.IOException;
+import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
@@ -15,12 +17,26 @@ import java.sql.*;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.Semaphore;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 
 /** Initial demo endpoints. Full transactional work APIs are specified in docs/api.md. */
 public final class ApiServlet extends HttpServlet {
     private final Gson gson = new Gson();
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final Semaphore aiSlots = new Semaphore(2);
+
+    @Override public void init() throws ServletException {
+        Thread warmup = new Thread(() -> {
+            try {
+                PatternRecognitionService.warm(ApplicationData.catalog(getServletContext()).getAssets(), path -> getServletContext().getResourceAsStream("/" + path));
+            } catch (Exception error) {
+                getServletContext().log("Pattern recognition warmup failed", error);
+            }
+        }, "recognition-warmup");
+        warmup.setDaemon(true);
+        warmup.start();
+    }
 
     private Connection connection() throws SQLException {
         return Db.connection();
@@ -98,11 +114,51 @@ public final class ApiServlet extends HttpServlet {
     }
 
     private void recognize(HttpServletRequest req, HttpServletResponse res) throws IOException {
-        byte[] bytes = req.getInputStream().readNBytes(1025);
-        if (bytes.length > 1024) { send(res, 413, Map.of("error", "请求过大")); return; }
+        byte[] bytes = req.getInputStream().readNBytes(220 * 1024 + 1);
+        if (bytes.length > 220 * 1024) { send(res, 413, Map.of("error", "请求过大")); return; }
+        JsonObject input;
+        try {
+            input = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (RuntimeException error) {
+            send(res, 400, Map.of("error", "图片指纹无效", "code", "BAD_HASH"));
+            return;
+        }
+        String thumb = input.has("thumb") && input.get("thumb").isJsonPrimitive() ? input.get("thumb").getAsString() : "";
+        if (!thumb.isBlank()) {
+            try {
+                String encoded = thumb.startsWith("data:") && thumb.contains(",") ? thumb.substring(thumb.indexOf(',') + 1) : thumb;
+                byte[] imageBytes = Base64.getDecoder().decode(encoded);
+                if (imageBytes.length > 180 * 1024) { send(res, 413, Map.of("error", "识别缩略图过大", "code", "IMAGE_TOO_LARGE")); return; }
+                BufferedImage image = ImageIO.read(new ByteArrayInputStream(imageBytes));
+                if (image == null || image.getWidth() < 8 || image.getHeight() < 8 || image.getWidth() > 2048 || image.getHeight() > 2048) {
+                    send(res, 400, Map.of("error", "识别缩略图无法读取", "code", "BAD_IMAGE"));
+                    return;
+                }
+                var assets = ApplicationData.catalog(getServletContext()).getAssets();
+                var results = PatternRecognitionService.recognize(assets, image, path -> getServletContext().getResourceAsStream("/" + path));
+                if (results.isEmpty()) {
+                    send(res, 200, Map.of("matches", List.of(), "relation", "UNKNOWN", "engine", "recall+orb-lite+fusion-v1", "message", "图鉴中没有足够接近的记录"));
+                    return;
+                }
+                send(res, 200, Map.of(
+                    "matches", results.stream().map(PatternRecognitionService::payload).toList(),
+                    "relation", results.get(0).relation(),
+                    "engine", "recall+orb-lite+fusion-v1"
+                ));
+                return;
+            } catch (RuntimeException error) {
+                if (error instanceof IllegalArgumentException) {
+                    send(res, 400, Map.of("error", "识别缩略图无效", "code", "BAD_IMAGE"));
+                    return;
+                }
+                getServletContext().log("Pattern recognition (thumb) failed", error);
+                send(res, 503, Map.of("error", "图案识别暂不可用", "code", "RECOGNIZE_UNAVAILABLE"));
+                return;
+            }
+        }
         String hash;
         try {
-            hash = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject().get("hash").getAsString();
+            hash = input.get("hash").getAsString();
         } catch (RuntimeException error) {
             send(res, 400, Map.of("error", "图片指纹无效", "code", "BAD_HASH"));
             return;
@@ -113,10 +169,10 @@ public final class ApiServlet extends HttpServlet {
             var matches = PatternRecognitionService.match(ApplicationData.catalog(getServletContext()).getAssets(), value, path -> getServletContext().getResourceAsStream("/" + path)).stream()
                 .map(match -> PatternRecognitionService.payload(match.entry(), match.distance())).toList();
             if (matches.isEmpty()) {
-                send(res, 200, Map.of("matches", List.of(), "message", "图鉴中没有足够接近的记录"));
+                send(res, 200, Map.of("matches", List.of(), "relation", "UNKNOWN", "engine", "legacy-dhash", "message", "图鉴中没有足够接近的记录"));
                 return;
             }
-            send(res, 200, Map.of("matches", matches));
+            send(res, 200, Map.of("matches", matches, "engine", "legacy-dhash"));
         } catch (RuntimeException error) {
             getServletContext().log("Pattern recognition failed", error);
             send(res, 503, Map.of("error", "图案识别暂不可用", "code", "RECOGNIZE_UNAVAILABLE"));

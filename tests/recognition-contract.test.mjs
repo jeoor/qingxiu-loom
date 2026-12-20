@@ -1,0 +1,69 @@
+// Guards for the two-stage pattern recognition algorithm, its tiny trained fusion model,
+// the browser thumbnail flow, and the recognition documentation.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const orb = read('src/main/java/cn/qingxiu/service/OrbLite.java');
+const service = read('src/main/java/cn/qingxiu/service/PatternRecognitionService.java');
+const api = read('src/main/java/cn/qingxiu/web/ApiServlet.java');
+const chat = read('src/main/webapp/assets/js/chat-image.js');
+const assistant = read('src/main/webapp/assets/js/assistant.js');
+const widget = read('src/main/webapp/assets/js/ai-widget.js');
+const privacy = read('src/main/webapp/WEB-INF/views/pages/privacy.jsp');
+const trainer = read('src/main/java/cn/qingxiu/service/RecognitionTrainer.java');
+const prompt = read('ai-service/src/server.mjs');
+const model = JSON.parse(read('src/main/webapp/assets/data/recognition-model.json'));
+const highlights = read('docs/highlights.md');
+const evaluation = read('docs/recognition-evaluation.md');
+const algorithm = read('docs/recognition-algorithm.md');
+
+test('two-stage recognition: fast recall Top-8, multi-scale ORB-lite, RANSAC and rejection', () => {
+  assert.ok(service.includes('private static final int TOP_K = 8;'), 'must only send Top-8 to geometry verification');
+  assert.ok(service.includes('COARSE_WEIGHTS = {0.30, 0.40, 0.30}'), 'recall must combine pHash, color and orientation');
+  assert.ok(service.includes('coarseVariants') && service.includes('new Coarse[8]'), 'must index rotation/mirror coarse variants');
+  assert.ok(service.includes('private static List<Candidate> recall('), 'must have explicit recall stage');
+  assert.ok(service.includes('for (Candidate candidate : candidates)') && service.includes('OrbLite.verify('), 'only recalled candidates run ORB/RANSAC');
+  assert.ok(orb.includes('PYRAMID_SCALES = {1.0, 0.65, 0.42}'), 'ORB must use a multi-scale pyramid for zoomed photos');
+  assert.ok(orb.includes('FAST_THRESHOLD') && orb.includes('PAIR_X1') && orb.includes('hamming('), 'must use FAST keypoints and rotated BRIEF descriptors');
+  assert.ok(orb.includes('iterations = 360') && orb.includes('refine('), 'must run RANSAC and least-squares refinement');
+  assert.ok(service.includes('EXACT') && service.includes('SIMILAR') && service.includes('UNKNOWN'), 'must return evidence-backed relation classes');
+  assert.ok(service.includes('Math.exp(-z)'), 'fusion must be a tiny logistic model');
+  assert.ok(service.includes('public static void warm('), 'index must be warmable at startup');
+  assert.ok(api.includes('PatternRecognitionService.warm(') && api.includes('recognition-warmup'), 'ApiServlet must warm the index in background');
+});
+
+test('browser sends a 384px JPEG thumbnail; old hash-only clients still fall back', () => {
+  assert.ok(chat.includes('recognitionScale = Math.min(1, 384 /') && chat.includes("recognition.toDataURL('image/jpeg', .82)"), 'browser must create a 384px JPEG recognition thumbnail');
+  assert.ok(chat.includes('#F7F5EF') && chat.includes('hashContext.fillStyle'), 'thumbnail/hash must composite transparent images on paper background');
+  assert.ok(assistant.includes('{hash: compressed.hash, thumb: compressed.thumb}'), 'assistant must send thumbnail');
+  assert.ok(widget.includes('{hash: compressed.hash, thumb: compressed.thumb}'), 'widget must send thumbnail');
+  assert.ok(api.includes('data:') && api.includes('Base64.getDecoder()') && api.includes('ImageIO.read'), 'API must decode the in-memory thumbnail');
+  assert.ok(api.includes('legacy-dhash') && service.includes('dHash('), 'legacy hash-only path must remain');
+  assert.ok(privacy.includes('384px') && privacy.includes('不落盘'), 'privacy page must disclose the compressed thumbnail flow');
+  assert.ok(prompt.includes('384px') && prompt.includes('EXACT/SIMILAR/UNKNOWN'), 'AI prompt must describe the recognition clue accurately');
+});
+
+test('tiny learned model, trainer, docs and highlights are present and consistent', () => {
+  assert.equal(model.version, 'logistic-fusion-v1');
+  assert.equal(model.features.length, 10);
+  assert.equal(model.weights.length, 10);
+  assert.ok(typeof model.bias === 'number' && typeof model.exactThreshold === 'number' && typeof model.similarThreshold === 'number');
+  assert.equal(model.exactThreshold, 0.8);
+  assert.equal(model.similarThreshold, 0.5);
+  assert.ok(model.minInliers >= 1 && model.minInlierRatio > 0 && model.minCoverage > 0);
+  assert.equal(model.training.assets, 50);
+  assert.equal(model.training.trainPairs, 800);
+  assert.equal(model.training.testPairs, 400);
+  assert.ok(trainer.includes('class RecognitionTrainer') && trainer.includes('fitLogistic('), 'offline trainer must exist');
+  assert.ok(algorithm.includes('已实现两阶段基线') && algorithm.includes('三尺度金字塔'), 'algorithm doc must reflect implemented design');
+  assert.ok(evaluation.includes('Top-1') && evaluation.includes('96%') && evaluation.includes('负候选误接受为 EXACT'), 'evaluation report must document held-out metrics');
+  for (const phrase of ['两阶段纹样识别算法', '轻量学习型融合/拒识模型', '工坊 3D 纸帽', 'AI 工坊操作补全', '站长角色管理', '所有亮点']) {
+    assert.ok(highlights.includes(phrase) || phrase === '所有亮点', `highlights doc missing ${phrase}`);
+  }
+  assert.ok(highlights.includes('recognition-evaluation.md') && highlights.includes('recognition-algorithm.md'), 'highlights must link recognition evidence');
+});

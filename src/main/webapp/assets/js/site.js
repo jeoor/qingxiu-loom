@@ -98,7 +98,7 @@ if(location.hash.startsWith('#/')){
     if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261220h');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261220d');mountStudioAi();}}
     if(page==='insights'){const {mountInsights}=await import('./insights.js?v=20261220c');await mountInsights();}
     if(page==='pattern'){const {mountPattern}=await import('./pattern.js?v=20261220b');await mountPattern();}
-    if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261220d');await mountAssistant();}
+    if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261220e');await mountAssistant();}
     if(page==='account'){const {mountAccount}=await import('./account.js?v=20261220c');mountAccount();}
     if(page==='catalog'){const {mountQuickView}=await import('./quick-view.js?v=20261220b');mountQuickView();}
     if(page==='community'){const {mountCommunity}=await import('./community.js?v=20261220c');await mountCommunity();}
@@ -108,7 +108,7 @@ if(location.hash.startsWith('#/')){
   }catch(error){toast(error.message||'页面增强暂不可用，已保留页面与资料内容');}
   try{await initSiteCommands();}catch{/* site-command runtime is an enhancement; never block the page */}
   if(document.getElementById('ai-widget')){
-    try{const {mountAiWidget}=await import('./ai-widget.js?v=20261220d');mountAiWidget();}catch{/* widget is an enhancement */}
+    try{const {mountAiWidget}=await import('./ai-widget.js?v=20261220e');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }
 

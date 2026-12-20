@@ -14,7 +14,8 @@
 6. [技术栈、方法与算法](tech-stack.md)：一页看懂技术栈、关键方法/算法、已实现与设计边界。
 7. [API 契约](api.md)、[数据库设计](database.md)、[AI 架构](ai-architecture.md)。
 8. [部署与发布](deployment.md)、[部署脚本说明](../deploy/README.md)、[数据库迁移说明](../database/README.md)、[交接协议](handoff.md)。
-8. 按任务补充阅读：文化来源、素材范围、识别算法、容量、Agent 循环等专项文档。
+9. [亮点与加分项总表](highlights.md)：全部亮点/加分项及证据入口。
+10. 按任务补充阅读：文化来源、素材范围、识别算法与评测、容量、Agent 循环等专项文档。
 
 ## 文档清单
 
@@ -26,6 +27,7 @@
 | [product-positioning.md](product-positioning.md) | 产品范围 | 现行规范 | 定位、差异化、边界 |
 | [architecture.md](architecture.md) | 架构 | 现行规范 | 模块、分层、关键数据流、部署和决策 |
 | [tech-stack.md](tech-stack.md) | 技术栈/算法总览 | 现行说明 | 技术栈版本、关键方法/算法、已实现/演示/设计边界；细节链接到所有者文档 |
+| [highlights.md](highlights.md) | 亮点总表 | 现行总览 | 全部亮点/加分项、证据文件、验证状态与边界 |
 | [design.md](design.md) | 视觉与交互 | 现行规范 | 品牌、颜色、组件、响应式、动效、AI 悬浮框、档案馆 |
 | [style-system.md](style-system.md) | Design token | 附录 | 只放 token 速查和验收，不另立设计体系 |
 | [api.md](api.md) | HTTP 接口 | 现行规范 | 已实现接口、参数、错误码和未实现边界 |
@@ -38,7 +40,8 @@
 | [../database/README.md](../database/README.md) | SQL 迁移 | 现行操作说明 | SQL 文件清单/顺序、migrate.sh/.ps1、baseline/回滚与全新库兼容说明 |
 | [handoff.md](handoff.md) | 协作流程 | 现行规范 | 接手顺序、文件边界、浏览器通道 |
 | [agent-loop.md](agent-loop.md) | Agent 设计 | 设计记录 | 创作循环、复核和状态机；完成状态看 TASKS |
-| [recognition-algorithm.md](recognition-algorithm.md) | 识别算法 | 设计研究 | 检索/验证路线；当前未接入视觉模型，不能当作已上线能力 |
+| [recognition-algorithm.md](recognition-algorithm.md) | 识别算法 | 现行实现 | 两阶段召回 + ORB-lite/RANSAC + 轻量逻辑回归；实际链路与边界 |
+| [recognition-evaluation.md](recognition-evaluation.md) | 识别评测 | 评测记录 | 50 素材 × 6 增强的 held-out 指标、阈值、限制 |
 | [capacity.md](capacity.md) | 容量 | 历史测量记录 | 容量证据带日期，不能换算为上线保证 |
 | [database-design.md](database-design.md) | 数据架构 | 设计说明 | 领域关系与演进；可执行结构仍以 `database/*.sql` 为准 |
 | [ai-redraw-prompt.md](ai-redraw-prompt.md) | 素材复绘流程 | 历史工作规范 | 提示词和回填；数量口径不从这里引用 |
@@ -83,4 +86,4 @@
 - 新增 [tech-stack.md](tech-stack.md)、[deploy/README.md](../deploy/README.md)、[database/README.md](../database/README.md)、`CONTRIBUTING.md`、`SECURITY.md`、`LICENSE`、`.github/workflows/ci.yml`；README 改为面向开源/首次访问者的入口。
 - SQL：补齐全新库 001→019 顺序初始化的兼容修复（004 幂等加列、005 空库安全解析/跳过、017 自包含来源/项目），并新增带 SHA-256 漂移检测的 `schema_migrations` 迁移器；002 演示种子仍手工隔离。
 - 构建：`pom.xml` 显式补充 HikariCP 5.1.0 / slf4j-api 2.0.16 / slf4j-nop 2.0.16，修复全新环境 `bootstrap.py` 与 Maven WAR 构建缺失运行依赖的问题。
-- 未通过项：`python -S scripts/check_project.py` 仍报告 Java/JSP 规模占比约 44.64% 低于 50% 内部目标；该问题不能用文档修改掩盖。
+- 未通过项：`python -S scripts/check_project.py` 仍报告 Java/JSP 规模占比约 47.63% 低于 50% 内部目标；该问题不能用文档修改掩盖。

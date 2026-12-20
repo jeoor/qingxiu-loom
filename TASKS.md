@@ -2,7 +2,24 @@
 
 更新：2026-12-20。唯一活动任务表。用户发送“继续”时从这里恢复，不停在计划或阶段汇报。
 
-## 最新交付检查点（2026-12-20 第九增量，3D 纸帽替换预览弹层 + 站长改角色）
+## 最新交付检查点（2026-12-20 第十增量，纹样识别两阶段算法 + 轻量融合模型 + 亮点总表）
+
+- **问题**：用户询问纹样识别现状，要求改成“快速缩小搜索范围”的算法；训练大模型不现实，但可训练轻量、服务器能跑的小模型；算法要设计好，全部亮点/加分项要写入文档。
+- **识别实现（纯 Java，无 OpenCV/BoofCV/GPU/外部推理）**：
+  - 浏览器只发最长边 384px 的 JPEG 缩略图（`#F7F5EF` 纸色底；原图不上传、不落盘）；旧 16 位 hash 仍走 legacy dHash 回退。
+  - 第一层快速召回：63-bit DCT pHash + 4×4×4 CIELAB 直方图 + 12 维梯度方向直方图（循环移位余弦）+ 参考 8 个旋转/镜像粗变体 → 加权分 Top-8；只有 Top-8 进入第二层。
+  - 第二层 `OrbLite`：最长边 256px 灰度、三尺度金字塔 1.0/0.65/0.42、FAST-9 角点、强度质心方向、旋转 256-bit BRIEF、Hamming+Lowe ratio、两点 RANSAC 相似变换 + 最小二乘精化；输出 matches/inliers/inlierRatio/coverage/meanError。
+  - 第三层轻量模型：`RecognitionTrainer` 离线对 50 枚素材做 6 个确定性增强（前 4 训练/后 2 测试），训练 10 维逻辑回归（`assets/data/recognition-model.json`，10 权重 + bias）；在线 10 次乘加 + sigmoid；无模型时回退确定性融合；`ApiServlet.init` 启动后台预热索引/模型。
+  - 判定：几何门槛 + `score≥0.80` → EXACT；`score≥0.50`/recall 达标 → SIMILAR；否则 UNKNOWN；返回 `relation`、`confidence`、`evidence`、`engine`；legacy 保留。
+- **评测（held-out，100 queries/400 pairs，详见 `docs/recognition-evaluation.md`）**：Top-1 **96%**、Top-3 **99%**、True-in-Top-8 **100%**、EXACT 精确率 **100%**（81 真/0 假）、EXACT 召回 **81%**、负候选误接受 EXACT **0%**、负候选 UNKNOWN 54% / SIMILAR 46%；本地浏览器原图 EXACT 100（inliers 155，edgeSim 0.997）、旋转 16°+缩放 0.82+裁剪 14% EXACT 99、随机负样本 UNKNOWN；启动预热后首请求 182ms（含浏览器压缩+网络），纯识别热身后约 56–67ms；此前首请求约 6.2s，已由后台预热消除（预热未完成时仍会等待）。
+- **修复**：orientation 相似度由 L1 直方图点积改为余弦归一化，`edgeSim` 从 0.087 修复到 0.997；ORB 由单尺度改为三尺度金字塔，held-out Top-1 从 70% 提升到 96%、EXACT 召回从 20% 提升到 81%；透明素材统一纸色底合成。
+- **隐私与 AI**：`privacy.jsp`、`ai-service` 提示词更新：识别结果只作文本线索，不把缩略图交给模型；AI 不得声称看过原图；EXACT 仍不能认定原件/民族/地域/寓意。
+- **文档**：新增 `docs/highlights.md`（12 类亮点/加分项唯一总表 + 证据/验证/边界）、`docs/recognition-evaluation.md`；重写 `docs/recognition-algorithm.md` 为已实现链路与限制；更新 README、docs/README、tech-stack、api、architecture、highlights 链接。
+- **测试与检查**：新增 `tests/recognition-contract.test.mjs`（3 项）；全部契约测试 **23/23 PASS**；`check_project` 现为 **47.63%**（Java/JSP 9269；JS 6240；CSS 3951；`server/JS` 59.77%，仍低于含 CSS 的 50% 内部目标，如实记录）；本地浏览器验证 `compressChatImage` 产出 `data:image/jpeg;base64`（约 20KB）、hash 回退、两阶段 EXACT/UNKNOWN，无 console/network 异常。
+- **未完成/未验证**：模型为 10 维逻辑回归融合器而非深度模型；评测为同源增强，未做独立手机实拍集；无透视单应、无 SIMILAR 框；生产部署仍缺可用 `deploy/deploy.env`（SSH publickey denied/host key changed），线上未更新；本轮尚未提交/推送/跑新 CI（完成后补记）。
+- **Context7**：本轮尝试查询 OpenCV/ scikit-learn 文档（两次 search + 两次 get_docs）均返回 `fetch failed`，未能引用外部库文档；本算法是纯 Java 自研、无新增第三方库依赖。
+
+## 上一检查点（2026-12-20 第九增量，3D 纸帽替换预览弹层 + 站长改角色）
 
 - **3D 预览改为纸帽**：工坊“平面编辑 / 3D 预览”的 3D 视图不再使用原 `hoop-preview.js` 绣绷，而是实时渲染当前创作的桶形纸帽（正面/侧面/俯视/内部，懒加载 Three.js，共用纹样合成与圆顶内衬）；`studio.js` 的 `setMode('3d')` 改为 `createStudioHatPreview`，提示改为“纸帽 3D 成品预览”。原 `hoop-preview.js` 文件保留但不再被引用。
 - **打印不再需要预览**：移除 `hat-pattern-dialog` 弹窗、3D/A4 预览页签和 `studio.preview_papercraft` 动作；顶部按钮改为“打印纸模”，手机 dock 改为“打印/纸模”，点击后 `printHatPattern(design)` 直接生成 3 页 A4 纸样并调用 `window.print()`；AI 的 `studio.print_papercraft` 同样直接打印；AI “看 3D 纸帽”改走 `studio.switch_view {view:'3d'}`。站点动作从 24 调整为 **23**；`studio.print_papercraft`/`studio.export_json`/`studio.arrange` 保留。

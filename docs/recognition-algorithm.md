@@ -1,352 +1,90 @@
 # 纹样识别算法设计
 
-> 状态：算法设计，不是已实现能力。当前线上仍是 9×8 dHash 的演示实现，识别结果不能作为纹样认定依据。
->
-> 文中“27 枚参考素材”是当时的设计样本规模；当前活动素材数量与准入状态以 [TASKS.md](../TASKS.md) 和 [活动素材范围](active-asset-scope-20261211.md) 为准。实现前需按最新素材重新评估，不把旧规模当作训练结论。
+> 状态：**已实现两阶段基线 + 轻量融合模型**（2026-12-20）。实测见 [识别评测记录](recognition-evaluation.md)。
+> 当前是“快速召回 + ORB-lite/RANSAC + 轻量逻辑回归融合”，不是深度视觉模型；结果只作为图鉴比对线索，不能单独认定原件、民族、地域或寓意。
+> 素材规模以 [TASKS.md](../TASKS.md) 和 [活动素材范围](active-asset-scope-20261211.md) 为准；当前训练/索引使用 50 枚可编辑/可展示的已核验素材（`media-manifest.json` gallery）。
 
 ## 1. 目标与边界
 
-### 目标
+用户上传纹样照片，系统回答：
 
-用户上传一张纹样照片或扫描图，系统回答：
+1. 是否与本站某枚已核验素材存在强几何对应（`EXACT`）？
+2. 没有强几何对应时，是否只是形态相近（`SIMILAR`）？
+3. 证据不足时明确 `UNKNOWN`，不硬凑结果。
 
-1. 它是否与本站某枚**已核验纹样原件**存在强对应关系？
-2. 如果没有强对应，是否只是**形态相近**，可提供参考？
-3. 如果证据不足，明确拒识，不硬凑一个结果。
+不做：从照片推断民族、地域、针法、年代或寓意；不把“相似”说成“同一原件”；不把现代插画/生成图认定为传统纹样；不在未评测前宣称准确率。
 
-### 不目标
+## 2. 为什么不再只用 9×8 dHash
 
-- 不从照片推断民族、地域、针法、年代或文化寓意。
-- 不把“相似”说成“同一件原件”。
-- 不把现代插画、生成图或 AI 图认定为传统纹样。
-- 不在未评测前宣称准确率。
+旧实现是 64 位灰度差分哈希 + Hamming ≤14，只对近重复图片有效，对旋转/缩放/裁剪/光照/背景不稳定，且无法表达“证据”。它现在只作为**旧客户端兼容回退**保留（只发 `hash` 时）。
 
-## 2. 为什么不能继续用单 hash
-
-当前实现：
+## 3. 实际链路
 
 ```text
-9×8 灰度 dHash → 64 位 → Hamming 距离 ≤ 14
+浏览器：最长边 384px JPEG 缩略图（原图不上传、不落盘；另带 16 位旧 hash）
+  → 第一层：快速候选召回（只算便宜描述子）
+       - 63-bit DCT pHash（8×8 低频，中位数二值化）
+       - 4×4×4 量化 CIELAB 颜色直方图（直方图交集）
+       - 12 维梯度方向直方图（模 180°，循环移位取最大余弦相似度）
+       - 8 个参考粗变体：原图 + 90/180/270° + 镜像 × 4 旋转
+       → 加权召回分 0.30·pHash + 0.40·color + 0.30·edge → Top-8 素材
+  → 第二层：只对 Top-8 做几何验证
+       - 图像归一化最长边 256px，灰度 + 纸色底合成
+       - 三尺度金字塔 1.0 / 0.65 / 0.42
+       - FAST-9 角点（响应网格分散，每层最多 75 个）
+       - 圆斑强度质心方向 + 旋转 256-bit BRIEF 描述子（4×long）
+       - Hamming 最近邻 + Lowe ratio 0.78 + 最佳距离 ≤78
+       - 两点 RANSAC 相似变换（旋转+均匀缩放+平移），400 次采样 + 最小二乘精化
+       - 证据：matches、inliers、inlierRatio、coverage、meanError、geomValid
+  → 第三层：轻量学习型融合
+       - 10 维特征 → logistic-fusion-v1（10 权重 + bias，JSON 约 1KB）
+       - 无模型文件时退回人工校准的确定性权重
+  → 判定（阈值由 `recognition-model.json` 给出）
+       - 几何门槛：geomValid 且 inliers≥6、inlierRatio≥0.25、coverage≥1/16
+       - 通过且 score≥0.80 → EXACT
+       - score≥0.50 或 recall≥0.68 → SIMILAR
+       - 未通过几何门槛但 recall≥0.74 → SIMILAR；否则 UNKNOWN
+  → 最多返回 3 条，按 EXACT 优先、score 降序
 ```
 
-问题：
+实现要点：
 
-- 只对近重复图片有效，对拍照角度、缩放、旋转、光照、背景、裁剪都不稳定。
-- 64 位信息量太低，不同纹样容易碰撞。
-- 无法区分“同一原件”和“同题材相似图案”。
-- Java ImageIO 默认不读 WebP，用户上传 WebP 会直接无结果。
-- 没有拒识阈值，容易给出看似有依据的错误结果。
+- 第二层只处理 Top-8，避免对全部素材做昂贵匹配；这也是“快速缩小搜索范围”的核心。
+- 粗召回特征（pHash/颜色/方向）和 ORB 特征都在服务端启动后后台预热（`ApiServlet.init` 的 `recognition-warmup` 线程），首个请求通常不再承担完整索引构建。
+- 识别不写数据库、不落盘、不用于训练；只把 `matches` 的 id/name/relation 与证据作为 AI 文本线索，不把缩略图交给模型。
 
-## 3. 总体方案：检索 + 几何验证 + 拒识
+## 4. 轻量模型：做什么、不做什么
 
-```mermaid
-flowchart LR
-  U[用户图片] --> P[预处理/归一化]
-  P --> F1[轻量描述子<br/>pHash / 颜色 / 形状]
-  F1 --> C[候选 Top-K]
-  C --> F2[ORB 特征 + RANSAC 单应]
-  F2 --> S[分数融合]
-  S --> D{判定}
-  D -->|强几何对应| E[EXACT 原件强对应]
-  D -->|形态相近| S2[SIMILAR 相似参考]
-  D -->|证据不足| N[UNKNOWN 拒识]
-```
+- 不是 50 类分类 CNN；样本只有 50 枚，训练大模型不现实且容易过拟合。
+- 训练的是**候选对融合/拒识逻辑回归**：输入 10 维证据特征，输出“同一素材”的概率；阈值再控制 EXACT/SIMILAR/UNKNOWN。
+- 离线训练：`RecognitionTrainer` 对每枚素材做 6 个确定性增强（JPEG、裁切、缩放、旋转 ±8–14°/90°、亮度），前 4 个训练、后 2 个测试；正样本同一素材，负样本取 Top-8 中的其他候选。训练数据、权重和阈值都在 `docs/recognition-evaluation.md` 留档。
+- 在线推理：10 次乘加 + sigmoid；无 GPU、无 ONNX、无外部推理服务，2C2G 可运行。
 
-核心思想：
+## 5. 判定与输出
 
-1. **先用便宜特征缩小范围**，避免对全部图做重匹配。
-2. **再用几何验证确认**，解决旋转、缩放、拍照角度和局部遮挡。
-3. **最终必须允许拒识**，不把 top-1 当答案。
+- `EXACT`：存在强几何对应，可能是同一素材的照片/裁切；仍需人工核对原件；不能据此认定民族/地域/寓意。
+- `SIMILAR`：召回相近，但几何证据不足；只作参考。
+- `UNKNOWN`：不返回匹配。
+- 响应字段：`matches[]`（id/name/category/project/description/image/region/sourceIds/DNA + `relation` + `confidence` + `evidence`）、`relation`、`engine`（`recall+orb-lite+fusion-v1` 或 `legacy-dhash`）。
+- 不返回 `matchedRegion` 四边形；不输出未校准的“准确率”。
 
-## 4. 离线索引
+## 6. 评测摘要
 
-对每个已核验素材，预计算并保存：
+详见 [识别评测记录](recognition-evaluation.md)（held-out 增强，100 queries / 400 pairs）：
 
-```text
-ref_id
-asset_id
-variant_type       ORIGINAL / ROT90 / FLIP / SCALE / BRIGHTNESS
-width, height
-phash_64
-color_hist_lab     4×4×4
-hu_moments         7 维
-edge_hist          方向直方图
-orb_keypoints      x, y, scale, angle
-orb_descriptors    256-bit binary
-mask / ROI
-source_id
-license
-```
-
-### 为什么要多变体
-
-每个纹样生成少量确定性变体，而不是无限增强：
-
-- 90° / 180° / 270° 旋转
-- 水平镜像
-- 0.6× / 1.0× / 1.6× 缩放
-- 轻微亮度变化
-- 轻度 JPEG 压缩
-
-变体用于提高检索召回，**最终结果仍归并到同一个 asset_id**，不能把变体当成新纹样。
-
-### 存储
-
-- 27 个素材规模不需要向量数据库。
-- 描述子可存 MySQL BLOB 或服务端二进制索引文件。
-- 启动时加载到内存；单机 2C2G 足够。
-- 不保存用户上传原图，除非用户明确同意用于改进。
-
-## 5. 在线流程
-
-### 5.1 预处理
-
-1. 校验 MIME、文件头、像素上限（例如 20MP）和文件上限（5MB）。
-2. 读取 EXIF 方向并旋转。
-3. 透明背景合成到中性色，避免 alpha 影响灰度。
-4. 最长边缩放到 1024px，保留比例。
-5. 生成两个视图：
-   - 全图：保留背景，用于 ORB。
-   - 中心/显著性裁剪：用于颜色、形状、hash。
-6. 统一转为 sRGB。
-7. WebP 必须由服务端支持，或在浏览器先转 PNG/JPEG；不能让 WebP 静默失败。
-
-### 5.2 第一层：候选召回
-
-对每个参考变体计算：
-
-- **pHash**：DCT 低频，抗轻微压缩和亮度
-- **颜色直方图**：Lab 空间 4×4×4，卡方距离
-- **Hu 矩**：旋转/缩放不敏感的轮廓形状
-- **边缘方向直方图**：纹理走向
-
-融合召回分：
-
-```text
-recall =
-  0.30 * phashSim
-+ 0.25 * colorSim
-+ 0.20 * shapeSim
-+ 0.25 * edgeSim
-```
-
-取 Top 8–12 个 asset_id 进入几何验证。这里只负责“不漏”，不负责最终认定。
-
-### 5.3 第二层：ORB + RANSAC 几何验证
-
-对候选的每个变体：
-
-1. ORB 提取关键点和 256-bit 描述子。
-2. 汉明距离 + Lowe ratio test 初筛匹配。
-3. RANSAC 估计单应矩阵 H。
-4. 计算：
-   - `inliers`：内点数
-   - `inlierRatio`：内点 / 初始匹配
-   - `reprojectionError`：重投影误差
-   - `coverage`：匹配点覆盖参考图的比例
-5. 若 H 不合法（自交、极端缩放、超出边界），直接判失败。
-
-关键点匹配的价值：
-
-- 旋转、缩放、透视、局部遮挡下仍能形成稳定对应。
-- 可以输出匹配区域，让用户看到“系统到底对上了哪里”，而不是黑盒分数。
-
-### 5.4 可选第三层：深度嵌入
-
-只有在基线评测证明不足时才引入：
-
-- MobileNetV3-Small / CLIP 类模型生成归一化 embedding。
-- 余弦相似度只作为**召回或相似参考**，不能单独认定原件。
-- 2C2G 上必须限制并发和模型内存；不能同时加载多个大模型。
-- 27 个参考样本不足以训练新模型，只能使用预训练特征；不做虚假“训练识别模型”。
-
-## 6. 判定规则
-
-不要只返回一个百分数。返回**关系类型 + 证据**：
-
-### EXACT：强对应
-
-建议初始门槛（需用评测集校准，不是最终真值）：
-
-```text
-inliers >= 18
-inlierRatio >= 0.35
-coverage >= 0.12
-homography 合法
-颜色/形状分不低于候选基线
-```
-
-输出：
-
-> 与图鉴中的《xxx》存在强几何对应，可能是同一原件的照片或裁切。仍需人工核对原件来源。
-
-### SIMILAR：形态相近
-
-```text
-没有通过 EXACT
-但 recall >= 0.62
-```
-
-输出：
-
-> 形态上与《xxx》相近，但不能据此认定为同一原件，也不能推断民族、地域或寓意。
-
-### UNKNOWN：拒识
-
-```text
-recall < 0.62 或没有候选通过最低证据线
-```
-
-输出：
-
-> 没有足够接近的图鉴记录。请换一张主体更完整、少反光、少背景干扰的照片。
-
-### 不输出
-
-- 不输出“识别准确率 98%”。
-- 不输出没有校准的伪置信度。
-- 不把 top-1 强行包装成答案。
-
-## 7. 多候选结果
-
-最多返回 3 条，每条包含：
-
-```json
-{
-  "assetId": "minhe-apron-peony-medallion",
-  "patternId": "19",
-  "name": "围腰牡丹团花",
-  "relation": "EXACT",
-  "evidence": {
-    "inliers": 27,
-    "inlierRatio": 0.41,
-    "coverage": 0.18,
-    "phashDistance": 18
-  },
-  "matchedRegion": [[x1,y1],[x2,y2],[x3,y3],[x4,y4]],
-  "sourceIds": ["H05"],
-  "warning": "图像观察，待人工核验"
-}
-```
-
-`matchedRegion` 用于前端在用户图上画出对应区域。没有几何验证时不得返回伪造框。
-
-## 8. Java 技术选型
-
-优先级从低依赖到高能力：
-
-| 能力 | 方案 |
+| 指标 | 结果 |
 | --- | --- |
-| 图片解码/缩放/EXIF | ImageIO + metadata-extractor + 自写缩放 |
-| WebP | TwelveMonkeys ImageIO WebP 插件，或浏览器先转 PNG |
-| ORB/描述子/单应 | BoofCV（纯 Java，避免 native OpenCV 部署复杂度） |
-| 颜色/形状 | 自写 Lab 直方图、Hu 矩、边缘方向 |
-| 深度模型（可选） | ONNX Runtime Java + 预训练 MobileNetV3；评测通过后再接 |
+| Top-1 / Top-3 | 96% / 99% |
+| True-in-Top-8 | 100% |
+| EXACT 精确率 / 召回率 | 100% / 81% |
+| 负候选误接受 EXACT | 0% |
+| 本地热身后延迟 | 约 56–67ms |
 
-不把版本号写死；实施前按仓库锁定版本并跑兼容测试。
+## 7. 与早期设计的差异与后续
 
-## 9. 性能与 2C2G
+早期设计文档中的若干目标**尚未实现**，不要当成已有能力：
 
-- 参考素材 27 个，每个 5–8 个变体，总量约 200 个描述子集。
-- 候选召回只比较轻量特征，ORB 只跑 Top 8。
-- 单次识别限制最长 1024px，避免大图 OOM。
-- 全局识别并发建议 1–2；超限返回 429，不排队拖垮 Tomcat。
-- 参考描述子启动时缓存；不每次请求重算。
-- 超时 3–5 秒；失败返回明确错误，不返回假结果。
-- 不使用大模型逐请求推理作为默认路径。
-
-## 10. 鲁棒性
-
-- WebP/JPEG/PNG 均有明确支持或明确拒绝，不静默空结果。
-- EXIF 旋转、透明图、灰度图、超大图、损坏文件都有测试。
-- 识别服务不可用时，页面保留“直接查阅图鉴”，不阻塞浏览。
-- 用户重复上传时做请求级限流。
-- 不把上传文件写入 webroot；临时文件请求结束即清理。
-- 任何结果都标注“视觉观察，待核验”。
-
-## 11. 评测集与验收
-
-### 正样本
-
-27 枚素材分别生成：
-
-- 旋转 ±15°、90°/180°/270°
-- 缩放 0.6–1.8
-- 裁剪 10–30%
-- 亮度/对比度变化
-- JPEG 压缩
-- 带布料/器物背景的合成照片
-
-### 负样本
-
-- 其他纹样
-- 现代花卉插画
-- AI 生成图
-- 纯色/纹理/文字图片
-- 相近题材但不同构图
-
-### 指标
-
-- Top-1 / Top-3 召回
-- EXACT 精确率/召回率
-- 误接受率（负样本被当作 EXACT）
-- 拒识率
-- p95 延迟
-- 2C2G 峰值内存
-
-### 建议验收线
-
-- 正样本 Top-3 召回 ≥ 90%
-- 负样本 EXACT 误接受率 ≤ 2%
-- p95 单次识别 ≤ 1.5s（不含网络）
-- 现代插画应返回 SIMILAR 或 UNKNOWN，不能伪造原件对应
-
-未跑完评测前，只能写“算法设计中”，不能写“识别准确”。
-
-## 12. 隐私与文案
-
-当前页面写“原图不离开浏览器”。如果改为服务端 ORB，必须二选一：
-
-1. **只上传归一化缩略图**（例如 512px，请求后删除），并更新隐私说明；
-2. **完全客户端提取描述子**，服务端只收描述子；实现复杂度和兼容性更高。
-
-不能一边上传原图，一边继续写“原图不离开浏览器”。
-
-## 13. 实施顺序
-
-1. 修 WebP/EXIF/尺寸归一化，先让现有测试图能稳定进入算法。
-2. 建立离线描述子索引（pHash、颜色、Hu、边缘）。
-3. 用 Top-K 召回替换单一全局 Hamming。
-4. 接 BoofCV ORB + RANSAC，输出 inliers 和匹配区域。
-5. 加 EXACT/SIMILAR/UNKNOWN 判定与拒识。
-6. 建立评测集，校准阈值。
-7. 评测证明不足后，再评估深度 embedding。
-8. 最后才考虑视觉模型和大模型解释，不把识别和解释混为一谈。
-
-
-## 14. 神经网络取舍（Context7 核验）
-
-### 结论
-
-**首版不训练神经网络。** 27 枚参考素材不足以训练身份识别模型；从零训练只会过拟合，无法证明对真实照片有效。首版先用经典特征 + 几何验证，把可解释性和资源占用控制住。
-
-### 三种路线的比较
-
-| 路线 | 2C2G 压力 | 适合任务 | 不适合 |
-| --- | --- | --- | --- |
-| pHash/颜色/Hu + ORB/RANSAC | 低；纯 CPU，参考描述子可预计算 | 同一原件的旋转/缩放/拍照/局部遮挡 | 跨风格语义相似 |
-| 预训练 MobileNetV3/CLIP embedding（ONNX） | 中；额外模型和 native 运行时，CPU 推理 | 候选重排、相似纹样 | 单独认定“同一原件” |
-| 自己训练分类/识别模型 | 高且有数据风险 | 有大量标注、类别明确的任务 | 27 张图、无负样本、文化认定 |
-
-### 库的事实核验
-
-- **BoofCV**：纯 Java 计算机视觉库，提供 `FactoryMultiViewRobust.homographyRansac`，可直接做单应 RANSAC；适合避免 native OpenCV 部署复杂度。来源：[BoofCV FactoryMultiViewRobust](https://github.com/lessthanoptimal/boofcv/blob/SNAPSHOT/main/boofcv-geo/src/main/java/boofcv/factory/geo/FactoryMultiViewRobust.java)。
-- **OpenCV Java**：能力成熟，但需要 native 运行库；OpenCV 5 的 Java `findHomography` 位于 `org.opencv.geometry.Geometry`，4.x 则在 calib3d。来源：[OpenCV Java GeometryTest](https://github.com/opencv/opencv/blob/5.x/modules/geometry/misc/java/test/GeometryTest.java)。
-- **ONNX Runtime Java**：有 `OrtEnvironment`、`OrtSession`、`OnnxTensor` 的完整 Java 推理路径，可部署预训练模型；但会增加 native 库和内存，必须单独做 2C2G 压测。来源：[ONNX Runtime Java inference example](https://github.com/microsoft/onnxruntime/blob/main/java/src/test/java/ai/onnxruntime/InferenceTest.java)。
-
-### 推荐路线
-
-1. **P0**：BoofCV ORB/RANSAC + pHash/颜色/Hu；不加载神经网络。
-2. **P1**：如果评测显示 Top-3 召回不足，再引入**预训练** MobileNetV3-Small/CLIP embedding，仅做候选重排，不单独认定原件。
-3. **P2**：只有获得数百枚以上、按原件分组的标注数据后，才考虑微调；不从零训练，不把 27 张图的增强结果当训练集。
-4. 神经网络必须 lazy load、限并发、设内存上限；默认路径仍走经典算法，避免 2C2G 被模型拖垮。
+- 没有 BoofCV/OpenCV，也没有完整单应矩阵；当前是纯 Java 自研 ORB-lite + **相似变换** RANSAC，不能处理强透视。
+- 没有深度 embedding/CLIP/MobileNet；没有 `matchedRegion` 可视化框；没有独立实拍评测集。
+- 参考索引仍以 gallery 图为主；未做多变体 ORB 索引（旋转/缩放由多尺度金字塔与粗变体覆盖）。
+- 后续可按评测结果再加：透视单应、独立手机实拍评测集、候选区域可视化、pHash 分桶索引（素材规模明显增大时）。

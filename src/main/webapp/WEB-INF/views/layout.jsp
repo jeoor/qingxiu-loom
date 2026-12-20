@@ -56,7 +56,7 @@
     <script src="${base}assets/vendor/rough-notation/rough-notation.iife.js?v=0.5.1"></script>
   </c:if>
   <script type="module" src="${base}assets/js/auth-dialog.js?v=20261220b"></script>
-  <script type="module" src="${base}assets/js/site.js?v=20261220m"></script>
+  <script type="module" src="${base}assets/js/site.js?v=20261220n"></script>
 </body>
 </html>
 

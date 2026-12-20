@@ -40,13 +40,14 @@
 | --- | --- |
 | 数字展厅 / 图鉴 | 服务端渲染首页、纹样图鉴、纹样档案与原图版；只展示同时具备原件与当前可用展示复绘的 50 枚活动素材（16 枚保留原图局部对照 + 34 枚 AI 提取重绘；5 组缺陷图隔离） |
 | 纹样 DNA | 六维（类别、元素、色彩、构图、寓意、地域）与逐字段来源；来源/视觉观察/推测分栏记录与审核状态 |
+| 纹样识别 | 浏览器只发 384px JPEG 缩略图（原图不上传/不落盘）；服务端两阶段：pHash + 颜色直方图 + 梯度方向直方图快速召回 Top-8 → 纯 Java ORB-lite（三尺度）+ RANSAC 相似变换几何验证 → 10 维逻辑回归融合/拒识（`EXACT / SIMILAR / UNKNOWN` + 证据）；旧 16 位 hash 兼容回退；详见 [识别算法](docs/recognition-algorithm.md) 与 [评测记录](docs/recognition-evaluation.md) |
 | 数字共创工坊 | 独立画布与图案对象、移动/缩放/旋转/镜像、图层、撤销重做、草稿恢复、版本保存与恢复、PNG 导出；**3D 预览即当前创作的桶形纸帽**；顶部“打印纸模”直接生成 `3 页 A4` 并打开打印（无单独预览弹层；只含花纹/裁切线和梯形涂胶搭边，无文字）；布局提案经审查后确认应用 |
 | 作品与版本 | MySQL 保存、作品同步、`revision` 冲突保护、历史快照与恢复、发布/撤回、删除二次确认；游客本地空间与账户作品隔离 |
 | 共创展厅 | 公开作品、点赞、评论/引用回复、评论删除自己的评论；软删除占位保留回复；通知直达评论；新作品/评论/回复/点赞四类提醒偏好 |
 | 账户与安全 | 注册/登录/登出、BCrypt cost 12（旧 PBKDF2 机会式升级）、会话/CSRF、头像上传、消息提醒、账户安全；密码/会话规则在服务端执行 |
-| AI 协作 | 只读资料/作品/评论工具、受控 `propose_design_edit`、20 个站点动作（`submit_site_plan`）；发布/撤回/删除/恢复作品、评论/回复/删除自己的评论、点赞、账户提醒设置；选项按钮（候选/草稿）直显内容；SSE 流式回答、超时/忙/无答案降级 |
-| AI 三个入口 | 全站悬浮框、`/assistant` AI 工作台、工坊 AI 面板；`/assistant` 与 `/studio` 不重复挂载全站悬浮框（分别用页面内工作台/工坊面板，避免同页两套 AI 入口）；共享 `site-commands.js` 确认/claim/result 运行时；`/assistant` 支持图片上传/粘贴做图样识别（演示级 dHash）与历史会话 |
-| 管理 | 站长后台、审核、用户与内容维护；权限在服务端校验 |
+| AI 协作 | 只读资料/作品/评论工具、受控 `propose_design_edit`、**23 个站点动作**（含工坊清空、环绕/行列排布、导出 JSON、纸模直接打印等）；作品管理、评论/回复/删除、点赞、提醒设置；需要确认的动作走确认框；选项按钮直显候选/草稿；SSE 流式回答、超时/忙/无答案降级 |
+| AI 三个入口 | 全站悬浮框、`/assistant` AI 工作台、工坊 AI 面板；`/assistant` 与 `/studio` 不重复挂载全站悬浮框；共享 `site-commands.js` 确认/claim/result 运行时；图片上传/粘贴先做两阶段纹样识别，仅把结果/文件名作为文本线索交给模型（不把缩略图交给模型）；支持历史会话 |
+| 管理 | 站长后台、审核、用户与内容维护；**用户角色下拉支持 USER/ADMIN 修改**（不能改自己、至少保留一名启用管理员、事务锁与令牌吊销）；权限在服务端校验 |
 | 数据洞察 | 目录/色彩/分类/来源等聚合与 ECharts；在线人数为最近 2 分钟浏览器 Session 窗口计数 |
 
 ## 技术栈
@@ -67,7 +68,7 @@
 - **人类在环**：对象不明确/拟稿 → “需要你确认”选项，按钮直显草稿/候选全文；公开与不可恢复动作 → 确认弹层；作品/评论删除 → 红色警告 + “我已知晓：删除后无法恢复”复选框；注销/改密/退出/管理员/审核不开放给 AI。
 - **权限与安全**：模型只选择动作/填参，不生成任意 URL/DOM/JS/SQL/Shell；Java 校验 owner/公开性/版本/父评论/评论归属；业务 API 再校验登录、CSRF、revision；工作区/账户/评论/通知权限都在服务端。
 - **版本化作品**：`design_json` 是真相，`expectedRevision` 乐观并发，事务内版本快照 + 工作副本更新；历史恢复新增恢复快照，不删旧历史。
-- **纹样识别（演示级）**：9×8 灰度 dHash → 64 位水平差分哈希 → 对目录缩略图汉明距离 ≤14，Top 3；置信度 `max(0,100-distance*100/64)`。**不是**多模态视觉模型；更强的 pHash/形状/ORB+RANSAC 方案只是 [设计](docs/recognition-algorithm.md)，未上线。
+- **纹样识别（2026-12-20 两阶段实现）**：浏览器只发 384px JPEG 缩略图（原图不上传/不落盘）；服务端 pHash + Lab 颜色直方图 + 梯度方向直方图快速召回 Top-8 → 纯 Java ORB-lite（三尺度）+ RANSAC 相似变换几何验证 → 10 维逻辑回归融合（`EXACT/SIMILAR/UNKNOWN` + 证据）；旧 16 位 hash 走 legacy 回退。**不是**多模态视觉模型；held-out 增强：Top-1 96%、Top-3 99%、EXACT 精确率 100%、负候选误接受 EXACT 0%；详见 [算法](docs/recognition-algorithm.md) 与 [评测](docs/recognition-evaluation.md)。
 - **评论线程**：`parent_id/root_id/depth`（≤12）；软删除保留有活后代的“已删除”占位；计数只算未删除；删除只允许本人（登录用户/当前游客设备）。
 - **通知与在线**：偏好过滤四类通知；`NEW_WORK` 仅真实从非 PUBLIC 变 PUBLIC 时触发；在线人数为有界内存窗口（45s 心跳/2 分钟），不是累计访问量。
 - **AI 会话加密**：登录用户消息 AES-GCM（`CHAT_ENCRYPTION_KEY`）；内部工具 HMAC-SHA256 + 时间戳 ±60s；密码 BCrypt cost 12。
@@ -224,15 +225,15 @@ tests/                      editor-contract、work-store、http_smoke 等
 ```bash
 python3 -S scripts/bootstrap.py
 find src/main/webapp/assets/js -name '*.js' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
-node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs
+node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs tests/recognition-contract.test.mjs
 (cd ai-service && npm ci && npm run check)
 python3 -S scripts/check_project.py
 python3 -S tests/http_smoke.py       # 本地服务启动后
 ```
 
-- **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 规模占比约 44.64% < 50%** 的内部辅助目标（Java/JSP 8209 行、JS 6228、CSS 3951；`server/JS` 56.86% 已过 55% 门槛；含 CSS 为 44.64%）。不会为了数字复制空壳代码，也不把它写成通过。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
+- **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 规模占比约 47.63% < 50%** 的内部辅助目标（Java/JSP 9269 行、JS 6240、CSS 3951；`server/JS` 59.77% 已过 55% 门槛；含 CSS 为 47.63%）。不会为了数字复制空壳代码，也不把它写成通过。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
 - 真实 DeepSeek + 真实浏览器的写操作、评论删除、选项按钮 E2E 证据与生产验证记录见 [TASKS.md](TASKS.md)；其中 `TASKS.md` 是开发/交付记录，包含内部运行数据与生产操作日志，不是对外功能承诺。
-- 未验证/边界：未接入多模态视觉模型；识别是演示级 9×8 dHash；AI 模型偶发 `AGENT_NO_ANSWER`；选项只服务当前作答，服务端历史回放不保留选项按钮；部分 3D/图片行为需真实浏览器验收。
+- 未验证/边界：未接入多模态视觉模型；纹样识别是自研两阶段算法 + 轻量逻辑回归（非深度模型，无独立实拍评测集、无透视单应/SIMILAR 框）；AI 模型偶发 `AGENT_NO_ANSWER`；选项只服务当前作答，服务端历史回放不保留选项按钮；部分 3D/图片行为需真实浏览器验收。
 
 ## 文档地图
 

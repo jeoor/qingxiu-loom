@@ -64,7 +64,7 @@ Java/JSP 视图迁移属于视觉实现的一部分；账号与作品/版本持�
 
 - **AI 入口**：`fragments/ai-widget.jsp` 由原生模块 `ai-widget.js` 挂载到每个页面；桌面默认印章球 + 情境气泡，移动端单行胶囊 + 滚动隐藏。对话通过 `POST /api/agent/runs` 与 SSE 流式返回，跨页状态放 `sessionStorage`。
 - **站点级 AI 命令路由（2026-12-19）**：AI 通过 `submit_site_plan` 提交 route + actions，Java `SiteCommandService` 校验并持久化，浏览器 `site-commands.js` 统一导航/确认/执行/回执；旧 `navigate_page` 已移除。AI 纹样结果使用 `assetId`，不使用 MySQL 数字主键；旧 `/patterns/{数字}` 由 `PageServlet` 重定向到 asset 页面。
-- **AI 工作台**：`/assistant` 在页面内直接对话并按时间分组显示历史会话，支持上传/粘贴/拖放图片做浏览器图样识别；会话标题由 AI 根据对话内容自动生成；该页不挂载全站悬浮球。
+- **AI 工作台**：`/assistant` 在页面内直接对话并按时间分组显示历史会话，支持上传/粘贴/拖放图片；浏览器只发 384px JPEG 缩略图到两阶段纹样识别接口，结果作为文本线索；会话标题由 AI 根据对话内容自动生成；该页不挂载全站悬浮球。
 - **在线人数**：`PresenceFilter` + `PresenceService` 在 JVM 内存中统计最近 2 分钟的正常浏览器页面 Session；心跳不创建 Session，排除 Headless/API 探测；不建 WebSocket，不访问数据库。
 - **图片边界**：悬浮框图片在浏览器 Canvas 压缩并做感知哈希识别，作为文本上下文；没有接入多模态视觉模型。
 - **部署**：线上 HTTPS Nginx → 外部 Tomcat（ROOT 上下文）→ MySQL；静态资源目录 `/var/www/qingxiu-assets`；AI 服务为独立 `qingxiu-ai` systemd 进程，只监听回环 8787。操作见 [部署与发布](deployment.md)。
