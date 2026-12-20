@@ -26,12 +26,12 @@ python3 -S scripts/bootstrap.py
 
 # JS 语法与纯前端契约
 find src/main/webapp/assets/js -name '*.js' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
-node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs
+node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs
 
 # AI 服务语法（需 Node 22.19+）
 cd ai-service && npm ci && npm run check && cd ..
 
-# 文档/契约检查（已知：Java/JSP 占比 45.45% 低于内部 50% 目标，当前会失败；不要用它冒充通过）
+# 文档/契约检查（已知：Java/JSP 占比 44.49% 低于内部 50% 目标，当前会失败；不要用它冒充通过）
 python3 -S scripts/check_project.py
 
 # 本地服务启动后（需要 MySQL/演示数据）

@@ -40,7 +40,7 @@
 | --- | --- |
 | 数字展厅 / 图鉴 | 服务端渲染首页、纹样图鉴、纹样档案与原图版；只展示同时具备原件与当前可用展示复绘的 50 枚活动素材（16 枚保留原图局部对照 + 34 枚 AI 提取重绘；5 组缺陷图隔离） |
 | 纹样 DNA | 六维（类别、元素、色彩、构图、寓意、地域）与逐字段来源；来源/视觉观察/推测分栏记录与审核状态 |
-| 数字共创工坊 | 独立画布与图案对象、移动/缩放/旋转/镜像、图层、撤销重做、草稿恢复、版本保存与恢复、PNG 导出、按需 3D；布局提案经审查后确认应用 |
+| 数字共创工坊 | 独立画布与图案对象、移动/缩放/旋转/镜像、图层、撤销重做、草稿恢复、版本保存与恢复、PNG 导出、按需 3D；布局提案经审查后确认应用；当前创作可预览 3D 桶形纸帽并按 **3 页 A4** 打印纸模（只含花纹/裁切线和梯形涂胶搭边，无文字） |
 | 作品与版本 | MySQL 保存、作品同步、`revision` 冲突保护、历史快照与恢复、发布/撤回、删除二次确认；游客本地空间与账户作品隔离 |
 | 共创展厅 | 公开作品、点赞、评论/引用回复、评论删除自己的评论；软删除占位保留回复；通知直达评论；新作品/评论/回复/点赞四类提醒偏好 |
 | 账户与安全 | 注册/登录/登出、BCrypt cost 12（旧 PBKDF2 机会式升级）、会话/CSRF、头像上传、消息提醒、账户安全；密码/会话规则在服务端执行 |
@@ -224,13 +224,13 @@ tests/                      editor-contract、work-store、http_smoke 等
 ```bash
 python3 -S scripts/bootstrap.py
 find src/main/webapp/assets/js -name '*.js' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
-node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs
+node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs
 (cd ai-service && npm ci && npm run check)
 python3 -S scripts/check_project.py
 python3 -S tests/http_smoke.py       # 本地服务启动后
 ```
 
-- **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 规模占比约 45.45% < 50%** 的内部辅助目标（Java/JSP 8103 行、JS 5808、CSS 3919；`server/JS` 58.25% 已过 55% 门槛；含 CSS 为 45.45%）。不会为了数字复制空壳代码，也不把它写成通过。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
+- **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 规模占比约 44.49% < 50%** 的内部辅助目标（Java/JSP 8138 行、JS 6179、CSS 3976；`server/JS` 56.84% 已过 55% 门槛；含 CSS 为 44.49%）。不会为了数字复制空壳代码，也不把它写成通过。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
 - 真实 DeepSeek + 真实浏览器的写操作、评论删除、选项按钮 E2E 证据与生产验证记录见 [TASKS.md](TASKS.md)；其中 `TASKS.md` 是开发/交付记录，包含内部运行数据与生产操作日志，不是对外功能承诺。
 - 未验证/边界：未接入多模态视觉模型；识别是演示级 9×8 dHash；AI 模型偶发 `AGENT_NO_ANSWER`；选项只服务当前作答，服务端历史回放不保留选项按钮；部分 3D/图片行为需真实浏览器验收。
 

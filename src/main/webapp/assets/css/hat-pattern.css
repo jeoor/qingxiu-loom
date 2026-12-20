@@ -1,0 +1,57 @@
+/* Studio papercraft preview + A4 print. Print sheets contain only the pattern and glue tabs. */
+.hat-pattern-dialog{width:min(1080px,calc(100vw - 32px))}
+.hat-pattern-dialog .detail-header{padding-bottom:18px}
+.hat-pattern-dialog .detail-body{padding:18px 24px 20px}
+.hat-pattern-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:4px}
+.hat-pattern-note{font-size:12px;line-height:1.85;color:var(--ink-soft);margin:0;max-width:620px}
+.hat-pattern-note strong{color:var(--ink);font-weight:600}
+.hat-pattern-tabs{display:flex;gap:4px;background:#eee8da;border:1px solid var(--line);padding:4px;border-radius:6px;flex-shrink:0}
+.hat-pattern-tabs button{border:0;background:transparent;color:var(--ink-soft);font:inherit;font-size:12px;min-height:36px;padding:6px 14px;border-radius:4px;cursor:pointer}
+.hat-pattern-tabs button:hover{color:var(--ink)}
+.hat-pattern-tabs button.selected{background:var(--ink);color:var(--paper)}
+.hat-pattern-panel{margin-top:14px}
+.hat-pattern-panel[hidden]{display:none!important}
+.hat-pattern-stage-wrap{position:relative;height:min(440px,50vh);min-height:300px;border:1px solid var(--line);border-radius:4px 18px 4px 12px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#e9e3d4,#dcd8ca)}
+.hat-pattern-stage{width:100%;height:100%}
+.hat-pattern-stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.hat-pattern-stage canvas:active{cursor:grabbing}
+.hat-pattern-stage-note{position:absolute;left:12px;bottom:10px;font-size:10px;color:#6b6458;background:#fbf8f1d9;padding:3px 8px;border-radius:999px;pointer-events:none}
+.hat-pattern-stage-fallback{height:100%;display:grid;place-items:center;padding:24px;text-align:center;font-size:12px;color:var(--ink-soft);line-height:1.8}
+.hat-pattern-views{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.hat-pattern-views button{border:1px solid var(--line);background:#fffdf8;color:var(--ink);min-height:36px;padding:6px 14px;border-radius:4px;font:inherit;font-size:12px;cursor:pointer}
+.hat-pattern-views button:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.hat-pattern-views button.selected{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.hat-pattern-views .hat-pattern-tip{margin-left:auto;font-size:11px;color:var(--ink-soft)}
+.hat-pattern-sheets{display:grid;gap:14px;justify-items:center;background:#e7e0d2;border:1px solid var(--line);border-radius:4px;padding:14px;max-height:56vh;overflow:auto}
+.hat-preview-sheet{width:min(100%,760px);background:#fff;box-shadow:0 6px 20px #172b3a1f;flex-shrink:0}
+.hat-preview-sheet svg{display:block;width:100%;height:auto}
+.hat-pattern-status{font-size:11px;line-height:1.7;color:var(--ink-soft);margin:12px 0 0;min-height:18px}
+.hat-pattern-status.is-error{color:#a94b43}
+.hat-pattern-footer{align-items:center;flex-wrap:wrap;gap:10px}
+.hat-pattern-footer .hat-pattern-meta{font-size:11px;color:var(--ink-soft);margin-right:auto;line-height:1.6}
+.hat-pattern-footer .btn{min-width:132px}
+#hat-pattern-print-root{display:none}
+@media(max-width:700px){
+  .hat-pattern-dialog{width:calc(100vw - 20px);max-height:calc(100dvh - 24px)}
+  .hat-pattern-dialog .detail-shell{max-height:calc(100dvh - 26px)}
+  .hat-pattern-dialog .detail-header{padding:18px 18px 14px}
+  .hat-pattern-dialog .detail-body{padding:14px 14px 16px}
+  .hat-pattern-head{flex-direction:column;gap:10px}
+  .hat-pattern-tabs{width:100%}
+  .hat-pattern-tabs button{flex:1}
+  .hat-pattern-stage-wrap{height:300px;min-height:260px}
+  .hat-pattern-sheets{padding:8px;max-height:50vh}
+  .hat-pattern-views .hat-pattern-tip{display:none}
+  .hat-pattern-footer{padding:12px 14px}
+  .hat-pattern-footer .hat-pattern-meta{width:100%;order:3}
+  .hat-pattern-footer .btn{flex:1;min-width:0}
+}
+@media print{
+  @page{size:A4 landscape;margin:6mm}
+  html,body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}
+  body > *:not(#hat-pattern-print-root){display:none!important}
+  #hat-pattern-print-root{display:block!important;margin:0!important;padding:0!important}
+  #hat-pattern-print-root .hat-print-sheet{width:285mm;height:198mm;overflow:hidden;background:#fff;page-break-after:always;break-after:page}
+  #hat-pattern-print-root .hat-print-sheet:last-child{page-break-after:auto;break-after:auto}
+  #hat-pattern-print-root .hat-print-sheet svg{display:block;width:285mm;height:198mm}
+}

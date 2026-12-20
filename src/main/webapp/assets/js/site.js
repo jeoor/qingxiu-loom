@@ -95,7 +95,7 @@ if(location.hash.startsWith('#/')){
   if(location.hash==='#sources')document.querySelector('[data-dialog-open="sources-dialog"]')?.click();
   try{
     const page=document.body.dataset.page;
-    if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261220d');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261220c');mountStudioAi();}}
+    if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261220d');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261220c');mountStudioAi();try{const {mountHatPattern}=await import('./hat-pattern.js?v=20261220c');mountHatPattern();}catch{/* papercraft preview stays optional */}}}
     if(page==='insights'){const {mountInsights}=await import('./insights.js?v=20261220b');await mountInsights();}
     if(page==='pattern'){const {mountPattern}=await import('./pattern.js?v=20261220a');await mountPattern();}
     if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261220c');await mountAssistant();}
@@ -111,9 +111,6 @@ if(location.hash.startsWith('#/')){
     try{const {mountAiWidget}=await import('./ai-widget.js?v=20261220c');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }
-
-
-
 
 
 

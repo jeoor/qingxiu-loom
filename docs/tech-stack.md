@@ -106,10 +106,10 @@ tests/          纯前端契约与 HTTP 冒烟测试
 
 ## 5. 测试与质量
 
-- 纯前端/契约：`node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs`（后者校验站点命令 10 路由/20 动作、确认/鉴权策略、页面动作宿主与计划 API 接线）。
+- 纯前端/契约：`node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs`（分别校验站点命令 10 路由/20 动作与确认/鉴权/宿主/API 接线，以及工坊纸模 600×130 mm 几何、3 页 A4、无文字纸面、梯形搭边和预览/打印接线）。
 - 编译与 Java：`python3 -S scripts/bootstrap.py`；`python3 -S tests/http_smoke.py`（需本地服务/数据）。
 - AI：`ai-service/src/smoke.mjs`（需 DeepSeek key）；真实 DeepSeek + 浏览器 E2E 证据见 `TASKS.md`。
-- 项目检查：`python3 -S scripts/check_project.py`。**已知未通过**：Java/JSP 规模占比约 **45.45%** 低于内部 50% 辅助目标；不能写成通过，也不为了数字复制空壳代码。
+- 项目检查：`python3 -S scripts/check_project.py`。**已知未通过**：Java/JSP 规模占比约 **44.49%** 低于内部 50% 辅助目标；不能写成通过，也不为了数字复制空壳代码。
 - 已知边界：未接入多模态视觉模型；识别为演示级 dHash；AI 模型偶发 `AGENT_NO_ANSWER`；选项按钮只服务当前作答、历史回放不保留；three.js/PhotoSwipe 按需加载；生产完整写路径需在临时账号验收后清理。
 
 ## 6. 相关文档
