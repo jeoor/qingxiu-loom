@@ -108,7 +108,7 @@ tests/          纯前端契约与 HTTP 冒烟测试
 - 纯前端/契约：`node --test tests/editor-contract.test.mjs tests/work-store.test.mjs`。
 - 编译与 Java：`python3 -S scripts/bootstrap.py`；`python3 -S tests/http_smoke.py`（需本地服务/数据）。
 - AI：`ai-service/src/smoke.mjs`（需 DeepSeek key）；真实 DeepSeek + 浏览器 E2E 证据见 `TASKS.md`。
-- 项目检查：`python3 -S scripts/check_project.py`。**已知未通过**：Java/JSP 规模占比约 **44.77%** 低于内部 50% 辅助目标；不能写成通过，也不为了数字复制空壳代码。
+- 项目检查：`python3 -S scripts/check_project.py`。**已知未通过**：Java/JSP 规模占比约 **44.58%** 低于内部 50% 辅助目标；不能写成通过，也不为了数字复制空壳代码。
 - 已知边界：未接入多模态视觉模型；识别为演示级 dHash；AI 模型偶发 `AGENT_NO_ANSWER`；选项按钮只服务当前作答、历史回放不保留；three.js/PhotoSwipe 按需加载；生产完整写路径需在临时账号验收后清理。
 
 ## 6. 相关文档

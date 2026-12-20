@@ -3,27 +3,55 @@ import {loadMediaManifest,isStudioAsset,composeCanvas,composeExportCanvas,withSo
 import {getDraft,saveDraft,freshDesign,listWorks,listLocalWorks,importLocalWorks,saveWork,openWork,restoreVersion,prepareDraftContext,deleteWork} from './work-store.js?v=20261220a';
 import {registerPageActions} from './site-commands.js?v=20261220a';
 
+function canvasLoadingText(text){
+  const line=document.querySelector('#studio-canvas.is-loading [data-canvas-loading-text]');
+  if(line)line.textContent=text;
+}
+
+function canvasLoadingFailed(text){
+  const host=document.querySelector('#studio-canvas.is-loading');
+  if(!host)return;
+  host.classList.add('is-error');
+  host.removeAttribute('aria-busy');
+  const line=host.querySelector('[data-canvas-loading-text]');
+  if(line)line.textContent=text;
+  const hint=host.querySelector('.canvas-preparing small');
+  if(hint)hint.textContent='请刷新页面重试；已保存草稿不会丢失';
+}
+
 export async function mountEditorPage(page){
-  await loadMediaManifest();
-  await prepareDraftContext();
-  if(page==='works'){await renderWorks();return;}
-  const {renderStudio}=await import('./studio.js?v=20261220a'),data=await api('workbench');
-  const query=new URL(location.href).searchParams;
-  let design=query.has('new')?freshDesign():getDraft();
-  const cleanup=renderStudio({root:document.querySelector('main'),patterns:data.items.filter(item=>isStudioAsset(item.asset)),getDesign:()=>design,
-    onChange(next){design=next;try{saveDraft(next);}catch{toast('草稿保存失败，请稍后重试');}},
-    async onSave(options){
-      try{saveDraft(design);}catch{toast('本地草稿暂存失败，请先导出设计文件');return false;}
-      try{const result=await saveWork(withSourceReferences(design),options);design=result.design;const where=result.storage==='REMOTE'?'已同步到账户':'已保存';toast(`${where} · V${result.count}`+(result.draftSaved?'':'；草稿备份失败'));return true;}
-      catch(error){try{saveDraft(design);}catch{}toast(error.message||'保存失败，草稿已留在本地');return false;}
-    },
-    async onExport(){try{const canvas=await composeExportCanvas(design,1200),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('图像生成失败');download(blob,'青绣知作-共创作品.png');const credits=attributionText(design);if(credits)download(new Blob([credits],{type:'text/plain;charset=utf-8'}),'青绣知作-共创作品-署名与许可.txt');toast(credits?'PNG 与署名文本已导出，请一起分发':'PNG 已导出');return true;}catch(error){toast(error.message);return false;}},
-    onExportJson(){download(new Blob([JSON.stringify(withSourceReferences(design),null,2)],{type:'application/json'}),'青绣知作-设计参数.json');toast('设计文件已导出');}
-  });
-  const asset=query.get('motif');
-  if(asset){const button=[...document.querySelectorAll('[data-add-asset]')].find(item=>item.dataset.addAsset===asset);if(button)button.click();else toast('所选素材尚未通过核验或已不再可用');}
-  if(query.has('new')||query.has('motif'))history.replaceState(null,'',base+'studio');
-  window.addEventListener('pagehide',cleanup,{once:true});
+  try{
+    const isStudio=page==='studio';
+    // Start independent work early so the loading stage can move to the canvas sooner.
+    const workbench=isStudio?api('workbench'):null;
+    const studioModule=isStudio?import('./studio.js?v=20261220c'):null;
+    if(isStudio)canvasLoadingText('正在加载工坊素材…');
+    await loadMediaManifest();
+    if(isStudio)canvasLoadingText('正在读取草稿…');
+    await prepareDraftContext();
+    if(page==='works'){await renderWorks();return;}
+    canvasLoadingText('正在生成画布…');
+    const [{renderStudio},data]=await Promise.all([studioModule,workbench]);
+    const query=new URL(location.href).searchParams;
+    let design=query.has('new')?freshDesign():getDraft();
+    const cleanup=renderStudio({root:document.querySelector('main'),patterns:data.items.filter(item=>isStudioAsset(item.asset)),getDesign:()=>design,
+      onChange(next){design=next;try{saveDraft(next);}catch{toast('草稿保存失败，请稍后重试');}},
+      async onSave(options){
+        try{saveDraft(design);}catch{toast('本地草稿暂存失败，请先导出设计文件');return false;}
+        try{const result=await saveWork(withSourceReferences(design),options);design=result.design;const where=result.storage==='REMOTE'?'已同步到账户':'已保存';toast(`${where} · V${result.count}`+(result.draftSaved?'':'；草稿备份失败'));return true;}
+        catch(error){try{saveDraft(design);}catch{}toast(error.message||'保存失败，草稿已留在本地');return false;}
+      },
+      async onExport(){try{const canvas=await composeExportCanvas(design,1200),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('图像生成失败');download(blob,'青绣知作-共创作品.png');const credits=attributionText(design);if(credits)download(new Blob([credits],{type:'text/plain;charset=utf-8'}),'青绣知作-共创作品-署名与许可.txt');toast(credits?'PNG 与署名文本已导出，请一起分发':'PNG 已导出');return true;}catch(error){toast(error.message);return false;}},
+      onExportJson(){download(new Blob([JSON.stringify(withSourceReferences(design),null,2)],{type:'application/json'}),'青绣知作-设计参数.json');toast('设计文件已导出');}
+    });
+    const asset=query.get('motif');
+    if(asset){const button=[...document.querySelectorAll('[data-add-asset]')].find(item=>item.dataset.addAsset===asset);if(button)button.click();else toast('所选素材尚未通过核验或已不再可用');}
+    if(query.has('new')||query.has('motif'))history.replaceState(null,'',base+'studio');
+    window.addEventListener('pagehide',cleanup,{once:true});
+  }catch(error){
+    if(page==='studio')canvasLoadingFailed('画布加载失败');
+    throw error;
+  }
 }
 
 let worksSnapshot=[];
@@ -165,7 +193,6 @@ async function renderWorks(){
     }catch(error){button.disabled=false;toast(error.message||'保存失败，请稍后重试');}
   };
 }
-
 
 
 

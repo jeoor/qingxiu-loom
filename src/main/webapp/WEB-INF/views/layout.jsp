@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="${base}assets/css/ai-widget.css?v=20261220b">
   <link rel="stylesheet" href="${base}assets/css/site-commands.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/notifications.css?v=20261220a">
-  <link rel="stylesheet" href="${base}assets/css/polish.css?v=20261220a">
+  <link rel="stylesheet" href="${base}assets/css/polish.css?v=20261220c">
   <c:if test="${page eq 'pattern' or page eq 'plate'}"><link rel="stylesheet" href="${base}assets/vendor/photoswipe/photoswipe.css?v=5.4.4"></c:if>
 </head>
 <body data-base="${base}" data-page="${page}">
@@ -38,7 +38,7 @@
   <main id="main" tabindex="-1"><div class="stitch-line" aria-hidden="true"><svg viewBox="0 0 1200 48" preserveAspectRatio="none"><path class="stitch-thread" pathLength="1" d="M0 26 C 180 6, 320 44, 520 22 S 900 8, 1200 24"/><g class="stitch-needle" transform="translate(1178 24) rotate(-16)"><path d="M0 0 L26 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="0" cy="0" r="2" fill="currentColor"/></g></svg></div><jsp:include page="${viewPath}"/></main>
   <jsp:include page="fragments/footer.jsp"/>
   <jsp:include page="fragments/sources.jsp"/>
-  <c:if test="${page ne 'assistant'}"><jsp:include page="fragments/ai-widget.jsp"/></c:if>
+  <c:if test="${page ne 'assistant' and page ne 'studio'}"><jsp:include page="fragments/ai-widget.jsp"/></c:if>
   <c:if test="${not signedIn and page ne 'account'}"><jsp:include page="fragments/auth-dialog.jsp"/></c:if>
   <div id="toast" role="status" aria-live="polite"></div>
   <dialog id="notification-dialog" class="detail-dialog notification-dialog" aria-labelledby="notification-title">
@@ -52,10 +52,9 @@
     <script src="${base}assets/vendor/rough-notation/rough-notation.iife.js?v=0.5.1"></script>
   </c:if>
   <script type="module" src="${base}assets/js/auth-dialog.js?v=20261220a"></script>
-  <script type="module" src="${base}assets/js/site.js?v=20261220b"></script>
+  <script type="module" src="${base}assets/js/site.js?v=20261220c"></script>
 </body>
 </html>
-
 
 
 

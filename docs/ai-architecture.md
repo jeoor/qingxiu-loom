@@ -553,7 +553,7 @@ Java 返回/持久化的 canonical plan：
   - 到达页面后 `initSiteCommands()` 在页面模块挂载完成后校验 route/path，再 claim、必要时弹原生 `<dialog>` 确认、逐条执行、上报结果；取消、失败、缺失处理器、过期、重复和越权都给出可读提示，不静默成功。
   - 确认弹窗只使用 `textContent` 展示 reason、目标页、动作清单和 proposal 摘要/设计动作；不解析模型生成 HTML。`studio.apply_proposal` 即使服务端标记异常也按确认策略兜底；确认前不修改画布。
   - 页面动作处理器：`catalog.open_quick_view`、`pattern.open_reference`、`community.set_filter`、`assistant.new_chat`、`insights.focus_chart`、`studio.apply_proposal/switch_view/undo/redo/save_design/export_png`、`works.publish/unpublish/delete/restore_version`、`community.comment/delete_comment/set_like`、`account.open_settings/set_notification`；均复用现有 API/页面函数/桥接，不引入任意选择器执行，也不在 handler 中弹原生 confirm。写操作成功后刷新当前作品列表、展厅评论/点赞计数或设置 UI；失败抛错由运行时上报 FAILED。
-- 三个 AI 入口（悬浮框、`/assistant`、工坊面板）在结果带 plan 时优先走 `handleAgentPlan`，不再各自导航；工坊面板有 plan 时隐藏旧“应用提案”本地按钮，避免重复应用。
+- 三个 AI 入口（悬浮框、`/assistant`、工坊面板）在结果带 plan 时优先走 `handleAgentPlan`，不再各自导航；工坊面板有 plan 时隐藏旧“应用提案”本地按钮，避免重复应用。入口去重（2026-12-20）：`/assistant` 与 `/studio` 不再挂载全站悬浮框/引导气泡；工坊用自带“AI 协作”面板与移动 dock AI，避免同页出现两套 AI 对话与提示（同一套回答/选项/计划协议不变）。
 - 确认弹层对 `works.delete` 与 `community.delete_comment` 显示红色警告与“我已知晓：删除后无法恢复”复选框，未勾选时确认按钮禁用；评论删除后正文不再展示，有回复时保留“已删除”占位；评论正文、发布简介、作品标题等都以 `textContent` 呈现（不解析 HTML），评论正文完整展示（超长仅视觉截断，handler 收到完整文本）。作品标题从当前页 `data-work-id`/`data-work-title`/`data-community-title` 解析，找不到回退“作品 #ID”。
 
 ### 15.6 创作提示词与可诊断性

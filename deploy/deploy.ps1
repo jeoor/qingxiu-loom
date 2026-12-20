@@ -244,7 +244,13 @@ function Build-Release {
   Copy-Tree $classesDir (Join-Path $warStage 'WEB-INF\classes')
   $jars = Get-ChildItem -LiteralPath $libDir -Filter '*.jar' -File
   if (-not $jars -or $jars.Count -eq 0) { Fail 'no dependency jars found in .tools\lib' }
-  foreach ($j in $jars) { Copy-Item -LiteralPath $j.FullName -Destination (Join-Path $warStage 'WEB-INF\lib') -Force }
+  foreach ($j in $jars) {
+    if ($j.Name -match '^(tomcat-embed-|ecj-|jakarta\.annotation-api-)') {
+      # Provided by the external Tomcat container; mirror pom.xml packagingExcludes.
+      continue
+    }
+    Copy-Item -LiteralPath $j.FullName -Destination (Join-Path $warStage 'WEB-INF\lib') -Force
+  }
   $warFile = Join-Path $buildDir 'app\qingxiu.war'
   Push-Location $warStage
   try {

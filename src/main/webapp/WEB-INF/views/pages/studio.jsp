@@ -10,7 +10,7 @@
     <section class="canvas-panel">
       <div class="canvas-toolbar"><div><button class="tool-btn" id="undo-design" aria-label="撤销" disabled>↶</button><button class="tool-btn" id="redo-design" aria-label="重做" disabled>↷</button></div><div class="preview-tabs" role="group" aria-label="画布预览模式"><button data-mode="flat" class="selected" aria-pressed="true">平面编辑</button><button data-mode="3d" aria-pressed="false">3D 预览</button></div><button class="tool-btn" id="select-canvas">画布设置</button></div>
 <p id="studio-archive-notice" class="studio-archive-notice" hidden>旧稿中的图案已单独保留。</p>
-      <div class="canvas-ground"><div id="studio-canvas" class="studio-canvas"><div class="canvas-preparing">正在准备编辑画布…</div></div><span id="canvas-hint" class="canvas-hint"></span></div>
+      <div class="canvas-ground"><div id="studio-canvas" class="studio-canvas is-loading" aria-busy="true"><div class="canvas-preparing" role="status" aria-live="polite"><span class="canvas-loader" aria-hidden="true"></span><strong data-canvas-loading-text>正在准备编辑画布…</strong><small>读取工坊素材与草稿</small></div></div><span id="canvas-hint" class="canvas-hint"></span></div>
 <div class="canvas-status"><span id="object-status">草稿</span><button class="text-link" id="export-json">导出设计文件</button></div>
       <div id="studio-ai-offer" class="studio-ai-offer" hidden>
         <div><span>AI 提案待确认</span><strong id="studio-ai-offer-text"></strong></div>

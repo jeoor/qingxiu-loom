@@ -396,6 +396,11 @@ CSS 变量实际定义在 `assets/css/app.css` 的 `:root`，品牌 Logo 的色�
 - **首屏与触控**：目录页头/筛选收紧，1440px 首张纹样提前约 100px；390/320 主要控件提升到 44px（审计 124→0）；`#works-notice:empty` 隐藏空提示行。
 - **验证**：48 视口 0 横向溢出/0 console/network 错误/0 坏图；工坊 dock 遮挡 5/5→0；首页 768 三组重叠→0；截图存 `docs/assets/screenshots/`（首页、图鉴、展厅、移动端、工坊、AI 工作台）。审计明细与 before/after 对照在 `.runtime/design-polish/REPORT.md`（本地产物，不随仓库发布）。
 
+### 13.1 画布加载态与工坊 AI 入口（2026-12-20）
+
+- 工坊 SSR 与异步切换共用“整块画布尺寸”的加载态：深靛青画布底 + 绣线金环形加载 + “正在准备编辑画布 / 读取工坊素材与草稿”；阶段文案随 `mountEditorPage` 更新（加载素材 → 读取草稿 → 生成画布），失败时在画布内显示“画布加载失败/暂时不可用，请刷新重试”，不再出现“细长深色条 → 正方形画布”的跳变；画布就绪前后位置/尺寸一致（`.canvas-hint` 预留高度）。
+- `/assistant` 与 `/studio` 不再挂载全站 AI 悬浮框/引导气泡：工坊使用自带“AI 协作”对话框与移动 dock AI；避免同页同时出现两套 AI 入口/两份引导提示。全站悬浮框仍在其他页面提供跨页 AI。
+
 ![首页（桌面）](assets/screenshots/home-1440.png)
 ![纹样图鉴（桌面）](assets/screenshots/catalog-1440.png)
 ![共创展厅（桌面）](assets/screenshots/community-1440.png)

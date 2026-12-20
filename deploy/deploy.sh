@@ -249,6 +249,13 @@ build_release() {
   cp -a "$ROOT/target/classes/." "$war_stage/WEB-INF/classes/" || fail "cannot copy compiled classes"
   for f in "$ROOT"/.tools/lib/*.jar; do
     [ -f "$f" ] || fail "no dependency jars found in .tools/lib"
+    case "$(basename "$f")" in
+      tomcat-embed-*.jar|ecj-*.jar|jakarta.annotation-api-*.jar)
+        # Provided by the external Tomcat container; mirror pom.xml's
+        # packagingExcludes so the WAR never carries a second Servlet/JSP runtime.
+        continue
+        ;;
+    esac
     cp "$f" "$war_stage/WEB-INF/lib/" || fail "cannot copy dependency jar $f"
   done
   war_file="$build_dir/app/qingxiu.war"

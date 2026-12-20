@@ -44,7 +44,7 @@
 | 共创展厅 | 公开作品、点赞、评论/引用回复、评论删除自己的评论；软删除占位保留回复；通知直达评论；新作品/评论/回复/点赞四类提醒偏好 |
 | 账户与安全 | 注册/登录/登出、BCrypt cost 12（旧 PBKDF2 机会式升级）、会话/CSRF、头像上传、消息提醒、账户安全；密码/会话规则在服务端执行 |
 | AI 协作 | 只读资料/作品/评论工具、受控 `propose_design_edit`、20 个站点动作（`submit_site_plan`）；发布/撤回/删除/恢复作品、评论/回复/删除自己的评论、点赞、账户提醒设置；选项按钮（候选/草稿）直显内容；SSE 流式回答、超时/忙/无答案降级 |
-| AI 三个入口 | 全站悬浮框、`/assistant` AI 工作台、工坊 AI 面板；共享 `site-commands.js` 确认/claim/result 运行时；`/assistant` 支持图片上传/粘贴做图样识别（演示级 dHash）与历史会话 |
+| AI 三个入口 | 全站悬浮框、`/assistant` AI 工作台、工坊 AI 面板；`/assistant` 与 `/studio` 不重复挂载全站悬浮框（分别用页面内工作台/工坊面板，避免同页两套 AI 入口）；共享 `site-commands.js` 确认/claim/result 运行时；`/assistant` 支持图片上传/粘贴做图样识别（演示级 dHash）与历史会话 |
 | 管理 | 站长后台、审核、用户与内容维护；权限在服务端校验 |
 | 数据洞察 | 目录/色彩/分类/来源等聚合与 ECharts；在线人数为最近 2 分钟浏览器 Session 窗口计数 |
 
@@ -229,7 +229,7 @@ python3 -S scripts/check_project.py
 python3 -S tests/http_smoke.py       # 本地服务启动后
 ```
 
-- **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 规模占比约 44.77% < 50%** 的内部辅助目标；不会为了数字复制空壳代码，也不把它写成通过。
+- **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 规模占比约 44.58% < 50%** 的内部辅助目标；不会为了数字复制空壳代码，也不把它写成通过。
 - 真实 DeepSeek + 真实浏览器的写操作、评论删除、选项按钮 E2E 证据与生产验证记录见 [TASKS.md](TASKS.md)；其中 `TASKS.md` 是开发/交付记录，包含内部运行数据与生产操作日志，不是对外功能承诺。
 - 未验证/边界：未接入多模态视觉模型；识别是演示级 9×8 dHash；AI 模型偶发 `AGENT_NO_ANSWER`；选项只服务当前作答，服务端历史回放不保留选项按钮；部分 3D/图片行为需真实浏览器验收。
 
