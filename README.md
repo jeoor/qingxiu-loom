@@ -4,6 +4,7 @@
 > 从可核验的原件与来源出发，读纹样、做构图、保存版本、进入公共展厅，并让 AI 在受控资料与受控动作范围内真正“操作网页”。
 
 [![License](https://img.shields.io/badge/license-MIT-b1834f)](LICENSE)
+[![CI](https://github.com/jeoor/qingxiu-loom/actions/workflows/ci.yml/badge.svg)](https://github.com/jeoor/qingxiu-loom/actions/workflows/ci.yml)
 [![Java](https://img.shields.io/badge/Java-17-172b3a)](pom.xml)
 [![Tomcat](https://img.shields.io/badge/Tomcat-10.1-172b3a)](pom.xml)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0.16%2B-172b3a)](database/README.md)
