@@ -216,6 +216,15 @@ export function mountAiWidget() {
   const appendMessage = (role, content, options = {}) => {
     const article = document.createElement('article');
     article.className = `ai-widget-message ${role === 'USER' ? 'user' : 'assistant'}`;
+    if (options.image) {
+      const figure = document.createElement('div');
+      figure.className = 'ai-widget-image';
+      const img = document.createElement('img');
+      img.src = options.image;
+      img.alt = '用户上传的图片';
+      figure.append(img);
+      article.append(figure);
+    }
     const bubble = document.createElement('div');
     bubble.className = role === 'USER' ? 'ai-widget-user-bubble' : 'ai-widget-answer';
     bubble.textContent = content || '';
@@ -289,7 +298,7 @@ const setStatus = (text) => {
       setStatus('正在压缩图片…');
       const compressed = await compressChatImage(file);
       const previewUrl = URL.createObjectURL(compressed.blob);
-      setAttachment({name: file.name || '粘贴的图片.png', previewUrl, blob: compressed.blob, recognition: null});
+      setAttachment({name: file.name || '粘贴的图片.png', previewUrl, blob: compressed.blob, thumb: compressed.thumb, recognition: null});
       if (isMobile()) { state.open = true; applyLayout(); }
       setStatus('正在和图鉴比对图样…');
       try {
@@ -463,8 +472,9 @@ const setStatus = (text) => {
     applyLayout();
     renderWelcomeIfEmpty();
     const visible = text || '请看看这张图，它能对应到哪一枚纹样？';
-    state.messages.push({role: 'USER', content: visible});
-    appendMessage('USER', visible);
+    const image = sourceAttachment?.thumb || null;
+    state.messages.push({role: 'USER', content: visible, image});
+    appendMessage('USER', visible, {image});
     const assistantState = {role: 'ASSISTANT', content: '正在查资料…'};
     const assistant = appendMessage('ASSISTANT', '正在查资料…');
     articleState.set(assistant, assistantState);
@@ -481,10 +491,12 @@ const setStatus = (text) => {
     try {
       if (!session.authenticated) runConversationId = null;
       const body = {question: questionFor(text || visible, sourceAttachment), conversationId: runConversationId || undefined, page: page.page, pageLabel: page.label};
+      if (image) body.image = image;
       if (page.patternId) body.patternId = page.patternId;
       const design = currentDesign();
       if (design) body.design = design;
       const created = await api('agent/runs', {method: 'POST', body: JSON.stringify(body)});
+      if (sourceAttachment) setAttachment(null);
       runId = created.runId;
       if (created.conversationId) { state.conversationId = String(created.conversationId); save(); }
       startStream(runId);
@@ -507,7 +519,7 @@ const setStatus = (text) => {
     try {
       const data = await api(`agent/conversations/${encodeURIComponent(id)}`);
       state.conversationId = String(data.conversation.id);
-      state.messages = (data.messages || []).slice(-MAX_MESSAGES).map(message => ({role: message.role, content: message.content}));
+    state.messages = (data.messages || []).slice(-MAX_MESSAGES).map(message => ({role: message.role, content: message.content, image: message.image || null}));
       save(); renderThread(); state.open = true; applyLayout();
     } catch (error) { toast(error.message || '对话载入失败'); }
   }
@@ -622,7 +634,7 @@ const setStatus = (text) => {
     if (!detail) return;
     if (detail.conversationId) state.conversationId = String(detail.conversationId);
     if (Array.isArray(detail.messages)) {
-      state.messages = detail.messages.slice(-MAX_MESSAGES).map(message => ({role: message.role, content: message.content}));
+    state.messages = detail.messages.slice(-MAX_MESSAGES).map(message => ({role: message.role, content: message.content, image: message.image || null}));
     }
     state.minimized = false; state.open = true;
     save(); renderThread(); applyLayout(); input.focus();

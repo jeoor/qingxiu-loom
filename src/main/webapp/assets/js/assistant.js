@@ -197,6 +197,7 @@ export async function mountAssistant() {
         name: file.name || '粘贴的图片.png',
         previewUrl,
         blob: compressed.blob,
+        thumb: compressed.thumb,
         recognition: null,
         state: 'pending',
         note: '正在和图鉴比对图样…'
@@ -242,9 +243,18 @@ export async function mountAssistant() {
     current.conversationId = null;
   };
   const clearWelcome = () => { messages.querySelector('.assistant-chat-welcome')?.remove(); };
-  const appendMessage = (role, content) => {
+  const appendMessage = (role, content, image = null) => {
     const article = document.createElement('article');
     article.className = `assistant-chat-message ${String(role).toLowerCase() === 'user' ? 'user' : 'assistant'}`;
+    if (image) {
+      const figure = document.createElement('div');
+      figure.className = 'assistant-chat-image';
+      const img = document.createElement('img');
+      img.src = image;
+      img.alt = '用户上传的图片';
+      figure.append(img);
+      article.append(figure);
+    }
     const bubble = document.createElement('div');
     bubble.className = 'assistant-chat-text';
     bubble.textContent = content || '';
@@ -327,7 +337,7 @@ export async function mountAssistant() {
       if (!rows.length) {
         messages.innerHTML = '<p class="assistant-history-empty">这段对话还没有消息。</p>';
       } else {
-        rows.forEach(item => appendMessage(item.role === 'USER' ? 'user' : 'assistant', item.content));
+        rows.forEach(item => appendMessage(item.role === 'USER' ? 'user' : 'assistant', item.content, item.image || null));
       }
       markActive();
       if (session.authenticated && DEFAULT_TITLES.has(data?.conversation?.title || '资料对话') && rows.some(item => item.role === 'ASSISTANT')) {
@@ -492,10 +502,12 @@ export async function mountAssistant() {
     const text = preset || input.value.trim();
     const visible = text || (preset ? '' : (attachment ? '请看看这张图，它能对应到哪一枚纹样？' : ''));
     if (!visible) { input.focus(); return; }
+    const sourceAttachment = preset ? null : attachment;
+    const image = sourceAttachment?.thumb || null;
     const question = preset ? questionFor(text, null) : questionFor(visible);
     if (!session.authenticated) current.conversationId = null;
     clearWelcome();
-    appendMessage('user', visible);
+    appendMessage('user', visible, image);
     const article = appendMessage('assistant', '正在查资料…');
     activeArticle = article;
     article.classList.add('is-pending');
@@ -509,6 +521,7 @@ export async function mountAssistant() {
     if (metaNode && !current.conversationId) metaNode.textContent = '正在生成回答…';
     try {
       const body = {question, page: 'assistant', pageLabel: 'AI 工作台'};
+      if (image) body.image = image;
       if (current.conversationId) body.conversationId = current.conversationId;
       const created = await api('agent/runs', {method: 'POST', body: JSON.stringify(body)});
       runId = created.runId;

@@ -75,7 +75,7 @@ public final class AiConversationService {
     public record Conversation(long id, long userId, String title, String summary,
                                long summarizedUntil, String createdAt, String updatedAt) { }
 
-    public record Message(long id, String role, String content, String createdAt) { }
+    public record Message(long id, String role, String content, String image, String createdAt) { }
 
     public record Context(String summary, List<Message> recent) { }
 
@@ -140,7 +140,7 @@ public final class AiConversationService {
 
     public static List<Message> messages(long userId, long conversationId, int limit) throws AiException {
         owned(userId, conversationId);
-        String sql = "SELECT id,role,content,created_at FROM ai_message WHERE conversation_id=? ORDER BY id ASC LIMIT ?";
+        String sql = "SELECT id,role,content,image,created_at FROM ai_message WHERE conversation_id=? ORDER BY id ASC LIMIT ?";
         try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setLong(1, conversationId);
             ps.setInt(2, Math.max(1, Math.min(200, limit)));
@@ -155,12 +155,23 @@ public final class AiConversationService {
     }
 
     public static void append(long conversationId, String role, String rawContent) throws AiException {
+        append(conversationId, role, rawContent, null);
+    }
+
+    public static void append(long conversationId, String role, String rawContent, String rawImage) throws AiException {
         String normalizedRole = "ASSISTANT".equals(role) ? "ASSISTANT" : "USER";
         String content = rawContent == null ? "" : rawContent.strip();
         if (content.isBlank()) return;
         if (content.length() > 12_000) content = content.substring(0, 12_000);
+        String image = null;
+        if (rawImage != null && !rawImage.isBlank()) {
+            if (rawImage.length() > 160_000 || !rawImage.matches("^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=\\r\\n]+$")) {
+                throw new AiException(400, "BAD_IMAGE", "图片附件过大或格式不支持");
+            }
+            image = encrypt(rawImage);
+        }
         String ciphertext = encrypt(content);
-        String insert = "INSERT INTO ai_message(conversation_id,role,content) VALUES(?,?,?)";
+        String insert = "INSERT INTO ai_message(conversation_id,role,content,image) VALUES(?,?,?,?)";
         String touch = "UPDATE ai_conversation SET updated_at=CURRENT_TIMESTAMP(3) WHERE id=?";
         try (Connection con = connection()) {
             con.setAutoCommit(false);
@@ -168,6 +179,7 @@ public final class AiConversationService {
                 ps.setLong(1, conversationId);
                 ps.setString(2, normalizedRole);
                 ps.setString(3, ciphertext);
+                if (image == null) ps.setNull(4, java.sql.Types.VARCHAR); else ps.setString(4, image);
                 ps.executeUpdate();
             }
             try (PreparedStatement ps = con.prepareStatement(touch)) {
@@ -184,7 +196,7 @@ public final class AiConversationService {
     /** Summary + last N messages, capped by characters so one request never blows up. */
     public static Context context(long userId, long conversationId) throws AiException {
         Conversation conversation = owned(userId, conversationId);
-        String sql = "SELECT id,role,content,created_at FROM ai_message WHERE conversation_id=? AND id>? ORDER BY id DESC LIMIT ?";
+        String sql = "SELECT id,role,content,image,created_at FROM ai_message WHERE conversation_id=? AND id>? ORDER BY id DESC LIMIT ?";
         List<Message> recent = new ArrayList<>();
         try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setLong(1, conversationId);
@@ -204,7 +216,7 @@ public final class AiConversationService {
             Message message = recent.get(i);
             String content = trim(message.content(), 900);
             if (used + content.length() > CONTEXT_BUDGET && !bounded.isEmpty()) break;
-            bounded.add(new Message(message.id(), message.role(), content, message.createdAt()));
+            bounded.add(new Message(message.id(), message.role(), content, message.image(), message.createdAt()));
             used += content.length();
         }
         Collections.reverse(bounded);
@@ -212,7 +224,7 @@ public final class AiConversationService {
     }
 
     private static List<Message> pendingMessages(long conversationId, long until, int limit) throws AiException {
-        String sql = "SELECT id,role,content,created_at FROM ai_message WHERE conversation_id=? AND id>? ORDER BY id ASC LIMIT ?";
+        String sql = "SELECT id,role,content,image,created_at FROM ai_message WHERE conversation_id=? AND id>? ORDER BY id ASC LIMIT ?";
         try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setLong(1, conversationId);
             ps.setLong(2, until);
@@ -405,7 +417,8 @@ public final class AiConversationService {
     }
 
     private static Message message(ResultSet rs) throws SQLException, AiException {
-        return new Message(rs.getLong("id"), rs.getString("role"), decrypt(rs.getString("content")), instant(rs.getTimestamp("created_at")));
+        String image = rs.getString("image");
+        return new Message(rs.getLong("id"), rs.getString("role"), decrypt(rs.getString("content")), image == null || image.isBlank() ? null : decrypt(image), instant(rs.getTimestamp("created_at")));
     }
 
     private static String instant(Timestamp timestamp) {

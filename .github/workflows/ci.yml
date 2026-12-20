@@ -40,7 +40,7 @@ jobs:
         run: find src/main/webapp/assets/js -name '*.js' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
 
       - name: Run pure JavaScript contract tests
-        run: node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs tests/recognition-contract.test.mjs
+        run: node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs tests/recognition-contract.test.mjs tests/ai-image-vision-contract.test.mjs
 
       - name: Install and syntax-check AI service
         working-directory: ai-service

@@ -24,7 +24,7 @@ public final class AgentServlet extends HttpServlet {
     private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     private static final class Run {
-        String id, sessionId, question, error;
+        String id, sessionId, question, error, image;
         volatile String status = "QUEUED";
         Long userId, conversationId;
         boolean assistantSaved;
@@ -100,8 +100,8 @@ public final class AgentServlet extends HttpServlet {
     }
 
     private JsonObject body(HttpServletRequest req) throws IOException {
-        byte[] bytes = req.getInputStream().readNBytes(16385);
-        if (bytes.length > 16384) throw new IllegalArgumentException("body_too_large");
+        byte[] bytes = req.getInputStream().readNBytes(300_001);
+        if (bytes.length > 300_000) throw new IllegalArgumentException("body_too_large");
         String raw = new String(bytes, StandardCharsets.UTF_8);
         JsonElement value = raw.isBlank() ? new JsonObject() : JsonParser.parseString(raw);
         return value.isJsonObject() ? value.getAsJsonObject() : new JsonObject();
@@ -141,6 +141,7 @@ public final class AgentServlet extends HttpServlet {
         row.addProperty("id", String.valueOf(message.id()));
         row.addProperty("role", message.role());
         row.addProperty("content", message.content());
+        if (message.image() != null && !message.image().isBlank()) row.addProperty("image", message.image());
         row.addProperty("createdAt", message.createdAt());
         return row;
     }
@@ -272,6 +273,13 @@ public final class AgentServlet extends HttpServlet {
         try { input = body(req); } catch (IllegalArgumentException error) { send(res, 400, error("BAD_INPUT")); return; }
         String question = Objects.toString(input.has("question") && !input.get("question").isJsonNull() ? input.get("question").getAsString() : "", "").strip();
         if (question.isEmpty() || question.length() > 600) { send(res, 400, error("BAD_QUESTION")); return; }
+        String image = null;
+        if (input.has("image") && !input.get("image").isJsonNull()) {
+            if (!input.get("image").isJsonPrimitive() || !input.get("image").getAsJsonPrimitive().isString()) { send(res, 400, error("BAD_IMAGE")); return; }
+            String rawImage = input.get("image").getAsString();
+            if (rawImage.length() > 160_000 || !rawImage.matches("^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=\\r\\n]+$")) { send(res, 400, error("BAD_IMAGE")); return; }
+            image = rawImage;
+        }
         JsonObject context = new JsonObject();
         if (input.has("patternId") && !input.get("patternId").isJsonNull()) {
             String patternId = input.get("patternId").getAsString();
@@ -354,12 +362,13 @@ public final class AgentServlet extends HttpServlet {
         run.id = UUID.randomUUID().toString();
         run.sessionId = sessionId;
         run.question = question;
+        run.image = image;
         run.context = context;
         run.userId = authId;
         run.conversationId = conversationId;
         run.history = history;
         if (conversationId != null) {
-            try { AiConversationService.append(conversationId, "USER", question); }
+            try { AiConversationService.append(conversationId, "USER", question, image); }
             catch (AiConversationService.AiException failure) { sendAiError(res, failure); return; }
         }
         RUNS.put(run.id, run);
@@ -442,7 +451,8 @@ public final class AgentServlet extends HttpServlet {
         try {
             JsonObject payload = new JsonObject();
             payload.addProperty("runId", run.id);
-            payload.addProperty("question", run.question);
+        payload.addProperty("question", run.question);
+        if (run.image != null) payload.addProperty("image", run.image);
             payload.add("context", run.context);
             if (run.history != null) payload.add("history", run.history);
             HttpRequest request = HttpRequest.newBuilder(URI.create(service() + "/v1/runs"))

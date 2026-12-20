@@ -36,6 +36,7 @@ API 相对 JSP 注入的应用上下文寻址，支持根路径或 `/qingxiu/`�
 | `POST /api/recognize` | Body `{thumb?: "data:image/jpeg;base64,..." 或纯 base64, hash?: 16位hex}`；同时提供时优先 `thumb`；CSRF 由 SecurityFilter 校验；无匹配返回 `{matches:[], relation:"UNKNOWN", engine}`；错误：`BAD_HASH`/`BAD_IMAGE` 400、`IMAGE_TOO_LARGE`/请求过大 413、`RECOGNIZE_UNAVAILABLE` 503 |
 
 - 新版路径：浏览器压缩为最长边 384px JPEG 缩略图（`#F7F5EF` 纸色底），内存解码、识别、丢弃；不落盘、不写库、不用于训练。客户端生成 384px；服务端限制 `thumb` 解码后 ≤180KB、边长 8–2048px。
+- 带图提问时：同一缩略图（`data:image/jpeg;base64,...`）随 `POST /api/agent/runs` 的 `image` 字段发送；Java 校验（jpeg/png/webp、≤160KB）后转发 Node 并作为 `PromptOptions.images` 交给支持图像输入的 `deepseek-flash`；登录用户消息的缩略图加密存入 `ai_message.image`（迁移 021），历史消息接口在 `image` 字段返回；游客仅当前会话显示。原图仍不上传。
 - 识别：第一层 pHash + Lab 颜色直方图 + 梯度方向直方图召回 Top-8；第二层纯 Java ORB-lite（三尺度金字塔）+ RANSAC 相似变换；第三层 10 维逻辑回归融合；返回 `matches[]` 含 `relation`（`EXACT/SIMILAR`）、`confidence`、`evidence`（matches/inliers/inlierRatio/coverage/meanError/geomValid/modelScore/model），顶层 `relation` 与 `engine`（`recall+orb-lite+fusion-v1`）。
 - 旧版兼容：仅 `hash` 时走 9×8 dHash 汉明 ≤14 Top-3，`engine:"legacy-dhash"`，`relation:"LEGACY_HASH"`；匹配项保留原字段。接口不保存用户原图；识别结果只是 AI 的文本线索。
 
@@ -52,7 +53,7 @@ Pi 服务已在本机回环运行，由 Tomcat 代理；浏览器不持有模型
 
 | 方法与路径 | 行为 |
 | --- | --- |
-| `POST /api/agent/runs` | 校验问题 1–600 字；可选 `conversationId`、`patternId`、最多 8 个 `assetIds`、受控 `design`、`page`/`pageLabel`；202 返回 `runId`；未配置 503 `AGENT_NOT_CONFIGURED`；繁忙 429 |
+| `POST /api/agent/runs` | 校验问题 1–600 字；可选 `conversationId`、`patternId`、最多 8 个 `assetIds`、受控 `design`、`page`/`pageLabel`、`image`（data URL，jpeg/png/webp，≤160KB 缩略图）；202 返回 `runId`；未配置 503 `AGENT_NOT_CONFIGURED`；繁忙 429；图片过大/非法 400 `BAD_IMAGE` |
 | `GET /api/agent/runs/{runId}` | 只返回当前 Session 的运行；含 `status`、`result`、`error`、`toolTrace`；非本人 404 |
 | `GET /api/agent/runs/{runId}/stream` | EventSource/SSE；事件 `status`、`tool`、`delta`、`done`；只返回当前 Session；断线后轮询兜底 |
 | `POST /api/agent/runs/{runId}/cancel` | 取消运行；202；已终态 409 |

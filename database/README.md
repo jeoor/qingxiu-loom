@@ -24,7 +24,7 @@ FLUSH PRIVILEGES;
 
 ## 2. 文件清单与执行顺序
 
-`migrate.sh` / `migrate.ps1` 自动按文件名升序执行 `NNN_*.sql`，并排除 `002_demo_seed.sql`。当前共 **18 个受管迁移**（`001`、`003`、`004`、`005`、`007`–`020`；历史编号缺 `006`，无文件、无需处理）。
+`migrate.sh` / `migrate.ps1` 自动按文件名升序执行 `NNN_*.sql`，并排除 `002_demo_seed.sql`。当前共 **19 个受管迁移**（`001`、`003`、`004`、`005`、`007`–`021`；历史编号缺 `006`，无文件、无需处理）。
 
 | 文件 | 作用 | 说明 / 幂等性 |
 | --- | --- | --- |
@@ -47,6 +47,7 @@ FLUSH PRIVILEGES;
 | `018_site_command_plan.sql` | 站点级 AI 命令计划表 `ai_site_command_plan`（TTL/单次领取） | 幂等，可重复执行 |
 | `019_notification_preferences.sql` | 通知类型扩展 `NEW_WORK` 与 `notification_preference` 表 | 幂等，可重复执行 |
 | `020_rename_layered_flower.sql` | 将 `minhe-layered-flower` 的 `pattern.name` 从误带的 `sa层瓣花卉` 更正为 `层瓣花卉局部` | 幂等；不修改已应用迁移 `017` 的校验和 |
+| `021_ai_message_image.sql` | `ai_message` 增加 `image` 列，保存用户消息附带的压缩缩略图（加密存储；原图不上传） | 可重复执行由迁移记录保证；新库与既有库均可应用 |
 
 > 已应用的迁移文件不要修改（校验和会变，`migrate` 默认拒绝继续）。结构或数据变更请新增 `020_*.sql` 等文件，并遵守“不修改已投产迁移”的约定。
 

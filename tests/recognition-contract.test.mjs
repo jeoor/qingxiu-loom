@@ -46,7 +46,7 @@ test('browser sends a 384px JPEG thumbnail; old hash-only clients still fall bac
   assert.ok(widget.includes('{hash: compressed.hash, thumb: compressed.thumb}'), 'widget must send thumbnail');
   assert.ok(api.includes('data:') && api.includes('Base64.getDecoder()') && api.includes('ImageIO.read'), 'API must decode the in-memory thumbnail');
   assert.ok(api.includes('legacy-dhash') && service.includes('dHash('), 'legacy hash-only path must remain');
-  assert.ok(privacy.includes('384px') && privacy.includes('不落盘'), 'privacy page must disclose the compressed thumbnail flow');
+  assert.ok(privacy.includes('384px') && privacy.includes('图像输入') && privacy.includes('加密保存'), 'privacy page must disclose the compressed thumbnail / vision / encrypted history flow');
   assert.ok(prompt.includes('384px') && prompt.includes('EXACT/SIMILAR/UNKNOWN'), 'AI prompt must describe the recognition clue accurately');
 });
 
