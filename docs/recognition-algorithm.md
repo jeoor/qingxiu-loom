@@ -98,3 +98,16 @@
 - 我们遵循了 ORB 类特征 + 最近/次近邻 ratio test + RANSAC inlier 统计的标准思路；
 - 当前差异是使用 **2 点相似变换**而非 4 点单应矩阵，因此不处理强透视；这也是下一步最明确的算法升级点；
 - 评测指标按 precision/recall/F1/confusion matrix 口径补齐，未改变运行时算法。
+
+### 8.1 下一阶段算法选择（Context7 对照，2026-12-21）
+
+针对“3 点仿射 / 4 点单应 / 低纹理模板相关”的取舍，再次通过 Context7 核对 OpenCV 文档：
+
+- OpenCV `estimateAffinePartial2D` 使用 2 点、4 DOF（旋转+均匀缩放+平移），其回调强制旋转部分反对称、无独立缩放/剪切；等价于我们当前的 2 点相似变换；`estimateAffine2D` 使用 3 点、6 DOF 全仿射（独立缩放/剪切）；`findHomography` 使用 4 点、8 DOF 透视。来源：<https://github.com/opencv/opencv/blob/5.x/modules/geometry/src/ptsetreg.cpp>
+- `matchTemplate` 的 `TM_CCOEFF_NORMED` 是均值中心化后的归一化互相关（NCC），对亮度/对比度线性变化不敏感，但默认不做旋转/尺度不变；需要显式做粗变体与小幅平移/缩放搜索，且常量模板会导致分母为零。来源：<https://github.com/opencv/opencv/blob/5.x/doc/tutorials/imgproc/histograms/template_matching/template_matching.markdown>、<https://github.com/opencv/opencv/blob/5.x/modules/imgproc/include/opencv2/imgproc.hpp>
+
+**决定：**
+
+1. P1 选 **3 点全仿射 RANSAC**（`estimateAffine2D` 思路），而不是先上 4 点单应：只比当前多 1 个最小采样点，能覆盖轻微透视/剪切；自由度低于单应，在重复纹样少内点场景更不易过拟合；保留 2 点相似变换作低内点回退。4 点单应留待真实强透视评测证明需要时再加。
+2. P2 选 **`TM_CCOEFF_NORMED` 思路的归一化互相关**，在粗网格梯度/边缘图上做模板相关；用 8 个粗变体 + 小范围平移/缩放搜索；阈值必须在负样本上校准，只有召回一致且 NCC/间隔足够高才升级关系；不使用训练数据。
+3. 这两项都只用 OpenCV 文档中的数学定义，不引入 OpenCV/ONNX 运行时。
