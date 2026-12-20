@@ -16,7 +16,7 @@
 | 9 | **站长角色管理 + 防锁死** | 管理页用户表角色下拉 `USER/ADMIN`；确认后 `POST /api/admin/users/{id}/role`；服务端每次校验 ADMIN、CSRF、角色合法性、禁止改自己、事务 `FOR UPDATE`、降级校验至少保留一名启用管理员、成功后吊销目标记住令牌；当前站长行禁止修改/停用 | `AdminService.java`、`AdminServlet.java`、`admin.jsp`、`admin.js`、[API](api.md) | 本地临时账号实测：提升/降级成功、改自己 400 `CANNOT_CHANGE_OWN_ROLE`、非法角色 400 `BAD_ROLE`、停用自己 400 `CANNOT_DISABLE_SELF`；生产未实测 |
 | 10 | **JSP 主体 + 原生 ES Modules 设计系统** | JSP 服务端渲染页面骨架/模型，Java Service 执行业务/事务；原生 ES Modules + Fetch + SVG/Canvas + ECharts；靛青/纸白/绣线金设计 tokens；统一加载/空/失败/禁用/冲突反馈；响应式与键盘操作 | `WEB-INF/views/**`、`assets/js/**`、`assets/css/**`、[设计](design.md) | 现有页面与历史浏览器验收；Java/JSP 占比见 `check_project`（约 47.6% 低于内部 50% 目标，如实注明） |
 | 11 | **本地化与隐私** | 图片/字体/JS 库全部本地 vendor，无外部 CDN 依赖；上传识别只发送 384px JPEG 缩略图，内存处理不落盘；原图不上传；识别结果与文件名才作为 AI 文本线索；不用于训练 | `layout.jsp`、`chat-image.js`、`privacy.jsp`、[部署](deployment.md) | 本轮已更新隐私文案；旧 hash 客户端兼容；原图不落盘 |
-| 12 | **工程化：测试、CI、可运维部署** | 纯 Node 契约测试（编辑/作品/站点命令/纸模/AI 动作/角色/识别）；GitHub Actions JDK17 编译 + JS 语法 + 契约 + AI 服务检查；部署脚本支持构建/上传/备份/迁移/健康检查/失败回滚；健康接口/请求 ID/容量限制 | `tests/**`、`.github/workflows/ci.yml`、`deploy/**`、`scripts/check_project.py` | CI run `50625320308`（上一功能提交）成功；本轮识别改动待跑新 CI；生产部署本轮因 SSH 凭据不可用尚未执行，发布包已本地构建 |
+| 12 | **工程化：测试、CI、可运维部署** | 纯 Node 契约测试（编辑/作品/站点命令/纸模/AI 动作/角色/识别）；GitHub Actions JDK17 编译 + JS 语法 + 契约 + AI 服务检查；部署脚本支持构建/上传/备份/迁移/健康检查/失败回滚；健康接口/请求 ID/容量限制 | `tests/**`、`.github/workflows/ci.yml`、`deploy/**`、`scripts/check_project.py` | 上一功能提交 CI run `50625320308` 成功；本轮识别提交 `67629ca` 已本地提交但推送因网络失败，尚未触发新 CI；发布包 `qingxiu-20261220-143255-67629ca.tar.gz` 已本地构建；生产部署因 SSH 凭据不可用尚未执行 |
 
 ## 相关文档
 
