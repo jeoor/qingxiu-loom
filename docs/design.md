@@ -399,6 +399,7 @@ CSS 变量实际定义在 `assets/css/app.css` 的 `:root`，品牌 Logo 的色�
 ### 13.1 画布加载态与工坊 AI 入口（2026-12-20）
 
 - 工坊 SSR 与异步切换共用“整块画布尺寸”的加载态：深靛青画布底 + 绣线金环形加载 + “正在准备编辑画布 / 读取工坊素材与草稿”；阶段文案随 `mountEditorPage` 更新（加载素材 → 读取草稿 → 生成画布），失败时在画布内显示“画布加载失败/暂时不可用，请刷新重试”，不再出现“细长深色条 → 正方形画布”的跳变；画布就绪前后位置/尺寸一致（`.canvas-hint` 预留高度）。
+- 工坊页不参与 `motion-reveal` 整页揭示：`motion.js` 不再选择 `.studio-top/.studio-layout/.material-panel/.canvas-panel/.properties-panel`，`polish.css` 兜底 `body[data-page="studio"] .motion-reveal{opacity:1!important;transform:none!important}`，避免 SSR 先显示完整工坊 → `motion.js` 后注入隐藏 → 再淡入造成的“中间白一下”；实测 `.studio-top/.studio-layout` opacity 恒为 1。
 - `/assistant` 与 `/studio` 不再挂载全站 AI 悬浮框/引导气泡：工坊使用自带“AI 协作”对话框与移动 dock AI；避免同页同时出现两套 AI 入口/两份引导提示。全站悬浮框仍在其他页面提供跨页 AI。
 
 ![首页（桌面）](assets/screenshots/home-1440.png)

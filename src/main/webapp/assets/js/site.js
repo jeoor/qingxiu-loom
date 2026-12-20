@@ -1,6 +1,6 @@
 import {api,base,connect,readLocal,writeLocal,toast} from './api.js?v=20261220a';
 import {initSiteCommands} from './site-commands.js?v=20261220a';
-import {initMotion} from './motion.js?v=20261220a';
+import {initMotion} from './motion.js?v=20261220d';
 import {initImageLoading} from './image-loader.js?v=20261220a';
 import {initScrollMotion} from './scroll-motion.js?v=20261220a';
 import {initHandNotes} from './hand-notes.js?v=20261220a';
@@ -109,7 +109,6 @@ if(location.hash.startsWith('#/')){
     try{const {mountAiWidget}=await import('./ai-widget.js?v=20261220b');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }
-
 
 
 

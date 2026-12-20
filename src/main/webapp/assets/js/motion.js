@@ -3,7 +3,8 @@ const SELECTORS=[
   '.page-heading','.section-heading','.catalog-toolbar','.catalog-summary',
   '.pattern-card','.plate-card','.work-card','.empty-state',
   '.dna-layout','.dna-bottom','.pattern-dna-panel',
-  '.studio-top','.studio-layout','.material-panel','.canvas-panel','.properties-panel',
+  // Do not reveal-hide the studio editor: it is an app surface with its own
+  // canvas loading state, and hiding it after first paint causes a blank flash.
   '.insight-filters','.kpi-row>div','.chart-panel','.insight-method',
   '.assistant-tabs','.assistant-layout','.assistant-create-grid','.agent-panel',
   '.account-summary','.account-settings>section',
@@ -47,5 +48,4 @@ export function initMotion(){
 
   nodes.forEach(node=>observer.observe(node));
 }
-
 

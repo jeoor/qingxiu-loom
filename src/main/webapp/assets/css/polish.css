@@ -375,3 +375,6 @@ body[data-page="catalog"] .catalog-toolbar { padding-bottom: 12px; }
 
 /* 画布提示行预留高度，避免加载占位与就绪画布上下跳动 */
 .canvas-ground .canvas-hint{min-height:18px}
+
+/* 工坊是应用型页面：任何情况下都不做整页 reveal 隐藏，避免“先显示 → 变空白 → 淡入”的闪烁 */
+body[data-page="studio"] .motion-reveal{opacity:1!important;transform:none!important;transition:none!important}

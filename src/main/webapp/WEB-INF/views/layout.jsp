@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="${base}assets/css/ai-widget.css?v=20261220b">
   <link rel="stylesheet" href="${base}assets/css/site-commands.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/notifications.css?v=20261220a">
-  <link rel="stylesheet" href="${base}assets/css/polish.css?v=20261220c">
+  <link rel="stylesheet" href="${base}assets/css/polish.css?v=20261220d">
   <c:if test="${page eq 'pattern' or page eq 'plate'}"><link rel="stylesheet" href="${base}assets/vendor/photoswipe/photoswipe.css?v=5.4.4"></c:if>
 </head>
 <body data-base="${base}" data-page="${page}">
@@ -52,10 +52,9 @@
     <script src="${base}assets/vendor/rough-notation/rough-notation.iife.js?v=0.5.1"></script>
   </c:if>
   <script type="module" src="${base}assets/js/auth-dialog.js?v=20261220a"></script>
-  <script type="module" src="${base}assets/js/site.js?v=20261220c"></script>
+  <script type="module" src="${base}assets/js/site.js?v=20261220d"></script>
 </body>
 </html>
-
 
 
 
