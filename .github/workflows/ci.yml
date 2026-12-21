@@ -13,25 +13,32 @@ jobs:
   build-and-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Python 3
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
       - name: Set up Node.js 22.19+
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: ai-service/package-lock.json
+
+      - name: Cache pinned Java dependencies
+        uses: actions/cache@v6
+        with:
+          path: .tools/lib
+          key: qingxiu-deps-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: qingxiu-deps-${{ runner.os }}-
 
       - name: Download pinned dependencies and compile Java 17
         run: python3 -S scripts/bootstrap.py
