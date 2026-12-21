@@ -371,6 +371,23 @@ public final class PatternRecognitionService {
         return 1.0 / (1.0 + Math.exp(-z));
     }
 
+    /** Deterministic fallback scoring used only by offline ablation experiments. */
+    static double deterministicProbability(double[] x) {
+        double z = DEFAULT_MODEL_BIAS;
+        for (int i = 0; i < Math.min(x.length, DEFAULT_MODEL_WEIGHTS.length); i++) z += x[i] * DEFAULT_MODEL_WEIGHTS[i];
+        return 1.0 / (1.0 + Math.exp(-z));
+    }
+
+    static String deterministicRelation(double[] x, OrbLite.Verification v) {
+        if (!v.valid() || v.inliers() < 6 || v.inlierRatio() < 0.25 || v.coverage() < 0.0625) {
+            return x[0] >= 0.74 ? "SIMILAR" : "UNKNOWN";
+        }
+        double score = deterministicProbability(x);
+        if (score >= 0.86) return "EXACT";
+        if (score >= 0.58 || x[0] >= 0.68) return "SIMILAR";
+        return "UNKNOWN";
+    }
+
     private static String relation(double[] x, OrbLite.Verification v, double score, FusionModel model) {
         double exactThreshold = model == null ? 0.86 : model.exactThreshold();
         double similarThreshold = model == null ? 0.58 : model.similarThreshold();

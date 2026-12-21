@@ -68,7 +68,7 @@
 - **人类在环**：对象不明确/拟稿 → “需要你确认”选项，按钮直显草稿/候选全文；公开与不可恢复动作 → 确认弹层；作品/评论删除 → 红色警告 + “我已知晓：删除后无法恢复”复选框；注销/改密/退出/管理员/审核不开放给 AI。
 - **权限与安全**：模型只选择动作/填参，不生成任意 URL/DOM/JS/SQL/Shell；Java 校验 owner/公开性/版本/父评论/评论归属；业务 API 再校验登录、CSRF、revision；工作区/账户/评论/通知权限都在服务端。
 - **版本化作品**：`design_json` 是真相，`expectedRevision` 乐观并发，事务内版本快照 + 工作副本更新；历史恢复新增恢复快照，不删旧历史。
-- **纹样识别（2026-12-20 两阶段实现）**：浏览器只发 384px JPEG 缩略图（原图不上传）；服务端 pHash + Lab 颜色直方图 + 梯度方向直方图快速召回 Top-8 → 纯 Java ORB-lite（三尺度）+ RANSAC 相似变换几何验证 → 10 维逻辑回归融合（`EXACT/SIMILAR/UNKNOWN` + 证据）；旧 16 位 hash 走 legacy 回退。**识别本身不是多模态视觉模型**；带图提问时同一缩略图再作为图像输入交给支持 vision 的 `deepseek-flash`，让模型把视觉观察与算法结果对照后回答。held-out 增强：Top-1 97%、Top-3 100%、EXACT 精确率 100%、EXACT 召回 88%、负候选误接受 EXACT 0%；详见 [算法](docs/recognition-algorithm.md) 与 [评测](docs/recognition-evaluation.md)。
+- **纹样识别（2026-12-20 两阶段实现）**：浏览器只发 384px JPEG 缩略图（原图不上传）；服务端 pHash + Lab 颜色直方图 + 梯度方向直方图快速召回 Top-8 → 纯 Java ORB-lite（三尺度）+ RANSAC 相似变换几何验证 → 10 维逻辑回归融合（`EXACT/SIMILAR/UNKNOWN` + 证据）；旧 16 位 hash 走 legacy 回退。**识别本身不是多模态视觉模型**；带图提问时同一缩略图再作为图像输入交给支持 vision 的 `deepseek-flash`，让模型把视觉观察与算法结果对照后回答。held-out 增强（诚实重评：全部 Top-8 候选、800 对）：Top-1 94%、Top-3 96%、True-in-Top-8 97%、EXACT 精确率 100%、EXACT 召回 86%、负候选误接受 EXACT 0%；详见 [算法](docs/recognition-algorithm.md) 与 [评测](docs/recognition-evaluation.md)。
 - **评论线程**：`parent_id/root_id/depth`（≤12）；软删除保留有活后代的“已删除”占位；计数只算未删除；删除只允许本人（登录用户/当前游客设备）。
 - **通知与在线**：偏好过滤四类通知；`NEW_WORK` 仅真实从非 PUBLIC 变 PUBLIC 时触发；在线人数为有界内存窗口（45s 心跳/2 分钟），不是累计访问量。
 - **AI 会话加密**：登录用户消息 AES-GCM（`CHAT_ENCRYPTION_KEY`）；内部工具 HMAC-SHA256 + 时间戳 ±60s；密码 BCrypt cost 12。

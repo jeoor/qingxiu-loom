@@ -2,7 +2,26 @@
 
 更新：2026-12-20。唯一活动任务表。用户发送“继续”时从这里恢复，不停在计划或阶段汇报。
 
-## 最新交付检查点（2026-12-21 第十二增量，自适应 AI 入口：主页胶囊 / 评论区 AI 回复 / 拟稿卡片）
+## 最新交付检查点（2026-12-21 第十三增量，CI 修复 + 算法设计 P0 选型与诚实重评）
+
+- **CI 修复（先做）**：`scripts/bootstrap.py` 增加 429/5xx/网络异常指数退避重试（尊重 Retry-After）、Maven Central 双镜像切换、并发从 5 降到 3、单文件最小体积校验；`.github/workflows/ci.yml` 增加 `.tools/lib` 缓存（key 含 `pom.xml` 哈希），并把 Action 升级到 Node 24 线（checkout@v5、setup-java@v5、setup-python@v6、setup-node@v5、cache@v6）。本地模拟 429 两次后第 3 次成功验证；推送提交 `faf03dc` 后 CI `50759417364` **success**。
+- **P0 候选对比（同 100 held-out queries / 运行时全部 Top-8 候选，703 负对）**：
+  - 2 点相似 RANSAC（当前）：Top-1 94%、Top-3 97%、EXACT 精确率 100%、召回 86%、误接受 0/703；
+  - 3 点仿射：召回 87%（+1），但精确率 97.75%、误接受 2/703（0.28%）→ 拒绝；
+  - 4 点单应：精确率 79.05%、误接受 22/703（3.13%）→ 拒绝；
+  - 相似/仿射/单应 + MSAC：无收益或仍误接受 → 拒绝；
+  - 低纹理 NCC 原型（64×64 梯度幅值、8 变体、无平移/尺度搜索）：Top-1 31%、Top-3 41%，真值 NCC 中位 0.15 vs 最佳负候选 0.216，不可分 → 不采用；
+  - 结论：**保留 2 点相似 RANSAC**；瓶颈是重复/几何纹样 ORB 内点 0–5，不是变换自由度不足。
+- **组件消融（同一评测，除基线外共用同一融合模型、未逐项重训）**：去颜色 Top-8 仅 53%、EXACT 召回 51%（颜色关键）；单尺度 ORB 召回 36%（三尺度关键）；去互近邻回退召回 79%（+7 来自回退）；确定性融合召回 74%（+12 来自 logistic）；去 pHash 在同源测试上更高（Top-1 100%、召回 88%、True-in-Top-8 100%、负候选 UNKNOWN 99.86%），但未重训/未独立复验，暂不删 pHash，列为待验证项；去梯度方向召回 86%、Top-1 96%，不单独删。
+- **本轮真正的算法改进**：`RecognitionTrainer` 训练/评测改为运行时真实全部 Top-8 候选（不再只抽 3 负样本、不再把 Top-8 外真值补回评测），训练 1604 对 / 测试 800 对；在零误接受约束下重训 10 维逻辑回归，得到 `exactThreshold=0.90`、`similarThreshold=0.20`、同一几何门槛（minInliers 6、ratio 0.25、coverage 0.0625）。新模型：Top-1 **94%**、Top-3 **96%**、True-in-Top-8 **97%**、EXACT 精确率 **100%**（86 真/0 假）、EXACT 召回 **86%**、负候选误接受 EXACT **0/703**、负候选 UNKNOWN 61.7% / SIMILAR 38.3%；14 条未达 EXACT：11 条 ORB 内点不足 + 3 条真值未进 Top-8。
+- **口径更正**：旧记录的 97/100/100/88/0 来自“只抽 3 负样本 + 评测时补回 Top-8 外真值 + 错误计算 True-in-Top-8”；本次已作废并修正 `RecognitionTrainer`、`docs/recognition-evaluation.md`、`README.md`、`docs/tech-stack.md`、`docs/highlights.md`、`docs/recognition-algorithm.md` 与契约测试。
+- **代码/文档**：新增 `RecognitionP0.java`（离线对比实验，不参与运行时）与 `.runtime/recognition-p0.json` 结果；`OrbLite` 抽出可复用的 `match(..., mutualFallback)` 与多尺度 `extract` 重载（运行路径保持默认）；`PatternRecognitionService` 仅增加离线消融用确定性打分方法；新模型写入 `recognition-model.json`。
+- **验证**：本地 `RecognitionTrainer` 输出 1604/800 与上述指标；P0 12 个配置全部跑完；全部契约测试 **29/29 PASS**；生产已部署（备份 `pre-20261221-084311`）并同步 `/var/www/qingxiu-assets/assets`；生产 `/api/recognize` 层瓣花卉 `EXACT 99`（inliers 160，modelScore 0.986），衍生图仍 `SIMILAR 20`；健康检查 200。
+- **提交/CI**：CI 修复 `faf03dc`（CI `50759417364` success）；算法设计变更提交见后续记录。
+
+## 上一检查点（2026-12-21 第十二增量，自适应 AI 入口：主页胶囊 / 评论区 AI 回复 / 拟稿卡片）
+
+> 注：本检查点之后，2026-12-21 第十三增量对纹样识别做了 P0 选型与诚实重评，旧指标 97/100/100/88/0 不再有效；以顶部“第十三增量”和 `docs/recognition-evaluation.md` 为准。
 
 - **用户要求**：AI 键要动态变换、自然融入网页——主页保持胶囊；评论区变成 AI 回复按钮；有设计感。
 - **主页/通用页胶囊**：`ai-widget.jsp` 把原圆形 orb 改为织纹胶囊（徽记 + “青绣 AI” + 上下文短句 + 在线人数 + ↗）；默认 `minimized:true`，点击胶囊展开面板，最小化回到胶囊；按页面动态换文案：主页“问纹样 · 找来源”、图鉴“识图 · 比对馆藏”、纹样“问这枚纹样”、共创展厅“问作品 · 聊赏析”、数据洞察“问 AI 读数据”等；引导气泡左移让出胶囊宽度（276px）。

@@ -55,15 +55,15 @@ test('tiny learned model, trainer, docs and highlights are present and consisten
   assert.equal(model.features.length, 10);
   assert.equal(model.weights.length, 10);
   assert.ok(typeof model.bias === 'number' && typeof model.exactThreshold === 'number' && typeof model.similarThreshold === 'number');
-  assert.equal(model.exactThreshold, 0.8);
-  assert.equal(model.similarThreshold, 0.5);
+  assert.equal(model.exactThreshold, 0.9);
+  assert.equal(model.similarThreshold, 0.2);
   assert.ok(model.minInliers >= 1 && model.minInlierRatio > 0 && model.minCoverage > 0);
   assert.equal(model.training.assets, 50);
-  assert.equal(model.training.trainPairs, 800);
-  assert.equal(model.training.testPairs, 400);
+  assert.equal(model.training.trainPairs, 1604);
+  assert.equal(model.training.testPairs, 800);
   assert.ok(trainer.includes('class RecognitionTrainer') && trainer.includes('fitLogistic('), 'offline trainer must exist');
   assert.ok(algorithm.includes('已实现两阶段基线') && algorithm.includes('三尺度金字塔'), 'algorithm doc must reflect implemented design');
-  assert.ok(evaluation.includes('Top-1') && evaluation.includes('97%') && evaluation.includes('88%') && evaluation.includes('负候选误接受为 EXACT'), 'evaluation report must document held-out metrics');
+  assert.ok(evaluation.includes('Top-1') && evaluation.includes('94%') && evaluation.includes('86%') && evaluation.includes('负候选误接受 EXACT'), 'evaluation report must document held-out metrics');
   for (const phrase of ['两阶段纹样识别算法', '轻量学习型融合/拒识模型', '工坊 3D 纸帽', 'AI 工坊操作补全', '站长角色管理', '所有亮点']) {
     assert.ok(highlights.includes(phrase) || phrase === '所有亮点', `highlights doc missing ${phrase}`);
   }

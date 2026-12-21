@@ -64,8 +64,8 @@
 - **第一层快速召回**：63-bit DCT pHash + 4×4×4 CIELAB 颜色直方图 + 12 维梯度方向直方图（循环移位余弦），参考素材预计算 8 个旋转/镜像粗变体；加权分 Top-8 进入几何验证，避免对全部素材跑重匹配。
 - **第二层几何验证（纯 Java `OrbLite`）**：最长边 256px 灰度归一化；三尺度金字塔 1.0/0.65/0.42；FAST-9 角点、强度质心方向、旋转 256-bit BRIEF；Hamming + Lowe ratio；两点 RANSAC 相似变换（旋转+均匀缩放+平移，360 次采样）+ 最小二乘精化；输出 matches/inliers/inlierRatio/coverage/meanError。
 - **第三层轻量模型**：10 维特征 → 逻辑回归（`assets/data/recognition-model.json`，10 权重 + bias）；离线 `RecognitionTrainer` 对 50 枚素材做 6 个确定性增强，前 4 训练、后 2 held-out 测试；无模型时回退确定性权重；服务器只有 10 次乘加 + sigmoid。
-- **判定**：几何门槛 + `score≥0.80` → EXACT；`score≥0.50` 或 recall 达标 → SIMILAR；否则 UNKNOWN；返回证据，不返回未校准“准确率”。
-- **评测（held-out 增强，100 queries/400 pairs）**：Top-1 96%、Top-3 99%、True-in-Top-8 100%、EXACT 精确率 100%、EXACT 召回 81%、负候选误接受 EXACT 0%；本地热身后约 56–67ms；索引在启动时后台预热。详见 [评测记录](recognition-evaluation.md)。
+- **判定**：几何门槛 + `score≥0.90` → EXACT；`score≥0.20` 或 recall 达标 → SIMILAR；否则 UNKNOWN；返回证据，不返回未校准“准确率”。
+- **评测（held-out 增强，100 queries，按运行时全部 Top-8 候选 800 对）**：Top-1 94%、Top-3 96%、True-in-Top-8 97%、EXACT 精确率 100%、EXACT 召回 86%、负候选误接受 EXACT 0%；本地热身后约 56–67ms；索引在启动时后台预热。详见 [评测记录](recognition-evaluation.md)。
 - **未实现/限制**：无 BoofCV/OpenCV、无深度 embedding、无完整透视单应、无 `matchedRegion` 框、无独立实拍评测集；负候选 SIMILAR 比例为 46%，只能作形态参考。
 
 ### 3.4 AI Agent 方法与协议（已实现）

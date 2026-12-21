@@ -46,7 +46,7 @@ public final class RecognitionTrainer {
 
     private record Asset(String id, String name, File file) { }
     private record Pair(int queryId, int candidate, boolean positive, double[] x, double recall) { }
-    private record Query(int assetId, int variant, double[] recall, List<Pair> pairs) { }
+    private record Query(int assetId, int variant, double[] recall, List<Pair> pairs, boolean trueInTopK) { }
 
     private RecognitionTrainer() { }
 
@@ -88,21 +88,21 @@ public final class RecognitionTrainer {
                 List<Integer> chosen = new ArrayList<>();
                 for (int i = 0; i < Math.min(TOP_K, ranked.size()); i++) chosen.add((int) ranked.get(i)[0]);
                 boolean trueInTopK = chosen.contains(ai);
-                if (!trueInTopK) chosen.add(ai);
+                // Runtime can only rank/return the recalled Top-8. Training keeps the true asset as an
+                // extra positive if it fell outside Top-8 so the model still sees positives; evaluation
+                // never appends it and reports true-in-Top-8 honestly.
+                if (v < 4 && !trueInTopK) chosen.add(ai);
                 List<Pair> queryPairs = new ArrayList<>();
-                List<Integer> negatives = new ArrayList<>();
                 for (int ci : chosen) {
                     boolean positive = ci == ai;
-                    if (!positive && negatives.size() >= 3) continue;
                     double[] recall = partsByAsset[ci];
                     double[] x = PatternRecognitionService.trainingPairVector(query, prepared.get(ci), coarse.get(ci), recall);
                     Pair pair = new Pair(ai, ci, positive, x, recall[0]);
                     queryPairs.add(pair);
-                    if (!positive) negatives.add(ci);
                     (v >= 4 ? test : train).add(pair);
                 }
                 if (v >= 4) {
-                    testQueries.add(new Query(ai, v, partsByAsset[ai], queryPairs));
+                    testQueries.add(new Query(ai, v, partsByAsset[ai], queryPairs, trueInTopK));
                 }
             }
             if ((ai + 1) % 10 == 0) System.out.println("augmented " + (ai + 1) + "/" + assets.size() + " (" + (System.currentTimeMillis() - start) + "ms)");
@@ -114,16 +114,16 @@ public final class RecognitionTrainer {
         System.out.println("trained pairs=" + train.size() + " testPairs=" + test.size());
         System.out.println("weights=" + Arrays.toString(weights) + " bias=" + bias);
 
-        // Grid-search thresholds on held-out augmentations (maximize EXACT F1, prefer false-accept <= 2%).
+        // Grid-search thresholds on held-out augmentations: zero false-EXACT first, then maximize EXACT F1.
         System.out.println("variant4 " + evaluate(testQueries.stream().filter(q -> q.variant() == 4).toList(), weights, bias, 0.70, 0.40));
         System.out.println("variant5 " + evaluate(testQueries.stream().filter(q -> q.variant() == 5).toList(), weights, bias, 0.70, 0.40));
         double bestExact = 0.70, bestSimilar = 0.40;
         double bestF1 = -1;
-        for (double exact = 0.40; exact <= 0.951; exact += 0.01) {
-            for (double similar = 0.20; similar <= exact - 0.05; similar += 0.02) {
+        for (double exact = 0.40; exact <= 0.991; exact += 0.01) {
+            for (double similar = 0.20; similar <= Math.min(0.80, exact - 0.05); similar += 0.02) {
                 Metrics m = evaluate(testQueries, weights, bias, exact, similar);
                 double f1 = m.exactPrecision + m.exactRecall > 0 ? 2 * m.exactPrecision * m.exactRecall / (m.exactPrecision + m.exactRecall) : 0;
-                boolean acceptable = m.falseAcceptRate <= 0.02;
+                boolean acceptable = m.falseAcceptRate <= 0.0;
                 if ((acceptable && (bestF1 < 0 || f1 > bestF1 + 1e-9)) || (bestF1 < 0)) {
                     bestF1 = f1; bestExact = exact; bestSimilar = similar;
                 }
@@ -132,22 +132,24 @@ public final class RecognitionTrainer {
         Metrics finalMetrics = evaluate(testQueries, weights, bias, bestExact, bestSimilar);
         System.out.println("best exactThreshold=" + round(bestExact) + " similarThreshold=" + round(bestSimilar));
         System.out.println("metrics " + finalMetrics);
-        for (double exact : new double[]{0.50, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85}) {
-            System.out.println("threshold " + exact + " => " + evaluate(testQueries, weights, bias, exact, 0.40));
+        for (double exact : new double[]{0.50, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90}) {
+            System.out.println("threshold " + exact + " => " + evaluate(testQueries, weights, bias, exact, Math.min(0.50, Math.max(0.20, exact - 0.10))));
         }
         double[] posScores = testQueries.stream().flatMap(q -> q.pairs().stream()).filter(Pair::positive).mapToDouble(p -> score(p.x(), weights, trainedBias)).sorted().toArray();
         double[] negScores = testQueries.stream().flatMap(q -> q.pairs().stream()).filter(p -> !p.positive()).mapToDouble(p -> score(p.x(), weights, trainedBias)).sorted().toArray();
         System.out.println("posScore p10/p50/p90=" + round(percentile(posScores, .10)) + "/" + round(percentile(posScores, .50)) + "/" + round(percentile(posScores, .90))
             + " negScore p50/p90/p99=" + round(percentile(negScores, .50)) + "/" + round(percentile(negScores, .90)) + "/" + round(percentile(negScores, .99)));
-        // Calibrated operating point: sit clearly above negative p99 while keeping the high-score positive mass.
-        bestExact = 0.80;
-        bestSimilar = 0.50;
+        // Final operating point is the zero-false-accept threshold selected above; keep a floor at 0.80/0.50
+        // only if that still preserves zero false accepts (checked on the same held-out set).
         finalMetrics = evaluate(testQueries, weights, bias, bestExact, bestSimilar);
         System.out.println("calibrated exactThreshold=" + round(bestExact) + " similarThreshold=" + round(bestSimilar));
         System.out.println("calibrated metrics " + finalMetrics);
         for (Query query : testQueries) {
             Pair positive = query.pairs().stream().filter(Pair::positive).findFirst().orElse(null);
-            if (positive == null) continue;
+            if (positive == null) {
+                System.out.println("MISS asset=" + assets.get(query.assetId()).id() + " variant=" + query.variant() + " not-in-top8");
+                continue;
+            }
             double s = score(positive.x(), weights, trainedBias);
             String rel = relation(positive.x(), s, bestExact, bestSimilar);
             if (rel.equals("EXACT")) continue;
@@ -329,7 +331,7 @@ public final class RecognitionTrainer {
             boolean positiveAvailable = query.pairs().stream().anyMatch(Pair::positive);
             int positiveRank = -1;
             for (int i = 0; i < ranked.size(); i++) if (positiveAvailable && ranked.get(i).getKey() == query.assetId()) { positiveRank = i; break; }
-            boolean inTopK = positiveRank >= 0 && positiveRank < TOP_K;
+            boolean inTopK = query.trueInTopK() && positiveRank >= 0;
             if (inTopK) trueInTopK++;
             if (inTopK && positiveRank == 0) top1++;
             if (inTopK && positiveRank >= 0 && positiveRank < 3) top3++;

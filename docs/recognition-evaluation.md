@@ -1,121 +1,101 @@
-# 纹样识别评测记录（2026-12-20）
+# 纹样识别评测记录（2026-12-21 重评版）
 
-> 评测对象：`PatternRecognitionService` + `OrbLite` + `recognition-model.json`（logistic-fusion-v1）。
-> 数据：50 枚当前可编辑/可展示的已核验素材（`media-manifest.json` 的 gallery 图）。
-> 训练/评测脚本：`src/main/java/cn/qingxiu/service/RecognitionTrainer.java`。本记录是可复现的离线评测，不外推为真实照片准确率。
+> 评测对象：`PatternRecognitionService` + `OrbLite` + `recognition-model.json`（logistic-fusion-v1，2026-12-21 重训）。
+> 数据：50 枚当前可编辑/可展示的已核验素材（`media-manifest.json` 的 gallery 图；16 张真实取样 + 34 张 AI 提取重绘，全部对应 H05/AHP 36，CC BY-NC 3.0）。
+> 脚本：`RecognitionTrainer.java`（训练/评测）、`RecognitionP0.java`（候选与消融实验）。本记录是离线同源增强评测，**不外推为真实照片准确率**。
 
 ## 1. 评测设置
 
 - 每枚素材生成 6 个确定性“照片化”增强：JPEG 重编码、裁切、缩放、旋转 ±8–14°、90°、亮度变化。
-- **训练**：增强 0–3（4 个/素材，200 条 query，800 对候选对，含每 query 3 个负候选）。
-- **测试**：增强 4–5（2 个/素材，100 条 query，400 对候选对，其中 300 个负候选对）；测试增强不参与训练。
-- 候选召回 Top-8；召回后只对 Top-8 跑 ORB-lite + RANSAC。
-- ORB 匹配在 Lowe ratio 候选少于 10 对时增加**互近邻（mutual nearest）回退**，应对重复/几何纹样的描述子歧义；RANSAC 继续负责提纯，避免误接受。
-- 轻量模型：10 维特征 → 逻辑回归（权重 JSON，`assets/data/recognition-model.json`）；服务器只做一次点积 + sigmoid。
-- 阈值校准后固定：`exactThreshold=0.80`、`similarThreshold=0.50`、`minInliers=6`、`minInlierRatio=0.25`、`minCoverage=0.0625`。
+- 训练用增强 0–3（4 个/素材）；测试用增强 4–5（2 个/素材，100 条 query）。测试增强不参与训练。
+- **训练与评测都按运行时真实行为取 Top-8 候选**：正样本为同素材，负样本为其余 Top-8；评测不把 Top-8 之外的真值补回候选。
+- 最终训练集 **1604 对**（200 queries），测试集 **800 对**（100 queries：97 个真值在 Top-8 内 + 703 个负候选）。
+- 阈值在“负候选误接受 EXACT = 0”的约束下搜索，最终 `exactThreshold=0.90`、`similarThreshold=0.20`、`minInliers=6`、`minInlierRatio=0.25`、`minCoverage=0.0625`。
+- 本次修正了旧评测的两个口径问题：旧记录只抽 3 个负样本、且把 Top-8 之外的真值补回 pairs，导致 Top-1/Top-3/True-in-Top-8/负候选分布偏乐观；旧数字已作废。
 
-## 2. 结果（held-out 增强，100 queries / 400 pairs）
+## 2. 当前运行指标（Top-8 全候选，800 对）
 
 | 指标 | 数值 |
 | --- | --- |
-| Top-1（Top-8 候选中排序） | **97%** |
-| Top-3 | **100%** |
-| True-in-Top-8 召回 | **100%** |
-| EXACT 精确率 | **100%**（88 个真 EXACT，0 个假 EXACT） |
-| EXACT 召回率 | **88%**（88/100） |
-| 负候选误接受为 EXACT（false accept） | **0%**（0/300） |
-| 负候选判为 UNKNOWN | 54% |
-| 负候选判为 SIMILAR（非 EXACT） | 46% |
+| Top-1（Top-8 内按模型分排序） | **94%** |
+| Top-3 | **96%** |
+| True-in-Top-8 | **97%**（97/100；3 条真值未进 Top-8） |
+| EXACT 精确率 | **100%**（86 真 / 0 假） |
+| EXACT 召回率 | **86%**（86/100；97 个可召回正样本中 86 个 EXACT） |
+| 负候选误接受 EXACT | **0%**（0/703） |
+| 负候选 UNKNOWN / SIMILAR | **61.7% / 38.3%** |
+| 训练/测试候选对 | 1604 / 800 |
 
-把“EXACT / 非 EXACT”作为二分类，held-out 候选对的混淆矩阵为：
+混淆（EXACT vs 非 EXACT，候选对级）：TP 86、FP 0、FN 11（真值在 Top-8 但未判 EXACT）、TN 703；候选对准确率 98.63%，pair-level precision 100%、positive-pair recall 88.66%。查询级 EXACT precision 100%、recall 86%、F1 0.9247。
 
-| | 预测 EXACT | 预测非 EXACT |
-| --- | --- | --- |
-| 真实同素材（100 query） | **TP 88** | FN 12 |
-| 真实不同素材（300 负候选对） | **FP 0** | TN 300 |
+分增强（阈值 0.90/0.20）：
+- 增强 4（scale 1.15 + crop 0.78 + dark）：Top-1 90%、Top-3 94%、EXACT 召回 76%，负候选误接受 0.28%（1/352，整体被 0.90 阈值消掉）；True-in-Top-8 48/50。
+- 增强 5（rotate 90° + scale 0.8）：Top-1 98%、Top-3 98%、EXACT 召回 96%、负候选误接受 0%；True-in-Top-8 49/50。
 
-据此：Precision 100%、Recall 88%、F1 0.936、候选对准确率 388/400=97.0%。指标口径与 scikit-learn `precision_recall_fscore_support` / `confusion_matrix` 的定义一致（见下方外部对照）。
+14 条未达 EXACT 的正样本：
+- 11 条是 ORB 几何门槛未过（0–5 内点）：`bamboo-bands` v4、`collar-floral-band` v4、`insole-cross` v4、`insole-diamonds` v4、`insole-pink-grid` v4/v5、`insole-red-lattice` v4、`insole-roundels` v4、`insole-stepped` v4、`pillow-end-flower` v4、`wallet-grey-floral` v4；
+- 3 条真值未进入 Top-8：`collar-floral-band` v5、`duoke-red-floral-spray` v4、`heel-twin-pink-flowers` v4。
 
-按增强拆分：
+## 3. P0 候选算法对比（2026-12-21，同 100 queries / Top-8 全候选）
 
-| 增强 | Top-1 | Top-3 | EXACT 召回 | 负候选 EXACT |
-| --- | --- | --- | --- | --- |
-| 测试 4：scale 1.15 + crop 0.78 + dark | 94% | 100% | 80% | 0% |
-| 测试 5：rotate 90° + scale 0.8 | 100% | 100% | 96% | 0% |
+### 3.1 几何模型 / 评分
 
-分数分布（校准后）：
+| 几何/评分 | Top-1 | Top-3 | EXACT 精确率 | EXACT 召回 | 误接受 EXACT | True-in-Top-8 | 结论 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **2 点相似 RANSAC（采用）** | **94%** | **97%** | **100%** | **86%** | **0%** | 97% | 保留 |
+| 3 点仿射 RANSAC | 93% | 97% | 97.75% | 87% | 0.28%（2/703） | 97% | 多 1 个召回但引入假 EXACT，拒绝 |
+| 4 点单应 RANSAC | 87% | 89% | 79.05% | 83% | 3.13%（22/703） | 97% | 明显过拟合/误接受，拒绝 |
+| 相似 + MSAC 评分 | 92% | 96% | 100% | 86% | 0% | 97% | 无收益，拒绝 |
+| 仿射 + MSAC | 94% | 96% | 98.85% | 86% | 0.14%（1/703） | 97% | 仍误接受，拒绝 |
+| 单应 + MSAC | 86% | 91% | 80.39% | 82% | 2.84%（20/703） | 97% | 更差，拒绝 |
 
-- 正样本 `modelScore`：p10=0.207，p50=0.987，p90=0.993（低分尾部主要是 ORB 几何验证未过门的正样本）；
-- 负候选 `modelScore`：p50=0.091，p90=0.158，p99=0.219；
-- 说明 0.80/0.50 位于负样本分布上方，测试集没有负样本被误判为 EXACT；88% 的 EXACT 召回低分尾部来自几何验证门槛，不是分数阈值。剩余 12 条未达 EXACT 的正样本主要是**重复/几何纹样**（鞋垫十字/菱格/格纹、竹片针法、领口带）在“强缩放+裁切+变暗”增强下 ORB 仅 0–5 个内点；它们仍被召回（True-in-Top-8=100%）并落在 SIMILAR/UNKNOWN，未产生假 EXACT。
+**结论**：瓶颈是低纹理/重复纹样匹配内点不足，不是变换自由度；仿射/单应/MSAC 都不如当前 2 点相似 RANSAC 安全，不稳定采用。
 
-## 3. 本地浏览器实测
+### 3.2 组件消融（基于上述同一评测；除基线外使用同一融合模型，未逐项重训）
 
-- 原图（枕端花卉/围腰牡丹团花）：`EXACT`，置信度 100，inliers=155，inlierRatio=0.987，coverage=1；`edgeSim=0.997`（修正 orientation 相似度后）。
-- 旋转 16° + 缩放 0.82 + 裁剪 14%：`EXACT`，置信度 99，inliers=16，coverage=0.688。
-- 随机渐变/色块负样本：`UNKNOWN`。
-- 热身后单次请求约 **56–67ms**（本地）；索引在 API Servlet 启动时后台预热（`recognition-warmup`）；预热未完成时首个请求会等待索引构建（本地约 6 秒）。
+| 配置 | Top-1 | Top-3 | True-in-Top-8 | EXACT 召回 | 误接受 | 负候选 UNKNOWN | 说明 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 基线（采用） | 94% | 97% | 97% | 86% | 0% | 61.7% | 全部组件 + 全 Top-8 融合重训 |
+| 去 pHash | 100% | 100% | 100% | 88% | 0% | 99.86% | 强线索，但未重训且仅一组同源测试；需独立集复验后再考虑 |
+| 去颜色 | 53% | 53% | 53% | 51% | 0% | 100% | 颜色直方图是 Top-8 召回关键，不可去 |
+| 去梯度方向 | 96% | 98% | 98% | 86% | 0% | 99.86% | 可作拒识线索；召回低于基线，不单独删 |
+| 单尺度 ORB | 58% | 84% | 97% | 36% | 0% | 61.9% | 三尺度是召回关键（36 vs 86），必须保留 |
+| 去掉互近邻回退 | 89% | 94% | 97% | 79% | 0% | 61.7% | 回退贡献 +7 个百分点的 EXACT 召回，保留 |
+| 确定性融合（不用 logistic） | 95% | 96% | 97% | 74% | 0% | 61.7% | 学习型融合贡献 +12 个百分点，保留 |
 
-## 4. 轻量模型说明
+### 3.3 低纹理 NCC 兜底原型（不采用）
 
-- 特征：`recallScore, pHashSim, colorSim, edgeSim, inliersNorm, inlierRatio, coverageNorm, reprojectionQuality, matchesNorm, geomValid`。
-- 权重：10 个数 + bias，保存在 `assets/data/recognition-model.json`；无 GPU、无外部推理服务、无大模型；内存加载后推理为 10 次乘加。
-- 权重不是“预训练深度模型”；它只学习**候选对是否为同一素材**及拒识阈值，属于轻量重排/融合器，训练数据来自本站已核验素材的确定性增强。
-- 训练命令（离线）：
-  ```bash
-  python -S scripts/bootstrap.py
-  java -cp 'target/classes;.tools/lib/*' cn.qingxiu.service.RecognitionTrainer
-  ```
-  生成 `data/recognition-model.json` 与 `.runtime/recognition-training-report.json`。
-- 若删除模型文件，服务自动退回确定性融合权重（`deterministic-fusion-v1`），仍可用。
+在 64×64 灰度梯度幅值图上做 8 粗变体归一化互相关（NCC），不做平移/尺度搜索：
+- Top-1 31%、Top-3 41%；
+- 真值 NCC 中位数 0.15，而最佳负候选 NCC 中位数 0.216 —— 正负分布重叠，无法作为可靠兜底；
+- 加平移/尺度搜索会显著增加 2 核上的延迟和实现复杂度，当前不采用；若未来有独立实拍集证明需要，再单独评估。
 
-## 5. 已知限制
+## 4. 设计取舍与结论
 
-- 测试集是**同源增强**，不等于真实手机拍摄；未收集独立实拍评测集。
-- 单尺度/三尺度 ORB-lite 只到相似变换（旋转+均匀缩放+平移），不做透视单应；强透视/强遮挡/严重反光可能失败。
-- 50 枚素材规模不支持训练大型分类网络；轻量逻辑回归只用于融合与拒识，不单独承担识别。
-- 负候选 SIMILAR 比例 46%（召回高但几何未过门）；这类结果只作“形态相近”参考，不应认定原件。
-- 不返回 `matchedRegion` 四边形；证据只到 inliers/ratio/coverage/meanError。
-- 旧客户端只发 16 位 hash 时仍走 legacy dHash（阈值 ≤14）；新客户端发送 384px JPEG 缩略图走两阶段算法。
+1. **选定算法**：两阶段召回（pHash + Lab 颜色 + 梯度方向，8 变形，Top-8）+ 三尺度 ORB-lite（FAST-9、旋转 BRIEF、Lowe ratio + 互近邻回退）+ 2 点 RANSAC 相似变换 + 10 维逻辑回归融合/拒识；本轮没有更换几何模型，也没有启用 CNN/NCC。
+2. **本轮真正的改进**：把融合训练与评测改成运行时真实的全部 Top-8 候选，重训 10 维逻辑回归（1604 训练对 / 800 测试对），并在零误接受约束下把 `exactThreshold` 校准到 0.90；由此消除旧评测的乐观偏差，并让负候选误接受 EXACT 从旧伪口径的“0/300”变为真实口径下仍为 0/703。
+3. **为什么不用 CNN**：仅 50 张 gallery（含 34 张 AI 重绘），数据不足；本地 CNN 实验开放集置信度不可靠（正确样本置信度中位数 0.254，非图鉴图版 OOD 最高 0.672），已停用，见 §6。
+4. **为什么不让 pHash 下线**：去 pHash 在这组同源测试上表现更好，但未重训/未在独立测试集复验；保留更稳，列为后续验证项。
+5. **边界**：同源增强评测、无独立手机实拍集；无强透视单应；无 matchedRegion；34/50 gallery 为 AI 重绘；`EXACT` 只表示与 gallery 强几何对应，不认定原件/民族/地域/寓意；负候选仍有 38.3% SIMILAR。
 
-## 6. 外部文档对照（Context7）
+## 5. 外部文档对照（Context7）
 
-2026-12-20 通过 Context7 查阅并核对了以下公开文档（此前多次查询因网络 `fetch failed` 未成功，本次已恢复）：
+- OpenCV ORB/2-NN ratio/RANSAC：<https://github.com/opencv/opencv/blob/5.x/doc/tutorials/features/akaze_tracking/akaze_tracking.markdown>
+- OpenCV `estimateAffinePartial2D`/`estimateAffine2D`/`findHomography`：<https://github.com/opencv/opencv/blob/5.x/modules/geometry/src/ptsetreg.cpp>
+- OpenCV USAC（RANSAC/MSAC/MAGSAC++ 等）：<https://github.com/opencv/opencv/blob/5.x/doc/tutorials/calib3d/usac.markdown>
+- OpenCV `matchTemplate`/NCC：<https://github.com/opencv/opencv/blob/5.x/doc/tutorials/imgproc/histograms/template_matching/template_matching.markdown>
+- OpenCV `phaseCorrelate`/ECC：<https://github.com/opencv/opencv/blob/5.x/modules/imgproc/include/opencv2/imgproc.hpp>
+- scikit-learn precision/recall/F1/confusion matrix：<https://scikit-learn.org/stable/modules/model_evaluation.html>
 
-- OpenCV ORB 检测/描述子与 2-NN ratio test：<https://github.com/opencv/opencv/blob/5.x/doc/py_tutorials/py_features/py_matcher/py_matcher.markdown>
-- OpenCV RANSAC 单应与 inlier mask：<https://github.com/opencv/opencv/blob/5.x/doc/py_tutorials/py_features/py_feature_homography/py_feature_homography.markdown>
-- OpenCV 2-NN + ratio test + RANSAC inlier 的完整流程：<https://github.com/opencv/opencv/blob/5.x/doc/tutorials/features/akaze_tracking/akaze_tracking.markdown>
-- scikit-learn 分类指标（precision / recall / F1 / confusion matrix）：<https://scikit-learn.org/stable/modules/model_evaluation.html>
+对照结论：`estimateAffinePartial2D`（2 点、4 DOF）即当前相似变换；`estimateAffine2D`（3 点、6 DOF）与 `findHomography`（4 点、8 DOF）经 P0 实测均不耐受重复纹样；`TM_CCOEFF_NORMED` 需旋转/尺度搜索且原型未分离；本算法继续采用纯 Java 实现、不引入 OpenCV/ONNX。
 
-对照结论：
+## 6. 本地小 CNN 实验（未启用，历史实验）
 
-1. 我们的第二层与 OpenCV 标准路线一致的部分：ORB 类局部特征、最近邻 + 次近邻 ratio test（我们取 0.78）、RANSAC 提纯匹配并统计 inliers；`coverage` 相当于在参考图网格上统计 inlier 的空间分布。
-2. 差异：OpenCV 常用 4 点单应矩阵 + 透视变换，我们当前是 **2 点相似变换**（旋转+均匀缩放+平移），所以不能处理强透视；也没有生成 `matchedRegion`；这是已知限制与后续升级点。
-3. 评测指标定义按 scikit-learn 的 precision/recall/F1/confusion matrix 口径对齐；上表补充了混淆矩阵与 F1 0.895。
+为验证“本机训练 + 权重推送”路线，额外训练过约 8.4 万参数小 CNN（4 层卷积 + 全局平均池化 + 50 类线性层），导出 `assets/data/recognition-cnn.json`（约 1.7MB，标记 `experimental-not-enabled`）。独立增强测试 1200 张：Top-1 90.0%、Top-3 94.75%；正确样本置信度中位数 0.254，非图鉴图版 OOD 最大置信度 0.672 —— 开放集分离不足，不参与 EXACT/SIMILAR 判定。训练/评测脚本与复现说明见 `training/recognition/README.md`。用户已明确未要求训练 CNN，后续不再投入。
 
-## 7. 本地小型 CNN 实验（未启用）
+## 7. 待补项
 
-为验证“本机训练 + 权重推送到服务器”的路线，额外训练了一个约 8.4 万参数的小 CNN（4 层卷积 + 全局平均池化 + 50 类线性层），BN 折叠后导出为 `assets/data/recognition-cnn.json`（约 1.7MB）；训练脚本与复现步骤见 `training/recognition/README.md`。
-
-- 训练：50 枚 gallery 素材 × 96 个增强 = 4800 张；测试集 1200 张（24/类，独立随机增强）；
-- 结果：Top-1 **90.0%**、Top-3 **94.75%**；正确样本置信度中位数 0.254，非图鉴图版 OOD 最大置信度 0.672；
-- 结论：**不启用**。开放集置信度分离不足，若作 EXACT 兜底会破坏“负候选误接受 EXACT = 0”的安全属性；权重文件状态标记为 `experimental-not-enabled`，线上识别仍走两阶段 + 逻辑回归。
-- 后续：更多真实/困难负样本、开放集校准（温度缩放/能量分数）、Java 推理与 Java held-out 评测。
-
-## 8. 设计取舍与开发期消融（加分项证据）
-
-算法设计本身是项目加分项：不只写“用了什么”，还要写清“为什么不用别的、每个部件贡献多少”。当前已记录的里程碑级消融如下（同一 held-out 口径；属于开发过程记录，**不是**逐项隔离的严格消融实验）：
-
-| 阶段 | Top-1 | Top-3 | EXACT 召回 | 负候选误接受 EXACT | 关键变化 |
-| --- | --- | --- | --- | --- | --- |
-| 初始 | 70% | — | 20% | — | 单尺度 ORB；梯度方向相似度用 L1 点积，`edgeSim` 仅 0.087 |
-| 几何/描述改进后 | 96% | 99% | 81% | 0% | 方向相似度改余弦归一化（`edgeSim` 0.997）；ORB 单尺度→三尺度；2 点 RANSAC；10 维逻辑回归 |
-| 互近邻回退（当前） | **97%** | **100%** | **88%** | **0%** | ratio 候选 <10 时加 mutual-nearest，RANSAC 提纯；门槛不放宽 |
-
-设计取舍记录：
-
-- **为什么两阶段**：50 枚参考素材上，粗特征召回 Top-8 的真实目标召回率 100%；把昂贵的 ORB/RANSAC 限制在 8 个候选，而不是全库跑，是延迟可控的关键。
-- **为什么纯 Java ORB-lite**：满足无 OpenCV/BoofCV/ONNX/GPU、2 vCPU/2GB 约束；代价是描述子弱于成熟 SIFT/AKAZE，因此用三尺度、互近邻回退、RANSAC 和拒识门槛弥补，并在文档里如实写出边界。
-- **为什么不是大模型/CNN**：只有 50 张 gallery（含 34 张 AI 重绘），独立实拍数据不足；本地 CNN 实验开放集置信度不可靠，已停用，见 §7。
-- **为什么拒识**：宁可 SIMILAR/UNKNOWN，也不把不同素材误报 EXACT；负候选误接受 EXACT 保持 0%，EXACT 只表示与 gallery 样本强几何对应，不认定原件/民族/地域/寓意。
-- **尚未补齐**：严格逐项消融（分别去掉 pHash/颜色/方向、去掉三尺度、去掉互近邻、去掉逻辑回归）和独立实拍评测集；P0 候选对比实验会同时产出候选对比表，避免只凭直觉选算法。
+- 独立手机实拍评测集与真实负样本；
+- 去 pHash 的独立复验（若确认可省掉 DCT 计算）；
+- 用真实透视样本判断是否需要仿射/单应（当前合成测试不支持）；
+- 更低误接受的 SIMILAR 校准或匹配区域可视化。

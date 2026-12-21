@@ -57,9 +57,14 @@ public final class OrbLite {
      * A 3-level pyramid (1.0 / 0.65 / 0.42) makes the verifier tolerant to the crop/zoom differences common in photos.
      */
     public static List<Keypoint> extract(float[] gray, int width, int height) {
+        return extract(gray, width, height, PYRAMID_SCALES);
+    }
+
+    /** Extraction with an explicit scale pyramid; used by offline ablation experiments. */
+    public static List<Keypoint> extract(float[] gray, int width, int height, double[] scales) {
         List<Keypoint> result = new ArrayList<>();
         if (gray == null || width < MARGIN * 2 || height < MARGIN * 2) return result;
-        for (double scale : PYRAMID_SCALES) {
+        for (double scale : scales) {
             int sw = (int) Math.round(width * scale), sh = (int) Math.round(height * scale);
             if (sw < MARGIN * 2 + 8 || sh < MARGIN * 2 + 8) continue;
             float[] level = scale == 1.0 ? gray : resizeGray(gray, width, height, sw, sh);
@@ -179,12 +184,12 @@ public final class OrbLite {
         return Long.bitCount(a[0] ^ b[0]) + Long.bitCount(a[1] ^ b[1]) + Long.bitCount(a[2] ^ b[2]) + Long.bitCount(a[3] ^ b[3]);
     }
 
-    private record Pair(int q, int r, int distance) { }
+    public record Correspondence(int q, int r, int distance) { }
 
-    /** Match descriptors (Lowe ratio), then verify with RANSAC similarity transform. */
-    public static Verification verify(List<Keypoint> query, List<Keypoint> reference) {
-        if (query.size() < 4 || reference.size() < 4) return Verification.empty();
-        List<Pair> pairs = new ArrayList<>();
+    /** Match descriptors (Lowe ratio + optional mutual fallback), returning sorted/truncated correspondences. */
+    public static List<Correspondence> match(List<Keypoint> query, List<Keypoint> reference, boolean mutualFallback) {
+        List<Correspondence> pairs = new ArrayList<>();
+        if (query.size() < 4 || reference.size() < 4) return pairs;
         int[] bestRefForQuery = new int[query.size()];
         int[] bestDistanceForQuery = new int[query.size()];
         java.util.Arrays.fill(bestRefForQuery, -1);
@@ -197,7 +202,7 @@ public final class OrbLite {
                 else if (distance < second) second = distance;
             }
             if (bestIndex >= 0 && best <= 78 && best <= second * 0.78) {
-                pairs.add(new Pair(i, bestIndex, best));
+                pairs.add(new Correspondence(i, bestIndex, best));
             }
             bestRefForQuery[i] = bestIndex;
             bestDistanceForQuery[i] = best;
@@ -205,7 +210,7 @@ public final class OrbLite {
         // Repetitive/geometric motifs often have near-identical descriptors at several places, so
         // Lowe's ratio test rejects valid correspondences. When few ratio pairs survive, add
         // mutual-nearest matches and let RANSAC decide; this preserves precision on rich motifs.
-        if (pairs.size() < 10 && reference.size() <= 512) {
+        if (mutualFallback && pairs.size() < 10 && reference.size() <= 512) {
             int[] bestQueryForRef = new int[reference.size()];
             int[] bestRefDistance = new int[reference.size()];
             java.util.Arrays.fill(bestQueryForRef, -1);
@@ -220,18 +225,25 @@ public final class OrbLite {
                 bestRefDistance[j] = best;
             }
             java.util.Set<Long> seen = new java.util.HashSet<>();
-            for (Pair pair : pairs) seen.add(((long) pair.q() << 32) | pair.r());
+            for (Correspondence pair : pairs) seen.add(((long) pair.q() << 32) | pair.r());
             for (int i = 0; i < query.size(); i++) {
                 int j = bestRefForQuery[i];
                 if (j < 0 || bestDistanceForQuery[i] > 90) continue;
                 if (bestQueryForRef[j] != i || bestRefDistance[j] > 90) continue;
                 if (!seen.add(((long) i << 32) | j)) continue;
-                pairs.add(new Pair(i, j, bestDistanceForQuery[i]));
+                pairs.add(new Correspondence(i, j, bestDistanceForQuery[i]));
             }
         }
-        if (pairs.size() < 2) return Verification.empty();
-        pairs.sort(Comparator.comparingInt(Pair::distance));
+        if (pairs.size() < 2) return pairs;
+        pairs.sort(Comparator.comparingInt(Correspondence::distance));
         if (pairs.size() > MAX_MATCHES) pairs = new ArrayList<>(pairs.subList(0, MAX_MATCHES));
+        return pairs;
+    }
+
+    /** Match descriptors, then verify with a 2-point RANSAC similarity transform. */
+    public static Verification verify(List<Keypoint> query, List<Keypoint> reference) {
+        List<Correspondence> pairs = match(query, reference, true);
+        if (pairs.size() < 2) return Verification.empty();
         double[] best = null;
         int bestInliers = 0;
         long seed = 0x243F6A8885A308D3L;
@@ -241,7 +253,7 @@ public final class OrbLite {
             int i1 = (int) ((seed >>> 1) % pairs.size());
             int i2 = (int) ((seed >>> 33) % pairs.size());
             if (i1 == i2) continue;
-            Pair a = pairs.get(i1), b = pairs.get(i2);
+            Correspondence a = pairs.get(i1), b = pairs.get(i2);
             Keypoint qa = query.get(a.q()), qb = query.get(b.q());
             Keypoint ra = reference.get(a.r()), rb = reference.get(b.r());
             double dqx = qb.x() - qa.x(), dqy = qb.y() - qa.y();
@@ -261,7 +273,7 @@ public final class OrbLite {
             double tx = ra.x() - (s * (c * qa.x() - sn * qa.y()));
             double ty = ra.y() - (s * (sn * qa.x() + c * qa.y()));
             int inliers = 0;
-            for (Pair pair : pairs) {
+            for (Correspondence pair : pairs) {
                 Keypoint q = query.get(pair.q()), r = reference.get(pair.r());
                 double px = s * (c * q.x() - sn * q.y()) + tx;
                 double py = s * (sn * q.x() + c * q.y()) + ty;
@@ -279,7 +291,7 @@ public final class OrbLite {
         boolean[] covered = new boolean[16];
         int refWidth = 1, refHeight = 1;
         for (Keypoint k : reference) { refWidth = Math.max(refWidth, (int) k.x() + 1); refHeight = Math.max(refHeight, (int) k.y() + 1); }
-        for (Pair pair : pairs) {
+        for (Correspondence pair : pairs) {
             Keypoint q = query.get(pair.q()), r = reference.get(pair.r());
             double px = refined[0] * (refined[1] * q.x() - refined[2] * q.y()) + refined[3];
             double py = refined[0] * (refined[2] * q.x() + refined[1] * q.y()) + refined[4];
@@ -301,12 +313,12 @@ public final class OrbLite {
         return new Verification(pairs.size(), inliers, ratio, coverage, meanError, true);
     }
 
-    private static double[] refine(List<Pair> pairs, List<Keypoint> query, List<Keypoint> reference, double[] initial) {
+    private static double[] refine(List<Correspondence> pairs, List<Keypoint> query, List<Keypoint> reference, double[] initial) {
         double s = initial[0], c = initial[1], sn = initial[2], tx = initial[3], ty = initial[4];
         for (int round = 0; round < 2; round++) {
             double qcx = 0, qcy = 0, rcx = 0, rcy = 0;
             int count = 0;
-            for (Pair pair : pairs) {
+            for (Correspondence pair : pairs) {
                 Keypoint q = query.get(pair.q()), r = reference.get(pair.r());
                 double px = s * (c * q.x() - sn * q.y()) + tx;
                 double py = s * (sn * q.x() + c * q.y()) + ty;
@@ -316,7 +328,7 @@ public final class OrbLite {
             if (count < 2) break;
             qcx /= count; qcy /= count; rcx /= count; rcy /= count;
             double a = 0, b = 0, denom = 0;
-            for (Pair pair : pairs) {
+            for (Correspondence pair : pairs) {
                 Keypoint q = query.get(pair.q()), r = reference.get(pair.r());
                 double px = s * (c * q.x() - sn * q.y()) + tx;
                 double py = s * (sn * q.x() + c * q.y()) + ty;
