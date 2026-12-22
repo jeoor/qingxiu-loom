@@ -20,12 +20,13 @@
 - **AI 权限**：模型只调用白名单只读工具与站点动作；`SiteCommandPlan` 由 Java 校验归属/公开性/参数，浏览器不能执行任意 URL/DOM/JS/SQL/Shell；写操作确认、删除需二次勾选；CSRF/会话/权限由 `SecurityFilter` 与业务服务执行。
 - **生产**：HTTPS、反向代理 + 外部 Tomcat、独立 systemd AI 服务（仅回环监听）；数据库应用账号最小权限，迁移使用独立管理员账号；备份后再部署。
 - **文件上传**：只接收 JPEG/PNG/WebP，校验类型/大小/解码；头像存放在 webroot 之外；不按用户提供的 URL 拉取远程图片。
+- **设备权限**：全站 `Permissions-Policy` 固定 `camera=(), microphone=(), geolocation=()`；仅 `/recognize` 同源页面放开 `camera=(self)`（其余仍禁用）。相机画面只在浏览器内通过 `getUserMedia` 预览并裁切，不录制、不上传视频或原图；上传的只是 384px JPEG 缩略图。系统相机入口需用户明确点击“使用系统相机”后才会触发 `<input capture>`。
 - **密码与会话**：BCrypt cost 12 存储新密码（旧 PBKDF2 登录成功后升级）；Session Cookie HttpOnly/Secure（HTTPS）；写请求 CSRF；退出使会话失效。AI 登录会话内容使用 AES-GCM（`CHAT_ENCRYPTION_KEY`，32 字节随机数 Base64）；密钥缺失时拒绝落库。
 - **依赖**：优先使用锁定版本，升级前检查变更与许可；不要为“跑起来”临时放宽 CSP/关闭 CSRF/把密钥写进前端。
 
 ## 已知非目标
 
-- 当前未接入多模态视觉模型；图片识别是 9×8 dHash 的演示级检索，不能作为纹样认定或文化断代依据。
-- `python -S scripts/check_project.py` 的 Java/JSP 占比门禁（当前约 48.59%）是项目内部质量目标，不是安全边界；不要为通过它牺牲实现质量。
+- 纹样识别是自研两阶段算法（多描述子召回 + ORB-lite/相似 RANSAC + 轻量逻辑回归），不是多模态视觉模型；`deepseek-flash` 的 vision 只用于带图提问与识图页的 AI 视觉复核，不能替代馆藏来源或文化断代依据。
+- `python -S scripts/check_project.py` 的 Java/JSP 占比门禁（当前约 47.17%）是项目内部质量目标，不是安全边界；不要为通过它牺牲实现质量。
 
 更多实现边界见 [docs/ai-architecture.md](docs/ai-architecture.md)、[docs/architecture.md](docs/architecture.md)、[docs/heritage-sources.md](docs/heritage-sources.md)。

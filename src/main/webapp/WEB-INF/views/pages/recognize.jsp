@@ -48,6 +48,8 @@
         <img id="recognize-mobile-preview" alt="待识别的纹样照片" hidden>
         <div class="recognize-placeholder" id="recognize-placeholder">
           <span id="recognize-placeholder-text" role="status">正在开启相机…</span>
+          <button type="button" class="recognize-start" id="recognize-start-camera" hidden>开启相机</button>
+          <button type="button" class="recognize-native" id="recognize-native-camera" hidden>使用系统相机</button>
         </div>
         <div class="recognize-crosshair" aria-hidden="true">
           <i class="recognize-crosshair-h"></i>
@@ -57,7 +59,7 @@
         <div class="recognize-scanning" id="recognize-scanning" hidden aria-hidden="true"></div>
       </div>
 
-      <p class="recognize-camera-hint" id="recognize-camera-hint">对准纹样，轻触快门</p>
+      <p class="recognize-camera-hint" id="recognize-camera-hint" hidden></p>
 
       <div class="recognize-capture-bar">
         <button type="button" class="recognize-album" id="recognize-album" aria-label="从相册选择照片" title="从相册选择">
@@ -72,6 +74,13 @@
           <span class="recognize-shutter-core" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.4-2h7.2L17 8.5h3a1 1 0 0 1 1 1v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.6" r="3.2"/></svg>
           </span>
+        </button>
+
+        <button type="button" class="recognize-switch" id="recognize-switch-camera" aria-label="切换前后摄像头" title="切换摄像头">
+          <span class="recognize-round-key" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.2a8 8 0 0 1 13.2-3.3L20 8.2"/><path d="M20 4.2v4h-4"/><path d="M19.5 14.8a8 8 0 0 1-13.2 3.3L4 15.8"/><path d="M4 19.8v-4h4"/></svg>
+          </span>
+          <span class="recognize-key-label">切换</span>
         </button>
       </div>
     </div>

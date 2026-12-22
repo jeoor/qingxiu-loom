@@ -38,6 +38,9 @@ test('desktop is an attachment flow and mobile keeps the three camera actions', 
   assert.match(jsp, /id="recognize-close-camera"[^>]*aria-label="关闭识图"/);
   assert.match(jsp, /id="recognize-album"[^>]*aria-label="从相册选择照片"/);
   assert.match(jsp, /id="recognize-shutter"[^>]*aria-label="拍照并识别"/);
+  assert.match(jsp, /id="recognize-switch-camera"[^>]*aria-label="切换前后摄像头"/);
+  assert.match(jsp, /id="recognize-start-camera"[^>]*>开启相机</);
+  assert.match(jsp, /id="recognize-native-camera"[^>]*>使用系统相机</);
   assert.match(jsp, /id="recognize-camera-input"[^>]*accept="image\/\*"[^>]*capture="environment"/);
   assert.match(jsp, /id="recognize-video"[^>]*playsinline/);
   assert.match(css, /body\[data-page="recognize"\] \.site-header/, 'mobile camera view hides the site chrome');
@@ -54,13 +57,21 @@ test('browser flow keeps originals local, calls the real recognizer and handles 
   assert.match(js, /compressChatImage/, 'uses the shared 384px thumbnail compressor');
   assert.match(js, /api\('recognize'[\s\S]*thumb:/, 'posts only the thumbnail and visual hash');
   assert.doesNotMatch(js, /readAsDataURL\(file\)/, 'must not upload the original file');
-  assert.match(js, /getUserMedia\([\s\S]*facingMode: \{ideal: 'environment'\}/, 'rear-camera live preview');
-  assert.match(js, /cameraInput\.click\(\)/, 'native camera fallback when live stream is unavailable');
+  assert.match(js, /facingMode: 'environment'/, 'rear camera is the default');
+  assert.match(js, /facingMode: \{ideal: state\.facingMode\}/, 'live preview requests the selected/rear camera');
+  assert.match(js, /getUserMedia\(constraints\)/, 'live preview uses the real Media Capture API');
+  assert.match(js, /nativeCameraButton\?\.addEventListener\('click', \(\) => \{ if \(!state\.busy\) cameraInput\.click\(\); \}\)/, 'system camera opens only from the explicit fallback button');
+  assert.doesNotMatch(js.slice(js.indexOf('function cameraCapture()'), js.indexOf('function closePage()')), /cameraInput\.click\(\)/, 'shutter must never jump straight into the native camera app');
+  assert.match(js, /shutter\?\.addEventListener\('click', async \(\) => \{[\s\S]*state\.pendingCapture = true;[\s\S]*await startCamera\(\);/, 'first shutter tap requests the in-page camera, then captures');
+  assert.match(js, /getUserMedia\(constraints\)/, 'camera constraints fall back progressively before giving up');
   assert.match(js, /galleryInput\.click\(\)/, 'album / attachment picker');
   assert.match(js, /history\.back\(\)/, 'close button returns to the previous page');
   assert.match(js, /resetExperience\(\)/, 'retake / reset returns to camera or attachment state');
   assert.match(js, /data-recognize-change/, 'desktop change-image action');
   assert.match(js, /recognize-camera-open/, 'mobile camera locks background scroll while open');
+  const security = read('src/main/java/cn/qingxiu/web/SecurityFilter.java');
+  assert.match(security, /recognizePage = uri\.equals\(context \+ "\/recognize"\)/, 'camera permission is scoped to the recognize page');
+  assert.match(security, /recognizePage \? "camera=\(self\)" : "camera=\(\)"/, 'Permissions-Policy allows same-origin camera only on recognize; every other page stays camera=()');
 });
 
 test('result content includes appreciation, provenance, DNA and an AI reading block', () => {

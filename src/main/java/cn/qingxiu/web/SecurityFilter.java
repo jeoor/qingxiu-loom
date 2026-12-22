@@ -14,16 +14,19 @@ public final class SecurityFilter implements Filter {
         var res = (HttpServletResponse) response;
         req.setCharacterEncoding("UTF-8");
         res.setCharacterEncoding("UTF-8");
+        String context = req.getContextPath();
+        String uri = req.getRequestURI();
+        // Only the standalone camera page may request the rear camera (same-origin only).
+        // Every other page keeps camera/microphone/geolocation fully disabled.
+        boolean recognizePage = uri.equals(context + "/recognize") || uri.equals(context + "/recognize/");
+        String policy = recognizePage ? "camera=(self)" : "camera=()";
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("Referrer-Policy", "same-origin");
-        res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+        res.setHeader("Permissions-Policy", policy + ", microphone=(), geolocation=()");
         res.setHeader("X-Frame-Options", "DENY");
         res.setHeader("Cross-Origin-Resource-Policy", "same-site");
         res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
         res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-        res.setHeader("X-Frame-Options", "DENY");
-        res.setHeader("Cross-Origin-Resource-Policy", "same-site");
-        res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
         // Images are served locally by default. Deployments that mirror images to a
         // CDN (for example via Nginx sub_filter) opt in with a single https origin;
         // never allow arbitrary schemes/hosts from configuration.
@@ -32,20 +35,11 @@ public final class SecurityFilter implements Filter {
         req.setAttribute("assetCdnOrigin", assetCdnOrigin);
         String assetCdnSource = assetCdnOrigin.isEmpty() ? "" : " " + assetCdnOrigin;
         res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" + assetCdnSource + "; font-src 'self'; connect-src 'self'" + assetCdnSource + "; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
-        String context = req.getContextPath();
-        String uri = req.getRequestURI();
         if (!uri.startsWith(context + "/assets/") && !uri.startsWith(context + "/avatar/")) {
             // HTML must reference the current asset versions; never let a stale shell win.
             res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
             res.setHeader("Pragma", "no-cache");
         }
-        res.setHeader("X-Content-Type-Options", "nosniff");
-        res.setHeader("Referrer-Policy", "same-origin");
-        res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-        res.setHeader("X-Frame-Options", "DENY");
-        res.setHeader("Cross-Origin-Resource-Policy", "same-site");
-        res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-        res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
         if (!uri.startsWith(context + "/assets/") && !uri.startsWith(context + "/avatar/") && !uri.endsWith("/favicon.svg")) {
             RememberService.restore(req, res);
         }

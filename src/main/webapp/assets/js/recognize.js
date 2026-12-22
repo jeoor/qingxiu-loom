@@ -30,16 +30,23 @@ export async function mountRecognize() {
   const mobilePreview = $('#recognize-mobile-preview');
   const placeholder = $('#recognize-placeholder');
   const placeholderText = $('#recognize-placeholder-text');
+  const startCameraButton = $('#recognize-start-camera');
+  const nativeCameraButton = $('#recognize-native-camera');
   const cameraHint = $('#recognize-camera-hint');
   const scanning = $('#recognize-scanning');
   const shutter = $('#recognize-shutter');
   const album = $('#recognize-album');
+  const switchCameraButton = $('#recognize-switch-camera');
   const closeButtons = [$('#recognize-close-camera'), $('#recognize-close-result')].filter(Boolean);
 
   const state = {
     busy: false,
     stream: null,
     cameraReady: false,
+    cameraPromise: null,
+    cameraAttempt: 0,
+    facingMode: 'environment',
+    pendingCapture: false,
     agentEnabled: null,
     manifest: new Map(),
     patterns: new Map(),
@@ -78,7 +85,23 @@ export async function mountRecognize() {
     document.body.classList.toggle('recognize-camera-open', Boolean(open && isMobile()));
   }
 
-  function stopCamera() {
+  function setCameraHint(text) {
+    cameraHint.textContent = text || '';
+    cameraHint.hidden = !text;
+    cameraHint.classList.remove('is-error');
+  }
+
+  function setCameraFallback(message = '相机未开启') {
+    placeholder.hidden = false;
+    placeholderText.hidden = false;
+    placeholderText.textContent = message;
+    startCameraButton.hidden = false;
+    nativeCameraButton.hidden = false;
+    viewfinder.classList.remove('is-live');
+    setCameraHint('');
+  }
+
+  function releaseStream() {
     if (state.stream) {
       state.stream.getTracks().forEach(track => { try { track.stop(); } catch { /* ignore */ } });
       state.stream = null;
@@ -89,42 +112,84 @@ export async function mountRecognize() {
     state.cameraReady = false;
   }
 
+  function stopCamera() {
+    state.cameraAttempt++;
+    state.cameraPromise = null;
+    state.pendingCapture = false;
+    releaseStream();
+  }
+
   async function startCamera() {
-    if (!isMobile() || state.current || state.busy || mobileResult.hidden === false) return;
-    stopCamera();
+    if (!isMobile() || state.current || state.busy || mobileResult.hidden === false) return false;
+    if (state.cameraPromise) return state.cameraPromise;
+    const attempt = ++state.cameraAttempt;
+    releaseStream();
     viewfinder.classList.remove('is-live', 'has-preview');
     mobilePreview.hidden = true;
     placeholder.hidden = false;
+    placeholderText.hidden = false;
     placeholderText.textContent = '正在开启相机…';
-    cameraHint.classList.remove('is-error');
-    cameraHint.textContent = '对准纹样，轻触快门';
-    if (!navigator.mediaDevices?.getUserMedia) {
-      placeholderText.textContent = '相机未开启';
-      cameraHint.textContent = '拍照或从相册选择';
-      return;
+    startCameraButton.hidden = true;
+    nativeCameraButton.hidden = true;
+    setCameraHint('');
+    if (!navigator.mediaDevices?.getUserMedia || window.isSecureContext === false) {
+      if (window.isSecureContext === false) setCameraHint('需要 HTTPS 才能开启相机');
+      state.pendingCapture = false;
+      setCameraFallback();
+      startCameraButton.hidden = true;
+      return false;
     }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {facingMode: {ideal: 'environment'}, width: {ideal: 1600}, height: {ideal: 1600}}
-      });
-      if (!isMobile() || state.current || state.busy) {
-        stream.getTracks().forEach(track => { try { track.stop(); } catch { /* ignore */ } });
-        return;
+    state.cameraPromise = (async () => {
+      try {
+        let stream = null;
+        let lastError = null;
+        const attempts = [
+          {audio: false, video: {facingMode: {ideal: state.facingMode}, width: {ideal: 1600}, height: {ideal: 1600}}},
+          {audio: false, video: {facingMode: state.facingMode}},
+          {audio: false, video: true}
+        ];
+        for (const constraints of attempts) {
+          try { stream = await navigator.mediaDevices.getUserMedia(constraints); break; }
+          catch (error) { lastError = error; }
+        }
+        if (!stream) throw lastError || new Error('camera unavailable');
+        if (attempt !== state.cameraAttempt || !isMobile() || state.current || state.busy) {
+          stream.getTracks().forEach(track => { try { track.stop(); } catch { /* ignore */ } });
+          return false;
+        }
+        state.stream = stream;
+        video.srcObject = stream;
+        video.hidden = false;
+        placeholder.hidden = true;
+        placeholderText.hidden = true;
+        startCameraButton.hidden = true;
+        nativeCameraButton.hidden = true;
+        viewfinder.classList.add('is-live');
+        try { await video.play(); } catch { /* muted inline playback normally resolves */ }
+        if (attempt !== state.cameraAttempt) { releaseStream(); return false; }
+        state.cameraReady = true;
+        setCameraHint('');
+        if (state.pendingCapture) {
+          state.pendingCapture = false;
+          const fire = (tries = 0) => {
+            if (attempt !== state.cameraAttempt || !state.cameraReady || state.busy) return;
+            if (video.videoWidth > 0) { cameraCapture(); return; }
+            if (tries < 8) window.setTimeout(() => fire(tries + 1), 120);
+          };
+          window.setTimeout(() => fire(), 260);
+        }
+        return true;
+      } catch {
+        if (attempt !== state.cameraAttempt) return false;
+        state.pendingCapture = false;
+        releaseStream();
+        setCameraFallback();
+        return false;
+      } finally {
+        if (attempt === state.cameraAttempt) state.cameraPromise = null;
       }
-      state.stream = stream;
-      video.srcObject = stream;
-      video.hidden = false;
-      placeholder.hidden = true;
-      viewfinder.classList.add('is-live');
-      try { await video.play(); } catch { /* autoplay/gesture restriction falls back to native capture */ }
-      state.cameraReady = true;
-    } catch {
-      stopCamera();
-      placeholder.hidden = false;
-      placeholderText.textContent = '相机未开启';
-      cameraHint.textContent = '拍照或从相册选择';
-    }
+    })();
+    return state.cameraPromise;
   }
 
   async function loadMeta() {
@@ -277,13 +342,15 @@ export async function mountRecognize() {
     state.busy = busy;
     shutter.disabled = busy;
     album.disabled = busy;
+    switchCameraButton.disabled = busy;
     galleryInput.disabled = busy;
     dropzone.setAttribute('aria-busy', String(busy));
     scanning.hidden = !(busy && isMobile());
     if (busy && isMobile()) {
-      cameraHint.classList.remove('is-error');
-      cameraHint.textContent = '正在识别…';
+      setCameraHint('正在识别…');
       viewfinder.classList.add('has-preview');
+    } else if (!busy) {
+      setCameraHint('');
     }
   }
 
@@ -295,6 +362,7 @@ export async function mountRecognize() {
     scanning.hidden = true;
     setBodyCamera(false);
     viewfinder.classList.remove('has-preview');
+    setCameraHint('');
     window.scrollTo(0, 0);
   }
 
@@ -313,7 +381,9 @@ export async function mountRecognize() {
     scanning.hidden = true;
     shutter.disabled = false;
     album.disabled = false;
+    switchCameraButton.disabled = false;
     galleryInput.disabled = false;
+    state.pendingCapture = false;
     mobileResult.hidden = true;
     mobileResultBody.innerHTML = '';
     mobilePreview.hidden = true;
@@ -325,8 +395,11 @@ export async function mountRecognize() {
       mobileCamera.hidden = false;
       viewfinder.classList.remove('is-live', 'has-preview');
       placeholder.hidden = false;
+      placeholderText.hidden = false;
       placeholderText.textContent = '正在开启相机…';
-      cameraHint.classList.remove('is-error');
+      startCameraButton.hidden = true;
+      nativeCameraButton.hidden = true;
+      setCameraHint('');
       setBodyCamera(true);
       window.scrollTo(0, 0);
       startCamera();
@@ -549,12 +622,9 @@ export async function mountRecognize() {
 
   function cameraCapture() {
     if (state.busy) return;
-    if (!state.cameraReady || !video.videoWidth || !video.videoHeight) {
-      cameraInput.click();
-      return;
-    }
+    if (!state.cameraReady || !video.videoWidth || !video.videoHeight) return;
     const edge = Math.min(video.videoWidth, video.videoHeight);
-    if (edge < 64) { cameraInput.click(); return; }
+    if (edge < 64) return;
     const output = Math.min(1024, edge);
     const canvas = document.createElement('canvas');
     canvas.width = output;
@@ -611,9 +681,30 @@ export async function mountRecognize() {
     if (file) handleFile(file);
   });
 
-  // 手机：相册、快门、关闭、再拍一张。
+  // 手机：相册、快门（网页内相机优先）、切换镜头、关闭、再拍一张。
   album?.addEventListener('click', () => { if (!state.busy) galleryInput.click(); });
-  shutter?.addEventListener('click', () => { if (!state.busy) cameraCapture(); });
+  startCameraButton?.addEventListener('click', () => { if (!state.busy) startCamera(); });
+  nativeCameraButton?.addEventListener('click', () => { if (!state.busy) cameraInput.click(); });
+  switchCameraButton?.addEventListener('click', async () => {
+    if (state.busy) return;
+    const previous = state.facingMode;
+    state.facingMode = previous === 'environment' ? 'user' : 'environment';
+    stopCamera();
+    const started = await startCamera();
+    if (!started && state.facingMode !== previous) {
+      state.facingMode = previous;
+      stopCamera();
+      await startCamera();
+    }
+  });
+  shutter?.addEventListener('click', async () => {
+    if (state.busy) return;
+    if (state.cameraReady && video.videoWidth) { cameraCapture(); return; }
+    // First tap starts the in-page camera after the permission prompt, then captures.
+    // Only the explicit "使用系统相机" button opens the native camera app.
+    state.pendingCapture = true;
+    await startCamera();
+  });
   closeButtons.forEach(button => button.addEventListener('click', closePage));
   $('#recognize-retake')?.addEventListener('click', () => {
     if (state.busy) return;
