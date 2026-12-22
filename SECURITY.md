@@ -27,6 +27,6 @@
 ## 已知非目标
 
 - 纹样识别是自研两阶段算法（多描述子召回 + ORB-lite/相似 RANSAC + 轻量逻辑回归）；视觉理解不另设独立多模态模型，直接复用全局 DeepSeek（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL=deepseek-flash`，走现有 Agent 服务）做带图提问与识图页 AI 视觉复核；AI 结果不能替代馆藏来源或文化断代依据。
-- `python -S scripts/check_project.py` 的 Java/JSP 占比门禁（当前约 47.03%）是项目内部质量目标，不是安全边界；不要为通过它牺牲实现质量。
+- `python -S scripts/check_project.py` 的 Java/JSP 占比门禁（当前约 46.96%）是项目内部质量目标，不是安全边界；不要为通过它牺牲实现质量。
 
 更多实现边界见 [docs/ai-architecture.md](docs/ai-architecture.md)、[docs/architecture.md](docs/architecture.md)、[docs/heritage-sources.md](docs/heritage-sources.md)。

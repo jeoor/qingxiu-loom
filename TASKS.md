@@ -39,7 +39,7 @@
 - 镜头缩放修复：查看 W3C Media Capture and Streams 约束语义（Context7 `/websites/w3_tr_mediacapture-streams`）确认 `ideal` 仅尽量满足；原方形 1600×1600 请求会让 Android 相机裁剪/数码变焦，且中心方形裁切预览更显“大”。现仅请求 `facingMode ideal` 的原生全视场，取景框按 `videoWidth/videoHeight` 等比适配（1280×720 → 335×188），拍照截取完整视频帧；资源升 `?v=20261222d`。模拟 1280×720 流实测完整帧识别 EXACT。
 - 视觉能力统一：不另设独立多模态视觉模型/第二套密钥；带图提问与识图页 AI 视觉复核都走现有全局 `deepseek-flash`（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，`/api/agent/runs` → `ai-service`），图片只以 384px 缩略图/用户图+候选图拼图的形式随请求发送。
 - 论文原始照片评测（`RecognitionPaperEval.java`）：16 个真实取样的论文区域裁切 Top-1/Top-3/EXACT 均 16/16，错误 EXACT 0；29 张整图版 Top-1/EXACT 为 7/29、4/29（整页≠单纹样），错误 EXACT 0；30 张未收录论文图版负样本 0 EXACT、26/30 UNKNOWN、4/30 SIMILAR。是真实照片补充证据，但与 gallery 同源，不等于全新独立实拍。
-- 检查：`scripts/check_project.py` 的 Java/JSP 含 CSS 占比约 47.03%（低于 50% 内部目标），其余文档/JSON/JS 检查通过；CI 中该项为 advisory。
+- 检查：`scripts/check_project.py` 的 Java/JSP 含 CSS 占比约 46.96%（低于 50% 内部目标），其余文档/JSON/JS 检查通过；CI 中该项为 advisory。
 
 ## 已知边界
 
