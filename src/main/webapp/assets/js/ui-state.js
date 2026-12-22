@@ -11,6 +11,13 @@ export function createSpinner({size = 'md', dark = false} = {}) {
   return spinner;
 }
 
+/** Flat embroidered-hoop loader for the studio canvas: running-stitch ring + French knot, no glow. */
+export function createStitchLoader() {
+  const template = document.createElement('template');
+  template.innerHTML = '<svg class="stitch-loader" viewBox="0 0 84 84" aria-hidden="true" focusable="false"><path class="stitch-loader-clamp" d="M37 8h10M39 4v6M45 4v6"/><circle class="stitch-loader-hoop" cx="42" cy="42" r="33"/><circle class="stitch-loader-ring" cx="42" cy="42" r="25" pathLength="100"/><circle class="stitch-loader-knot" cx="42" cy="42" r="2.6"/></svg>';
+  return template.content.firstElementChild;
+}
+
 export function createLoading({title = '正在加载…', detail = '', inline = false, compact = false, dark = false, role = 'status'} = {}) {
   const box = document.createElement('div');
   box.className = 'ui-loading' + (inline ? ' ui-loading--inline' : '') + (compact ? ' ui-loading--compact' : '') + (dark ? ' ui-loading--dark' : '');

@@ -18,7 +18,7 @@ function canvasLoadingFailed(text){
   const line=host.querySelector('[data-canvas-loading-text]');
   if(line)line.textContent=text;
   const hint=host.querySelector('.canvas-preparing small');
-  if(hint)hint.textContent='请刷新页面重试；已保存草稿不会丢失';
+  if(hint)hint.textContent='请刷新重试';
 }
 
 export async function mountEditorPage(page){
@@ -26,8 +26,8 @@ export async function mountEditorPage(page){
     const isStudio=page==='studio';
     // Start independent work early so the loading stage can move to the canvas sooner.
     const workbench=isStudio?api('workbench'):null;
-    const studioModule=isStudio?import('./studio.js?v=20261220h'):null;
-    if(isStudio)canvasLoadingText('正在加载工坊素材…');
+    const studioModule=isStudio?import('./studio.js?v=20261222a'):null;
+    if(isStudio)canvasLoadingText('正在加载素材…');
     await loadMediaManifest();
     if(isStudio)canvasLoadingText('正在读取草稿…');
     await prepareDraftContext();
@@ -199,7 +199,5 @@ async function renderWorks(){
     }catch(error){setBusy(button,false);toast(error.message||'保存失败，请稍后重试');}
   };
 }
-
-
 
 

@@ -11,15 +11,15 @@
   - 两阶段纹样识别：多描述子召回 Top-8 → ORB-lite（三尺度）/ 2 点 RANSAC 相似变换 → 10 维逻辑回归融合/拒识；
   - 独立识图页 `recognize.jsp` + `recognize.js` + `recognize.css`：桌面附件上传/拖拽；手机全屏相机（实时取景/相册/快门拍照，`×` 关闭，实时流不可用回退系统相机）；结果卡含纹样小记、六维 DNA、来源图版/摄影署名/许可；AI 用自身视觉对照“用户缩略图 + 候选纹样”拼图，先给出“支持/存疑/不支持/无法判断”的算法复核，再写鉴赏；
   - 6 维纹样 DNA 与来源/审核状态分离；
-  - 工坊：画布/对象分离、撤销重做、版本快照/恢复、PNG 导出、3D 纸帽预览与 A4 纸样直接打印；
+  - 工坊：画布/对象分离、撤销重做、版本快照/恢复、PNG 导出、3D 纸帽预览与 A4 纸样直接打印；画布加载使用平面“平针绣环”动画（无渐变/高光）；
   - 展厅：公开作品、点赞、评论/引用回复、通知偏好；
   - AI：自适应入口（主页胶囊、评论区 AI 回复拟稿）、只读工具 + 受控站点计划、人工确认、图片上传识别 + DeepSeek 视觉对照、历史加密保存；
   - 安全：会话/CSRF、BCrypt、角色与归属校验、容量限制、CSP；未配置数据库时明确 DEMO 模式。
 
 ## 验证摘要
 
-- 契约测试：33/33 通过（编辑、作品存储、站点命令、工坊纸模、AI 动作、角色、识别、视觉图片、自适应 AI 入口、独立识图页）。
-- CI：JDK 17 编译、JS 语法、33 项契约测试、AI 服务语法、依赖重试/缓存；工作流见 `.github/workflows/ci.yml`。
+- 契约测试：37/37 通过（编辑、作品存储、站点命令、工坊纸模、AI 动作、角色、识别、视觉图片、自适应 AI 入口、独立识图页、动效）。
+- CI：JDK 17 编译、JS 语法、37 项契约测试、AI 服务语法、依赖重试/缓存；工作流见 `.github/workflows/ci.yml`。
 - 识别评测（100 queries，全部 Top-8 候选，800 候选对 = 97 正 + 703 负）：
   - Top-1 **94%**、Top-3 **96%**、True-in-Top-8 **97%**；
   - EXACT 精确率 **100%**、EXACT 召回 **86%**、负候选误接受 EXACT **0/703**；
@@ -28,9 +28,12 @@
 - P0 算法选型（同评测）：3 点仿射召回 87% 但误接受 0.28%；4 点单应误接受 3.13%；相似/仿射 MSAC 无收益；NCC 原型正负不可分。结论：保留 2 点相似 RANSAC，只把融合器改为全 Top-8 负样本重训（1604 训练对 / 800 测试对），阈值 0.90/0.20。
 - 组件消融：去颜色使 Top-8 降至 53%；单尺度 ORB 使 EXACT 召回降至 36%；去互近邻回退 79%；确定性融合 74%；去 pHash 同源测试更高但未重训/未独立复验，暂保留。
 - 浏览器/部署：本地与生产已完成主要页面、图片显示、AI 视觉对照、评论区 AI 拟稿、工坊 3D/打印等验证；生产使用仓库内本地资源，不依赖原运营者图床。
+- 画布加载动画：`studio.jsp` SSR 与 `studio.js` 动态切换均改为平针绣环（细金绣绷、循环平针虚线、中心法国结，无渐变/发光），延迟 `/api/workbench` 验证加载态、错误态与 3D/平面切换；`studio-papercraft-contract.test.mjs` 守护。
+- 文案与平面风格：识图页去掉侧栏说明、标题下的长说明、底部缩略图提示与多余注脚，只保留短标签；画布加载只保留一行状态；识图页全部表面改为纯色平面（无渐变/高光/阴影，结果图不再走 shimmer 遮罩），AI 复核/来源/空态/错误态同步精简。
+- 全站动效：`main` 360ms 入场/150ms 离场（位移+缩放+淡入）、首页首屏 40ms 错峰、卡片/按钮/菜单/弹窗/识图结果微动效；顶部绣线进度条改纯色；图片加载改纯色 + opacity/scale 淡入，骨架改纯色呼吸，去掉 blur 与渐变扫光；`tests/motion-contract.test.mjs` 守护。
 - 独立识图页：桌面附件上传、手机 390×844 相机取景/相册/模拟实时流拍照并自动识别、结果卡来源与 AI 视觉复核、关闭返回均已用真实浏览器验证；EXACT/SIMILAR/无匹配/服务错误各有独立视图；AI 复核对照图（80KB 内）与“支持/存疑/不支持/无法判断”解析已用模拟 Agent 响应验证。生产真实 DeepSeek 视觉复核：层瓣花卉（桌面）与枕端花卉（手机）均输出“复核结论：支持”并给出左右对照的视觉理由；同一游客第二次识别显示“本设备的 AI 试用已用完，登录后可以继续”并给出登录入口。
 - 论文原始照片评测（`RecognitionPaperEval.java`）：16 个真实取样的论文区域裁切 Top-1/Top-3/EXACT 均 16/16，错误 EXACT 0；29 张整图版 Top-1/EXACT 为 7/29、4/29（整页≠单纹样），错误 EXACT 0；30 张未收录论文图版负样本 0 EXACT、26/30 UNKNOWN、4/30 SIMILAR。是真实照片补充证据，但与 gallery 同源，不等于全新独立实拍。
-- 检查：`scripts/check_project.py` 的 Java/JSP 含 CSS 占比约 47.48%（低于 50% 内部目标），其余文档/JSON/JS 检查通过；CI 中该项为 advisory。
+- 检查：`scripts/check_project.py` 的 Java/JSP 含 CSS 占比约 47.37%（低于 50% 内部目标），其余文档/JSON/JS 检查通过；CI 中该项为 advisory。
 
 ## 已知边界
 
@@ -55,5 +58,5 @@
 - **移除的无用/过程文件**：`docs/concepts`（含 AI 生成记录）、`docs/archive`（旧版资源与移除凭据）、`docs/benchmarks`、`docs/ai-redraw-prompt.md`、`docs/brand-logo-prompts.md`、未使用的 CNN 权重/训练脚本（`recognition-cnn.json`、`training/`）、个人图床映射（`imagebed-map.json`）、`derivatives/archive` 被拒图、内部审计/重绘/重试 JSON、根目录历史设计书、未使用的 `hoop-preview` 资源、依赖上述过程文件的内部脚本。仓库从 697 个跟踪文件收敛到 **626 个**。
 - **隐私/密钥处理**：移除文档、页面、脚本、数据中的个人域名/邮箱/IP/本机路径与原图床地址；页脚与隐私页改为通用文案；`TASKS.md` 改为公开状态摘要（生产操作日志本地留存、不入库）；所有示例配置只留占位符，未发现真实 API key/密码/私钥；`.gitignore` 增补 env/pem/key/.codex 保护。
 - **本地资源**：`raster-assets.js` 去掉图床映射与 CDN 分支，始终使用仓库内 `/assets/`；仓库不再含任何外部图片映射；生产已清空 `ASSET_CDN_ORIGIN`、禁用 Nginx imagebed sub_filter、删除静态目录中的 `imagebed-map.json`/`recognition-cnn.json` 并同步本地资源；50 枚素材的 104 个 manifest 资源路径全部 200，浏览器首页请求仅同源 `/assets/`。
-- **从 GitHub 导出的全新副本验证**：`git archive HEAD` 得到 626 个文件 → `python -S scripts/bootstrap.py` 重新下载依赖并编译通过 → 29/29 契约测试通过 → `npm ci` + `npm run check` 通过 → `start.ps1` 在空配置下 DEMO 模式启动，`/api/health` 200、首页 200、本地图片/模型 200 → `deploy/deploy.ps1 -BuildOnly` 成功产出 96.7MB 发布包。
+- **从 GitHub 导出的全新副本验证**：`git archive HEAD` 得到 632 个文件 → `python -S scripts/bootstrap.py` 重新下载依赖并编译通过 → 37/37 契约测试通过 → `npm ci` + `npm run check` 通过 → `start.ps1` 在空配置下 DEMO 模式启动，`/api/health` 200、首页 200、本地图片/模型 200 → `deploy/deploy.ps1 -BuildOnly` 成功产出 96.7MB 发布包。
 - **GitHub / 生产状态**：清理提交 `5638924` 已推送，CI `50939784595` success；生产已部署该版本并同步静态资源；`/api/health` 200，层瓣花卉识别 `EXACT 99`（inliers 160，modelScore 0.986），衍生图 `SIMILAR 20`；临时部署文件已清理。

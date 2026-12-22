@@ -63,3 +63,17 @@ test('studio 3D toggle renders the hat and print runs directly', () => {
   assert.ok(!/from '\.\.\/vendor\/three/.test(js), 'Three.js must not be a static import');
   assert.ok(js.includes("import {composeCanvas} from './raster-assets.js"), 'papercraft texture must be composed from the current design');
 });
+
+test('canvas loading uses the flat embroidered-hoop stitch animation instead of a generic spinner', () => {
+  const polish = read('src/main/webapp/assets/css/polish.css');
+  const uiState = read('src/main/webapp/assets/js/ui-state.js');
+  const studioJs = read('src/main/webapp/assets/js/studio.js');
+  assert.ok(jsp.includes('class="stitch-loader"') && jsp.includes('stitch-loader-ring') && jsp.includes('pathLength="100"') && jsp.includes('stitch-loader-clamp'), 'SSR canvas loader uses the stitch hoop SVG');
+  assert.ok(!jsp.includes('ui-spinner ui-spinner--lg ui-spinner--dark'), 'SSR canvas no longer uses the rotating ring spinner');
+  assert.ok(uiState.includes('export function createStitchLoader()') && uiState.includes('stitch-loader-knot'), 'dynamic canvas loader shares the stitch hoop');
+  assert.ok(studioJs.includes('createStitchLoader') && !studioJs.includes("spinner.className='ui-spinner"), 'dynamic canvas loading uses the stitch hoop, not the spinner');
+  assert.ok(polish.includes('.stitch-loader-ring{') && polish.includes('animation:stitch-run'), 'running-stitch ring animates');
+  assert.ok(polish.includes('stroke-dasharray:4.2 4.8') && polish.includes('@keyframes stitch-run'), 'stitch dashes travel around the hoop');
+  assert.ok(!polish.includes('radial-gradient(circle at 50% 44%,rgba(201,168,111,.14)'), 'canvas loading surface is flat ink, no radial highlight');
+  assert.ok(!/\.stitch-loader[^}]*box-shadow/.test(polish) && !/\.stitch-loader[^}]*filter/.test(polish), 'stitch loader stays flat without glow');
+});

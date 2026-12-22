@@ -97,10 +97,10 @@ export async function mountRecognize() {
     placeholder.hidden = false;
     placeholderText.textContent = '正在开启相机…';
     cameraHint.classList.remove('is-error');
-    cameraHint.textContent = '对准纹样，轻触快门，自动识别';
+    cameraHint.textContent = '对准纹样，轻触快门';
     if (!navigator.mediaDevices?.getUserMedia) {
-      placeholderText.textContent = '相机未开启 · 可拍照或从相册选择';
-      cameraHint.textContent = '点快门使用系统相机，或从相册选择';
+      placeholderText.textContent = '相机未开启';
+      cameraHint.textContent = '拍照或从相册选择';
       return;
     }
     try {
@@ -122,8 +122,8 @@ export async function mountRecognize() {
     } catch {
       stopCamera();
       placeholder.hidden = false;
-      placeholderText.textContent = '相机未开启 · 可拍照或从相册选择';
-      cameraHint.textContent = '点快门使用系统相机，或从相册选择';
+      placeholderText.textContent = '相机未开启';
+      cameraHint.textContent = '拍照或从相册选择';
     }
   }
 
@@ -158,9 +158,9 @@ export async function mountRecognize() {
     const page = origin.page ? `p.${origin.page}` : '';
     const where = [figure, page].filter(Boolean).join(' · ');
     let kind = '';
-    if (media.sampleType === 'AI_EXTRACTION_REDRAW') kind = '当前展示为 AI 提取重绘，不是历史原件；来源图版、摄影署名与许可保留。';
-    else if (media.sampleType === 'MASKED_CUTOUT') kind = '实物照片局部，经背景蒙版提取；保留原图与纹理，不做重绘。';
-    else if (media.sampleType === 'RECTANGULAR_SAMPLE') kind = '实物照片局部取样，保留原始照片纹理。';
+    if (media.sampleType === 'AI_EXTRACTION_REDRAW') kind = 'AI 提取重绘 · 非原件';
+    else if (media.sampleType === 'MASKED_CUTOUT') kind = '实物取样 · 蒙版提取';
+    else if (media.sampleType === 'RECTANGULAR_SAMPLE') kind = '实物取样';
     return {
       display, plate, where, kind,
       attribution: media.attribution || '',
@@ -206,9 +206,9 @@ export async function mountRecognize() {
         <div class="recognize-card-body">
           <div class="recognize-verdict ${rel.css}">
             <span class="recognize-verdict-tag">${rel.tag}</span>
-            <div><strong>${rel.label}</strong><small>算法输出 · 模型融合分 ${confidence === null ? '—' : confidence} · 概率分不是校准准确率</small></div>
+            <div><strong>${rel.label}</strong><small>模型融合分 ${confidence === null ? '—' : confidence} · 非准确率</small></div>
           </div>
-          ${match.relation === 'SIMILAR' ? '<p class="recognize-caution">这是形态相近的参考结果，不代表同一件原作。建议先对照下方来源图版，或换一张更完整、更正面的纹样再试。</p>' : ''}
+          ${match.relation === 'SIMILAR' ? '<p class="recognize-caution">形态相近，仅作参考；请对照来源图版。</p>' : ''}
           <h2>${e(match.name)}</h2>
           <p class="recognize-card-meta">${e([match.category, info.project].filter(Boolean).join(' · ') || '青绣纹样档案')}</p>
 
@@ -224,16 +224,15 @@ export async function mountRecognize() {
             ${info.where ? `<p>来源图版位置：${e(info.where)}${info.sourceIds ? ` · 来源 ${e(info.sourceIds)}` : ''}</p>` : ''}
             ${info.license ? `<p>许可：${e(info.license)}</p>` : ''}
             ${info.kind ? `<p class="recognize-source-kind">${e(info.kind)}</p>` : ''}
-            <p><a href="${patternUrl}">查看完整档案与来源 ↗</a></p>
           </section>
 
           <section class="recognize-ai" data-ai-block>
             <header class="recognize-ai-head">
               <span class="recognize-ai-mark" aria-hidden="true">✦</span>
-              <div><strong>青绣 AI · 视觉复核</strong><small>用自己的视觉对照你的图片与候选纹样，先审查算法结果，再写鉴赏；会把两张图拼成对照图交给模型，可能出错，请以来源与档案为准</small></div>
+              <div><strong>青绣 AI · 视觉复核</strong><small>对照图片与候选 · 可能出错</small></div>
             </header>
             <div class="recognize-ai-body" data-ai-body>
-              <div class="recognize-ai-loading"><span class="recognize-spinner" aria-hidden="true"></span><span>AI 正在独立看图、比对候选与资料…</span></div>
+              <div class="recognize-ai-loading"><span class="recognize-spinner" aria-hidden="true"></span><span>AI 正在看图比对…</span></div>
             </div>
           </section>
 
@@ -256,10 +255,8 @@ export async function mountRecognize() {
       <article class="recognize-empty-card">
         ${preview ? `<figure><img src="${e(preview)}" alt="刚刚上传的纹样照片"></figure>` : ''}
         <div>
-          <div class="recognize-verdict is-similar"><span class="recognize-verdict-tag">${e(options.tag || 'UNKNOWN')}</span><div><strong>${e(options.verdict || '未匹配到馆藏图样')}</strong><small>${e(options.verdictNote || 'EXACT 只用于有强几何对应的图样')}</small></div></div>
           <h2>${e(title)}</h2>
           <p>${e(message)}</p>
-          <small>${e(options.note || '可以调整裁切与光线后再试；也可以回到图鉴，从来源图版开始阅读。')}</small>
           <div class="recognize-actions">
             <button type="button" class="btn primary" ${retryAttr}>${retryLabel}</button>
             <a class="btn secondary" href="${base}catalog">去图鉴找找</a>
@@ -285,7 +282,7 @@ export async function mountRecognize() {
     scanning.hidden = !(busy && isMobile());
     if (busy && isMobile()) {
       cameraHint.classList.remove('is-error');
-      cameraHint.textContent = '正在识别，请稍候…';
+      cameraHint.textContent = '正在识别…';
       viewfinder.classList.add('has-preview');
     }
   }
@@ -354,10 +351,10 @@ export async function mountRecognize() {
     if (!body) return;
     const token = ++state.aiToken;
     if (state.agentEnabled === false) {
-      body.innerHTML = '<p>AI 视觉复核当前未开启：没有配置模型服务；以上算法结果、来源与纹样小记仍可参考。</p>';
+    body.innerHTML = '<p>AI 视觉复核暂未开启。</p>';
       return;
     }
-    body.innerHTML = '<div class="recognize-ai-loading"><span class="recognize-spinner" aria-hidden="true"></span><span>AI 正在独立看图、比对候选与资料…</span></div>';
+    body.innerHTML = '<div class="recognize-ai-loading"><span class="recognize-spinner" aria-hidden="true"></span><span>AI 正在看图比对…</span></div>';
     const review = await buildReviewImage(current);
     if (token !== state.aiToken) return;
     const confidence = Number.isFinite(Number(current.match.confidence)) ? Math.round(Number(current.match.confidence)) : null;
@@ -367,7 +364,7 @@ export async function mountRecognize() {
     const fail = (message, code = '') => {
       if (token !== state.aiToken) return;
       const login = code === 'AI_TRIAL_USED' ? ` <a class="recognize-ai-retry" href="${base}account" data-auth-open="true">登录后继续</a>` : '';
-      body.innerHTML = `<p>${e(message)}</p><button type="button" class="recognize-ai-retry" data-ai-retry>重新细读</button>${login}`;
+      body.innerHTML = `<p>${e(message)}</p><button type="button" class="recognize-ai-retry" data-ai-retry>重新复核</button>${login}`;
     };
     try {
       const created = await api('agent/runs', {method: 'POST', body: JSON.stringify(payload)});
@@ -487,24 +484,15 @@ export async function mountRecognize() {
     beginAi(state.current);
   }
 
-  function renderNoMatch(preview, message = '没有匹配到已登记的纹样。这可能是裁切过紧、反光、角度过大，或者它不在当前 50 枚图鉴里。') {
-    const html = emptyHtml('暂时没有匹配到已登记纹样', message, preview, {
-      tag: 'UNKNOWN',
-      verdict: '未形成足够的几何对应',
-      note: 'EXACT 需要强几何对应；没有把握时，我们宁愿说不知道。可以调整裁切与光线后再试，或去图鉴按来源浏览。'
-    });
+  function renderNoMatch(preview, message = '可以调整裁切或光线后再试。') {
+    const html = emptyHtml('没有匹配到已登记纹样', message, preview);
     if (isMobile()) showMobileResult(html);
     else showDesktopResult(html, '未匹配到图样');
   }
 
   function renderError(error, preview) {
     const message = error?.message || '识别服务暂时无法响应，请稍后重试。';
-    const html = emptyHtml('这次没有读出来', message, preview, {
-      tag: 'ERROR',
-      verdict: '识别服务暂不可用',
-      note: '图片仍在你的浏览器里；可以稍后重试，或先去图鉴浏览。',
-      tagClass: 'is-error'
-    });
+    const html = emptyHtml('这次没有读出来', message, preview);
     if (isMobile()) {
       showMobileResult(html);
       cameraHint.classList.add('is-error');

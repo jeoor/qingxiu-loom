@@ -6,8 +6,8 @@
   --ui-loading-gap: 10px;
   --ui-loading-track: rgba(177, 131, 79, .24);
   --ui-loading-accent: var(--gold);
-  --ui-loading-shimmer: linear-gradient(105deg, #e7e3d8 18%, #f6f3eb 38%, #e7e3d8 58%);
-  --ui-loading-shimmer-size: 220% 100%;
+  --ui-loading-shimmer: #ece6da;
+  --ui-loading-shimmer-size: 100% 100%;
   --ui-loading-ink: var(--ink);
   --ui-loading-muted: var(--ink-soft);
   --ui-loading-error: #963f37;
@@ -102,7 +102,8 @@
 .ui-skeleton--block { min-height: 120px; }
 .ui-skeleton--card { min-height: 220px; border: 1px solid var(--line); background-color: #fbfaf6; }
 .ui-skeleton--pill { height: 30px; width: 86px; display: inline-block; vertical-align: middle; }
-@keyframes ui-shimmer { from { background-position: 100% 0; } to { background-position: -120% 0; } }
+/* Flat breathing placeholder: opacity only, no gradient sweep / repaint. */
+@keyframes ui-shimmer { 0%,100% { opacity: .58; } 50% { opacity: 1; } }
 
 /* Busy controls: text buttons show one shared inline spinner; icon-only buttons
    keep their glyph and use aria-busy + disabled. Content is restored by ui-state.js. */
@@ -142,9 +143,9 @@ button[aria-busy="true"]:disabled { opacity: .72; }
 .ui-route-progress::before {
   content: "";
   display: block;
-  width: 42%;
+  width: 34%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, var(--gold), var(--red), var(--gold), transparent);
+  background: var(--gold);
   animation: ui-route-thread 1.15s ease-in-out infinite;
 }
 html.page-leaving .ui-route-progress { opacity: 1; }

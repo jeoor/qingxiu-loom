@@ -84,4 +84,4 @@
 - 新增 [tech-stack.md](tech-stack.md)、[deploy/README.md](../deploy/README.md)、[database/README.md](../database/README.md)、`CONTRIBUTING.md`、`SECURITY.md`、`LICENSE`、`.github/workflows/ci.yml`；README 改为面向开源/首次访问者的入口。
 - SQL：补齐全新库 001→019 顺序初始化的兼容修复（004 幂等加列、005 空库安全解析/跳过、017 自包含来源/项目），并新增带 SHA-256 漂移检测的 `schema_migrations` 迁移器；002 演示种子仍手工隔离。
 - 构建：`pom.xml` 显式补充 HikariCP 5.1.0 / slf4j-api 2.0.16 / slf4j-nop 2.0.16，修复全新环境 `bootstrap.py` 与 Maven WAR 构建缺失运行依赖的问题。
-- 未通过项：`python -S scripts/check_project.py` 仍报告 Java/JSP 规模占比约 47.48% 低于 50% 内部目标；该问题不能用文档修改掩盖。公开包已移除 AI 生成审查/审计过程文件、未启用 CNN 权重/脚本、历史图床映射与个人域名；部署默认使用本地资源。
+- 未通过项：`python -S scripts/check_project.py` 仍报告 Java/JSP 规模占比约 47.37% 低于 50% 内部目标；该问题不能用文档修改掩盖。公开包已移除 AI 生成审查/审计过程文件、未启用 CNN 权重/脚本、历史图床映射与个人域名；部署默认使用本地资源。

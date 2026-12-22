@@ -58,25 +58,32 @@ if(location.hash.startsWith('#/')){
   document.querySelectorAll('nav .active').forEach(link=>link.setAttribute('aria-current','page'));
   // A controlled MPA leave transition. No ViewTransition API is required.
   let leaving = false;
-  window.addEventListener('pageshow', () => {
+  window.addEventListener('pageshow', event => {
     leaving = false;
-    document.documentElement.classList.remove('page-leaving');
+    const root = document.documentElement;
+    root.classList.remove('page-leaving');
+    if (event.persisted) {
+      root.classList.remove('page-reenter');
+      void root.offsetWidth;
+      root.classList.add('page-reenter');
+      window.setTimeout(() => root.classList.remove('page-reenter'), 520);
+    }
     document.getElementById('main')?.removeAttribute('aria-busy');
   });
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
     if (!link || leaving || event.defaultPrevented || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (link.target || link.hasAttribute('download') || link.dataset.dialogOpen !== undefined || link.hasAttribute('data-auth-open') || link.hasAttribute('data-pswp-width')) return;
+    if (link.target || link.hasAttribute('download') || link.dataset.dialogOpen !== undefined || link.hasAttribute('data-auth-open') || link.hasAttribute('data-pswp-width') || link.dataset.noTransition !== undefined || /(?:^|\s)external(?:\s|$)/i.test(link.rel || '')) return;
     const raw = link.getAttribute('href');
     if (!raw || raw.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
     let url;
     try { url = new URL(link.href, location.href); } catch { return; }
-    if (url.origin !== location.origin || url.pathname === location.pathname && url.search === location.search && url.hash) return;
+    if (url.origin !== location.origin || url.pathname.startsWith('/assets/') || url.pathname === location.pathname && url.search === location.search && url.hash) return;
     leaving = true;
     document.documentElement.classList.add('page-leaving');
     document.getElementById('main')?.setAttribute('aria-busy','true');
-    setTimeout(() => location.assign(url.href), 140);
+    setTimeout(() => location.assign(url.href), 150);
   });
   const focusReturn=new WeakMap();
   document.addEventListener('click',event=>{
@@ -95,7 +102,7 @@ if(location.hash.startsWith('#/')){
   if(location.hash==='#sources')document.querySelector('[data-dialog-open="sources-dialog"]')?.click();
   try{
     const page=document.body.dataset.page;
-    if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261220h');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261220d');mountStudioAi();}}
+    if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261222a');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261220d');mountStudioAi();}}
     if(page==='insights'){const {mountInsights}=await import('./insights.js?v=20261220c');await mountInsights();}
     if(page==='pattern'){const {mountPattern}=await import('./pattern.js?v=20261220b');await mountPattern();}
     if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261220f');await mountAssistant();}
@@ -112,8 +119,6 @@ if(location.hash.startsWith('#/')){
     try{const {mountAiWidget}=await import('./ai-widget.js?v=20261220g');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }
-
-
 
 
 

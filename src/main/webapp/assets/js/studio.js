@@ -1,7 +1,7 @@
 import {newId} from './ids.js';
 import {registerPageActions} from './site-commands.js?v=20261220b';
 import {base,escapeHtml as e,toast} from './api.js?v=20261220a';
-import {setBusy} from './ui-state.js?v=20261220b';
+import {setBusy,createStitchLoader} from './ui-state.js?v=20261220c';
 import {ensureComposition,makeMotifObject,galleryUrl,validateComposition,canvasSettings,isStudioAsset,loadMotifImage} from './raster-assets.js?v=20261220c';
 import {createPatternEditor} from './pattern-editor.js?v=20261220a';
 import {openArrangement} from './arrangement-dialog.js?v=20261220b';
@@ -56,9 +56,9 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
     root.querySelector('#canvas-hint').textContent=mode==='3d'?'纸帽 3D 成品预览':design.objects.length?'拖动图案调整位置，右侧可改大小和角度。':'选择一枚图案，开始你的绣样。';
     const slot=document.createElement('div');slot.className='studio-stage-slot is-loading';slot.setAttribute('aria-busy','true');
     const panel=document.createElement('div');panel.className='canvas-preparing ui-loading ui-loading--dark';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');
-    const spinner=document.createElement('span');spinner.className='ui-spinner ui-spinner--lg ui-spinner--dark';spinner.setAttribute('aria-hidden','true');
+    const spinner=createStitchLoader();
     const title=document.createElement('strong');title.className='ui-loading__title';title.textContent=mode==='3d'?'正在准备 3D 预览…':'正在生成画布…';
-    const detail=document.createElement('small');detail.className='ui-loading__detail';detail.textContent=mode==='3d'?'加载立体预览':'载入可编辑画布';
+    const detail=document.createElement('small');detail.className='ui-loading__detail';
     panel.append(spinner,title,detail);slot.append(panel);host.replaceChildren(slot);
     const settle=()=>{slot.classList.remove('is-loading');slot.removeAttribute('aria-busy');host.classList.remove('is-loading','is-error');host.removeAttribute('aria-busy');};
     try{
@@ -76,7 +76,7 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
       slot.classList.remove('is-loading');slot.classList.add('is-error');slot.setAttribute('aria-busy','false');
       panel.classList.add('ui-loading--error');
       const message=slot.querySelector('.canvas-preparing strong');if(message)message.textContent='画布暂时不可用';
-      const hint=slot.querySelector('.canvas-preparing small');if(hint)hint.textContent='请刷新页面重试；草稿已保存';
+      const hint=slot.querySelector('.canvas-preparing small');if(hint)hint.textContent='请刷新重试';
       host.classList.remove('is-loading');host.classList.add('is-error');
     }
   }
