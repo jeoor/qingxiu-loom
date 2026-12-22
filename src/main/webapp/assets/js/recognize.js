@@ -55,6 +55,7 @@ export async function mountRecognize() {
     cameraPromise: null,
     cameraAttempt: 0,
     facingMode: 'environment',
+    cameraAspect: 1,
     pendingCapture: false,
     agentEnabled: null,
     manifest: new Map(),
@@ -115,11 +116,23 @@ export async function mountRecognize() {
     const safeTop = Math.max(0, topRect.bottom - shellRect.top + 12);
     const safeBottom = Math.min(height, barRect.top - shellRect.top - 12);
     const available = Math.max(120, safeBottom - safeTop);
-    const size = Math.max(180, Math.min(Math.floor(width * .86), Math.floor(available * .92), 430));
+    const aspect = state.cameraAspect > 0 ? state.cameraAspect : 1;
+    const maxWidth = Math.min(Math.floor(width * .86), 430);
+    const maxHeight = Math.max(1, Math.floor(available * .92));
+    let viewWidth, viewHeight;
+    if (aspect >= maxWidth / maxHeight) {
+      viewWidth = maxWidth;
+      viewHeight = Math.max(1, Math.round(viewWidth / aspect));
+    } else {
+      viewHeight = maxHeight;
+      viewWidth = Math.max(1, Math.round(viewHeight * aspect));
+    }
     // Slightly above the optical center (4% of available height) so the viewfinder reads
     // as composed upward while the three keys stay anchored at the bottom.
     const center = Math.round(safeTop + available * .46);
-    rootStyle.setProperty('--vf-size', `${size}px`);
+    rootStyle.setProperty('--vf-w', `${viewWidth}px`);
+    rootStyle.setProperty('--vf-h', `${viewHeight}px`);
+    rootStyle.setProperty('--vf-size', `${Math.min(viewWidth, viewHeight)}px`);
     rootStyle.setProperty('--vf-center', `${center}px`);
     const barBottomOffset = Math.max(0, shellRect.bottom - barRect.bottom);
     rootStyle.setProperty('--capture-offset', `${Math.round(barRect.height + barBottomOffset + 10)}px`);
@@ -159,6 +172,7 @@ export async function mountRecognize() {
     video.srcObject = null;
     video.hidden = true;
     state.cameraReady = false;
+    state.cameraAspect = 1;
   }
 
   function stopCamera() {
@@ -193,7 +207,9 @@ export async function mountRecognize() {
         let stream = null;
         let lastError = null;
         const attempts = [
-          {audio: false, video: {facingMode: {ideal: state.facingMode}, width: {ideal: 1600}, height: {ideal: 1600}}},
+          // Ask for the native field of view only; a square 1600×1600 request made some
+          // Android cameras crop/digitally zoom the preview and looked far too close.
+          {audio: false, video: {facingMode: {ideal: state.facingMode}}},
           {audio: false, video: {facingMode: state.facingMode}},
           {audio: false, video: true}
         ];
@@ -214,9 +230,19 @@ export async function mountRecognize() {
         startCameraButton.hidden = true;
         nativeCameraButton.hidden = true;
         viewfinder.classList.add('is-live');
-        scheduleLayout();
         try { await video.play(); } catch { /* muted inline playback normally resolves */ }
         if (attempt !== state.cameraAttempt) { releaseStream(); return false; }
+        if (!video.videoWidth || !video.videoHeight) {
+          await new Promise(resolve => {
+            let settled = false;
+            const done = () => { if (settled) return; settled = true; video.removeEventListener('loadedmetadata', done); resolve(); };
+            video.addEventListener('loadedmetadata', done, {once: true});
+            window.setTimeout(done, 700);
+          });
+        }
+        if (attempt !== state.cameraAttempt) { releaseStream(); return false; }
+        state.cameraAspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 1;
+        scheduleLayout();
         state.cameraReady = true;
         setCameraHint('');
         if (state.pendingCapture) {
@@ -676,14 +702,16 @@ export async function mountRecognize() {
   function cameraCapture() {
     if (state.busy) return;
     if (!state.cameraReady || !video.videoWidth || !video.videoHeight) return;
-    const edge = Math.min(video.videoWidth, video.videoHeight);
-    if (edge < 64) return;
-    const output = Math.min(1024, edge);
+    // Capture the full frame exactly as previewed: no hidden square crop / extra zoom.
+    const scale = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+    const outputWidth = Math.max(1, Math.round(video.videoWidth * scale));
+    const outputHeight = Math.max(1, Math.round(video.videoHeight * scale));
+    if (Math.min(outputWidth, outputHeight) < 64) return;
     const canvas = document.createElement('canvas');
-    canvas.width = output;
-    canvas.height = output;
+    canvas.width = outputWidth;
+    canvas.height = outputHeight;
     const context = canvas.getContext('2d');
-    context.drawImage(video, (video.videoWidth - edge) / 2, (video.videoHeight - edge) / 2, edge, edge, 0, 0, output, output);
+    context.drawImage(video, 0, 0, outputWidth, outputHeight);
     const preview = canvas.toDataURL('image/jpeg', .86);
     canvas.toBlob(blob => {
       if (!blob) { renderError(new Error('拍照失败，请重试。'), preview); return; }

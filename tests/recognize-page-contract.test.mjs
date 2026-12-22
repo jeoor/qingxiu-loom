@@ -49,9 +49,9 @@ test('desktop is an attachment flow and mobile keeps the three camera actions', 
   assert.match(css, /\.recognize-crosshair/, 'crosshair overlay');
   assert.match(css, /\.recognize-shutter-core/, 'shutter key');
   assert.match(css, /\.recognize-camera\{position:relative;height:var\(--app-height,100vh\)/, 'mobile camera shell fills the measured visible viewport');
-  assert.match(css, /\.recognize-viewfinder\{position:absolute;left:50%;top:var\(--vf-center,50%\);width:var\(--vf-size/, 'viewfinder size and center are computed at runtime, not fixed');
+  assert.match(css, /\.recognize-viewfinder\{position:absolute;left:50%;top:var\(--vf-center,50%\);width:var\(--vf-w,var\(--vf-size/, 'viewfinder width/height and center are computed at runtime, not fixed');
   assert.match(css, /\.recognize-capture-bar\{position:absolute;[^}]*bottom:calc\(14px \+ env\(safe-area-inset-bottom\)\)/, 'three keys anchor to the measured bottom edge');
-  assert.match(js, /function layoutCamera\(\)[\s\S]*visualViewport[\s\S]*--vf-size[\s\S]*--vf-center/, 'visible viewport height, viewfinder size and center are measured dynamically');
+  assert.match(js, /function layoutCamera\(\)[\s\S]*visualViewport[\s\S]*--vf-w[\s\S]*--vf-h[\s\S]*--vf-center/, 'visible viewport height, viewfinder aspect/box and center are measured dynamically');
   assert.match(js, /addEventListener\('resize', \(\) => scheduleLayout\(\)/, 'layout is recalculated on viewport resize');
   assert.match(js, /visualViewport\?\.addEventListener\('resize', \(\) => scheduleLayout\(\)/, 'layout follows browser toolbar changes');
   assert.ok(!/gradient/i.test(css), 'recognize page must stay flat: no gradients');
@@ -66,6 +66,10 @@ test('browser flow keeps originals local, calls the real recognizer and handles 
   assert.match(js, /facingMode: 'environment'/, 'rear camera is the default');
   assert.match(js, /facingMode: \{ideal: state\.facingMode\}/, 'live preview requests the selected/rear camera');
   assert.match(js, /getUserMedia\(constraints\)/, 'live preview uses the real Media Capture API');
+  assert.match(js, /facingMode: \{ideal: state\.facingMode\}\}/, 'camera requests the native field of view without a forced square/zoom');
+  assert.doesNotMatch(js, /width: \{ideal: 1600\}/, 'must not request square 1600×1600 which made Android cameras zoom');
+  assert.match(js, /state\.cameraAspect = video\.videoWidth/, 'viewfinder aspect follows the actual camera stream');
+  assert.match(js, /Capture the full frame exactly as previewed/, 'capture matches the previewed frame (no hidden crop)');
   assert.match(js, /nativeCameraButton\?\.addEventListener\('click', \(\) => \{ if \(!state\.busy\) cameraInput\.click\(\); \}\)/, 'system camera opens only from the explicit fallback button');
   assert.doesNotMatch(js.slice(js.indexOf('function cameraCapture()'), js.indexOf('function closePage()')), /cameraInput\.click\(\)/, 'shutter must never jump straight into the native camera app');
   assert.match(js, /shutter\?\.addEventListener\('click', async \(\) => \{[\s\S]*state\.pendingCapture = true;[\s\S]*await startCamera\(\);/, 'first shutter tap requests the in-page camera, then captures');
