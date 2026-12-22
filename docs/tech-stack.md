@@ -115,7 +115,7 @@ tests/          纯前端契约与 HTTP 冒烟测试
 - 编译与 Java：`python3 -S scripts/bootstrap.py`；`python3 -S tests/http_smoke.py`（需本地服务/数据）。
 - AI：`ai-service/src/smoke.mjs`（需 DeepSeek key）；真实 DeepSeek + 浏览器 E2E 证据见 `TASKS.md`。
 - 项目检查：`python3 -S scripts/check_project.py`。**已知未通过**：Java/JSP 规模占比约 **47.17%** 低于内部 50% 辅助目标；不能写成通过，也不为了数字复制空壳代码。
-- 已知边界：**识别算法本身**不是多模态视觉模型（两阶段自研算法 + 10 维逻辑回归，见 §3.3）；带图提问由 `deepseek-flash` 的 vision 能力对照缩略图与算法结果（384px 缩略图，历史旧图不重送模型）；AI 模型偶发 `AGENT_NO_ANSWER`；选项按钮只服务当前作答、历史回放不保留；three.js/PhotoSwipe 按需加载；生产完整写路径需在临时账号验收后清理。
+- 已知边界：**识别算法本身**是两阶段自研算法 + 10 维逻辑回归（见 §3.3）；视觉理解不另设多模态模型，直接复用全局 `deepseek-flash` 的 vision（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，同一 Agent 服务）对照缩略图、候选图与算法结果（384px 缩略图；识图页发用户图+候选图拼图；历史旧图不重送模型）；AI 模型偶发 `AGENT_NO_ANSWER`；选项按钮只服务当前作答、历史回放不保留；three.js/PhotoSwipe 按需加载；生产完整写路径需在临时账号验收后清理。
 
 ## 6. 相关文档
 

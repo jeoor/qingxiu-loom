@@ -68,7 +68,7 @@
 - **人类在环**：对象不明确/拟稿 → “需要你确认”选项，按钮直显草稿/候选全文；公开与不可恢复动作 → 确认弹层；作品/评论删除 → 红色警告 + “我已知晓：删除后无法恢复”复选框；注销/改密/退出/管理员/审核不开放给 AI。
 - **权限与安全**：模型只选择动作/填参，不生成任意 URL/DOM/JS/SQL/Shell；Java 校验 owner/公开性/版本/父评论/评论归属；业务 API 再校验登录、CSRF、revision；工作区/账户/评论/通知权限都在服务端。
 - **版本化作品**：`design_json` 是真相，`expectedRevision` 乐观并发，事务内版本快照 + 工作副本更新；历史恢复新增恢复快照，不删旧历史。
-- **纹样识别（2026-12-20 两阶段实现）**：浏览器只发 384px JPEG 缩略图（原图不上传）；服务端 pHash + Lab 颜色直方图 + 梯度方向直方图快速召回 Top-8 → 纯 Java ORB-lite（三尺度）+ RANSAC 相似变换几何验证 → 10 维逻辑回归融合（`EXACT/SIMILAR/UNKNOWN` + 证据）；旧 16 位 hash 走 legacy 回退。**识别本身不是多模态视觉模型**；带图提问时同一缩略图再作为图像输入交给支持 vision 的 `deepseek-flash`，让模型把视觉观察与算法结果对照后回答。held-out 增强（诚实重评：全部 Top-8 候选、800 对）：Top-1 94%、Top-3 96%、True-in-Top-8 97%、EXACT 精确率 100%、EXACT 召回 86%、负候选误接受 EXACT 0%；详见 [算法](docs/recognition-algorithm.md) 与 [评测](docs/recognition-evaluation.md)。
+- **纹样识别（2026-12-20 两阶段实现）**：浏览器只发 384px JPEG 缩略图（原图不上传）；服务端 pHash + Lab 颜色直方图 + 梯度方向直方图快速召回 Top-8 → 纯 Java ORB-lite（三尺度）+ RANSAC 相似变换几何验证 → 10 维逻辑回归融合（`EXACT/SIMILAR/UNKNOWN` + 证据）；旧 16 位 hash 走 legacy 回退。本地两阶段算法负责检索/几何验证；看图理解与复核**直接复用全局 DeepSeek**（`DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL=deepseek-flash`，同一 Agent 服务，不另设多模态模型或第二套密钥）：同一缩略图随 `/api/agent/runs` 作为图像输入，让模型把视觉观察与算法结果对照后回答，识图页则用“用户图 + 候选图”对照复核。held-out 增强（诚实重评：全部 Top-8 候选、800 对）：Top-1 94%、Top-3 96%、True-in-Top-8 97%、EXACT 精确率 100%、EXACT 召回 86%、负候选误接受 EXACT 0%；详见 [算法](docs/recognition-algorithm.md) 与 [评测](docs/recognition-evaluation.md)。
 - **评论线程**：`parent_id/root_id/depth`（≤12）；软删除保留有活后代的“已删除”占位；计数只算未删除；删除只允许本人（登录用户/当前游客设备）。
 - **通知与在线**：偏好过滤四类通知；`NEW_WORK` 仅真实从非 PUBLIC 变 PUBLIC 时触发；在线人数为有界内存窗口（45s 心跳/2 分钟），不是累计访问量。
 - **AI 会话加密**：登录用户消息 AES-GCM（`CHAT_ENCRYPTION_KEY`）；内部工具 HMAC-SHA256 + 时间戳 ±60s；密码 BCrypt cost 12。
@@ -233,7 +233,7 @@ python3 -S tests/http_smoke.py       # 本地服务启动后
 
 - **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 含 CSS 规模占比约 47.17% < 50%** 的内部辅助目标（该目标尚未达成）。不会为了数字复制空壳代码，也不把它写成通过。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
 - 真实 DeepSeek + 真实浏览器的写操作、评论删除、选项按钮等验证结论摘要见 [TASKS.md](TASKS.md)；详细生产环境配置与操作日志不入库。
-- 未验证/边界：**识别算法本身**不是多模态视觉模型（是自研两阶段算法 + 轻量逻辑回归；已有论文原始照片评测，但仍无独立设备/日期的实拍评测集、无透视单应/SIMILAR 框）；带图提问时由 `deepseek-flash` 的 vision 能力做视觉对照，但当前只传 384px JPEG 缩略图，历史消息的旧图片不会重新送入模型；AI 模型偶发 `AGENT_NO_ANSWER`；选项只服务当前作答；部分 3D/图片行为需真实浏览器验收。
+- 未验证/边界：**识别算法本身**是自研两阶段算法 + 轻量逻辑回归（已有论文原始照片评测，但仍无独立设备/日期的实拍评测集、无透视单应/SIMILAR 框）；看图与 AI 复核直接复用全局 `deepseek-flash` 的 vision（不另设独立多模态模型/密钥），当前只传 384px JPEG 缩略图，识图页复核会把它与候选图拼成对照图，历史消息的旧图片不会重新送入模型；AI 模型偶发 `AGENT_NO_ANSWER`；选项只服务当前作答；部分 3D/图片行为需真实浏览器验收。
 
 ## 文档地图
 
