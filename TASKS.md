@@ -46,3 +46,11 @@
 3. 用真实强透视样本评估是否需要仿射/单应。
 4. 更低误接受的 SIMILAR 校准或匹配区域可视化。
 5. 可选的部署者自有 CDN 说明（仓库默认全部本地资源，不提供任何个人图床地址）。
+
+## 公开仓库清理与部署验证（2026-12-22）
+
+- **移除的无用/过程文件**：`docs/concepts`（含 AI 生成记录）、`docs/archive`（旧版资源与移除凭据）、`docs/benchmarks`、`docs/ai-redraw-prompt.md`、`docs/brand-logo-prompts.md`、未使用的 CNN 权重/训练脚本（`recognition-cnn.json`、`training/`）、个人图床映射（`imagebed-map.json`）、`derivatives/archive` 被拒图、内部审计/重绘/重试 JSON、根目录历史设计书、未使用的 `hoop-preview` 资源、依赖上述过程文件的内部脚本。仓库从 697 个跟踪文件收敛到 **626 个**。
+- **隐私/密钥处理**：移除文档、页面、脚本、数据中的个人域名/邮箱/IP/本机路径与原图床地址；页脚与隐私页改为通用文案；`TASKS.md` 改为公开状态摘要（生产操作日志本地留存、不入库）；所有示例配置只留占位符，未发现真实 API key/密码/私钥；`.gitignore` 增补 env/pem/key/.codex 保护。
+- **本地资源**：`raster-assets.js` 去掉图床映射与 CDN 分支，始终使用仓库内 `/assets/`；仓库不再含任何外部图片映射；生产已清空 `ASSET_CDN_ORIGIN`、禁用 Nginx imagebed sub_filter、删除静态目录中的 `imagebed-map.json`/`recognition-cnn.json` 并同步本地资源；50 枚素材的 104 个 manifest 资源路径全部 200，浏览器首页请求仅同源 `/assets/`。
+- **从 GitHub 导出的全新副本验证**：`git archive HEAD` 得到 626 个文件 → `python -S scripts/bootstrap.py` 重新下载依赖并编译通过 → 29/29 契约测试通过 → `npm ci` + `npm run check` 通过 → `start.ps1` 在空配置下 DEMO 模式启动，`/api/health` 200、首页 200、本地图片/模型 200 → `deploy/deploy.ps1 -BuildOnly` 成功产出 96.7MB 发布包。
+- **GitHub / 生产状态**：清理提交 `5638924` 已推送，CI `50939784595` success；生产已部署该版本并同步静态资源；`/api/health` 200，层瓣花卉识别 `EXACT 99`（inliers 160，modelScore 0.986），衍生图 `SIMILAR 20`；临时部署文件已清理。
