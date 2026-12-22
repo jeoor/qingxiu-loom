@@ -16,7 +16,6 @@
   "reviewStatus": "PENDING",
   "reviewNotes": "Extraction scope: central yellow flower head and radial blue/turquoise center only; hat cloth, piping, external leaves/stems and neighboring partial orange flower excluded. Model may have filled red cloth gaps with orange thread-like material; fidelity not approved. Pending overlay/alpha review; resolution below requested 2048px; exact model undisclosed.",
   "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
-  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
   "attribution": "Aila Pullinen, 2015, AHP 36, p.227, Fig.47. Photo by Aila Pullinen.",
   "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"

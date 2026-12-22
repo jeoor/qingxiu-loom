@@ -16,7 +16,6 @@
   "reviewStatus": "PENDING",
   "reviewNotes": "Extraction scope: visible complete bird and fish only, excluding flowers, butterflies, vines and bottom clipped grass. Very low source resolution; anatomy, fins/tail and invented microdetail need critical review. Not full original composition; output model undisclosed and size recorded as returned.",
   "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
-  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
   "attribution": "Aila Pullinen, 2015, AHP 36, p.222, Fig.38. Photo by Aila Pullinen.",
   "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"

@@ -3,7 +3,7 @@
   <div class="page-heading"><div><span class="eyebrow">隐私说明</span><h1>先说明白，<br>再请你留下。</h1><p>本页说明青绣知作收集哪些信息、为什么收集、保存多久，以及你可以怎么处理。</p></div></div>
 
   <section class="privacy-intro">
-<p>生效日期：2026-12-15。适用于 <strong>qxzz.kayro.cn</strong> 的账户、作品、共创展厅、评论点赞和 AI 对话功能。</p>
+<p>生效日期：2026-12-15。适用于本网站的账户、作品、共创展厅、评论点赞和 AI 对话功能。</p>
     <p>我们遵循最小必要原则：能匿名完成的功能不要求账号；需要账号保存的内容，在提交前会明确提示。</p>
   </section>
 
@@ -90,6 +90,6 @@
   <section class="privacy-section">
     <h2>九、变更与联系</h2>
     <p>功能或数据流发生变化时，我们会更新本页并修改生效日期；涉及重大变化时会在页面显著位置提示。</p>
-    <p>隐私请求、删除请求或安全问题：<a href="mailto:noreply@kayro.cn?subject=%E9%9A%90%E7%A7%81%E8%AF%B7%E6%B1%82">noreply@kayro.cn</a>（邮件主题请注明“隐私请求”）。</p>
+    <p>隐私请求、删除请求或安全问题：请联系站点管理员（请注明“隐私请求”）。</p>
   </section>
 </div>

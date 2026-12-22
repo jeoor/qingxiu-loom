@@ -1,5 +1,5 @@
 import {api,base,download,escapeHtml as e,session,toast} from './api.js?v=20261220a';
-import {loadMediaManifest,composeCanvas,composeExportCanvas,withSourceReferences,attributionText,isStudioAsset} from './raster-assets.js?v=20261220b';
+import {loadMediaManifest,composeCanvas,composeExportCanvas,withSourceReferences,attributionText,isStudioAsset} from './raster-assets.js?v=20261220c';
 import {registerPageActions} from './site-commands.js?v=20261220b';
 import {setLoading,setError,clearState,setBusy} from './ui-state.js?v=20261220b';
 

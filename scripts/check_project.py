@@ -70,9 +70,6 @@ try:
     ET.parse(ROOT / 'src/main/webapp/WEB-INF/web.xml')
 except ET.ParseError as error:
     errors.append(f'Invalid project XML: {error}')
-for name in ('home.png', 'catalog.png', 'studio.png', 'insights.png', 'ai-workbench.png', 'account.png', 'generation.json'):
-    if not (ROOT / 'docs/concepts/v2' / name).exists():
-        errors.append(f'Missing saved v2 concept: {name}')
 def nonblank_lines(paths):
     return sum(1 for path in paths for line in path.read_text(encoding='utf-8-sig', errors='ignore').splitlines() if line.strip())
 

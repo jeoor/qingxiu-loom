@@ -18,7 +18,6 @@
   <link rel="stylesheet" href="${base}assets/css/tokens.css?v=20261220a">
 <link rel="stylesheet" href="${base}assets/css/app.css?v=20261220a">
   <c:if test="${page eq 'studio' or page eq 'works'}">
-    <link rel="stylesheet" href="${base}assets/css/hoop-preview.css?v=20261220a">
     <link rel="stylesheet" href="${base}assets/css/studio.css?v=20261220a">
   </c:if>
   <c:if test="${page eq 'studio'}"><link rel="stylesheet" href="${base}assets/css/hat-pattern.css?v=20261220b"></c:if>

@@ -4,7 +4,7 @@
  * Uses the local Chrome DevTools Protocol; no Playwright, Puppeteer or REA dependency.
  *
  * Single:
- *   node scripts/screenshot.mjs --url https://qxzz.kayro.cn/ --out .runtime/screenshots/home.png
+ *   node scripts/screenshot.mjs --url http://localhost:8080/ --out .runtime/screenshots/home.png
  * Page preset:
  *   node scripts/screenshot.mjs --preset pages
  * Options:
@@ -24,7 +24,7 @@ const arg = (name, fallback) => {
 const allArg = name => args.flatMap((value, i) => value === name && args[i + 1] ? [args[i + 1]] : []);
 const flag = name => args.includes(name);
 if (flag('--help') || flag('-h')) {
-  console.log(`青绣知作截图工具\n\n` + `单页：node scripts/screenshot.mjs --url https://qxzz.kayro.cn/ --out shot.png\n` + `批量：node scripts/screenshot.mjs --preset pages\n\n` + `参数：--url --out --width --height --mobile --wait --selector --full --hide --click --port --chrome --json\n` + `批量 JSON：${'{name,url,out,width,height,mobile,full,wait,selector,hide,clicks}'}`);
+  console.log(`青绣知作截图工具\n\n` + `单页：node scripts/screenshot.mjs --url http://localhost:8080/ --out shot.png\n` + `批量：node scripts/screenshot.mjs --preset pages\n\n` + `参数：--url --out --width --height --mobile --wait --selector --full --hide --click --port --chrome --json\n` + `批量 JSON：${'{name,url,out,width,height,mobile,full,wait,selector,hide,clicks}'}`);
   process.exit(0);
 }
 

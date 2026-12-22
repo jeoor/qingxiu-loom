@@ -34,7 +34,7 @@
 
 ### 2.1 Java/JSP 主体约束
 
-最终采用 **Servlet 控制器 → Java 页面模型/业务 Service → JSP 视图**，Java/JSP 同时承担页面和业务。业务页面已由 `PageServlet` 服务端渲染，`assets/js/site.js` 只做分页面增强；旧 `index.jsp + app.js` hash 路由已归档到 `docs/archive/`。下表规定各层职责与当前实现边界。
+ 最终采用 **Servlet 控制器 → Java 页面模型/业务 Service → JSP 视图**，Java/JSP 同时承担页面和业务。业务页面已由 `PageServlet` 服务端渲染，`assets/js/site.js` 只做分页面增强；旧 `index.jsp + app.js` hash 路由已移除。下表规定各层职责与当前实现边界。
 
 | 层 | 必须承担的实际工作 | 验收依据 |
 | --- | --- | --- |

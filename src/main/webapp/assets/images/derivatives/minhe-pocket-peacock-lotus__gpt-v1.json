@@ -16,7 +16,6 @@
   "reviewStatus": "PENDING",
   "reviewNotes": "Extraction scope: complete peacock including tail/legs plus main lotus flower head only. Exterior vine framework, leaves, smaller flowers/buds and seams omitted. Not full original composition. Exact feather/petal counts and relative arrangement require overlay review; size/model recorded truthfully.",
   "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
-  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
   "attribution": "Aila Pullinen, 2015, AHP 36, p.222, Fig.37. Photo by Jennifer Lai.",
   "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"

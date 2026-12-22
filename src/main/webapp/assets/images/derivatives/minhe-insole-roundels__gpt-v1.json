@@ -16,7 +16,6 @@
   "reviewStatus": "PENDING",
   "reviewNotes": "Extraction scope: one complete burgundy/ivory roundel just left of center, excluding blue ground, linking lattice and other repeats. Very low source resolution; output stitch topology/texture not approved and requires comparison. Pending alpha review; resolution below requested 2048px; actual model undisclosed.",
   "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
-  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
   "attribution": "Aila Pullinen, 2015, AHP 36, p.216, Fig.28. Photo by Aila Pullinen.",
   "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"

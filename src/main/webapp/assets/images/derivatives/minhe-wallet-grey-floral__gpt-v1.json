@@ -16,7 +16,6 @@
   "reviewStatus": "PENDING",
   "reviewNotes": "Extraction scope: complete central-right pink/cream flower-head cluster and immediately attached small sepals only. Gray cloth, external branches/leaves/buds excluded; not full original crop. Worn areas, petal topology and colors require overlay review; actual model undisclosed, dimensions recorded as returned.",
   "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
-  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
   "attribution": "Aila Pullinen, 2015, AHP 36, p.225, Fig.44. Photo by Sanchuan Development Association (SDA).",
   "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"

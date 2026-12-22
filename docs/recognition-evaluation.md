@@ -89,9 +89,9 @@
 
 对照结论：`estimateAffinePartial2D`（2 点、4 DOF）即当前相似变换；`estimateAffine2D`（3 点、6 DOF）与 `findHomography`（4 点、8 DOF）经 P0 实测均不耐受重复纹样；`TM_CCOEFF_NORMED` 需旋转/尺度搜索且原型未分离；本算法继续采用纯 Java 实现、不引入 OpenCV/ONNX。
 
-## 6. 本地小 CNN 实验（未启用，历史实验）
+## 6. 关于 CNN（未采用，也不再投入）
 
-为验证“本机训练 + 权重推送”路线，额外训练过约 8.4 万参数小 CNN（4 层卷积 + 全局平均池化 + 50 类线性层），导出 `assets/data/recognition-cnn.json`（约 1.7MB，标记 `experimental-not-enabled`）。独立增强测试 1200 张：Top-1 90.0%、Top-3 94.75%；正确样本置信度中位数 0.254，非图鉴图版 OOD 最大置信度 0.672 —— 开放集分离不足，不参与 EXACT/SIMILAR 判定。训练/评测脚本与复现说明见 `training/recognition/README.md`。用户已明确未要求训练 CNN，后续不再投入。
+本项目没有把 CNN 作为识别方案：50 张 gallery（其中 34 张是 AI 重绘）不足以训练可靠的视觉模型，开放集置信度也无法支持 EXACT 判定。用户已明确要求的是算法设计而不是训练 CNN，因此已移除未启用的权重与训练脚本，不进入识别链路。
 
 ## 7. 待补项
 

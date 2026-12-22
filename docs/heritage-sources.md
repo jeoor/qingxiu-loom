@@ -20,7 +20,7 @@
 
 H01 明确记述土族盘绣直接用双手操作、不用棚架。因此本站的 3D 绣绷只能称“数字构图展示器”，不能作为土族盘绣工序的还原或教学证据。
 
-用户最新要求所有基础图案都有真实非遗依据。原牡丹、莲、八角、卷草、团花、菱格六张 AI 图像无法逐张对应真实青海非遗实物，**已从活动图鉴/工坊隔离，不能继续作为共创素材**。原元数据保留于 `docs/archive/unverified-patterns-v1.json`，生成文件/提示词仅作历史设计档案。已有演示地域关联不是真实产地证据；不能升级成文化事实。
+ 用户最新要求所有基础图案都有真实非遗依据。原牡丹、莲、八角、卷草、团花、菱格六张 AI 图像无法逐张对应真实青海非遗实物，**已从活动图鉴/工坊隔离，不能继续作为共创素材**。这些未核验素材不再随公开包分发；已有演示地域关联不是真实产地证据，不能升级成文化事实。
 
 H01 对菱形等图样的记载可以支持“文献提及该形态”，不能支持某张生成菱格图与实物一一对应。没有适用资料的图样寓意保留为空/待核验。
 
@@ -43,5 +43,5 @@ H01 对菱形等图样的记载可以支持“文献提及该形态”，不能�
 
 3 枚另有 `AI_GENERATED` 的 `REFERENCE_REDRAW` 展示复绘，逐图对照原局部，仅用于清晰展示，`editable=false`，不作为原件细节、传统样式或模型准确率证据。
 
-每枚素材的 `originEvidence` 记录 `referenceImageId`、页码/图号、`region`、`objectGroup`、原图/输出 SHA-256、`extractionSpec`、`reviewer` 与 `verifiedAt`。准入字段为 `sourceType=REAL`、`verificationStatus=VERIFIED`、`rightsStatus=CLEARED`、`displayAllowed=true`、`editable=true`，且有来源与原件图像ID；这些状态需要实际证据，不允许只改字段通过门禁。原始27项保留原有来源登记；六张无实物依据旧AI演示图已按用户指示移出公共目录、manifest和本地图床映射，恢复凭据在 `docs/archive/removed-unverified-demo-assets/removal-receipt.json`。来源核验不等于生成结果通过；新增生成图仍待审，也不代表传承人或工艺专家鉴定。
+每枚素材的 `originEvidence` 记录 `referenceImageId`、页码/图号、`region`、`objectGroup`、原图/输出 SHA-256、`extractionSpec`、`reviewer` 与 `verifiedAt`。准入字段为 `sourceType=REAL`、`verificationStatus=VERIFIED`、`rightsStatus=CLEARED`、`displayAllowed=true`、`editable=true`，且有来源与原件图像ID；这些状态需要实际证据，不允许只改字段通过门禁。原始27项保留原有来源登记；六张无实物依据旧AI演示图已按用户指示移出公共目录和 manifest，未核验素材不随公开包分发。来源核验不等于生成结果通过；新增生成图仍待审，也不代表传承人或工艺专家鉴定。
 原件图片、忠实数字化元素、当代共创作品分开存放。抠图只分离背景，不应经自由重绘改变花瓣、结构和配色后仍称原件。AI 共创只可引用准入素材、调整经过验证的设计参数；新作品标为当代数字创作，不能声称是传统原样。无需为了图像效果预先生成更多没有原件依据的基础纹样。

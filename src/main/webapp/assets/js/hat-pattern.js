@@ -1,4 +1,4 @@
-import {composeCanvas} from './raster-assets.js?v=20261220b';
+import {composeCanvas} from './raster-assets.js?v=20261220c';
 
 /*
  * Studio bucket-hat preview and A4 print.

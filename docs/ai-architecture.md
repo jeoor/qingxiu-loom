@@ -571,7 +571,7 @@ Java 返回/持久化的 canonical plan：
 ### 15.7 验证与已知限制
 
 - 本地已做：Java 计划 API 331 项 + 并发 12 项（task-1）；真实浏览器 AI 场景与运行时 16 项（`.runtime/site-e2e/`）；真实 DeepSeek 自由创作（取消/确认、工坊面板）在 task-8 修订后复测通过；2026-12-20 写操作扩展：后端隔离测试 208 PASS、Node 工具/假 provider 82+33 PASS、运行时 mock 38 PASS、旧运行时 16/16 PASS，真实 DeepSeek + 浏览器验证发布/撤回/删除/恢复版本、评论、点赞、账户设置 9 个命令（证据 `.runtime/site-write-e2e/` 与 `.runtime/site-e2e/evidence/write-real-*.json`）；50 枚素材和 5 组缺陷图隔离回归通过。
-- 2026-12-20 统一加载/AI 去重后回归：真实浏览器 runtime 16/16 PASS（含跨页 quick view、同页筛选/参考图/焦点图表、工坊提案确认/取消、保存确认、撤销/重做/3D、错误中止、缺失处理器、过期、归属不符、重复 claim、in-flight 防重、非法路径与畸形计划）；工坊改用自身 AI 面板后测试不再要求全站悬浮框；`tests/site-command-contract.test.mjs` 在 CI 中无 MySQL/DeepSeek 校验 10 路由/23 动作、确认/鉴权策略、页面动作宿主、Node→Java 端点与迁移；同时修复了 manifest 图标相对路径 404 与本地克隆误用历史图床的问题（仅当显式配置 `ASSET_CDN_ORIGIN` 时才使用 `imagebed-map.json`，默认全部本地资源）。
+- 2026-12-20 统一加载/AI 去重后回归：真实浏览器 runtime 16/16 PASS（含跨页 quick view、同页筛选/参考图/焦点图表、工坊提案确认/取消、保存确认、撤销/重做/3D、错误中止、缺失处理器、过期、归属不符、重复 claim、in-flight 防重、非法路径与畸形计划）；工坊改用自身 AI 面板后测试不再要求全站悬浮框；`tests/site-command-contract.test.mjs` 在 CI 中无 MySQL/DeepSeek 校验 10 路由/23 动作、确认/鉴权策略、页面动作宿主、Node→Java 端点与迁移；同时修复了 manifest 图标相对路径 404 与本地克隆误用历史图床的问题（仅当显式配置 `ASSET_CDN_ORIGIN` 时才使用 `历史图床映射（已移除）`，默认全部本地资源）。
 - 已知限制：账户注销、修改密码、退出登录、管理员/审核操作仍需用户到页面手动处理；评论删除已支持用户端手动与登录用户 AI 删除（游客可手动删自己的游客评论，不能通过 AI 删除）；`catalog.p`、`community.work` 仅做白名单，越界页可能 404 或回退第 1 页；真实 DeepSeek 在短时间密集调用时可能返回空结果（`AGENT_NO_ANSWER`），属于模型服务波动，客户端会显示错误；AI 生成提案与公开写操作仍需确认，删除必须额外勾选不可恢复；发布/撤回/删除/恢复/评论的对象在创建计划时校验归属/公开性，执行时仍由业务 API 校验 revision/登录/CSRF；`works.*` 只操作已同步账户的作品，本地草稿不可操作。
 
 ### 14.2 导航 Action（历史；已由站点命令计划替代）

@@ -16,7 +16,6 @@
   "reviewStatus": "PENDING",
   "reviewNotes": "Extraction scope: complete blue basket, two main flowers, small flower cluster and two insects with complete short interior stems/leaves. Long blade leaves, wheat sprays, peripheral sprigs and cloth omitted to avoid reconstructing cropped plants. Not full bouquet. Counts/arrangement/color/alpha require overlay review; model undisclosed and actual dimensions recorded.",
   "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
-  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
   "attribution": "Aila Pullinen, 2015, AHP 36, p.219, Fig.33. Photo by Aila Pullinen.",
   "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"

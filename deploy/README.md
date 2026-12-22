@@ -4,7 +4,7 @@
 
 > 设计目标：**让复刻本站尽量简单**——本地一条命令启动，远程部署只填一份 `deploy.env` 再跑一条命令；其余有合理默认值，高级选项才需要改。
 
-> **资源全部本地化**：图片、样式、脚本都在仓库里并随 WAR 发布，默认由 Tomcat 直接提供；复刻部署**不需要图床、CDN 或任何远程图片下载**，也不要配置原站 `assets.kayro.cn`。`deploy.env` 里的 `QINGXIU_SYNC_ASSETS_CMD` 默认为空，只有你自己维护本地静态目录时才需要设置。
+> **资源全部本地化**：图片、样式、脚本都在仓库里并随 WAR 发布，默认由 Tomcat 直接提供；复刻部署**不需要图床、CDN 或任何远程图片下载**，也不要配置任何外部图床/CDN。`deploy.env` 里的 `QINGXIU_SYNC_ASSETS_CMD` 默认为空，只有你自己维护本地静态目录时才需要设置。
 
 ## 1. 最短路径
 
@@ -167,7 +167,7 @@ sudo bash deploy/remote-rollback.sh --backup /opt/qingxiu/backups/pre-20261220-0
 | 已有生产库首次迁移报 `Table ... already exists` | 尚未 baseline；先备份并按 [database/README.md §5](../database/README.md#5-已有数据库--生产库的-baseline-策略) 登记 |
 | 健康检查失败并已自动回滚 | 查看 `journalctl -u qingxiu -n 100`、`journalctl -u qingxiu-ai -n 100`、`/etc/qingxiu/*.env`、Tomcat 日志与 `/api/health` 的 `storage` 字段 |
 | 静态资源 404 或样式丢失 | 默认资源随 WAR 由 Tomcat 提供：确认 WAR 已解包、`/assets/...` 存在；若用了自己的 Nginx 静态目录，确认 `QINGXIU_SYNC_ASSETS_CMD` 成功、目录权限与版本一致；不要配置 sub_filter 指向外部图床 |
-| 图片加载到了外部域名 / 404 | 复刻部署应使用本地资源：去掉 Nginx 中指向 `assets.kayro.cn` 等外部域名的 `sub_filter`/`rewrite`，并把页面模板/`site.webmanifest` 中残留的原站外链改为本地路径 |
+| 图片加载到了外部域名 / 404 | 复刻部署应使用本地资源：去掉 Nginx 中指向外部图床/CDN 的 `sub_filter`/`rewrite`，并确认页面模板/`site.webmanifest` 只引用本地路径 |
 | AI 失败但站点正常 | 检查 `qingxiu-ai` 是否运行、`/etc/qingxiu/ai.env` 的 `AGENT_PORT` 与 `app.env` 的 `PI_SERVICE_URL` 端口一致、token 相同、`ai-service/node_modules` 已安装 |
 | 端口 8787 被系统保留（Windows 本地） | 在 `config/local.properties` 同时改 `AI_PORT=8877` 与 `PI_SERVICE_URL=http://127.0.0.1:8877`；`ai-service/start.ps1` 与 `./start.sh` 均会读取 `AI_PORT` |
 | `start.sh` 提示端口被占用 | 换端口 `./start.sh --port 8081`；先 `./status.sh` 看是否已有实例 |

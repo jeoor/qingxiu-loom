@@ -1,7 +1,7 @@
 [
   {
     "name": "home-desktop",
-    "url": "https://qxzz.kayro.cn/",
+    "url": "http://localhost:8080/",
     "out": ".runtime/screenshots/pages/home-desktop.png",
     "width": 1440,
     "height": 900,
@@ -9,7 +9,7 @@
   },
   {
     "name": "home-mobile",
-    "url": "https://qxzz.kayro.cn/",
+    "url": "http://localhost:8080/",
     "out": ".runtime/screenshots/pages/home-mobile.png",
     "width": 390,
     "height": 844,
@@ -18,7 +18,7 @@
   },
   {
     "name": "catalog",
-    "url": "https://qxzz.kayro.cn/catalog",
+    "url": "http://localhost:8080/catalog",
     "out": ".runtime/screenshots/pages/catalog.png",
     "width": 1440,
     "height": 900,
@@ -27,7 +27,7 @@
   },
   {
     "name": "pattern",
-    "url": "https://qxzz.kayro.cn/patterns/minhe-pillow-flower",
+    "url": "http://localhost:8080/patterns/minhe-pillow-flower",
     "out": ".runtime/screenshots/pages/pattern-detail.png",
     "width": 1440,
     "height": 900,
@@ -37,7 +37,7 @@
   },
   {
     "name": "studio",
-    "url": "https://qxzz.kayro.cn/studio",
+    "url": "http://localhost:8080/studio",
     "out": ".runtime/screenshots/pages/studio.png",
     "width": 1440,
     "height": 900,
@@ -46,7 +46,7 @@
   },
   {
     "name": "community",
-    "url": "https://qxzz.kayro.cn/community",
+    "url": "http://localhost:8080/community",
     "out": ".runtime/screenshots/pages/community.png",
     "width": 1440,
     "height": 900,
@@ -55,7 +55,7 @@
   },
   {
     "name": "assistant",
-    "url": "https://qxzz.kayro.cn/assistant",
+    "url": "http://localhost:8080/assistant",
     "out": ".runtime/screenshots/pages/assistant.png",
     "width": 1440,
     "height": 900,
@@ -63,7 +63,7 @@
   },
   {
     "name": "account",
-    "url": "https://qxzz.kayro.cn/account",
+    "url": "http://localhost:8080/account",
     "out": ".runtime/screenshots/pages/account.png",
     "width": 1440,
     "height": 900,
@@ -72,7 +72,7 @@
   },
   {
     "name": "ai-widget-open",
-    "url": "https://qxzz.kayro.cn/",
+    "url": "http://localhost:8080/",
     "out": ".runtime/screenshots/pages/ai-widget.png",
     "width": 1440,
     "height": 900,

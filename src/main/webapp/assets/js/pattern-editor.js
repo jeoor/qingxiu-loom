@@ -1,5 +1,5 @@
 import {base} from './api.js?v=20261220a';
-import {loadMotifImage,validateComposition,canvasSettings} from './raster-assets.js?v=20261220b';
+import {loadMotifImage,validateComposition,canvasSettings} from './raster-assets.js?v=20261220c';
 
 let library;
 function loadFabric(){

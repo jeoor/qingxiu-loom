@@ -16,7 +16,6 @@
   "reviewStatus": "PENDING",
   "reviewNotes": "Extraction scope: complete central peony flower head and upper-left butterfly only, preserving relative placement. Exterior leaves, buds, branch framework and truncated upper neighboring flower omitted. Not full original composition. Pending structure/color/alpha fidelity review; resolution below 2048px; actual model undisclosed.",
   "outputIntent": "ISOLATED_EMBROIDERY_MOTIF_EXTRACTION",
-  "promptReference": "docs/ai-redraw-prompt.md; user correction: extract motif, remove photographed cloth/panel",
   "attribution": "Aila Pullinen, 2015, AHP 36, p.222, Fig.37. Photo by Jennifer Lai.",
   "license": "CC BY-NC 3.0 · 署名/非商业 · 数字提取",
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/"

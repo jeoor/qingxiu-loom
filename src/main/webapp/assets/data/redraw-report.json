@@ -3,7 +3,6 @@
   "reportedAt": "2026-12-15T03:43:54.331046+00:00",
   "manifest": "assets/data/media-manifest.json",
   "manifestSha256": "851a0f7e35921d3a04da797386327d641fb9426e85a57a75edbb09c939051bce",
-  "promptReference": "docs/ai-redraw-prompt.md",
   "userCorrection": "独立图案提取：去掉布底、器物轮廓和摄影背景；可以选择完整核心形态或重复单元，但必须注明提取范围，不冒充整幅完整复绘。",
   "promptPolicy": "单张输入、单张模型输出；原图为唯一依据；保留选定主体的数量、结构、方向、色彩与手工不对称；透明背景和至少10%留白；禁止补造、对称化、矢量简化、文字、拼图和界面元素。各张具体提取范围见reviewNotes。",
   "generationTool": "image_gen.imagegen",

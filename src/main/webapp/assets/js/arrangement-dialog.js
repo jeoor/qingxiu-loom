@@ -1,5 +1,5 @@
 import {escapeHtml as e} from './api.js?v=20261220a';
-import {composeCanvas,loadMotifImage} from './raster-assets.js?v=20261220b';
+import {composeCanvas,loadMotifImage} from './raster-assets.js?v=20261220c';
 import {openDetails,closeDetails} from './dialogs.js';
 import {proposeArrangement} from './arrangement.js?v=20261220a';
 import {setLoading,setError,clearState} from './ui-state.js?v=20261220b';

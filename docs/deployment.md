@@ -2,7 +2,7 @@
 
 最后核对：2026-12-20
 
-本文件是部署、升级、备份与回滚的现行操作说明；主机地址、账号、密钥、内部 token 不写入仓库。当前线上站点为 <https://qxzz.kayro.cn/>（HTTPS Nginx → 外部 Tomcat → MySQL，AI 为独立 systemd 服务）。
+本文件是部署、升级、备份与回滚的现行操作说明；主机地址、账号、密钥、内部 token 不写入仓库。部署后的访问地址由部署者自行配置（HTTPS Nginx → 外部 Tomcat → MySQL，AI 为独立 systemd 服务）。
 
 > **先看最短路径**：本地用 `.\start.ps1`（Windows）或 `./start.sh`（Unix/macOS/Git Bash）一条命令启动；远程部署在本地填好 `deploy/deploy.env` 后运行 `./deploy/deploy.sh` 或 `.\deploy\deploy.ps1` 一条命令完成“构建 → 上传 → 备份 → 迁移 → 安装 → 健康检查/失败回滚”。脚本参数速查见 [deploy/README.md](../deploy/README.md)，SQL 与迁移见 [database/README.md](../database/README.md)。
 
@@ -30,7 +30,7 @@
 
 本地状态文件、日志、验证脚本都在 `.runtime/`（已 Git 忽略）：`app.json`、`ai.pid`、`app.out.log`、`app.err.log`、`ai.out.log`、`ai.err.log`、发布包等。
 
-> **资源本地化约定**：开源复刻部署直接使用仓库内 `src/main/webapp/assets/` 的本地图片（已随 WAR 打包），不配置 `assets.kayro.cn` 或任何他人图床/CDN。部署脚本默认 `QINGXIU_SYNC_ASSETS_CMD` 为空；只有部署者自己维护本地静态目录时才需要设置。仓库中的 `imagebed-map.json` 是原线上站点的历史映射数据，复刻部署不需要启用。`bootstrap.py` 仅在 `.tools/lib` 缺失时下载构建依赖（Maven 依赖 jar），与图片/运行时资源无关；启用 AI 时才访问 DeepSeek API。
+> **资源本地化约定**：开源复刻部署直接使用仓库内 `src/main/webapp/assets/` 的本地图片（已随 WAR 打包），不需要任何图床/CDN，也不要在运行时从远程下载图片。部署脚本默认 `QINGXIU_SYNC_ASSETS_CMD` 为空；只有部署者自己维护本地静态目录时才需要设置。`bootstrap.py` 仅在 `.tools/lib` 缺失时下载构建依赖（Maven 依赖 jar），与图片/运行时资源无关；启用 AI 时才访问 DeepSeek API。
 
 ## 2. 前置条件与版本要求
 
@@ -235,7 +235,7 @@ cd /opt/qingxiu/ai-service && sudo -u qingxiu npm ci --omit=dev --no-audit --no-
 
 - 反向代理到 `127.0.0.1:8080`；SSE（`/api/agent/runs/*/stream`）必须 `proxy_buffering off;` 并适当放宽 `proxy_read_timeout`；`client_max_body_size 6m` 与应用上传限制匹配。
 - 静态资源默认由 Tomcat 从 WAR 本地提供（模板默认反代全部请求）；**不需要图床、CDN 或远程图片下载**，也不要给 `/assets/` 配置 `sub_filter`/`rewrite` 指向外部图片域名。可选方案：用 Nginx 从你自己的本地目录 `/var/www/qingxiu-assets/` 提供 `/assets/`，并在部署后同步本地文件（模板静态块默认注释，按实际启用）。
-- **不要使用原站图床**：原线上站点的图床映射（`src/main/webapp/assets/data/imagebed-map.json`、Nginx `sub_filter` 规则及其私有同步脚本）属于原运营者的站点配置，不在开源部署包内，也不需要复刻。复刻时所有图片都使用仓库内本地文件（`src/main/webapp/assets/images/...`）随 WAR 发布即可；若你的页面/模板中残留原站外部图片引用（如 `site.webmanifest` 图标、页面预连接或历史 sub_filter 规则），请改为本地路径或删除，避免请求他人图床。
+- **不要使用外部图床**：仓库已移除所有历史图床映射与个人图片域名；所有图片都使用仓库内本地文件（`src/main/webapp/assets/images/...`）随 WAR 发布即可。若部署者自行启用 CDN，请使用自己的域名并自行同步文件，不要复用任何他人图片地址。
 - 图片审核、来源标注与展示口径不因部署方式改变：只能展示已核验/审核通过的本地素材；不要用外链图片绕过审核。
 - 证书续期：设置提醒或自动续期（certbot timer）；`nginx -t` 通过后再 reload。
 - 若使用自己的本地静态目录，目录权限需让 Nginx 可读，并与 WAR 版本同步；升级后确认页面实际请求的是本机资源（浏览器网络面板中不应出现他人图床/CDN 域名）。
@@ -277,7 +277,7 @@ cp deploy/deploy.env.example deploy/deploy.env
 
 - **默认（推荐，开源复刻）**：所有图片、样式、脚本都在仓库/`ROOT.war` 内，由 Tomcat 从本机提供；`QINGXIU_SYNC_ASSETS_CMD` 留空即可，部署脚本跳过同步，不请求任何外部图片服务。
 - **可选（部署者自有本地目录）**：如果你希望 Nginx 直接提供本地 `/var/www/qingxiu-assets/`（例如为缓存/解包窗口兜底），启用 Nginx 模板中的 `/assets/` 块，并设置 `QINGXIU_SYNC_ASSETS_CMD` 为你自己的本地同步命令（把当前 `webapps/ROOT/assets` 复制/同步到该目录，幂等、失败返回非零）。`remote-install.sh` 会在 Java 健康检查通过后执行该命令，失败时自动回滚文件并重新同步旧版本；手动回滚脚本也会重新执行它。
-- **原站图床不属于开源部署**：仓库里的 `imagebed-map.json` 只是原线上站点的历史映射；不要配置 `sub_filter` 把资源改写到他人的 `assets.kayro.cn`。部署后请在浏览器网络面板确认图片请求来自你自己的域名/本机。
+- **本地资源自检**：部署后请在浏览器网络面板确认图片请求来自你自己的域名/本机；仓库默认不配置任何外部图床映射。
 - **完全离线复刻提示**：若部署环境不能访问外网，除本地图片外请检查模板/清单中可能残留的原站引用（`layout.jsp` 的预连接、`site.webmanifest` 的图标 URL、CSP 白名单等），改为本地路径或移除；这些属于业务源码/模板清理，部署脚本不会自动改写页面内容。
 
 ## 6. SQL 初始化与迁移
