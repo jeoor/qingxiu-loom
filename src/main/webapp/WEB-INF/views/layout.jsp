@@ -24,14 +24,14 @@
   <link rel="stylesheet" href="${base}assets/css/dialogs.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/product.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/source-archive.css?v=20261220a">
-  <link rel="stylesheet" href="${base}assets/css/motion.css?v=20261220b">
-  <link rel="stylesheet" href="${base}assets/css/embroidery.css?v=20261222b">
+<link rel="stylesheet" href="${base}assets/css/motion.css?v=20261222c">
+<link rel="stylesheet" href="${base}assets/css/embroidery.css?v=20261222c">
   <link rel="stylesheet" href="${base}assets/css/ai-widget.css?v=20261220d">
   <link rel="stylesheet" href="${base}assets/css/site-commands.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/notifications.css?v=20261220a">
-  <link rel="stylesheet" href="${base}assets/css/polish.css?v=20261222a">
-  <c:if test="${page eq 'recognize'}"><link rel="stylesheet" href="${base}assets/css/recognize.css?v=20261222a"></c:if>
-  <link rel="stylesheet" href="${base}assets/css/ui-state.css?v=20261220a">
+<link rel="stylesheet" href="${base}assets/css/polish.css?v=20261222c">
+<c:if test="${page eq 'recognize'}"><link rel="stylesheet" href="${base}assets/css/recognize.css?v=20261222c"></c:if>
+<link rel="stylesheet" href="${base}assets/css/ui-state.css?v=20261222c">
   <c:if test="${page eq 'pattern' or page eq 'plate'}"><link rel="stylesheet" href="${base}assets/vendor/photoswipe/photoswipe.css?v=5.4.4"></c:if>
 </head>
 <body data-base="${base}" data-page="${page}">
@@ -56,10 +56,9 @@
     <script src="${base}assets/vendor/rough-notation/rough-notation.iife.js?v=0.5.1"></script>
   </c:if>
   <script type="module" src="${base}assets/js/auth-dialog.js?v=20261220b"></script>
-  <script type="module" src="${base}assets/js/site.js?v=20261222a"></script>
+<script type="module" src="${base}assets/js/site.js?v=20261222c"></script>
 </body>
 </html>
-
 
 
 

@@ -231,7 +231,7 @@ python3 -S scripts/check_project.py
 python3 -S tests/http_smoke.py       # 本地服务启动后
 ```
 
-- **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 含 CSS 规模占比约 47.12% < 50%** 的内部辅助目标（该目标尚未达成）。不会为了数字复制空壳代码，也不把它写成通过。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
+- **已知未通过项**：`python3 -S scripts/check_project.py` 仍报告 **Java/JSP 含 CSS 规模占比约 47.03% < 50%** 的内部辅助目标（该目标尚未达成）。不会为了数字复制空壳代码，也不把它写成通过。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
 - 真实 DeepSeek + 真实浏览器的写操作、评论删除、选项按钮等验证结论摘要见 [TASKS.md](TASKS.md)；详细生产环境配置与操作日志不入库。
 - 未验证/边界：**识别算法本身**是自研两阶段算法 + 轻量逻辑回归（已有论文原始照片评测，但仍无独立设备/日期的实拍评测集、无透视单应/SIMILAR 框）；看图与 AI 复核直接复用全局 `deepseek-flash` 的 vision（不另设独立多模态模型/密钥），当前只传 384px JPEG 缩略图，识图页复核会把它与候选图拼成对照图，历史消息的旧图片不会重新送入模型；AI 模型偶发 `AGENT_NO_ANSWER`；选项只服务当前作答；部分 3D/图片行为需真实浏览器验收。
 

@@ -11,15 +11,13 @@ const MOBILE_QUERY = '(max-width: 760px)';
 export async function mountRecognize() {
   const root = document.querySelector('[data-recognize-page]');
   if (!root) return;
-  // Mobile browser toolbars change the visible height; use visualViewport (px) instead of dvh
-  // so the viewfinder/controls never sit in the top half with a large empty area below.
-  const syncAppHeight = () => {
-    const height = Math.round(window.visualViewport?.height || window.innerHeight || 0);
-    if (height > 0) document.documentElement.style.setProperty('--app-height', `${height}px`);
-  };
-  syncAppHeight();
-  window.addEventListener('resize', syncAppHeight, {passive: true});
-  window.visualViewport?.addEventListener('resize', syncAppHeight, {passive: true});
+  let layoutFrame = 0;
+  // Mobile browser toolbars and orientation change the visible viewport; geometry is
+  // measured at runtime (no fixed dvh/vh assumptions) and re-applied on every change.
+  window.addEventListener('resize', () => scheduleLayout(), {passive: true});
+  window.addEventListener('orientationchange', () => scheduleLayout(), {passive: true});
+  window.visualViewport?.addEventListener('resize', () => scheduleLayout(), {passive: true});
+  window.visualViewport?.addEventListener('scroll', () => scheduleLayout(), {passive: true});
   const $ = selector => root.querySelector(selector);
   const byId = id => document.getElementById(id);
 
@@ -32,6 +30,8 @@ export async function mountRecognize() {
   const galleryInput = byId('recognize-gallery-input');
   const cameraInput = byId('recognize-camera-input');
   const mobileCamera = $('#recognize-camera');
+  const cameraTop = $('#recognize-camera .recognize-camera-top');
+  const captureBar = $('#recognize-camera .recognize-capture-bar');
   const mobileResult = $('#recognize-mobile-result');
   const mobileResultBody = $('#recognize-mobile-result-body');
   const viewfinder = $('#recognize-viewfinder');
@@ -94,6 +94,43 @@ export async function mountRecognize() {
     document.body.classList.toggle('recognize-camera-open', Boolean(open && isMobile()));
   }
 
+  /**
+   * Dynamic mobile camera layout. Measures the actual visible viewport and the real
+   * top/bottom chrome, then solves the viewfinder square size + vertical center so it
+   * always fits between the header and the three keys on any screen, toolbar state or rotation.
+   */
+  function layoutCamera() {
+    const vv = window.visualViewport;
+    const width = Math.round(vv?.width || window.innerWidth || 0);
+    const height = Math.round(vv?.height || window.innerHeight || 0);
+    if (width <= 0 || height <= 0) return;
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--app-height', `${height}px`);
+    rootStyle.setProperty('--app-width', `${width}px`);
+    if (!isMobile() || mobileCamera.hidden || mobileResult.hidden === false) return;
+    const shellRect = mobileCamera.getBoundingClientRect();
+    const topRect = cameraTop?.getBoundingClientRect();
+    const barRect = captureBar?.getBoundingClientRect();
+    if (!topRect || !barRect || !shellRect.height) return;
+    const safeTop = Math.max(0, topRect.bottom - shellRect.top + 12);
+    const safeBottom = Math.min(height, barRect.top - shellRect.top - 12);
+    const available = Math.max(120, safeBottom - safeTop);
+    const size = Math.max(180, Math.min(Math.floor(width * .86), Math.floor(available * .92), 430));
+    const center = Math.round(safeTop + available / 2);
+    rootStyle.setProperty('--vf-size', `${size}px`);
+    rootStyle.setProperty('--vf-center', `${center}px`);
+    const barBottomOffset = Math.max(0, shellRect.bottom - barRect.bottom);
+    rootStyle.setProperty('--capture-offset', `${Math.round(barRect.height + barBottomOffset + 10)}px`);
+  }
+
+  function scheduleLayout() {
+    if (layoutFrame) return;
+    layoutFrame = requestAnimationFrame(() => {
+      layoutFrame = 0;
+      layoutCamera();
+    });
+  }
+
   function setCameraHint(text) {
     cameraHint.textContent = text || '';
     cameraHint.hidden = !text;
@@ -108,6 +145,7 @@ export async function mountRecognize() {
     nativeCameraButton.hidden = false;
     viewfinder.classList.remove('is-live');
     setCameraHint('');
+    scheduleLayout();
   }
 
   function releaseStream() {
@@ -174,6 +212,7 @@ export async function mountRecognize() {
         startCameraButton.hidden = true;
         nativeCameraButton.hidden = true;
         viewfinder.classList.add('is-live');
+        scheduleLayout();
         try { await video.play(); } catch { /* muted inline playback normally resolves */ }
         if (attempt !== state.cameraAttempt) { releaseStream(); return false; }
         state.cameraReady = true;
@@ -193,6 +232,7 @@ export async function mountRecognize() {
         state.pendingCapture = false;
         releaseStream();
         setCameraFallback();
+        scheduleLayout();
         return false;
       } finally {
         if (attempt === state.cameraAttempt) state.cameraPromise = null;
@@ -373,6 +413,7 @@ export async function mountRecognize() {
     viewfinder.classList.remove('has-preview');
     setCameraHint('');
     window.scrollTo(0, 0);
+    scheduleLayout();
   }
 
   function showDesktopResult(html, statusText = '识别完成') {
@@ -412,6 +453,7 @@ export async function mountRecognize() {
       setBodyCamera(true);
       window.scrollTo(0, 0);
       startCamera();
+      scheduleLayout();
     } else {
       desktopResult.hidden = true;
       desktopResult.innerHTML = '';
@@ -752,6 +794,7 @@ export async function mountRecognize() {
       if (!state.current && !state.busy && mobileResult.hidden) {
         setBodyCamera(true);
         startCamera();
+        scheduleLayout();
       }
     } else {
       stopCamera();
@@ -762,9 +805,12 @@ export async function mountRecognize() {
   else mediaQuery.addListener?.(onViewportChange);
 
   api('health').then(health => { state.agentEnabled = Boolean(health?.agentEnabled); }).catch(() => { state.agentEnabled = null; });
+  document.fonts?.ready?.then(() => scheduleLayout()).catch(() => {});
 
   if (isMobile()) {
     setBodyCamera(true);
+    layoutCamera();
     startCamera();
+    scheduleLayout();
   }
 }
