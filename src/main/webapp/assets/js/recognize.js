@@ -116,7 +116,9 @@ export async function mountRecognize() {
     const safeBottom = Math.min(height, barRect.top - shellRect.top - 12);
     const available = Math.max(120, safeBottom - safeTop);
     const size = Math.max(180, Math.min(Math.floor(width * .86), Math.floor(available * .92), 430));
-    const center = Math.round(safeTop + available / 2);
+    // Slightly above the optical center (4% of available height) so the viewfinder reads
+    // as composed upward while the three keys stay anchored at the bottom.
+    const center = Math.round(safeTop + available * .46);
     rootStyle.setProperty('--vf-size', `${size}px`);
     rootStyle.setProperty('--vf-center', `${center}px`);
     const barBottomOffset = Math.max(0, shellRect.bottom - barRect.bottom);
