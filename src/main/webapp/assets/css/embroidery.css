@@ -2479,3 +2479,19 @@ body[data-page="catalog"] .pattern-grid .pattern-card:first-child .image-version
   .comment-actions{gap:5px}
   .comment-delete{height:25px;min-height:25px;padding:0 8px}
 }
+
+/* Mobile header: one calm row — bell is a plain 44px icon button (no oversized ring),
+   avatar/notice/presence/menu share the same vertical center and 4px rhythm. */
+@media(max-width:767px){
+  .site-header .header-personal{gap:4px}
+  .site-header .header-notice{
+    position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;
+    margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--gold-light);cursor:pointer
+  }
+  .site-header .header-notice::before{display:none}
+  .site-header .header-notice:hover,.site-header .header-notice:focus-visible{color:var(--gold-light);background:none}
+  .site-header .header-notice .icon{position:relative;z-index:1;display:block;width:20px;height:20px;margin:0}
+  .site-header .header-notice .notice-count{position:absolute;z-index:2;top:6px;right:5px;min-width:16px;height:16px;margin:0;box-shadow:0 0 0 2px var(--ink)}
+  .site-header .header-account{padding:0 4px}
+  .site-header .menu-toggle{margin-left:4px!important}
+}

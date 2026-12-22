@@ -33,9 +33,10 @@
 - 全站动效：`main` 360ms 入场/150ms 离场（位移+缩放+淡入）、首页首屏 40ms 错峰、卡片/按钮/菜单/弹窗/识图结果微动效；顶部绣线进度条改纯色；图片加载改纯色 + opacity/scale 淡入，骨架改纯色呼吸，去掉 blur 与渐变扫光；`tests/motion-contract.test.mjs` 守护。
 - 独立识图页：桌面附件上传、手机 390×844 相机取景/相册/模拟实时流拍照并自动识别、结果卡来源与 AI 视觉复核、关闭返回均已用真实浏览器验证；EXACT/SIMILAR/无匹配/服务错误各有独立视图；AI 复核对照图（80KB 内）与“支持/存疑/不支持/无法判断”解析已用模拟 Agent 响应验证。生产真实 DeepSeek 视觉复核：层瓣花卉（桌面）与枕端花卉（手机）均输出“复核结论：支持”并给出左右对照的视觉理由；同一游客第二次识别显示“本设备的 AI 试用已用完，登录后可以继续”并给出登录入口。
 - 手机相机修复：发现生产 `Permissions-Policy: camera=()` 直接禁用相机，导致 `getUserMedia` 失败、快门跳到系统相机；已改为仅 `/recognize` 输出 `camera=(self)`（其余页面仍 `camera=()`）。相机改为用户手势中申请/重试，点快门后授权成功会自动拍照，绝不自动打开系统相机（仅显式“使用系统相机”走 `capture="environment"`）；底部三键改为相册/快门/切换镜头等距布局，无摄像头时显示“相机未开启 / 开启相机 / 使用系统相机”；延迟授权、实时流、无摄像头三路径均已浏览器验证，生产以 Android UA + 模拟媒体流走“点快门→授权→自动拍照→EXACT”通过，原生相机打开计数 0。
+- 相机排版与移动页头：相机壳改用 `visualViewport.height`/`innerHeight` 写入 `--app-height`（回退 `100vh`），修复不支持 `dvh` 的 Android 浏览器“取景与三键挤在顶部、下方大片空白”的排布；390×844 下三键纵向 748–828（视口 844），居中/贴底正常。移动页头通知去掉外圈圆环，改为 44px 纯铃铛 + 右上角未读角标，347/390 宽度下铃铛/头像/在线人数/菜单中心均为 32px（页头中心 33px）。
 - 视觉能力统一：不另设独立多模态视觉模型/第二套密钥；带图提问与识图页 AI 视觉复核都走现有全局 `deepseek-flash`（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，`/api/agent/runs` → `ai-service`），图片只以 384px 缩略图/用户图+候选图拼图的形式随请求发送。
 - 论文原始照片评测（`RecognitionPaperEval.java`）：16 个真实取样的论文区域裁切 Top-1/Top-3/EXACT 均 16/16，错误 EXACT 0；29 张整图版 Top-1/EXACT 为 7/29、4/29（整页≠单纹样），错误 EXACT 0；30 张未收录论文图版负样本 0 EXACT、26/30 UNKNOWN、4/30 SIMILAR。是真实照片补充证据，但与 gallery 同源，不等于全新独立实拍。
-- 检查：`scripts/check_project.py` 的 Java/JSP 含 CSS 占比约 47.17%（低于 50% 内部目标），其余文档/JSON/JS 检查通过；CI 中该项为 advisory。
+- 检查：`scripts/check_project.py` 的 Java/JSP 含 CSS 占比约 47.12%（低于 50% 内部目标），其余文档/JSON/JS 检查通过；CI 中该项为 advisory。
 
 ## 已知边界
 

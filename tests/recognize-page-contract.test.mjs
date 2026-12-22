@@ -48,6 +48,9 @@ test('desktop is an attachment flow and mobile keeps the three camera actions', 
   assert.match(css, /\.recognize-viewfinder/, 'viewfinder frame');
   assert.match(css, /\.recognize-crosshair/, 'crosshair overlay');
   assert.match(css, /\.recognize-shutter-core/, 'shutter key');
+  assert.match(css, /\.recognize-camera\{height:var\(--app-height,100vh\)/, 'mobile camera shell fills the measured visible viewport');
+  assert.match(css, /\.recognize-viewfinder\{[^}]*margin:auto/, 'viewfinder centers in the available space between top bar and bottom controls');
+  assert.match(js, /--app-height/, 'visible viewport height is synced from visualViewport/innerHeight');
   assert.ok(!/gradient/i.test(css), 'recognize page must stay flat: no gradients');
   const shadows = css.match(/box-shadow:[^;}]*/g) || [];
   assert.ok(shadows.every(value => value === 'box-shadow:none!important'), 'recognize page must not add shadows');

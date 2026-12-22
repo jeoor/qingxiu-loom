@@ -11,6 +11,15 @@ const MOBILE_QUERY = '(max-width: 760px)';
 export async function mountRecognize() {
   const root = document.querySelector('[data-recognize-page]');
   if (!root) return;
+  // Mobile browser toolbars change the visible height; use visualViewport (px) instead of dvh
+  // so the viewfinder/controls never sit in the top half with a large empty area below.
+  const syncAppHeight = () => {
+    const height = Math.round(window.visualViewport?.height || window.innerHeight || 0);
+    if (height > 0) document.documentElement.style.setProperty('--app-height', `${height}px`);
+  };
+  syncAppHeight();
+  window.addEventListener('resize', syncAppHeight, {passive: true});
+  window.visualViewport?.addEventListener('resize', syncAppHeight, {passive: true});
   const $ = selector => root.querySelector(selector);
   const byId = id => document.getElementById(id);
 
