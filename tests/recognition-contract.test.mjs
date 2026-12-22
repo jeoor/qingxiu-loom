@@ -68,6 +68,8 @@ test('tiny learned model, trainer, docs and highlights are present and consisten
     assert.ok(highlights.includes(phrase) || phrase === '所有亮点', `highlights doc missing ${phrase}`);
   }
   assert.ok(highlights.includes('recognition-evaluation.md') && highlights.includes('recognition-algorithm.md'), 'highlights must link recognition evidence');
+  assert.ok(evaluation.includes('论文原始照片') && evaluation.includes('16/16') && evaluation.includes('0/30'), 'evaluation must document the real paper-photo evaluation');
+  assert.ok(fs.existsSync(path.join(root, 'src/main/java/cn/qingxiu/service/RecognitionPaperEval.java')), 'paper evaluation harness must exist');
 });
 
 test('layered-flower display label is corrected without cheating applied migrations', () => {
