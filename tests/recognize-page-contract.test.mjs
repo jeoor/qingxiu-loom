@@ -1,0 +1,81 @@
+// Contract guards for the standalone pattern recognition page:
+// desktop = attachment upload only; mobile = camera-style viewfinder with close/gallery/shutter;
+// recognition result includes source attribution, six-dimension DNA and an AI reading block.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const pageServlet = read('src/main/java/cn/qingxiu/web/PageServlet.java');
+const agentServlet = read('src/main/java/cn/qingxiu/web/AgentServlet.java');
+const layout = read('src/main/webapp/WEB-INF/views/layout.jsp');
+const nav = read('src/main/webapp/WEB-INF/views/fragments/navigation.jsp');
+const site = read('src/main/webapp/assets/js/site.js');
+const jsp = read('src/main/webapp/WEB-INF/views/pages/recognize.jsp');
+const css = read('src/main/webapp/assets/css/recognize.css');
+const js = read('src/main/webapp/assets/js/recognize.js');
+
+test('recognize page is a standalone route with its own view, CSS and navigation entry', () => {
+  assert.match(pageServlet, /"\/recognize","recognize"/, 'route must map to its own page');
+  assert.match(pageServlet, /"recognize","纹样识图"/, 'page title must be registered');
+  assert.match(pageServlet, /"assistant","recognize"/, 'recognize page must be no-store like other interactive pages');
+  assert.match(nav, /href="\$\{base\}recognize"[^>]*data-nav="recognize"[^>]*>识图</, 'header navigation must expose the page');
+  assert.match(layout, /page eq 'recognize'[\s\S]*recognize\.css/, 'recognize CSS must be loaded only on this page');
+  assert.match(layout, /page ne 'assistant' and page ne 'studio' and page ne 'recognize'/, 'global AI capsule is hidden on the standalone page');
+  assert.match(site, /page==='recognize'[\s\S]*recognize\.js/, 'site bootstrap must mount the page module');
+  assert.match(site, /recognize:'recognize'/, 'legacy hash route leads to the standalone page');
+  assert.match(agentServlet, /case "recognize" -> "纹样识图"/, 'agent conversation context title');
+});
+
+test('desktop is an attachment flow and mobile keeps the three camera actions', () => {
+  assert.match(jsp, /class="recognize-desktop"/);
+  assert.match(jsp, /id="recognize-dropzone"/);
+  assert.match(jsp, /id="recognize-gallery-input"[^>]*accept="image\/jpeg,image\/png,image\/webp"/);
+  assert.match(jsp, /class="recognize-mobile"/);
+  assert.match(jsp, /id="recognize-close-camera"[^>]*aria-label="关闭识图"/);
+  assert.match(jsp, /id="recognize-album"[^>]*aria-label="从相册选择照片"/);
+  assert.match(jsp, /id="recognize-shutter"[^>]*aria-label="拍照并识别"/);
+  assert.match(jsp, /id="recognize-camera-input"[^>]*accept="image\/\*"[^>]*capture="environment"/);
+  assert.match(jsp, /id="recognize-video"[^>]*playsinline/);
+  assert.match(css, /body\[data-page="recognize"\] \.site-header/, 'mobile camera view hides the site chrome');
+  assert.match(css, /@media\(max-width:760px\)/, 'mobile camera layout breakpoint');
+  assert.match(css, /\.recognize-viewfinder/, 'viewfinder frame');
+  assert.match(css, /\.recognize-crosshair/, 'crosshair overlay');
+  assert.match(css, /\.recognize-shutter-core/, 'shutter key');
+});
+
+test('browser flow keeps originals local, calls the real recognizer and handles fallbacks', () => {
+  assert.match(js, /compressChatImage/, 'uses the shared 384px thumbnail compressor');
+  assert.match(js, /api\('recognize'[\s\S]*thumb:/, 'posts only the thumbnail and visual hash');
+  assert.doesNotMatch(js, /readAsDataURL\(file\)/, 'must not upload the original file');
+  assert.match(js, /getUserMedia\([\s\S]*facingMode: \{ideal: 'environment'\}/, 'rear-camera live preview');
+  assert.match(js, /cameraInput\.click\(\)/, 'native camera fallback when live stream is unavailable');
+  assert.match(js, /galleryInput\.click\(\)/, 'album / attachment picker');
+  assert.match(js, /history\.back\(\)/, 'close button returns to the previous page');
+  assert.match(js, /resetExperience\(\)/, 'retake / reset returns to camera or attachment state');
+  assert.match(js, /data-recognize-change/, 'desktop change-image action');
+  assert.match(js, /recognize-camera-open/, 'mobile camera locks background scroll while open');
+});
+
+test('result content includes appreciation, provenance, DNA and an AI reading block', () => {
+  assert.match(js, /纹样小记/, 'appreciation section');
+  assert.match(js, /来源与授权/, 'source and license section');
+  assert.match(js, /attribution/, 'uses curated attribution from media manifest');
+  assert.match(js, /originEvidence/, 'uses reference figure/page provenance');
+  assert.match(js, /sourceIds/, 'shows curated source ids');
+  assert.match(js, /六维 DNA|dnaCategory/, 'shows DNA dimensions');
+  assert.match(js, /青绣 AI · 视觉复核/, 'AI vision review section');
+  assert.match(js, /buildReviewImage/, 'builds a user-image + candidate comparison image for the vision model');
+  assert.match(js, /左半为用户上传照片[\s\S]*右半为算法匹配到的候选纹样图库图/, 'prompt asks the model to visually compare both panels');
+  assert.match(js, /复核结论：支持[\s\S]*存疑[\s\S]*不支持[\s\S]*无法判断/, 'prompt requests a structured review verdict');
+  assert.match(js, /payload\.image = review\.image/, 'AI review receives the comparison image');
+  assert.match(js, /patternId: current\.match\.id/, 'AI review receives pattern context');
+  assert.match(js, /aiVerdict/, 'renders the AI review verdict');
+  assert.match(js, /AI_TRIAL_USED|AGENT_NOT_CONFIGURED/, 'AI failure modes are mapped to readable copy');
+  assert.match(js, /来源图版/, 'shows the original research plate alongside the matched motif');
+  assert.match(js, /概率分不是校准准确率|模型融合分/, 'does not present model probability as calibrated accuracy');
+  assert.doesNotMatch(js, /assets\.kayro|imagebed|qxzz\.kayro/i, 'result must not reference external image hosts');
+});

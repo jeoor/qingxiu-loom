@@ -5,6 +5,7 @@
   <nav aria-label="主要导航" id="site-nav">
     <a href="${base}" data-nav="home" class="${page eq 'home' ? 'active' : ''}">数字展厅</a>
     <a href="${base}catalog" data-nav="catalog" class="${page eq 'catalog' or page eq 'pattern' ? 'active' : ''}">纹样图鉴</a>
+    <a href="${base}recognize" data-nav="recognize" class="${page eq 'recognize' ? 'active' : ''}">识图</a>
     <a href="${base}community" data-nav="community" class="${page eq 'community' ? 'active' : ''}">共创展厅</a>
     <a href="${base}assistant" data-nav="assistant" class="${page eq 'assistant' ? 'active' : ''}">AI 工作台</a>
     <a href="${base}studio" data-nav="studio" class="${page eq 'studio' ? 'active' : ''}">共创工坊</a>

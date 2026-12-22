@@ -21,8 +21,8 @@ import java.util.*;
 
 /** Server-rendered business pages; the requested path can never select an arbitrary JSP. */
 public final class PageServlet extends HttpServlet {
-    private static final Map<String,String> PAGES=map("/home","home","/catalog","catalog","/studio","studio","/works","works","/insights","insights","/assistant","assistant","/recognize","assistant","/account","account","/community","community","/about","about","/privacy","privacy","/admin","admin");
-    private static final Map<String,String> TITLES=map("home","数字展厅","catalog","纹样图鉴","pattern","纹样档案","plate","原始图版","studio","共创工坊","works","我的作品","insights","数据洞察","assistant","AI 工作台","account","个人中心","community","共创展厅","about","关于与来源","privacy","隐私说明","admin","站长管理");
+    private static final Map<String,String> PAGES=map("/home","home","/catalog","catalog","/studio","studio","/works","works","/insights","insights","/assistant","assistant","/recognize","recognize","/account","account","/community","community","/about","about","/privacy","privacy","/admin","admin");
+    private static final Map<String,String> TITLES=map("home","数字展厅","catalog","纹样图鉴","pattern","纹样档案","plate","原始图版","studio","共创工坊","works","我的作品","insights","数据洞察","assistant","AI 工作台","recognize","纹样识图","account","个人中心","community","共创展厅","about","关于与来源","privacy","隐私说明","admin","站长管理");
 
     private static Map<String,String> map(String... values) {
         Map<String,String> result = new HashMap<>();
@@ -144,7 +144,7 @@ public final class PageServlet extends HttpServlet {
         request.setAttribute("catalogType",type);
         request.setAttribute("entries",catalog.search(query,type.equals("assets")));
         request.setAttribute("viewPath","/WEB-INF/views/pages/"+page+".jsp");
-        response.setHeader("Cache-Control",Set.of("studio","works","account","assistant").contains(page)?"private, no-store":"no-cache");
+        response.setHeader("Cache-Control",Set.of("studio","works","account","assistant","recognize").contains(page)?"private, no-store":"no-cache");
         request.getRequestDispatcher("/WEB-INF/views/layout.jsp").forward(request,response);
     }
 }

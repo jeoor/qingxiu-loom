@@ -24,7 +24,7 @@ initImageLoading();
 initScrollMotion();
 try{const flash=sessionStorage.getItem('qingxiu:account-flash');if(flash){sessionStorage.removeItem('qingxiu:account-flash');toast(flash);}}catch{/* sessionStorage unavailable */}
 
-const legacy={home:'',catalog:'catalog',studio:'studio',works:'works',insights:'insights',recognize:'assistant',assistant:'assistant',account:'account',dna:'catalog'};
+const legacy={home:'',catalog:'catalog',studio:'studio',works:'works',insights:'insights',recognize:'recognize',assistant:'assistant',account:'account',dna:'catalog'};
 if(location.hash.startsWith('#/')){
   const page=location.hash.slice(2).split('/')[0]||'home';
   location.replace(base+(legacy[page]??''));
@@ -101,6 +101,7 @@ if(location.hash.startsWith('#/')){
     if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261220f');await mountAssistant();}
     if(page==='account'){const {mountAccount}=await import('./account.js?v=20261220c');mountAccount();}
     if(page==='catalog'){const {mountQuickView}=await import('./quick-view.js?v=20261220b');mountQuickView();}
+    if(page==='recognize'){const {mountRecognize}=await import('./recognize.js?v=20261222a');await mountRecognize();}
     if(page==='community'){const {mountCommunity}=await import('./community.js?v=20261220e');await mountCommunity();}
     if(page==='admin'){const {mountAdmin}=await import('./admin.js?v=20261220c');mountAdmin();}
     if(document.querySelector('[data-notification-open]')){const {mountNotifications}=await import('./notifications.js?v=20261220b');mountNotifications();}
@@ -111,8 +112,6 @@ if(location.hash.startsWith('#/')){
     try{const {mountAiWidget}=await import('./ai-widget.js?v=20261220g');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }
-
-
 
 
 

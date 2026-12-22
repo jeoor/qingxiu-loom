@@ -317,6 +317,7 @@ public final class AgentServlet extends HttpServlet {
                 case "studio" -> "工坊提案";
                 case "community" -> "展厅赏析";
                 case "assistant" -> "AI 档案";
+                case "recognize" -> "纹样识图";
                 default -> "资料对话";
             };
         }
