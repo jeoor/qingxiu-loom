@@ -17,7 +17,7 @@
 - **口径更正**：旧记录的 97/100/100/88/0 来自“只抽 3 负样本 + 评测时补回 Top-8 外真值 + 错误计算 True-in-Top-8”；本次已作废并修正 `RecognitionTrainer`、`docs/recognition-evaluation.md`、`README.md`、`docs/tech-stack.md`、`docs/highlights.md`、`docs/recognition-algorithm.md` 与契约测试。
 - **代码/文档**：新增 `RecognitionP0.java`（离线对比实验，不参与运行时）与 `.runtime/recognition-p0.json` 结果；`OrbLite` 抽出可复用的 `match(..., mutualFallback)` 与多尺度 `extract` 重载（运行路径保持默认）；`PatternRecognitionService` 仅增加离线消融用确定性打分方法；新模型写入 `recognition-model.json`。
 - **验证**：本地 `RecognitionTrainer` 输出 1604/800 与上述指标；P0 12 个配置全部跑完；全部契约测试 **29/29 PASS**；生产已部署（备份 `pre-20261221-084311`）并同步 `/var/www/qingxiu-assets/assets`；生产 `/api/recognize` 层瓣花卉 `EXACT 99`（inliers 160，modelScore 0.986），衍生图仍 `SIMILAR 20`；健康检查 200。
-- **提交/CI**：CI 修复 `faf03dc`（CI `50759417364` success）；算法设计变更提交见后续记录。
+- **提交/CI**：CI 修复 `faf03dc`（CI `50759417364` success）；算法设计/重训/诚实重评提交 `33d9161` 已推送，CI `50937612885` **success**；全部契约测试 29/29；`check_project` 48.59%（Java/JSP 9835；JS 6407；CSS 3999；`server/JS` 60.55%，仍低于含 CSS 的 50% 内部目标，如实记录）。
 
 ## 上一检查点（2026-12-21 第十二增量，自适应 AI 入口：主页胶囊 / 评论区 AI 回复 / 拟稿卡片）
 
@@ -29,7 +29,7 @@
 - **设计语言**：沿用靛青/纸白/绣线金/朱红；胶囊暗底金边、活动人数绿点；评论区按钮纸白底、展开后墨底金字；拟稿卡为纸色渐变 + 左上织角 + 圆形“✦”印；移动端胶囊收紧、隐藏人数，按钮 44px 高，评论区按钮与草稿可换行；动效 180–260ms、`cubic-bezier(.23,1,.32,1)`，保留 `prefers-reduced-motion` 之外的项目既有规则。
 - **真实生产验证**：生产部署（备份 `pre-20261220-161129`）、同步静态资源；真实浏览器：主页胶囊 `208×52`、面板默认隐藏、点击展开 460px；共创展厅打开评论弹窗后全局 widget opacity 0/pointer none、AI 回复按钮可见；点击后真实 DeepSeek 生成评论草稿（约 130 字，结合“青绣创作”画面与版面节奏），点击“插入评论框”后 textarea 填入、草稿收起、评论数保持 3（未自动发表）；关闭弹窗后胶囊恢复 opacity 1；无 console/network/exception。截图：`.runtime/site-e2e/screenshots/ai-capsule-home-desktop.png`、`ai-capsule-home-mobile.png`、`ai-key-community-draft-prod.png`。
 - **草稿清洁**：发现模型会在正文后追加“（约 130 字，为评论草稿；未引用作品简介…如需代你发表…）”元说明；已增强 prompt 禁止字数/括号备注/免责声明，并加 `cleanAiDraftText` 去除尾部元说明与包裹引号，再截 500 字。
-- **测试**：新增 `tests/adaptive-ai-trigger-contract.test.mjs`（2 项：胶囊/上下文/弹窗让位；评论区 AI 按钮/拟稿 API/只填不发表/关闭清理/错误重试/去元说明）；全部契约测试 **29/29 PASS**；`check_project` 47.30%（Java/JSP 9339；JS 6407；CSS 3999；`server/JS` 59.31%，含 CSS 仍低于 50% 内部目标）。
+- **测试**：新增 `tests/adaptive-ai-trigger-contract.test.mjs`（2 项：胶囊/上下文/弹窗让位；评论区 AI 按钮/拟稿 API/只填不发表/关闭清理/错误重试/去元说明）；全部契约测试 **29/29 PASS**；`check_project` 48.59%（Java/JSP 9835；JS 6407；CSS 3999；`server/JS` 60.55%，含 CSS 仍低于 50% 内部目标）。
 - **本地训练实验（2026-12-21）**：用 uv + CPU PyTorch 本机训练约 8.4 万参数小 CNN（50 类 × 96 增强 = 4800 训练；独立增强测试 1200）：Top-1 90.0%、Top-3 94.75%；但开放集置信度分离不足（正确样本中位数 0.254，非图鉴图版 OOD 最大 0.672），**未启用**、不参与 EXACT/SIMILAR 判定，状态标记 `experimental-not-enabled`；权重 `recognition-cnn.json` 与脚本 `training/recognition/` 已提交并随 WAR 到生产静态目录；详见 `docs/recognition-evaluation.md §7` 与 `training/recognition/README.md`。- **限制**：评论拟稿是独立的 /api/agent/runs 草稿流，不进入全站 AI 会话历史；草稿不会自动发表，需用户编辑后点“发表评论”；模型偶发 `AGENT_NO_ANSWER` 时显示重试；其他页面仍为胶囊，未逐页做更多内联入口。
 
 ## 下一步计划（2026-12-21，纯算法升级；不做 CNN、不训练视觉模型）
