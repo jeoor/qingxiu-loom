@@ -247,7 +247,7 @@ AI → 受控工具（ai-service）→ Java Repository/DAO（PreparedStatement�
 
 ## 9. 统一创作 Agent 架构（2026-12-07 设计）
 
-> 状态（2026-12-22）：P0 资料对话、图片上传、本地两阶段纹样识别、全局 DeepSeek vision 看图问答/AI 视觉复核、对话记忆/滚动摘要、站点命令与一句话做图均已接入；视觉能力统一复用全局 `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL=deepseek-flash` 的既有 Agent 服务，不另设独立多模态视觉模型或第二套密钥。以下早期缺口清单为历史设计记录，当前实现以 §14、§15 与 [TASKS.md](../TASKS.md) 为准。
+> 状态（2026-12-24）：P0 资料对话、图片上传、本地全局+局部双通道纹样识别、全局 DeepSeek vision 看图问答/AI 视觉复核、对话记忆/滚动摘要、站点命令与一句话做图均已接入；视觉能力统一复用全局 `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL=deepseek-flash` 的既有 Agent 服务，不另设独立多模态视觉模型或第二套密钥。以下早期缺口清单为历史设计记录，当前实现以 §14、§15 与 [TASKS.md](../TASKS.md) 为准。
 
 ### 9.1 当前缺口
 

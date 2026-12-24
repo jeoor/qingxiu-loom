@@ -46,6 +46,7 @@ export async function mountRecognize() {
   const shutter = $('#recognize-shutter');
   const album = $('#recognize-album');
   const switchCameraButton = $('#recognize-switch-camera');
+  const zoomButton = $('#recognize-zoom');
   const closeButtons = [$('#recognize-close-camera'), $('#recognize-close-result')].filter(Boolean);
 
   const state = {
@@ -56,11 +57,9 @@ export async function mountRecognize() {
     cameraAttempt: 0,
     facingMode: 'environment',
     cameraAspect: 1,
+    zoom: null,
     pendingCapture: false,
     agentEnabled: null,
-    manifest: new Map(),
-    patterns: new Map(),
-    metaPromise: null,
     current: null,
     aiToken: 0,
     previewUrl: null,
@@ -69,10 +68,6 @@ export async function mountRecognize() {
 
   const isMobile = () => window.matchMedia(MOBILE_QUERY).matches;
   const activeContainer = () => (isMobile() ? mobileResultBody : desktopResult);
-  const relationText = relation => ({
-    EXACT: {tag: 'EXACT', label: '强几何对应', css: 'is-exact'},
-    SIMILAR: {tag: 'SIMILAR', label: '形态相近', css: 'is-similar'}
-  }[relation] || {tag: 'MATCH', label: '相近图样', css: 'is-similar'});
   const aiErrorText = code => ({
     AGENT_NOT_CONFIGURED: 'AI 暂未配置，暂时不能细读；以上来源与纹样小记仍可参考。',
     AGENT_BUSY: 'AI 正在处理另一条问题，请稍后再试。',
@@ -173,6 +168,75 @@ export async function mountRecognize() {
     video.hidden = true;
     state.cameraReady = false;
     state.cameraAspect = 1;
+    state.zoom = null;
+    if (zoomButton) zoomButton.hidden = true;
+  }
+
+  function updateZoomButton() {
+    if (!zoomButton) return;
+    const zoom = state.zoom;
+    if (!zoom || zoom.min >= 0.999) { zoomButton.hidden = true; return; }
+    zoomButton.hidden = false;
+    zoomButton.textContent = `${Math.round(zoom.current * 10) / 10}×`;
+    zoomButton.setAttribute('aria-label', zoom.current < 0.999 ? '切换到 1 倍视野' : '切换到更宽视野');
+  }
+
+  async function applyTrackPreferences(track) {
+    state.zoom = null;
+    updateZoomButton();
+    if (!track) return;
+    try {
+      const caps = typeof track.getCapabilities === 'function' ? track.getCapabilities() : {};
+      const settings = typeof track.getSettings === 'function' ? track.getSettings() : {};
+      const zoom = caps && caps.zoom;
+      if (!zoom || !Number.isFinite(Number(zoom.min)) || !Number.isFinite(Number(zoom.max)) || Number(zoom.max) <= Number(zoom.min)) return;
+      const min = Math.max(0.1, Number(zoom.min));
+      const max = Number(zoom.max);
+      let current = Number.isFinite(Number(settings.zoom)) ? Number(settings.zoom) : min;
+      current = Math.min(max, Math.max(min, current));
+      if (current > min + 0.001) {
+        try { await track.applyConstraints({advanced: [{zoom: min}]}); } catch { /* keep browser default */ }
+      }
+      const after = typeof track.getSettings === 'function' ? track.getSettings() : {};
+      const actual = Number.isFinite(Number(after.zoom)) ? Number(after.zoom) : current;
+      state.zoom = {min, max, current: Math.min(max, Math.max(min, actual))};
+      updateZoomButton();
+    } catch {
+      state.zoom = null;
+      updateZoomButton();
+    }
+  }
+
+  async function toggleZoom() {
+    if (!state.zoom || !state.stream) return;
+    const track = state.stream.getVideoTracks()[0];
+    if (!track) return;
+    const next = state.zoom.current < 0.999 ? Math.min(1, state.zoom.max) : state.zoom.min;
+    try {
+      await track.applyConstraints({advanced: [{zoom: next}]});
+      const settings = typeof track.getSettings === 'function' ? track.getSettings() : {};
+      state.zoom.current = Number.isFinite(Number(settings.zoom)) ? Number(settings.zoom) : next;
+    } catch {
+      state.zoom.current = next;
+    }
+    updateZoomButton();
+  }
+
+  async function preferWideRear(stream) {
+    if (state.facingMode !== 'environment') return stream;
+    try {
+      const devices = (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === 'videoinput' && device.deviceId);
+      const rear = devices.filter(device => /(back|rear|environment|后置|背面)/i.test(device.label || '') && !/(front|user|前置|正面)/i.test(device.label || ''));
+      const wide = rear.find(device => /(ultra|ultra-wide|ultrawide|wide angle|广角|0\.5|0\.6)/i.test(device.label || ''));
+      if (!wide) return stream;
+      const currentId = stream.getVideoTracks()[0]?.getSettings?.().deviceId;
+      if (currentId === wide.deviceId) return stream;
+      const wider = await navigator.mediaDevices.getUserMedia({audio: false, video: {deviceId: {exact: wide.deviceId}}});
+      stream.getTracks().forEach(track => { try { track.stop(); } catch { /* ignore */ } });
+      return wider;
+    } catch {
+      return stream;
+    }
   }
 
   function stopCamera() {
@@ -209,6 +273,7 @@ export async function mountRecognize() {
         const attempts = [
           // Ask for the native field of view only; a square 1600×1600 request made some
           // Android cameras crop/digitally zoom the preview and looked far too close.
+          {audio: false, video: {facingMode: {exact: state.facingMode}}},
           {audio: false, video: {facingMode: {ideal: state.facingMode}}},
           {audio: false, video: {facingMode: state.facingMode}},
           {audio: false, video: true}
@@ -218,6 +283,11 @@ export async function mountRecognize() {
           catch (error) { lastError = error; }
         }
         if (!stream) throw lastError || new Error('camera unavailable');
+        if (attempt !== state.cameraAttempt || !isMobile() || state.current || state.busy) {
+          stream.getTracks().forEach(track => { try { track.stop(); } catch { /* ignore */ } });
+          return false;
+        }
+        stream = await preferWideRear(stream);
         if (attempt !== state.cameraAttempt || !isMobile() || state.current || state.busy) {
           stream.getTracks().forEach(track => { try { track.stop(); } catch { /* ignore */ } });
           return false;
@@ -242,6 +312,7 @@ export async function mountRecognize() {
         }
         if (attempt !== state.cameraAttempt) { releaseStream(); return false; }
         state.cameraAspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 1;
+        await applyTrackPreferences(stream.getVideoTracks()[0]);
         scheduleLayout();
         state.cameraReady = true;
         setCameraHint('');
@@ -267,127 +338,6 @@ export async function mountRecognize() {
       }
     })();
     return state.cameraPromise;
-  }
-
-  async function loadMeta() {
-    if (state.metaPromise) return state.metaPromise;
-    state.metaPromise = (async () => {
-      try {
-        const [manifestResponse, patternsResponse] = await Promise.all([
-          fetch(`${base}assets/data/media-manifest.json`, {cache: 'no-cache'}),
-          fetch(`${base}assets/data/patterns.json`, {cache: 'no-cache'})
-        ]);
-        const manifest = manifestResponse.ok ? await manifestResponse.json() : {assets: []};
-        const patterns = patternsResponse.ok ? await patternsResponse.json() : [];
-        state.manifest = new Map((manifest.assets || []).map(item => [item.id, item]));
-        state.patterns = new Map((Array.isArray(patterns) ? patterns : []).map(item => [item.id, item]));
-      } catch {
-        state.manifest = new Map();
-        state.patterns = new Map();
-      }
-      return {manifest: state.manifest, patterns: state.patterns};
-    })();
-    return state.metaPromise;
-  }
-
-  function sourceInfo(match) {
-    const media = state.manifest.get(match.id) || {};
-    const pattern = state.patterns.get(match.id) || {};
-    const origin = media.originEvidence || {};
-    const display = media.displayVariant?.image || match.image || media.gallery || media.cutout || '';
-    const plate = media.reference || '';
-    const figure = origin.figure ? `Fig.${origin.figure}` : '';
-    const page = origin.page ? `p.${origin.page}` : '';
-    const where = [figure, page].filter(Boolean).join(' · ');
-    let kind = '';
-    if (media.sampleType === 'AI_EXTRACTION_REDRAW') kind = 'AI 提取重绘 · 非原件';
-    else if (media.sampleType === 'MASKED_CUTOUT') kind = '实物取样 · 蒙版提取';
-    else if (media.sampleType === 'RECTANGULAR_SAMPLE') kind = '实物取样';
-    return {
-      display, plate, where, kind,
-      attribution: media.attribution || '',
-      license: media.license || '',
-      sourceIds: (match.sourceIds || media.sourceIds || []).join('、'),
-      project: match.project || pattern.project || '',
-      description: match.description || pattern.description || ''
-    };
-  }
-
-  function dnaItems(match) {
-    const clean = value => Array.isArray(value) ? value.filter(Boolean).join('、') : String(value || '').trim();
-    return [
-      ['类别', clean(match.dnaCategory)],
-      ['元素', clean(match.elements)],
-      ['配色', clean(match.colors)],
-      ['构图', clean(match.composition)],
-      ['寓意', clean(match.meaning)],
-      ['地域', clean(match.dnaRegion)]
-    ].filter(([, value]) => value);
-  }
-
-  function resultHtml(match, results, info) {
-    const rel = relationText(match.relation);
-    const confidence = Number.isFinite(Number(match.confidence)) ? Math.round(Number(match.confidence)) : null;
-    const dna = dnaItems(match);
-    const others = results.slice(1).filter(item => item.id !== match.id && item.relation !== 'UNKNOWN');
-    const patternUrl = `${base}patterns/${encodeURIComponent(match.id)}`;
-    const studioUrl = `${base}studio?motif=${encodeURIComponent(match.id)}`;
-    const description = info.description || '这枚纹样的文字记录还比较少，建议打开完整档案查看来源图版、审核说明与更多资料。';
-    return `
-      <article class="recognize-card">
-        <div class="recognize-card-media">
-          <figure class="recognize-media recognize-media-match">
-            ${info.display ? `<img src="${e(base + info.display)}" alt="${e(match.name)}" loading="eager" decoding="async">` : ''}
-            <figcaption>识别到的纹样</figcaption>
-          </figure>
-          ${info.plate ? `<figure class="recognize-media recognize-media-plate">
-            <img src="${e(base + info.plate)}" alt="来源图版" loading="eager" decoding="async">
-            <figcaption>来源图版 · 实物照片</figcaption>
-          </figure>` : ''}
-        </div>
-        <div class="recognize-card-body">
-          <div class="recognize-verdict ${rel.css}">
-            <span class="recognize-verdict-tag">${rel.tag}</span>
-            <div><strong>${rel.label}</strong><small>模型融合分 ${confidence === null ? '—' : confidence} · 非准确率</small></div>
-          </div>
-          ${match.relation === 'SIMILAR' ? '<p class="recognize-caution">形态相近，仅作参考；请对照来源图版。</p>' : ''}
-          <h2>${e(match.name)}</h2>
-          <p class="recognize-card-meta">${e([match.category, info.project].filter(Boolean).join(' · ') || '青绣纹样档案')}</p>
-
-          <section class="recognize-section">
-            <h3>纹样小记</h3>
-            <p>${e(description)}</p>
-            ${dna.length ? `<dl class="recognize-dna">${dna.map(([label, value]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>` : '<p class="recognize-dna-pending">六维 DNA 暂无登记，先以来源图版与档案为准。</p>'}
-          </section>
-
-          <section class="recognize-source">
-            <p class="recognize-source-label">来源与授权</p>
-            ${info.attribution ? `<p>${e(info.attribution)}</p>` : '<p>来源图版与摄影署名见完整档案。</p>'}
-            ${info.where ? `<p>来源图版位置：${e(info.where)}${info.sourceIds ? ` · 来源 ${e(info.sourceIds)}` : ''}</p>` : ''}
-            ${info.license ? `<p>许可：${e(info.license)}</p>` : ''}
-            ${info.kind ? `<p class="recognize-source-kind">${e(info.kind)}</p>` : ''}
-          </section>
-
-          <section class="recognize-ai" data-ai-block>
-            <header class="recognize-ai-head">
-              <span class="recognize-ai-mark" aria-hidden="true">✦</span>
-              <div><strong>青绣 AI · 视觉复核</strong><small>对照图片与候选 · 可能出错</small></div>
-            </header>
-            <div class="recognize-ai-body" data-ai-body>
-              <div class="recognize-ai-loading"><span class="recognize-spinner" aria-hidden="true"></span><span>AI 正在看图比对…</span></div>
-            </div>
-          </section>
-
-          <div class="recognize-actions">
-            <a class="btn primary" href="${patternUrl}">查看完整档案 <span>↗</span></a>
-            <a class="btn secondary" href="${studioUrl}">带入共创工坊</a>
-          </div>
-          ${others.length ? `<div class="recognize-others"><span>也看看：</span>${others.map(item => {
-            const otherRel = relationText(item.relation);
-            return `<a href="${base}patterns/${encodeURIComponent(item.id)}"><span>${otherRel.tag}</span>${e(item.name)}</a>`;
-          }).join('')}</div>` : ''}
-        </div>
-      </article>`;
   }
 
   function emptyHtml(title, message, preview, options = {}) {
@@ -625,14 +575,11 @@ export async function mountRecognize() {
     return current.reviewPromise;
   }
 
-  async function renderRecognition(matches, thumb) {
-    await loadMeta();
+  async function renderRecognition(matches, thumb, cardHtml) {
     const match = matches[0];
-    const info = sourceInfo(match);
-    state.current = {match, matches, thumb, info};
-    const html = resultHtml(match, matches, info);
-    if (isMobile()) showMobileResult(html);
-    else showDesktopResult(html, '识别完成');
+    state.current = {match, matches, thumb, info: {display: match.displayImage || match.image || ''}};
+    if (isMobile()) showMobileResult(cardHtml);
+    else showDesktopResult(cardHtml, '识别完成');
     beginAi(state.current);
   }
 
@@ -691,7 +638,8 @@ export async function mountRecognize() {
         renderNoMatch(preview);
         return;
       }
-      await renderRecognition(matches, thumbnail);
+      if (!response?.cardHtml) throw new Error('识别结果渲染失败，请刷新重试。');
+      await renderRecognition(matches, thumbnail, response.cardHtml);
     } catch (error) {
       renderError(error, preview);
     } finally {
@@ -778,6 +726,7 @@ export async function mountRecognize() {
       await startCamera();
     }
   });
+  zoomButton?.addEventListener('click', () => { if (!state.busy) toggleZoom(); });
   shutter?.addEventListener('click', async () => {
     if (state.busy) return;
     if (state.cameraReady && video.videoWidth) { cameraCapture(); return; }

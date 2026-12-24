@@ -2,15 +2,15 @@
 .recognize-page{position:relative}
 .recognize-page .btn{box-shadow:none!important;background-image:none!important}
 .recognize-desktop{padding:clamp(26px,4vw,56px) 0 84px}
-.recognize-heading{max-width:780px;margin-bottom:clamp(20px,2.6vw,32px)}
+.recognize-heading{max-width:none;margin:0}
 .recognize-heading .eyebrow{display:inline-flex;align-items:center;gap:10px;font:11px/1.4 var(--sans);letter-spacing:.24em;color:var(--gold)}
 .recognize-heading .eyebrow::before{content:"";width:26px;height:1px;background:rgba(177,131,79,.55)}
 .recognize-heading h1{margin:16px 0 14px;font:500 clamp(36px,4.6vw,58px)/1.22 var(--serif);letter-spacing:.04em;color:var(--ink)}
 .recognize-heading h1 em{font-style:normal;color:var(--gold);border-bottom:1px solid rgba(177,131,79,.45);padding-bottom:2px}
 
-.recognize-desktop-grid{display:block;max-width:860px}
+.recognize-desktop-grid{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center;max-width:none}
 
-.recognize-dropzone{position:relative;min-height:320px;display:grid;place-items:center;padding:22px;border:1px dashed rgba(177,131,79,.62);border-radius:3px 26px 3px 26px;background:#f8f2e6;cursor:pointer;transition:border-color .2s,background .2s,transform .2s;outline:none;overflow:hidden}
+.recognize-dropzone{position:relative;width:100%;min-height:340px;display:grid;place-items:center;padding:22px;border:1px dashed rgba(177,131,79,.62);border-radius:3px 26px 3px 26px;background:#f8f2e6;cursor:pointer;transition:border-color .2s,background .2s,transform .2s;outline:none;overflow:hidden}
 .recognize-dropzone::before,.recognize-dropzone::after{content:"";position:absolute;width:46px;height:46px;border:1px solid rgba(177,131,79,.36);pointer-events:none}
 .recognize-dropzone::before{left:12px;top:12px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
 .recognize-dropzone::after{right:12px;bottom:12px;border-left:0;border-top:0;border-radius:0 0 10px 0}
@@ -33,6 +33,14 @@
 .recognize-drop-preview-bar #recognize-desktop-status.is-error{color:var(--red)}
 
 .recognize-result{margin-top:34px}
+
+@media(min-width:761px){
+  body[data-page="recognize"]{min-height:100vh;display:flex;flex-direction:column}
+  body[data-page="recognize"] main{flex:1;display:flex;flex-direction:column}
+  body[data-page="recognize"] .recognize-page{flex:1;display:flex;flex-direction:column}
+  body[data-page="recognize"] .recognize-desktop{flex:1;display:flex;align-items:center;padding:clamp(26px,4vw,56px) 0}
+  body[data-page="recognize"] .recognize-desktop>.wrap{width:100%}
+}
 .recognize-result[hidden]{display:none}
 .recognize-card{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,2.6vw,32px);padding:clamp(16px,2.2vw,26px);background:#fbf7ee;border:1px solid rgba(177,131,79,.38);border-radius:3px 24px 3px 24px;color:var(--ink)}
 .recognize-card-media{display:grid;gap:12px;align-content:start}
@@ -104,6 +112,9 @@
 @keyframes recognize-scan{0%{top:12%;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:86%;opacity:0}}
 
 @media(max-width:960px){
+  .recognize-desktop-grid{grid-template-columns:1fr;gap:22px;align-items:stretch}
+  .recognize-heading{margin-bottom:0}
+  .recognize-dropzone{min-height:300px}
   .recognize-card{grid-template-columns:minmax(0,240px) minmax(0,1fr)}
 }
 @media(max-width:760px){
@@ -117,6 +128,9 @@
   .recognize-camera{position:relative;height:var(--app-height,100vh);min-height:0;overflow:hidden;display:block;padding:0;box-sizing:border-box}
   .recognize-camera[hidden]{display:none}
   .recognize-camera-top{position:absolute;z-index:5;top:calc(10px + env(safe-area-inset-top));left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;min-height:44px}
+  .recognize-camera-tools{display:flex;align-items:center;gap:8px}
+  .recognize-zoom{min-height:36px;padding:0 13px;border:1px solid rgba(236,209,155,.45);border-radius:999px;background:#0b1c29;color:#f4ebda;font:11px/1 var(--sans);letter-spacing:.06em}
+  .recognize-zoom[hidden]{display:none}
   .recognize-camera-brand{font:500 13px/1.4 var(--serif);letter-spacing:.18em;color:#e9dcc4}
   .recognize-camera-brand em{font-style:normal;color:#ecd19b;margin-left:4px}
   .recognize-close{flex:0 0 auto;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(236,209,155,.32);background:#0b1c29;color:#f5ecdc;transition:border-color .2s,background .2s,transform .2s}

@@ -37,7 +37,7 @@ API 相对 JSP 注入的应用上下文寻址，支持根路径或 `/qingxiu/`�
 
 - 新版路径：浏览器压缩为最长边 384px JPEG 缩略图（`#F7F5EF` 纸色底），内存解码、识别、丢弃；不落盘、不写库、不用于训练。客户端生成 384px；服务端限制 `thumb` 解码后 ≤180KB、边长 8–2048px。
 - 带图提问时：同一缩略图（`data:image/jpeg;base64,...`）随 `POST /api/agent/runs` 的 `image` 字段发送；Java 校验（jpeg/png/webp、≤160KB）后转发 Node 并作为 `PromptOptions.images` 交给支持图像输入的 `deepseek-flash`；登录用户消息的缩略图加密存入 `ai_message.image`（迁移 021），历史消息接口在 `image` 字段返回；游客仅当前会话显示。原图仍不上传。
-- 识别：第一层 pHash + Lab 颜色直方图 + 梯度方向直方图召回 Top-8；第二层纯 Java ORB-lite（三尺度金字塔）+ RANSAC 相似变换；第三层 10 维逻辑回归融合；返回 `matches[]` 含 `relation`（`EXACT/SIMILAR`）、`confidence`、`evidence`（matches/inliers/inlierRatio/coverage/meanError/geomValid/modelScore/model），顶层 `relation` 与 `engine`（`recall+orb-lite+fusion-v1`）。
+- 识别：全局通道用 Lab 颜色直方图 + 梯度方向直方图（8 个旋转/镜像粗变体，按颜色/方向排序取 Top-8；pHash 保留为融合特征）；局部通道用 5 尺度、最多 500 个 ORB-lite 关键点（FAST 候选 + 5×5 Harris 响应排序）描述子扫描全库（Hamming ≤70、ratio 0.86、每参考关键点最多一票，取 Top-8 且至少 3 票）；两通道按素材去重合并后做 ORB-lite（Lowe ratio 0.78 + 互近邻回退）与两点 RANSAC 相似变换（360–800 次、置信度 0.995 自适应），再用 10 维逻辑回归融合和几何/局部支持门槛判定。每条查询最多一个 EXACT；返回 `matches[]` 含 `relation`（`EXACT/SIMILAR`）、`confidence`、`evidence`（matches/inliers/inlierRatio/coverage/queryCoverage/meanError/meanDistance/localSupport/geomValid/modelScore/model/matchMode/demotedFromExact/matchedQueryRegion/matchedReferenceRegion；区域为 x/y/width/height/area 归一化外接框），顶层 `relation` 与 `engine`（`local+global+orb-lite+fusion-v1`）。
 - 旧版兼容：仅 `hash` 时走 9×8 dHash 汉明 ≤14 Top-3，`engine:"legacy-dhash"`，`relation:"LEGACY_HASH"`；匹配项保留原字段。接口不保存用户原图；识别结果只是 AI 的文本线索。
 
 站长用户管理接口（每次请求重新校验 ADMIN，POST 需 CSRF）：

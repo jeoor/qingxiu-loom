@@ -5,6 +5,7 @@ import cn.qingxiu.service.CatalogService;
 import cn.qingxiu.service.Db;
 import cn.qingxiu.service.PatternRecognitionService;
 import cn.qingxiu.service.PresenceService;
+import cn.qingxiu.service.RecognitionCardRenderer;
 import com.google.gson.*;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
@@ -134,17 +135,22 @@ public final class ApiServlet extends HttpServlet {
                     send(res, 400, Map.of("error", "识别缩略图无法读取", "code", "BAD_IMAGE"));
                     return;
                 }
-                var assets = ApplicationData.catalog(getServletContext()).getAssets();
+                var catalog = ApplicationData.catalog(getServletContext());
+                var assets = catalog.getAssets();
                 var results = PatternRecognitionService.recognize(assets, image, path -> getServletContext().getResourceAsStream("/" + path));
                 if (results.isEmpty()) {
-                    send(res, 200, Map.of("matches", List.of(), "relation", "UNKNOWN", "engine", "recall+orb-lite+fusion-v1", "message", "图鉴中没有足够接近的记录"));
+                    send(res, 200, Map.of("matches", List.of(), "relation", "UNKNOWN", "engine", "local+global+orb-lite+fusion-v1", "message", "图鉴中没有足够接近的记录"));
                     return;
                 }
-                send(res, 200, Map.of(
-                    "matches", results.stream().map(PatternRecognitionService::payload).toList(),
-                    "relation", results.get(0).relation(),
-                    "engine", "recall+orb-lite+fusion-v1"
-                ));
+                var top = results.get(0);
+                Map<String, Object> body = new LinkedHashMap<>();
+                body.put("matches", results.stream().map(PatternRecognitionService::payload).toList());
+                body.put("relation", top.relation());
+                body.put("engine", "local+global+orb-lite+fusion-v1");
+                body.put("cardHtml", RecognitionCardRenderer.render(top.entry(), top.relation(),
+                    Math.max(0, Math.min(100, (int) Math.round(top.score() * 100))), results, req.getContextPath() + "/",
+                    top.evidence()));
+                send(res, 200, body);
                 return;
             } catch (RuntimeException error) {
                 if (error instanceof IllegalArgumentException) {

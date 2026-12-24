@@ -15,16 +15,30 @@ public final class OrbLite {
 
     public record Keypoint(float x, float y, float angle, long[] descriptor) { }
 
-    public record Verification(int matches, int inliers, double inlierRatio, double coverage, double meanError, boolean valid) {
-        public static Verification empty() { return new Verification(0, 0, 0, 0, 99, false); }
+    /** Axis-aligned bounding box of inlier keypoints, normalized to the keypoint extent. */
+    public record Region(double x, double y, double width, double height) {
+        public double area() { return width * height; }
+    }
+
+    public record Verification(int matches, int inliers, double inlierRatio, double coverage, double meanError, boolean valid,
+                              double queryCoverage, double meanDistance, Region queryRegion, Region referenceRegion) {
+        public Verification(int matches, int inliers, double inlierRatio, double coverage, double meanError, boolean valid) {
+            this(matches, inliers, inlierRatio, coverage, meanError, valid, 0, 0, null, null);
+        }
+        public static Verification empty() { return new Verification(0, 0, 0, 0, 99, false, 0, 0, null, null); }
     }
 
     private static final int MARGIN = 14;
-    private static final int MAX_KEYPOINTS = 210;
-    private static final int KEYPOINTS_PER_LEVEL = 75;
-    private static final double[] PYRAMID_SCALES = {1.0, 0.65, 0.42};
+    private static final int MAX_KEYPOINTS = 500;
+    private static final int KEYPOINTS_PER_LEVEL = 100;
+    private static final double[] PYRAMID_SCALES = {1.0, 0.75, 0.56, 0.42, 0.31};
     private static final int FAST_THRESHOLD = 20;
     private static final int MAX_MATCHES = 160;
+    private static final double MIN_SCALE = 0.20;
+    private static final double MAX_SCALE = 5.0;
+    private static final int RANSAC_MAX_ITERATIONS = 800;
+    private static final int RANSAC_MIN_ITERATIONS = 360;
+    private static final double RANSAC_CONFIDENCE = 0.995;
     private static final int[] CIRCLE_X = {0, 1, 2, 3, 3, 3, 2, 1, 0, -1, -2, -3, -3, -3, -2, -1};
     private static final int[] CIRCLE_Y = {-3, -3, -2, -1, 0, 1, 2, 3, 3, 3, 2, 1, 0, -1, -2, -3};
     private static final int[] PAIR_X1 = new int[256];
@@ -83,27 +97,46 @@ public final class OrbLite {
         float[] best = new float[cols * rows];
         int[] bestX = new int[cols * rows], bestY = new int[cols * rows];
         java.util.Arrays.fill(best, -1f);
-        int[] state = new int[16];
+        // Integral images of the gradient products make each 5x5 Harris box query O(1),
+        // instead of recomputing 25 gradients for every FAST candidate.
+        int stride = width + 1;
+        double[] pxx = new double[stride * (height + 1)];
+        double[] pyy = new double[stride * (height + 1)];
+        double[] pxy = new double[stride * (height + 1)];
+        for (int y = 0; y < height; y++) {
+            double rowXX = 0, rowYY = 0, rowXY = 0;
+            int row = y * width;
+            int above = y * stride;
+            int current = (y + 1) * stride;
+            int ym = y > 0 ? y - 1 : y, yp = y + 1 < height ? y + 1 : y;
+            for (int x = 0; x < width; x++) {
+                int xm = x > 0 ? x - 1 : x, xp = x + 1 < width ? x + 1 : x;
+                double gx = gray[row + xp] - gray[row + xm];
+                double gy = gray[yp * width + x] - gray[ym * width + x];
+                rowXX += gx * gx;
+                rowYY += gy * gy;
+                rowXY += gx * gy;
+                pxx[current + x + 1] = pxx[above + x + 1] + rowXX;
+                pyy[current + x + 1] = pyy[above + x + 1] + rowYY;
+                pxy[current + x + 1] = pxy[above + x + 1] + rowXY;
+            }
+        }
         for (int y = MARGIN; y < height - MARGIN; y++) {
             for (int x = MARGIN; x < width - MARGIN; x++) {
                 int center = (int) gray[y * width + x];
-                int run = 0, bestRun = 0;
-                float score = 0f;
+                int bright = 0, dark = 0;
                 for (int i = 0; i < 16; i++) {
                     int value = (int) gray[(y + CIRCLE_Y[i]) * width + (x + CIRCLE_X[i])];
                     int delta = value - center;
-                    state[i] = delta > FAST_THRESHOLD ? 1 : delta < -FAST_THRESHOLD ? -1 : 0;
-                    if (state[i] != 0) score += Math.abs(delta);
+                    if (delta > FAST_THRESHOLD) bright |= 1 << i;
+                    else if (delta < -FAST_THRESHOLD) dark |= 1 << i;
                 }
-                // quick reject: at least 9 of 16 contiguous pixels must be all bright or all dark.
-                for (int sign = 1; sign >= -1; sign -= 2) {
-                    run = 0;
-                    for (int i = 0; i < 32; i++) {
-                        if (state[i & 15] == sign) { run++; bestRun = Math.max(bestRun, Math.min(run, 16)); }
-                        else run = 0;
-                    }
-                }
-                if (bestRun < 9) continue;
+                // FAST-9: at least 9 consecutive ring pixels must be brighter or darker.
+                // Bit-mask run checks are equivalent to a 32-step circular scan, but branchless.
+                if (!hasRun9(bright) && !hasRun9(dark)) continue;
+                // ORB ranks FAST candidates with a Harris corner response; use the same
+                // 5x5 structure tensor so the grid keeps repeatable corners instead of raw contrast.
+                float score = (float) Math.max(0.0, cornerScore(pxx, pyy, pxy, stride, x, y));
                 int c = x / cell, r = y / cell, index = r * cols + c;
                 if (score > best[index]) { best[index] = score; bestX[index] = x; bestY[index] = y; }
             }
@@ -118,6 +151,22 @@ public final class OrbLite {
             result.add(new Keypoint(p[0], p[1], angle, descriptor));
         }
         return result;
+    }
+
+    private static boolean hasRun9(int mask) {
+        int circular = mask | (mask << 16);
+        int run = circular;
+        for (int shift = 1; shift <= 8; shift++) run &= circular >>> shift;
+        return (run & 0xFFFF) != 0;
+    }
+
+    private static double cornerScore(double[] pxx, double[] pyy, double[] pxy, int stride, int x, int y) {
+        int x1 = x - 2, y1 = y - 2, x2 = x + 3, y2 = y + 3;
+        double xx = pxx[y2 * stride + x2] - pxx[y1 * stride + x2] - pxx[y2 * stride + x1] + pxx[y1 * stride + x1];
+        double yy = pyy[y2 * stride + x2] - pyy[y1 * stride + x2] - pyy[y2 * stride + x1] + pyy[y1 * stride + x1];
+        double xy = pxy[y2 * stride + x2] - pxy[y1 * stride + x2] - pxy[y2 * stride + x1] + pxy[y1 * stride + x1];
+        double trace = xx + yy;
+        return xx * yy - xy * xy - 0.04 * trace * trace;
     }
 
     private static float[] resizeGray(float[] source, int width, int height, int newWidth, int newHeight) {
@@ -244,11 +293,18 @@ public final class OrbLite {
     public static Verification verify(List<Keypoint> query, List<Keypoint> reference) {
         List<Correspondence> pairs = match(query, reference, true);
         if (pairs.size() < 2) return Verification.empty();
+        int queryWidth = 1, queryHeight = 1, refWidth = 1, refHeight = 1;
+        for (Keypoint k : reference) { refWidth = Math.max(refWidth, (int) k.x() + 1); refHeight = Math.max(refHeight, (int) k.y() + 1); }
+        for (Keypoint k : query) { queryWidth = Math.max(queryWidth, (int) k.x() + 1); queryHeight = Math.max(queryHeight, (int) k.y() + 1); }
+        // Thresholds are expressed on the normalized 256px grid and scaled with each image's
+        // keypoint extent so a higher-resolution index or a zoomed crop keeps the same tolerance.
+        double inlierThreshold = 5.5 * Math.max(1.0, Math.max(refWidth, refHeight) / 256.0);
+        double minSeparation = 12.0 * Math.max(1.0, Math.max(queryWidth, queryHeight) / 256.0);
         double[] best = null;
         int bestInliers = 0;
         long seed = 0x243F6A8885A308D3L;
-        int iterations = 360;
-        for (int it = 0; it < iterations; it++) {
+        int iterations = RANSAC_MAX_ITERATIONS;
+        for (int it = 0; it < iterations && it < RANSAC_MAX_ITERATIONS; it++) {
             seed = next(seed);
             int i1 = (int) ((seed >>> 1) % pairs.size());
             int i2 = (int) ((seed >>> 33) % pairs.size());
@@ -258,16 +314,16 @@ public final class OrbLite {
             Keypoint ra = reference.get(a.r()), rb = reference.get(b.r());
             double dqx = qb.x() - qa.x(), dqy = qb.y() - qa.y();
             double dq = Math.hypot(dqx, dqy);
-            if (dq < 12) continue;
+            if (dq < minSeparation) continue;
             double drx = rb.x() - ra.x(), dry = rb.y() - ra.y();
             double scale = Math.hypot(drx, dry) / dq;
-            if (scale < 0.35 || scale > 3.0) continue;
+            if (scale < MIN_SCALE || scale > MAX_SCALE) continue;
             double s, c, sn;
             // Recover pure rotation/scale from the two-point sample.
             c = (dqx * drx + dqy * dry) / (dq * dq);
             sn = (dqx * dry - dqy * drx) / (dq * dq);
             s = Math.hypot(c, sn);
-            if (s < 0.35 || s > 3.0) continue;
+            if (s < MIN_SCALE || s > MAX_SCALE) continue;
             if (!Double.isFinite(c) || !Double.isFinite(sn) || !Double.isFinite(s)) continue;
             c /= s; sn /= s;
             double tx = ra.x() - (s * (c * qa.x() - sn * qa.y()));
@@ -277,43 +333,77 @@ public final class OrbLite {
                 Keypoint q = query.get(pair.q()), r = reference.get(pair.r());
                 double px = s * (c * q.x() - sn * q.y()) + tx;
                 double py = s * (sn * q.x() + c * q.y()) + ty;
-                if (Math.hypot(px - r.x(), py - r.y()) <= 5.5) inliers++;
+                if (Math.hypot(px - r.x(), py - r.y()) <= inlierThreshold) inliers++;
             }
             if (inliers > bestInliers) {
                 bestInliers = inliers;
                 best = new double[]{s, c, sn, tx, ty};
+                // RANSAC confidence: stop once the observed inlier ratio makes the
+                // remaining failure probability small enough (success probability 0.995).
+                double inlierShare = Math.min(1.0, bestInliers / (double) pairs.size());
+                if (inlierShare > 0.001) {
+                    double needed = inlierShare >= 0.999999 ? 0
+                        : Math.log(1 - RANSAC_CONFIDENCE) / Math.log(Math.max(1e-12, 1 - inlierShare * inlierShare));
+                    if (Double.isFinite(needed)) {
+                        iterations = Math.min(iterations, Math.max(RANSAC_MIN_ITERATIONS, (int) Math.ceil(needed)));
+                    }
+                }
             }
         }
         if (best == null || bestInliers < 2) return Verification.empty();
-        double[] refined = refine(pairs, query, reference, best);
+        double[] refined = refine(pairs, query, reference, best, inlierThreshold);
         int inliers = 0;
         double errorSum = 0;
+        double distanceSum = 0;
         boolean[] covered = new boolean[16];
-        int refWidth = 1, refHeight = 1;
-        for (Keypoint k : reference) { refWidth = Math.max(refWidth, (int) k.x() + 1); refHeight = Math.max(refHeight, (int) k.y() + 1); }
+        boolean[] queryCovered = new boolean[16];
+        double queryMinX = Double.POSITIVE_INFINITY, queryMinY = Double.POSITIVE_INFINITY;
+        double queryMaxX = Double.NEGATIVE_INFINITY, queryMaxY = Double.NEGATIVE_INFINITY;
+        double refMinX = Double.POSITIVE_INFINITY, refMinY = Double.POSITIVE_INFINITY;
+        double refMaxX = Double.NEGATIVE_INFINITY, refMaxY = Double.NEGATIVE_INFINITY;
         for (Correspondence pair : pairs) {
             Keypoint q = query.get(pair.q()), r = reference.get(pair.r());
             double px = refined[0] * (refined[1] * q.x() - refined[2] * q.y()) + refined[3];
             double py = refined[0] * (refined[2] * q.x() + refined[1] * q.y()) + refined[4];
             double error = Math.hypot(px - r.x(), py - r.y());
-            if (error <= 5.5) {
+            if (error <= inlierThreshold) {
                 inliers++;
                 errorSum += error;
+                distanceSum += pair.distance();
                 int cx = Math.min(3, Math.max(0, (int) (r.x() * 4 / refWidth)));
                 int cy = Math.min(3, Math.max(0, (int) (r.y() * 4 / refHeight)));
                 covered[cy * 4 + cx] = true;
+                int qx = Math.min(3, Math.max(0, (int) (q.x() * 4 / queryWidth)));
+                int qy = Math.min(3, Math.max(0, (int) (q.y() * 4 / queryHeight)));
+                queryCovered[qy * 4 + qx] = true;
+                queryMinX = Math.min(queryMinX, q.x()); queryMinY = Math.min(queryMinY, q.y());
+                queryMaxX = Math.max(queryMaxX, q.x()); queryMaxY = Math.max(queryMaxY, q.y());
+                refMinX = Math.min(refMinX, r.x()); refMinY = Math.min(refMinY, r.y());
+                refMaxX = Math.max(refMaxX, r.x()); refMaxY = Math.max(refMaxY, r.y());
             }
         }
         if (inliers < 2) return Verification.empty();
         int cells = 0;
         for (boolean value : covered) if (value) cells++;
+        int queryCells = 0;
+        for (boolean value : queryCovered) if (value) queryCells++;
         double ratio = inliers / (double) pairs.size();
         double coverage = cells / 16.0;
+        double queryCoverage = queryCells / 16.0;
         double meanError = errorSum / inliers;
-        return new Verification(pairs.size(), inliers, ratio, coverage, meanError, true);
+        double meanDistance = distanceSum / inliers;
+        Region queryRegion = new Region(
+            queryMinX / queryWidth, queryMinY / queryHeight,
+            (queryMaxX - queryMinX) / queryWidth, (queryMaxY - queryMinY) / queryHeight);
+        Region referenceRegion = new Region(
+            refMinX / refWidth, refMinY / refHeight,
+            (refMaxX - refMinX) / refWidth, (refMaxY - refMinY) / refHeight);
+        return new Verification(pairs.size(), inliers, ratio, coverage, meanError, true,
+            queryCoverage, meanDistance, queryRegion, referenceRegion);
     }
 
-    private static double[] refine(List<Correspondence> pairs, List<Keypoint> query, List<Keypoint> reference, double[] initial) {
+    private static double[] refine(List<Correspondence> pairs, List<Keypoint> query, List<Keypoint> reference,
+                                   double[] initial, double inlierThreshold) {
         double s = initial[0], c = initial[1], sn = initial[2], tx = initial[3], ty = initial[4];
         for (int round = 0; round < 2; round++) {
             double qcx = 0, qcy = 0, rcx = 0, rcy = 0;
@@ -322,7 +412,7 @@ public final class OrbLite {
                 Keypoint q = query.get(pair.q()), r = reference.get(pair.r());
                 double px = s * (c * q.x() - sn * q.y()) + tx;
                 double py = s * (sn * q.x() + c * q.y()) + ty;
-                if (Math.hypot(px - r.x(), py - r.y()) > 5.5) continue;
+                if (Math.hypot(px - r.x(), py - r.y()) > inlierThreshold) continue;
                 qcx += q.x(); qcy += q.y(); rcx += r.x(); rcy += r.y(); count++;
             }
             if (count < 2) break;
@@ -332,7 +422,7 @@ public final class OrbLite {
                 Keypoint q = query.get(pair.q()), r = reference.get(pair.r());
                 double px = s * (c * q.x() - sn * q.y()) + tx;
                 double py = s * (sn * q.x() + c * q.y()) + ty;
-                if (Math.hypot(px - r.x(), py - r.y()) > 5.5) continue;
+                if (Math.hypot(px - r.x(), py - r.y()) > inlierThreshold) continue;
                 double qx = q.x() - qcx, qy = q.y() - qcy, rx = r.x() - rcx, ry = r.y() - rcy;
                 a += qx * rx + qy * ry;
                 b += qx * ry - qy * rx;
@@ -341,7 +431,7 @@ public final class OrbLite {
             if (denom < 1e-6) break;
             double nc = a / denom, ns = b / denom;
             double scale = Math.hypot(nc, ns);
-            if (scale < 0.35 || scale > 3.0) break;
+            if (scale < MIN_SCALE || scale > MAX_SCALE) break;
             c = nc / scale; sn = ns / scale; s = scale;
             tx = rcx - s * (c * qcx - sn * qcy);
             ty = rcy - s * (sn * qcx + c * qcy);

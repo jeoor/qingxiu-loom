@@ -4,12 +4,11 @@
 
   <section class="recognize-desktop" aria-labelledby="recognize-title">
     <div class="wrap">
-      <header class="recognize-heading">
-        <span class="eyebrow">纹样识图 · RECOGNITION</span>
-        <h1 id="recognize-title">把一枚纹样，<br><em>放回它的来处。</em></h1>
-      </header>
-
       <div class="recognize-desktop-grid">
+        <header class="recognize-heading">
+          <span class="eyebrow">纹样识图 · RECOGNITION</span>
+          <h1 id="recognize-title">把一枚纹样，<br><em>放回它的来处。</em></h1>
+        </header>
         <section class="recognize-dropzone" id="recognize-dropzone" tabindex="0" role="button" aria-label="选择或拖入纹样照片">
           <div class="recognize-drop-empty" id="recognize-drop-empty">
             <span class="recognize-drop-icon" aria-hidden="true">
@@ -38,9 +37,12 @@
     <div class="recognize-camera" id="recognize-camera">
       <header class="recognize-camera-top">
         <span class="recognize-camera-brand">青绣知作 <em>识图</em></span>
-        <button type="button" class="recognize-close" id="recognize-close-camera" aria-label="关闭识图" title="关闭">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
+        <div class="recognize-camera-tools">
+          <button type="button" class="recognize-zoom" id="recognize-zoom" hidden aria-label="切换视野" title="切换视野">1×</button>
+          <button type="button" class="recognize-close" id="recognize-close-camera" aria-label="关闭识图" title="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
       </header>
 
       <div class="recognize-viewfinder" id="recognize-viewfinder">

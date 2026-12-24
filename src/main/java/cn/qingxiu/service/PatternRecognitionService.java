@@ -18,10 +18,13 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * Two-stage lightweight pattern recognition:
- * 1) compact multi-descriptor recall (pHash + Lab color histogram + gradient-orientation histogram) produces Top-K candidates;
- * 2) only those candidates run ORB-lite local features + RANSAC similarity verification;
- * 3) a small learned linear fusion model (or a deterministic fallback) rejects weak evidence and labels EXACT/SIMILAR/UNKNOWN.
+ * Lightweight pattern recognition for whole and partial views:
+ * 1) compact global descriptors (color + orientation primary, pHash kept as a feature) and
+ *    a local ORB-lite descriptor scan over every catalog keypoint produce candidate unions,
+ *    so the query does not need the whole motif in frame;
+ * 2) only the union of their Top-K candidates runs ORB-lite matching + RANSAC similarity verification;
+ * 3) a learned linear fusion model plus geometry/local-support gates rejects weak evidence,
+ *    labels EXACT/SIMILAR/UNKNOWN, and allows at most one EXACT candidate per query.
  *
  * Legacy 9x8 dHash matching stays available for clients that only send the 16-hex hash.
  * No image is written to disk; no external vision service or GPU is used.
@@ -30,9 +33,13 @@ public final class PatternRecognitionService {
     public record Match(CatalogService.Entry entry, int distance) { }
     public record Result(CatalogService.Entry entry, String relation, double score, Map<String, Object> evidence) { }
 
-    private static final int NORM_EDGE = 256;
+    private static final int NORM_EDGE = 384;
     private static final int COARSE_EDGE = 32;
     private static final int TOP_K = 8;
+    private static final int LOCAL_TOP_K = 8;
+    private static final int LOCAL_MATCH_MAX = 70;
+    private static final double LOCAL_RATIO = 0.86;
+    private static final int LOCAL_MIN_SUPPORT = 3;
     private static final double[] COARSE_WEIGHTS = {0.30, 0.40, 0.30};
     private static final double[] DEFAULT_MODEL_WEIGHTS = {
         0.85, 0.35, 0.35, 0.20, 2.15, 1.35, 0.95, 0.55, 0.25, 0.55
@@ -44,7 +51,7 @@ public final class PatternRecognitionService {
 
     record Coarse(long phash, float[] colorHist, float[] orientHist) { }
     private record Feature(CatalogService.Entry entry, long dhash, Coarse[] variants, List<OrbLite.Keypoint> keypoints, int width, int height) { }
-    private record Candidate(Feature feature, double recall, double phash, double color, double edge, double variantScore) { }
+    private record Candidate(Feature feature, double recall, double phash, double color, double edge, double retrieval, int localSupport) { }
     record Prepared(BufferedImage rgb, float[] gray, int width, int height, Coarse coarse, List<OrbLite.Keypoint> keypoints) { }
     private record FusionModel(double[] weights, double bias, double exactThreshold, double similarThreshold, int minInliers, double minInlierRatio, double minCoverage) { }
 
@@ -87,7 +94,7 @@ public final class PatternRecognitionService {
         if (refs.isEmpty()) return List.of();
         Prepared query = prepare(source);
         if (query == null) return List.of();
-        List<Candidate> candidates = recall(refs, query.coarse());
+        List<Candidate> candidates = recall(refs, query);
         if (candidates.isEmpty()) return List.of();
         FusionModel fusion = fusionModel(loader);
         List<Result> results = new ArrayList<>();
@@ -95,7 +102,7 @@ public final class PatternRecognitionService {
             OrbLite.Verification verification = OrbLite.verify(query.keypoints(), candidate.feature().keypoints());
             double[] vector = featureVector(candidate, verification);
             double score = probability(vector, fusion);
-            String relation = relation(vector, verification, score, fusion);
+            String relation = relation(vector, verification, score, fusion, candidate.localSupport());
             if ("UNKNOWN".equals(relation)) continue;
             Map<String, Object> evidence = new LinkedHashMap<>();
             evidence.put("recall", round(candidate.recall()));
@@ -107,15 +114,41 @@ public final class PatternRecognitionService {
             evidence.put("inlierRatio", round(verification.inlierRatio()));
             evidence.put("coverage", round(verification.coverage()));
             evidence.put("meanError", round(verification.meanError()));
+            evidence.put("queryCoverage", round(verification.queryCoverage()));
+            evidence.put("meanDistance", round(verification.meanDistance()));
+            evidence.put("localSupport", candidate.localSupport());
             evidence.put("geomValid", verification.valid());
             evidence.put("modelScore", round(score));
+            evidence.put("matchMode", localExact(verification, candidate.localSupport()) ? "local" : "global");
+            if (verification.queryRegion() != null) evidence.put("matchedQueryRegion", region(verification.queryRegion()));
+            if (verification.referenceRegion() != null) evidence.put("matchedReferenceRegion", region(verification.referenceRegion()));
             evidence.put("model", fusion == null ? "deterministic-fusion-v1" : "logistic-fusion-v1");
             results.add(new Result(candidate.feature().entry(), relation, score, evidence));
+        }
+        // Only one candidate may claim EXACT. A dense periodic motif can produce a second
+        // plausible six-inlier transform; demote the weaker one instead of showing two EXACTs.
+        Result bestExact = results.stream().filter(r -> "EXACT".equals(r.relation()))
+            .max(Comparator.comparingDouble(PatternRecognitionService::exactQuality)).orElse(null);
+        if (bestExact != null) {
+            for (int i = 0; i < results.size(); i++) {
+                Result row = results.get(i);
+                if (!"EXACT".equals(row.relation()) || row == bestExact) continue;
+                Map<String, Object> evidence = new LinkedHashMap<>(row.evidence());
+                evidence.put("demotedFromExact", true);
+                results.set(i, new Result(row.entry(), "SIMILAR", row.score(), evidence));
+            }
         }
         results.sort(Comparator
             .comparingInt((Result r) -> "EXACT".equals(r.relation()) ? 0 : 1)
             .thenComparing(Comparator.comparingDouble(Result::score).reversed()));
         return results.stream().limit(3).toList();
+    }
+
+    private static double exactQuality(Result result) {
+        Map<String, Object> evidence = result.evidence();
+        int inliers = evidence.get("inliers") instanceof Number n ? n.intValue() : 0;
+        int support = evidence.get("localSupport") instanceof Number n ? n.intValue() : 0;
+        return inliers + 0.15 * support + 4.0 * result.score();
     }
 
     public static Map<String, Object> payload(Result result) {
@@ -134,6 +167,7 @@ public final class PatternRecognitionService {
         row.put("project", entry.getProject());
         row.put("description", entry.getDescription());
         row.put("image", entry.getImage());
+        row.put("displayImage", entry.getDisplayImage());
         row.put("region", entry.getRegion());
         row.put("sourceIds", entry.getSourceIds());
         row.put("sourceCount", entry.getSourceIds().size());
@@ -150,19 +184,68 @@ public final class PatternRecognitionService {
     /* Stage 1: fast multi-descriptor recall                               */
     /* ------------------------------------------------------------------ */
 
-    private static List<Candidate> recall(List<Feature> refs, Coarse query) {
-        List<Candidate> candidates = new ArrayList<>();
+    private static List<Candidate> recall(List<Feature> refs, Prepared query) {
+        Coarse coarse = query.coarse();
+        List<Candidate> all = new ArrayList<>();
         for (Feature ref : refs) {
-            double bestScore = -1, bestPhash = 0, bestColor = 0, bestEdge = 0;
+            double bestScore = -1, bestPhash = 0, bestColor = 0, bestEdge = 0, bestRetrieval = -1;
             for (Coarse variant : ref.variants()) {
-                double[] parts = recallParts(query, variant);
-                double phash = parts[1], color = parts[2], edge = parts[3], score = parts[0];
-                if (score > bestScore) { bestScore = score; bestPhash = phash; bestColor = color; bestEdge = edge; }
+                double[] parts = recallParts(coarse, variant);
+                if (parts[0] > bestScore) {
+                    bestScore = parts[0]; bestPhash = parts[1]; bestColor = parts[2]; bestEdge = parts[3];
+                }
+                // pHash is brittle when the frame contains only part of a motif; rank candidates
+                // by color + orientation instead, while keeping the old recall feature for the
+                // trained fusion model and the global contribution.
+                bestRetrieval = Math.max(bestRetrieval, 0.40 * parts[2] + 0.30 * parts[3]);
             }
-            candidates.add(new Candidate(ref, bestScore, bestPhash, bestColor, bestEdge, bestScore));
+            int support = localSupport(query.keypoints(), ref.keypoints());
+            all.add(new Candidate(ref, bestScore, bestPhash, bestColor, bestEdge, bestRetrieval, support));
         }
-        candidates.sort(Comparator.comparingDouble(Candidate::recall).reversed());
-        return candidates.size() > TOP_K ? new ArrayList<>(candidates.subList(0, TOP_K)) : candidates;
+        all.sort(Comparator.comparingDouble(Candidate::retrieval).reversed());
+        LinkedHashMap<String, Candidate> selected = new LinkedHashMap<>();
+        for (int i = 0; i < Math.min(TOP_K, all.size()); i++) {
+            Candidate candidate = all.get(i);
+            selected.put(candidate.feature().entry().getId(), candidate);
+        }
+        List<Candidate> local = new ArrayList<>(all);
+        local.sort(Comparator.comparingInt(Candidate::localSupport).reversed()
+            .thenComparing(Comparator.comparingDouble(Candidate::retrieval).reversed()));
+        int added = 0;
+        for (Candidate candidate : local) {
+            if (candidate.localSupport() < LOCAL_MIN_SUPPORT || added >= LOCAL_TOP_K) break;
+            if (selected.putIfAbsent(candidate.feature().entry().getId(), candidate) == null) added++;
+        }
+        return new ArrayList<>(selected.values());
+    }
+
+    /**
+     * Count query descriptors that have a confident, ratio-tested match in one reference,
+     * keeping at most one vote per reference keypoint. This is independent of global layout:
+     * a crop or a small motif can retrieve its reference before RANSAC runs.
+     */
+    static int localSupport(List<OrbLite.Keypoint> query, List<OrbLite.Keypoint> reference) {
+        if (query.size() < 3 || reference.size() < 3) return 0;
+        boolean[] used = new boolean[reference.size()];
+        int votes = 0;
+        for (OrbLite.Keypoint point : query) {
+            int best = Integer.MAX_VALUE, second = Integer.MAX_VALUE, bestIndex = -1;
+            for (int j = 0; j < reference.size(); j++) {
+                int distance = OrbLite.hamming(point.descriptor(), reference.get(j).descriptor());
+                if (distance < best) {
+                    second = best; best = distance; bestIndex = j;
+                } else if (distance < second) {
+                    second = distance;
+                }
+            }
+            if (bestIndex < 0 || best > LOCAL_MATCH_MAX) continue;
+            if (second != Integer.MAX_VALUE && best > second * LOCAL_RATIO) continue;
+            if (!used[bestIndex]) {
+                used[bestIndex] = true;
+                votes++;
+            }
+        }
+        return votes;
     }
 
     static Coarse[] coarseVariants(BufferedImage small) {
@@ -388,18 +471,43 @@ public final class PatternRecognitionService {
         return "UNKNOWN";
     }
 
-    private static String relation(double[] x, OrbLite.Verification v, double score, FusionModel model) {
+    private static String relation(double[] x, OrbLite.Verification v, double score, FusionModel model, int localSupport) {
         double exactThreshold = model == null ? 0.86 : model.exactThreshold();
         double similarThreshold = model == null ? 0.58 : model.similarThreshold();
         int minInliers = model == null ? 6 : model.minInliers();
         double minRatio = model == null ? 0.25 : model.minInlierRatio();
         double minCoverage = model == null ? 0.0625 : model.minCoverage();
-        if (!v.valid() || v.inliers() < minInliers || v.inlierRatio() < minRatio || v.coverage() < minCoverage) {
+        boolean gate = v.valid() && v.inliers() >= minInliers && v.inlierRatio() >= minRatio
+            && (v.coverage() >= minCoverage || v.queryCoverage() >= minCoverage);
+        if (!gate) {
             return x[0] >= 0.74 ? "SIMILAR" : "UNKNOWN";
         }
-        if (score >= exactThreshold) return "EXACT";
+        // The old model saw whole motifs only; weak six-inlier coincidences on a crop could
+        // clear the old gate. EXACT now needs a well-supported transform, enough local
+        // descriptor support, and either learned-fusion confidence or a strong local match.
+        boolean strong = strongGeometry(v);
+        if (exactGeometry(v) && localSupport >= 8
+            && (score >= exactThreshold || localSupport >= 12 || v.inliers() >= 8)) return "EXACT";
+        if (score >= exactThreshold) return "SIMILAR";
         if (score >= similarThreshold || x[0] >= 0.68) return "SIMILAR";
+        if (strong) return "SIMILAR";
         return "UNKNOWN";
+    }
+
+    private static boolean strongGeometry(OrbLite.Verification v) {
+        return v.valid() && v.inliers() >= 6 && v.inlierRatio() >= 0.25
+            && v.meanError() <= 4.5 && v.meanDistance() <= 55
+            && (v.coverage() >= 0.125 || v.queryCoverage() >= 0.125);
+    }
+
+    private static boolean localExact(OrbLite.Verification v, int support) {
+        return support >= 8 && exactGeometry(v)
+            && (v.inliers() >= 8 || support >= 12);
+    }
+
+    /** Two separate grid axes must be covered before EXACT, not a single tiny corner match. */
+    private static boolean exactGeometry(OrbLite.Verification v) {
+        return strongGeometry(v) && v.coverage() >= 0.1875 && v.queryCoverage() >= 0.1875;
     }
 
     /* ------------------------------------------------------------------ */
@@ -433,7 +541,7 @@ public final class PatternRecognitionService {
     static Prepared prepare(BufferedImage source) {
         if (source == null || source.getWidth() < 8 || source.getHeight() < 8) return null;
         int w = source.getWidth(), h = source.getHeight();
-        double scale = Math.min(1.0, NORM_EDGE / (double) Math.max(w, h));
+        double scale = NORM_EDGE / (double) Math.max(w, h);
         int nw = Math.max(8, (int) Math.round(w * scale)), nh = Math.max(8, (int) Math.round(h * scale));
         BufferedImage rgb = new BufferedImage(nw, nh, BufferedImage.TYPE_INT_RGB);
         Graphics2D graphics = rgb.createGraphics();
@@ -528,4 +636,14 @@ public final class PatternRecognitionService {
     }
 
     private static double round(double value) { return Math.round(value * 1000.0) / 1000.0; }
+
+    private static Map<String, Object> region(OrbLite.Region region) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("x", round(region.x()));
+        out.put("y", round(region.y()));
+        out.put("width", round(region.width()));
+        out.put("height", round(region.height()));
+        out.put("area", round(region.area()));
+        return out;
+    }
 }

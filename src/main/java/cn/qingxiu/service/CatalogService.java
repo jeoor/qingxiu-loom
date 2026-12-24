@@ -66,6 +66,9 @@ public final class CatalogService {
         assets = List.copyOf(imageList);
         for (Entry entry : assets) {
             JsonObject media=eligible.get(entry.asset);
+            entry.attribution=string(media,"attribution");
+            JsonObject proof=media.has("originEvidence")&&media.get("originEvidence").isJsonObject()?media.getAsJsonObject("originEvidence"):null;
+            if(proof!=null){entry.originFigure=string(proof,"figure");entry.originPage=string(proof,"page");}
             if(media.has("displayVariant")){
                 JsonObject variant=media.getAsJsonObject("displayVariant");
                 if(string(variant,"reviewStatus").equals("APPROVED_FOR_DISPLAY")
@@ -239,6 +242,7 @@ public final class CatalogService {
         private JsonObject dna = new JsonObject();
         private final int pixelWidth,pixelHeight;
         private String displayImage="",redrawNote="";
+        private String attribution="",originFigure="",originPage="";
         private final boolean editable;
         private final List<String> sourceIds;
         Entry(String id,String name,String category,String project,String description,String image,String asset,boolean editable,List<String> sourceIds,String region,String license,String referenceImage,String sampleType,int pixelWidth,int pixelHeight){this.id=id;this.name=name;this.category=category;this.project=project;this.description=description;this.image=image;this.asset=asset;this.editable=editable;this.sourceIds=sourceIds;this.region=region;this.license=license;this.referenceImage=referenceImage;this.sampleType=sampleType;this.pixelWidth=pixelWidth;this.pixelHeight=pixelHeight;}
@@ -247,6 +251,9 @@ public final class CatalogService {
         public boolean isEditable(){return editable;} public List<String> getSourceIds(){return sourceIds;} public String getRegion(){return region;} public String getLicense(){return license;}
         public String getReferenceImage(){return referenceImage;}
         public String getDisplayImage(){return displayImage.isBlank()?image:displayImage;}
+        public String getAttribution(){return attribution;}
+        public String getOriginFigure(){return originFigure;}
+        public String getOriginPage(){return originPage;}
         public boolean isHasRedraw(){return !displayImage.isBlank();}
         public String getRedrawNote(){return redrawNote;}
         public String getSampleType(){return sampleType;}

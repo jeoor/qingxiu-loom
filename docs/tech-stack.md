@@ -58,15 +58,15 @@
 - 内部工具：`X-Agent-Run` + `X-Agent-Signature`（HMAC-SHA256，时间戳 ±60 秒防重放）；只接受回环请求。
 - 游客身份：`GuestIdentityService.deviceHash` 基于请求特征生成设备 hash；游客评论/点赞/试用隔离；游客评论删除按设备 hash 归属。
 
-### 3.3 纹样识别：两阶段算法 + 轻量融合（已实现，2026-12-20）
+### 3.3 纹样识别：全局 + 局部双通道 + 轻量融合（2026-12-24 局部改造）
 
 - **输入与隐私**：浏览器把图片缩略为最长边 384px 的 JPEG（`#F7F5EF` 纸色底合成）发送到 `/api/recognize`；原图不上传、不用于训练；旧客户端只发 16 位 dHash 时走 legacy 回退（汉明 ≤14，Top 3）。带图提问时同一缩略图再作为 `image` 随 `/api/agent/runs` 发送，Java 校验后转发给 Node，作为图像输入交给 `deepseek-flash`（模型目录 `input:["text","image"]`）并存入登录用户历史（`ai_message.image`，加密，迁移 021）。
-- **第一层快速召回**：63-bit DCT pHash + 4×4×4 CIELAB 颜色直方图 + 12 维梯度方向直方图（循环移位余弦），参考素材预计算 8 个旋转/镜像粗变体；加权分 Top-8 进入几何验证，避免对全部素材跑重匹配。
-- **第二层几何验证（纯 Java `OrbLite`）**：最长边 256px 灰度归一化；三尺度金字塔 1.0/0.65/0.42；FAST-9 角点、强度质心方向、旋转 256-bit BRIEF；Hamming + Lowe ratio；两点 RANSAC 相似变换（旋转+均匀缩放+平移，360 次采样）+ 最小二乘精化；输出 matches/inliers/inlierRatio/coverage/meanError。
-- **第三层轻量模型**：10 维特征 → 逻辑回归（`assets/data/recognition-model.json`，10 权重 + bias）；离线 `RecognitionTrainer` 对 50 枚素材做 6 个确定性增强，前 4 训练、后 2 held-out 测试；无模型时回退确定性权重；服务器只有 10 次乘加 + sigmoid。
-- **判定**：几何门槛 + `score≥0.90` → EXACT；`score≥0.20` 或 recall 达标 → SIMILAR；否则 UNKNOWN；返回证据，不返回未校准“准确率”。
-- **评测（held-out 增强，100 queries，按运行时全部 Top-8 候选 800 对）**：Top-1 94%、Top-3 96%、True-in-Top-8 97%、EXACT 精确率 100%、EXACT 召回 86%、负候选误接受 EXACT 0%；本地热身后约 56–67ms；索引在启动时后台预热。详见 [评测记录](recognition-evaluation.md)。
-- **未实现/限制**：无 BoofCV/OpenCV、无深度 embedding、无完整透视单应、无 `matchedRegion` 框、无独立实拍评测集；负候选 SIMILAR 比例为 46%，只能作形态参考。
+- **候选双通道**：① 全局通道：63-bit DCT pHash + 4×4×4 CIELAB 颜色直方图 + 12 维梯度方向直方图（8 个旋转/镜像粗变体），按 0.40·color + 0.30·edge 取 Top-8（pHash 保留为融合特征）；② 局部通道：查询 ORB-lite 描述子逐个扫描 50 枚素材的全部参考关键点，Hamming ≤70 且 ratio 0.86、每参考关键点最多一票，按票数取 Top-8（至少 3 票）。两通道按素材去重合并后再验证，使局部裁剪/小目标也能命中候选。
+- **几何验证（纯 Java `OrbLite`）**：统一 384px 归一化（小图允许放大到统一尺度，不创造细节）；五尺度金字塔 1.0/0.75/0.56/0.42/0.31、每层最多 100 个关键点、总数最多 500；位掩码 FAST-9 候选 + 积分图加速的 5×5 Harris 角点响应排序、强度质心方向、旋转 256-bit BRIEF；Hamming + Lowe ratio 0.78，ratio 候选少时互近邻回退；两点 RANSAC 相似变换（至少 360、最多 800 次采样，置信度 0.995 自适应停止，尺度 0.20–5.0）+ 最小二乘精化；输出 matches/inliers/inlierRatio/coverage/queryCoverage/meanError/meanDistance。
+- **轻量模型**：10 维特征 → 逻辑回归（`assets/data/recognition-model.json`，2026-12-21 训练、2026-12-24 未重训）；无模型时回退确定性权重；服务器只有 10 次乘加 + sigmoid。
+- **判定**：通用几何门槛 + `strongGeometry`/`exactGeometry`（双向覆盖）+ 局部票数门槛；`EXACT` 要求 `exactGeometry`、`localSupport≥8` 且（`score≥0.90` 或 `localSupport≥12` 或 `inliers≥8`）；每条查询最多一个 EXACT，多个候选通过时按 `inliers + 0.15·localSupport + 4·score` 选最强，其余降 SIMILAR；返回证据，不返回未校准“准确率”。
+- **评测（2026-12-24）**：完整帧 held-out 100 queries Top-1/正确 EXACT 98%、错误 EXACT 0；局部裁剪 200 queries（center52/center38/tilted55/small55）Top-1 95%、EXACT 89%、错误 EXACT 0，局部负样本 EXACT 0/60；论文真实照片 16/16 区域裁切、整页 11/29（EXACT 10/29）、30 个负样本 0 EXACT；本地热身后 mean 97.1ms / p95 158.4ms。详见 [评测记录](recognition-evaluation.md)。
+- **未实现/限制**：无 BoofCV/OpenCV、无深度 embedding、无完整透视单应、无 `matchedRegion` 框、无独立手机实拍集；center38 Top-1 86% 与低分辨率真实取样仍是短板；SIMILAR 只作形态参考。
 
 ### 3.4 AI Agent 方法与协议（已实现）
 
@@ -111,11 +111,11 @@ tests/          纯前端契约与 HTTP 冒烟测试
 
 ## 5. 测试与质量
 
-- 纯前端/契约：`node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs tests/recognition-contract.test.mjs tests/ai-image-vision-contract.test.mjs tests/adaptive-ai-trigger-contract.test.mjs tests/recognize-page-contract.test.mjs tests/motion-contract.test.mjs`（分别校验站点命令 10 路由/23 动作与确认/鉴权/宿主/API 接线，工坊纸模 600×130 mm 几何/3 页 A4/无文字纸面/梯形搭边/3D 纸帽与直接打印接线，AI 提案 CLEAR_CANVAS 清空，工坊 AI 覆盖清空/排布/导出 JSON/纸模打印，站长修改角色接口与页面安全约束，两阶段识别/缩略图/轻量模型与评测文档，独立识图页的桌面附件/手机相机/来源与 AI 视觉复核契约，以及全站页面进出/悬停/加载动效与性能安全契约）。
+- 纯前端/契约：`node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs tests/recognition-contract.test.mjs tests/ai-image-vision-contract.test.mjs tests/adaptive-ai-trigger-contract.test.mjs tests/recognize-page-contract.test.mjs tests/motion-contract.test.mjs`（分别校验站点命令 10 路由/23 动作与确认/鉴权/宿主/API 接线，工坊纸模 600×130 mm 几何/3 页 A4/无文字纸面/梯形搭边/3D 纸帽与直接打印接线，AI 提案 CLEAR_CANVAS 清空，工坊 AI 覆盖清空/排布/导出 JSON/纸模打印，站长修改角色接口与页面安全约束，全局+局部双通道识别/缩略图/轻量模型与评测文档，独立识图页的桌面附件/手机相机/来源与 AI 视觉复核契约，以及全站页面进出/悬停/加载动效与性能安全契约）。
 - 编译与 Java：`python3 -S scripts/bootstrap.py`；`python3 -S tests/http_smoke.py`（需本地服务/数据）。
 - AI：`ai-service/src/smoke.mjs`（需 DeepSeek key）；真实 DeepSeek + 浏览器 E2E 证据见 `TASKS.md`。
-- 项目检查：`python3 -S scripts/check_project.py`。**已知未通过**：Java/JSP 规模占比约 **46.96%** 低于内部 50% 辅助目标；不能写成通过，也不为了数字复制空壳代码。
-- 已知边界：**识别算法本身**是两阶段自研算法 + 10 维逻辑回归（见 §3.3）；视觉理解不另设多模态模型，直接复用全局 `deepseek-flash` 的 vision（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，同一 Agent 服务）对照缩略图、候选图与算法结果（384px 缩略图；识图页发用户图+候选图拼图；历史旧图不重送模型）；AI 模型偶发 `AGENT_NO_ANSWER`；选项按钮只服务当前作答、历史回放不保留；three.js/PhotoSwipe 按需加载；生产完整写路径需在临时账号验收后清理。
+- 项目检查：`python3 -S scripts/check_project.py` 通过；Java/JSP 11109 行、JS 6994、CSS 4023（server/JS 61.37%，含 CSS 50.21%）。占比提升来自局部识别、评测/烟测、匹配区域与结果卡提示等实际 Java 能力。
+- 已知边界：**识别算法本身**是全局+局部双通道自研特征 + 10 维逻辑回归（见 §3.3）；视觉理解不另设多模态模型，直接复用全局 `deepseek-flash` 的 vision（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，同一 Agent 服务）对照缩略图、候选图与算法结果（384px 缩略图；识图页发用户图+候选图拼图；历史旧图不重送模型）；AI 模型偶发 `AGENT_NO_ANSWER`；选项按钮只服务当前作答、历史回放不保留；three.js/PhotoSwipe 按需加载；生产完整写路径需在临时账号验收后清理。
 
 ## 6. 相关文档
 
