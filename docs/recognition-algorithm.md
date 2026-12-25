@@ -3,6 +3,7 @@
 > 状态：**已实现全局 + 局部双通道识别（2026-12-24）**。候选来自“整图颜色/方向描述子 Top-8”与“全库 ORB-lite 描述子局部投票 Top-8”的并集；局部查询不再要求整枚花纹都在画面内。ORB-lite 升级为五尺度、最多 500 个关键点；EXACT 增加局部支持与双向覆盖门槛，且每条查询最多只有一个 EXACT。历史 2026-12-21 P0 数据在三尺度整图基线上得出，只作对照。
 > 实际链路是“候选召回 + ORB-lite/RANSAC + 轻量逻辑回归 + 几何/局部支持门槛”，不是深度视觉模型；结果只作为图鉴比对线索，不能单独认定原件、民族、地域或寓意。
 > 素材范围以 [TASKS.md](../TASKS.md) 与 [来源清单](heritage-sources.md) 为准；当前索引使用 50 枚已核验素材（`media-manifest.json` 的 gallery）。
+> 2026-12-25 起另有一条**可选**的 tiny CNN 分支：训练脚本在 `training/recognition/`，输入 64×64，使用 50 个素材的 gallery/cutout/已审核展示重绘三类视图加 1 个 `__unknown__` 拒识类（图库外图版、纹样拼贴难负样本、随机纹理/背景、纯色块与随机噪声），增强包含 90° 方向与任意角度，以及布料/桌面背景、真实透视、软阴影与侧光、运动/失焦模糊、噪声、手指遮挡和 JPEG 压缩等手机拍照近似；权重由 [RecognitionCnn.java](../src/main/java/cn/qingxiu/service/RecognitionCnn.java) 纯 Java 推理。仓库不提交训练权重；`recognition-cnn.json` 缺失、损坏或 `enabled=false` 时仍按原链路回退。Java 遇到 `__unknown__` 会直接返回无匹配，不再让 ORB 兜底；已知类置信度不足时仍回退 ORB。该分支输出的关系是 `SIMILAR`，不是几何证明的 `EXACT`。
 
 ## 1. 目标与边界
 

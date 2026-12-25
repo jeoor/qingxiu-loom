@@ -92,6 +92,7 @@
 5. 可选的部署者自有 CDN 说明（仓库默认全部本地资源，不提供任何个人图床地址）。
 6. F2 已完成：Service 层不再直接执行 SQL/JDBC，`WorkService`、`AuthService`、`CommunityService`、`SiteCommandService`、`AiConversationService` 与设置类服务均通过 Repository 访问数据库；事务、归属、管理员锁、`revision` 冲突与单次计划语义保留，并由真实 MySQL 集成测试覆盖。
 7. 纹样识别算法审查（2026-12-25）：P0-1 已改为先用 `ImageReader` 校验头部尺寸与总像素再解码（2048px / 4,194,304 像素上限）；P0-3 已加识别接口独立 4 并发许可、500ms 等待、429 `RECOGNIZE_BUSY`；P0-2 已新增固定角度 `icon` 快速通道（`mode=auto|icon|photo`，pHash/dHash/4×4×4 颜色/方向硬门槛，纯特征查询本机约 1.15ms，部分裁剪自动回退完整链路）；拍照/局部 photo 链路仍约 68–76ms，不含解码；P1（模型重训/颜色门槛/匹配缓存/热刷新）仍待评估。详见 [审查记录](docs/architecture/review/2026-12-25-recognition-algorithm-review.md)。
+8. 轻量 CNN 已训练并接入（2026-12-25）：`training/recognition/train_tiny_cnn.py` 以 50 个素材的 gallery、cutout 与已审核展示重绘为三个视图，增加第 51 类 `__unknown__`（44 张训练图库外图版、2–4 枚纹样拼贴难负样本、随机纹理/背景、纯色块与随机噪声；11 张图版留作未知验证/测试），训练 64×64、约 8.4 万参数的小模型；增强包含任意角度旋转、真实透视、布料/桌面/纸张背景、软阴影、侧光/暗角、反光、白平衡偏移、运动/失焦模糊、噪声、手指边缘遮挡与 JPEG 压缩，并提供 `--preview-only` 预览实际 64px 训练图。当前 51 类权重：known test Top-1 93.33%、Top-3 99.25%，unknown test 召回 92.2%；本地 `mode=photo` 实测已知原图 94%、工坊重绘 84%、随机合成图 30 张仅 1 张返回匹配。`RecognitionCnn.java` 负责纯 Java 推理，按 `fastRecognize → tiny CNN → ORB/RANSAC` 顺序接入；CNN 明确判为 unknown 时直接返回无匹配，不再让 ORB 兜底，已知类低置信度或模型缺失时仍回退 ORB。模型缺失/损坏时自动回退原有链路；说明见 `training/recognition/README.md`。
 
 ## 公开仓库清理与部署验证（2026-12-22）
 

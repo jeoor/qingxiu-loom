@@ -234,14 +234,22 @@ public final class ApiServlet extends HttpServlet {
                 Function<String, InputStream> loader = path -> getServletContext().getResourceAsStream("/" + path);
                 PatternRecognitionService.Result fast = "photo".equals(mode) ? null
                     : PatternRecognitionService.fastRecognize(assets, image, loader);
-                var results = fast == null ? PatternRecognitionService.recognize(assets, image, loader) : List.of(fast);
+                PatternRecognitionService.CnnDecision cnn = fast == null
+                    ? PatternRecognitionService.cnnRecognize(assets, image, loader) : null;
+                boolean cnnRejected = cnn != null && cnn.rejected();
+                var results = fast != null ? List.of(fast)
+                    : cnnRejected ? List.<PatternRecognitionService.Result>of()
+                    : cnn != null && cnn.result() != null ? List.of(cnn.result())
+                    : PatternRecognitionService.recognize(assets, image, loader);
                 boolean fastPath = fast != null;
+                boolean cnnPath = cnn != null && cnn.result() != null;
                 Map<String, Object> recognition = PatternRecognitionService.diagnosticsPayload();
                 if (results.isEmpty()) {
                     Map<String, Object> empty = new LinkedHashMap<>();
                     empty.put("matches", List.of());
                     empty.put("relation", "UNKNOWN");
-                    empty.put("engine", recognition.get("engine"));
+                    empty.put("engine", cnnRejected ? "tiny-cnn-v2" : recognition.get("engine"));
+                    empty.put("cnnRejected", cnnRejected);
                     empty.put("recognitionDegraded", recognition.get("degraded"));
                     empty.put("recognition", recognition);
                     empty.put("message", "图鉴中没有足够接近的记录");
@@ -252,8 +260,11 @@ public final class ApiServlet extends HttpServlet {
                 Map<String, Object> body = new LinkedHashMap<>();
                 body.put("matches", results.stream().map(PatternRecognitionService::payload).toList());
                 body.put("relation", top.relation());
-                body.put("engine", fastPath ? "icon-fast-v1" : recognition.get("engine"));
+                body.put("engine", fastPath ? "icon-fast-v1"
+                    : cnnPath ? "tiny-cnn-v2" : recognition.get("engine"));
                 body.put("fastPath", fastPath);
+                body.put("cnnPath", cnnPath);
+                body.put("cnnRejected", cnnRejected);
                 body.put("recognitionDegraded", recognition.get("degraded"));
                 body.put("recognition", recognition);
                 String cardHtml = RecognitionCardRenderer.render(top.entry(), top.relation(),

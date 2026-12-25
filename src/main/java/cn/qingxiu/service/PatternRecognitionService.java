@@ -38,6 +38,7 @@ import java.util.logging.Logger;
 public final class PatternRecognitionService {
     public record Match(CatalogEntry entry, int distance) { }
     public record Result(CatalogEntry entry, String relation, double score, Map<String, Object> evidence) { }
+    public record CnnDecision(Result result, boolean rejected) { }
     public record Diagnostics(String engine, String model, String modelState, String cacheVersion,
                               int indexedAssets, int totalAssets, boolean warmed, boolean degraded,
                               List<String> failures, List<String> warnings) { }
@@ -243,6 +244,38 @@ public final class PatternRecognitionService {
             .comparingInt((Result r) -> "EXACT".equals(r.relation()) ? 0 : 1)
             .thenComparing(Comparator.comparingDouble(Result::score).reversed()));
         return results.stream().limit(3).toList();
+    }
+
+    /**
+     * Optional tiny-CNN candidate. It only returns a result when an enabled
+     * model exists and its probability/margin thresholds are met. Missing or
+     * invalid models deliberately return null so the ORB/RANSAC chain remains
+     * the safe default. The relation is SIMILAR, not EXACT: a learned image
+     * classifier has no geometric proof of the same physical motif.
+     */
+    public static CnnDecision cnnRecognize(List<CatalogEntry> assets, BufferedImage source,
+                                           Function<String, InputStream> loader) {
+        RecognitionCnn.Prediction prediction = RecognitionCnn.predict(assets, source, loader);
+        if (prediction == null) return null;
+        if (prediction.rejected() || prediction.entry() == null) return new CnnDecision(null, true);
+        Map<String, Object> evidence = new LinkedHashMap<>();
+        evidence.put("fastPath", false);
+        evidence.put("matchMode", "cnn");
+        evidence.put("model", "tiny-cnn-v2");
+        evidence.put("modelScore", round(prediction.probability()));
+        evidence.put("cnnProb", round(prediction.probability()));
+        evidence.put("cnnMargin", round(prediction.margin()));
+        evidence.put("matches", 1);
+        evidence.put("inliers", 0);
+        evidence.put("inlierRatio", 0.0);
+        evidence.put("coverage", 1.0);
+        evidence.put("queryCoverage", 1.0);
+        evidence.put("meanError", 0.0);
+        evidence.put("meanDistance", 0.0);
+        evidence.put("localSupport", 0);
+        evidence.put("geomValid", false);
+        return new CnnDecision(
+            new Result(prediction.entry(), "SIMILAR", prediction.probability(), evidence), false);
     }
 
     /**
