@@ -1,6 +1,7 @@
 package cn.qingxiu.service;
 
 import cn.qingxiu.config.AppConfig;
+import cn.qingxiu.repository.ProfileRepository;
 
 import javax.imageio.*;
 import javax.imageio.stream.ImageOutputStream;
@@ -33,13 +34,10 @@ public final class ProfileService {
     }
 
     public static Profile get(long userId) throws ProfileException {
-        String sql = "SELECT display_name,avatar_key FROM app_user WHERE id=? AND deleted_at IS NULL LIMIT 1";
-        try (Connection con = Db.connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, userId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) throw new ProfileException(404, "PROFILE_NOT_FOUND", "账户不存在");
-                return new Profile(rs.getString("display_name"), rs.getString("avatar_key"));
-            }
+        try (Connection con = Db.connection()) {
+            ProfileRepository.ProfileRow row = ProfileRepository.find(con, userId);
+            if (row == null) throw new ProfileException(404, "PROFILE_NOT_FOUND", "账户不存在");
+            return new Profile(row.displayName(), row.avatarKey());
         } catch (SQLException error) {
             throw new ProfileException(503, "PROFILE_UNAVAILABLE", "账户资料暂不可用");
         }
@@ -48,12 +46,13 @@ public final class ProfileService {
     public static Profile updateDisplayName(long userId, String rawName) throws ProfileException {
         String name = rawName == null ? "" : rawName.strip();
         if (name.isBlank() || name.length() > 30) throw new ProfileException(400, "INVALID_DISPLAY_NAME", "昵称需为 1–30 个字符");
-        String sql = "UPDATE app_user SET display_name=? WHERE id=? AND deleted_at IS NULL";
-        try (Connection con = Db.connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, name);
-            ps.setLong(2, userId);
-            if (ps.executeUpdate() != 1) throw new ProfileException(404, "PROFILE_NOT_FOUND", "账户不存在");
-            return get(userId);
+        try (Connection con = Db.connection()) {
+            if (!ProfileRepository.updateDisplayName(con, userId, name)) {
+                throw new ProfileException(404, "PROFILE_NOT_FOUND", "账户不存在");
+            }
+            ProfileRepository.ProfileRow row = ProfileRepository.find(con, userId);
+            if (row == null) throw new ProfileException(404, "PROFILE_NOT_FOUND", "账户不存在");
+            return new Profile(row.displayName(), row.avatarKey());
         } catch (SQLException error) {
             throw new ProfileException(503, "PROFILE_UNAVAILABLE", "账户资料暂不可用");
         }
@@ -90,11 +89,8 @@ public final class ProfileService {
             Files.createDirectories(dir);
             writeJpeg(square(source, AVATAR_LARGE), large);
             writeJpeg(square(source, AVATAR_SMALL), small);
-            try (Connection con = Db.connection(); PreparedStatement ps = con.prepareStatement(
-                "UPDATE app_user SET avatar_key=?,avatar_updated_at=CURRENT_TIMESTAMP(3) WHERE id=? AND deleted_at IS NULL")) {
-                ps.setString(1, key);
-                ps.setLong(2, userId);
-                if (ps.executeUpdate() != 1) throw new SQLException("profile missing");
+            try (Connection con = Db.connection()) {
+                if (!ProfileRepository.updateAvatarKey(con, userId, key)) throw new SQLException("profile missing");
             }
         } catch (IOException | SQLException error) {
             try { Files.deleteIfExists(large); Files.deleteIfExists(small); } catch (IOException ignored) { }
@@ -109,10 +105,8 @@ public final class ProfileService {
 
     public static boolean avatarExists(String key) {
         if (key == null || !key.matches("[a-f0-9-]{36}")) return false;
-        try (Connection con = Db.connection(); PreparedStatement ps = con.prepareStatement(
-            "SELECT 1 FROM app_user WHERE avatar_key=? AND deleted_at IS NULL LIMIT 1")) {
-            ps.setString(1, key);
-            try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
+        try (Connection con = Db.connection()) {
+            return ProfileRepository.avatarExists(con, key);
         } catch (SQLException error) {
             return false;
         }

@@ -9,6 +9,7 @@ import {fileURLToPath} from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const service = read('src/main/java/cn/qingxiu/service/AdminService.java');
+const repository = read('src/main/java/cn/qingxiu/repository/AdminRepository.java');
 const servlet = read('src/main/java/cn/qingxiu/web/AdminServlet.java');
 const page = read('src/main/java/cn/qingxiu/web/PageServlet.java');
 const jsp = read('src/main/webapp/WEB-INF/views/pages/admin.jsp');
@@ -18,7 +19,9 @@ test('AdminService role changes enforce self, role, last-admin and token revocat
   assert.ok(service.includes('public static void setUserRole('), 'setUserRole must exist');
   assert.ok(service.includes('CANNOT_CHANGE_OWN_ROLE'), 'must block changing own role');
   assert.ok(service.includes('BAD_ROLE'), 'must validate USER/ADMIN');
-  assert.ok(service.includes('LAST_ADMIN') && service.includes('FOR UPDATE'), 'must lock and protect the last active admin');
+  assert.ok(service.includes('LAST_ADMIN') && service.includes('countOtherActiveAdmins'), 'must protect the last active admin');
+  assert.ok(repository.includes('FOR UPDATE'), 'repository must lock the target user row');
+  assert.ok(service.includes('findRoleForUpdate') && service.includes('updateRole('), 'role transaction must delegate to repository');
   assert.ok(service.includes('RememberService.revokeAll(targetId)'), 'must revoke remember tokens after role change');
   assert.ok(service.includes('requireAdmin(adminId)'), 'must re-check ADMIN role server-side');
 });

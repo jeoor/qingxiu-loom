@@ -33,6 +33,9 @@
 | [api.md](api.md) | HTTP 接口 | 现行规范 | 已实现接口、参数、错误码和未实现边界 |
 | [database.md](database.md) | 数据库 | 现行规范 | 实体、字段职责、事务、迁移与权限 |
 | [ai-architecture.md](ai-architecture.md) | Agent | 现行规范 | 工具契约、模型边界、预算、SSE、创作与导航 |
+| [agent-task-queue.md](agent-task-queue.md) | Agent 设计 | 设计草案 | 跨页面 AI 任务队列：Task/Step/Lease、输出引用、确认与恢复；尚未实现 |
+| [defense-qa.md](defense-qa.md) | 答辩资料 | 现行说明 | 技术问题、容量上限、单点风险、压测证据与答辩 Q&A |
+| [development-record.md](development-record.md) | 项目记录 | 现行索引 | 开发里程碑、功能/截图证据、技术亮点、PPT 结构与演示动线 |
 | [heritage-sources.md](heritage-sources.md) | 文化来源 | 现行规范 | 资料依据、许可、素材真实性边界 |
 | [active-asset-scope-20261211.md](active-asset-scope-20261211.md) | 活动素材范围 | 现行范围记录 | 站点准入与隔离素材；日期口径以文件名和 TASKS 为准 |
 | [deployment.md](deployment.md) | 部署 | 现行操作说明 | 本地/外部 Tomcat、AI 服务、Nginx 与静态同步、回滚 |

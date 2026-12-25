@@ -1,6 +1,6 @@
 # 项目状态与待办（公开版）
 
-更新：2026-12-24。这里是项目交付状态、已实现能力、验证证据和剩余边界；不包含服务器地址、密钥、个人路径或内部操作日志。
+更新：2026-12-25。这里是项目交付状态、已实现能力、验证证据和剩余边界；不包含服务器地址、密钥、个人路径或内部操作日志。
 
 ## 当前状态
 
@@ -18,7 +18,7 @@
 
 ## 验证摘要
 
-- 契约测试：JS 52/52 通过；Java 8 个纯契约类（含 `AssetProvenanceCheck`、`RecognitionSmokeTest`、并发/恢复/列表/信任/限流/诊断）与 3 个隔离 MySQL 集成类共 11/11 通过（`scripts/run_db_tests.ps1` 使用临时 MySQL，不触碰 `qingxiu_dna`）。
+- 契约测试：JS 52/52 通过；Java 8 个纯契约类（含 `AssetProvenanceCheck`、`RecognitionSmokeTest`、并发/恢复/列表/信任/限流/诊断）与 5 个隔离 MySQL 集成类共 13/13 通过（`scripts/run_db_tests.ps1` 使用临时 MySQL，不触碰 `qingxiu_dna`）。
 - CI：JDK 17 编译、JS 语法、52 项 JS 契约测试、`check_project.py`（含 CSS 结构检查）、Java 契约测试、`RecognitionPartialEval --assert` 离线门禁、AI 服务语法；工作流见 `.github/workflows/ci.yml`。
 - 识别评测（2026-12-24，脚本与数据均为同源，不是独立手机实拍；34/50 gallery 为 AI 重绘）：
   - 完整帧 held-out（`RecognitionRuntimeEval`，100 queries）：Top-1 **98%**、Top-3 **98%**、正确 EXACT **98%**、错误 EXACT **0**；本地热身后 mean 97.1ms / p50 93.4ms / p95 158.4ms；
@@ -42,7 +42,7 @@
 - 镜头缩放修复：查看 W3C Media Capture and Streams 约束语义（Context7 `/websites/w3_tr_mediacapture-streams`）确认 `ideal` 仅尽量满足；原方形 1600×1600 请求会让 Android 相机裁剪/数码变焦，且中心方形裁切预览更显“大”。现仅请求 `facingMode ideal` 的原生全视场，取景框按 `videoWidth/videoHeight` 等比适配（1280×720 → 335×188），拍照截取完整视频帧；资源升 `?v=20261222d`。模拟 1280×720 流实测完整帧识别 EXACT。
 - 视觉能力统一：不另设独立多模态视觉模型/第二套密钥；带图提问与识图页 AI 视觉复核都走现有全局 `deepseek-flash`（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，`/api/agent/runs` → `ai-service`），图片只以 384px 缩略图/用户图+候选图拼图的形式随请求发送。
 - 论文原始照片评测（`RecognitionPaperEval.java`，2026-12-24 复评）：16 个真实取样的论文区域裁切 Top-1/Top-3/EXACT 均 16/16，错误 EXACT 0；29 张整图版 Top-1/EXACT 为 11/29、10/29（整页≠单纹样），错误 EXACT 0；30 张未收录论文图版负样本 0 EXACT、23/30 UNKNOWN、7/30 SIMILAR。是真实照片补充证据，但与 gallery 同源，不等于全新独立实拍。
-- 检查（2026-12-25 修复后）：`scripts/check_project.py` 通过；Java/JSP 12493 行、JS 7054、CSS 4024（server/JS 63.91%，含 CSS 53.00%）。
+- 检查（2026-12-25 修复后）：`scripts/check_project.py` 通过；Java/JSP 13059 行、JS 7054、CSS 4024（server/JS 64.93%，含 CSS 54.10%）。
 
 ## 架构审查修复批次（2026-12-25）
 
@@ -51,7 +51,7 @@
 | 编号 | 状态 | 证据/说明 |
 | --- | --- | --- |
 | F1 | 已修复 | `site.js` 离场 `preventDefault` + 可取消 timer + `pagehide`/`pageshow` 重置；真实浏览器 1440×900 返回与 390×844 结果关闭回到 `/`，无 BFCache 弹回（`docs/architecture/review/browser-verify-2026-12-25.json`） |
-| F2 | 部分修复 | 新增 `domain`/`repository` 包；Servlet 已无目录/作品 SQL；`WorkService.list/delete`、`AccountDeletionService`、`PageServlet` 旧链接查询走 Repository；`AuthService`/`CommunityService` 等剩余 JDBC 待后续按服务迁移 |
+| F2 | 已修复 | 新增 `domain`/`repository` 包；Servlet 已无目录/作品 SQL；全部 Service 的直接 SQL/JDBC 已迁入 Repository（作品、账户、社区、站点计划、AI 对话、个人资料、管理台、通知、记住登录、游客试用）；Service 保留连接、事务、权限与状态机，Repository 不引用 Servlet/Session；真实 MySQL 13 个 Java 测试类全部通过 |
 | F3 | 已修复 | 活动目录统一 `CuratedCatalogRepository` 快照；JSP/REST/Agent/识别同源；MySQL pattern 表定位与迁移方案写入 `docs/architecture.md §4.1`（未静默切换） |
 | F4 | 已修复 | `/api/ai/explain` 下线返回 `410 AI_LEGACY_REMOVED`；Java 不再含直连模型代码；API 自动化验证通过 |
 | F5 | 已修复 | 历史恢复重新校验 `schemaVersion`/canvas/objects/资产归属；非法/归档资产返回 400 `INVALID_ASSET`；真实 MySQL 恢复/拒绝用例通过 |
@@ -90,7 +90,7 @@
 3. 用真实强透视样本评估是否需要仿射/单应。
 4. 更低误接受的 SIMILAR 校准或前端匹配区域可视化（API 已返回内点外接框）。
 5. 可选的部署者自有 CDN 说明（仓库默认全部本地资源，不提供任何个人图床地址）。
-6. F2 后续：`AccountDeletionService` 的 SQL 已移入 `AccountRepository`（保留单事务）；继续把 `AuthService`、`WorkService` 写事务、`CommunityService`、`NotificationService`、`SiteCommandService`、`AiConversationService`、`ProfileService`、`AdminService` 的剩余 JDBC 分批迁入对应 Repository（保持事务/归属与真实 MySQL 测试）；不得以空壳类凑数。
+6. F2 已完成：Service 层不再直接执行 SQL/JDBC，`WorkService`、`AuthService`、`CommunityService`、`SiteCommandService`、`AiConversationService` 与设置类服务均通过 Repository 访问数据库；事务、归属、管理员锁、`revision` 冲突与单次计划语义保留，并由真实 MySQL 集成测试覆盖。
 7. 纹样识别算法审查（2026-12-25）：P0-1 已改为先用 `ImageReader` 校验头部尺寸与总像素再解码（2048px / 4,194,304 像素上限）；P0-3 已加识别接口独立 4 并发许可、500ms 等待、429 `RECOGNIZE_BUSY`；P0-2 已新增固定角度 `icon` 快速通道（`mode=auto|icon|photo`，pHash/dHash/4×4×4 颜色/方向硬门槛，纯特征查询本机约 1.15ms，部分裁剪自动回退完整链路）；拍照/局部 photo 链路仍约 68–76ms，不含解码；P1（模型重训/颜色门槛/匹配缓存/热刷新）仍待评估。详见 [审查记录](docs/architecture/review/2026-12-25-recognition-algorithm-review.md)。
 
 ## 公开仓库清理与部署验证（2026-12-22）

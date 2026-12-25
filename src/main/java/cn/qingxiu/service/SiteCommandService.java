@@ -1,5 +1,6 @@
 package cn.qingxiu.service;
 
+import cn.qingxiu.repository.SiteCommandRepository;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -9,13 +10,8 @@ import com.google.gson.JsonPrimitive;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HexFormat;
@@ -61,8 +57,6 @@ public final class SiteCommandService {
     private static final Set<String> DESIGN_ACTION_TYPES = Set.of("CLEAR_CANVAS", "ADD_MOTIF", "UPDATE_MOTIF", "REMOVE_MOTIF", "DUPLICATE_MOTIF", "REORDER_MOTIF", "SET_CANVAS", "SET_BACKGROUND");
     private static final Set<String> DESIGN_ACTION_FIELDS = Set.of("type", "objectId", "assetId", "x", "y", "width", "height", "rotation", "flipX", "flipY", "color", "background", "position");
 
-    private static final String LOCK_SQL = "SELECT owner_id, session_hash, status, plan_json, UNIX_TIMESTAMP(expires_at) AS expires_epoch FROM ai_site_command_plan WHERE id=? FOR UPDATE";
-
     /** One validated route parameter definition; shared by capabilities output and whitelist checks. */
     private record ParamDef(String name, String type, List<String> values, boolean required, int maxLength, String note) { }
 
@@ -71,8 +65,6 @@ public final class SiteCommandService {
     private record ActionDef(String type, String route, boolean confirmation, boolean requiresAuth, String description, List<ParamDef> params) { }
 
     private record RouteValue(String name, JsonObject params, String path) { }
-
-    private record PlanRow(Long ownerId, String sessionHash, String status, String planJson, long expiresAt) { }
 
     private static final Map<String, RouteMeta> ROUTES = buildRoutes();
     private static final Map<String, ActionDef> ACTIONS = buildActions();
@@ -330,18 +322,9 @@ public final class SiteCommandService {
         plan.addProperty("requiresConfirmation", requiresConfirmation);
         plan.addProperty("expiresAt", expiresAt);
 
-        String sql = "INSERT INTO ai_site_command_plan (id, owner_id, session_hash, run_id, route_name, target_path, plan_json, status, created_at, expires_at) "
-            + "VALUES (?,?,?,?,?,?,?,'PLANNED',CURRENT_TIMESTAMP(3),FROM_UNIXTIME(? / 1000))";
-        try (Connection con = Db.connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, planId);
-            if (userId == null) ps.setNull(2, Types.BIGINT); else ps.setLong(2, userId);
-            ps.setString(3, sessionHash(sessionId));
-            ps.setString(4, runId);
-            ps.setString(5, route.name());
-            ps.setString(6, route.path());
-            ps.setString(7, plan.toString());
-            ps.setLong(8, expiresAt);
-            ps.executeUpdate();
+        try (Connection con = Db.connection()) {
+            SiteCommandRepository.insertPlan(con, planId, userId, sessionHash(sessionId), runId,
+                route.name(), route.path(), plan.toString(), expiresAt);
         }
         return plan;
     }
@@ -357,21 +340,19 @@ public final class SiteCommandService {
             con.setAutoCommit(false);
             boolean committed = false;
             try {
-                PlanRow row = lockRow(con, id);
+                SiteCommandRepository.PlanRow row = SiteCommandRepository.lockPlan(con, id);
                 if (row == null) throw notFound();
                 if (!owned(row, userId, hash)) throw forbidden();
                 long now = System.currentTimeMillis();
                 if ("PLANNED".equals(row.status())) {
                     if (row.expiresAt() <= now) {
-                        markExpired(con, id, now);
+                        SiteCommandRepository.markExpired(con, id, now);
                         con.commit();
                         committed = true;
                         throw new SiteCommandException(410, "PLAN_EXPIRED", "站点计划已过期，请重新向 AI 发起请求");
                     }
-                    try (PreparedStatement ps = con.prepareStatement("UPDATE ai_site_command_plan SET status='CLAIMED', claimed_at=FROM_UNIXTIME(? / 1000) WHERE id=? AND status='PLANNED'")) {
-                        ps.setLong(1, now);
-                        ps.setString(2, id);
-                        if (ps.executeUpdate() != 1) throw new SiteCommandException(409, "PLAN_ALREADY_CLAIMED", "站点计划已被领取，不能重复使用");
+                    if (SiteCommandRepository.markClaimed(con, id, now) != 1) {
+                        throw new SiteCommandException(409, "PLAN_ALREADY_CLAIMED", "站点计划已被领取，不能重复使用");
                     }
                     con.commit();
                     committed = true;
@@ -400,17 +381,13 @@ public final class SiteCommandService {
             con.setAutoCommit(false);
             boolean committed = false;
             try {
-                PlanRow row = lockRow(con, id);
+                SiteCommandRepository.PlanRow row = SiteCommandRepository.lockPlan(con, id);
                 if (row == null) throw notFound();
                 if (!owned(row, userId, hash)) throw forbidden();
                 long now = System.currentTimeMillis();
                 if ("CLAIMED".equals(row.status())) {
-                    try (PreparedStatement ps = con.prepareStatement("UPDATE ai_site_command_plan SET status=?, completed_at=FROM_UNIXTIME(? / 1000), error=? WHERE id=? AND status='CLAIMED'")) {
-                        ps.setString(1, status);
-                        ps.setLong(2, now);
-                        if (normalizedError == null) ps.setNull(3, Types.VARCHAR); else ps.setString(3, normalizedError);
-                        ps.setString(4, id);
-                        if (ps.executeUpdate() != 1) throw new SiteCommandException(409, "PLAN_ALREADY_FINISHED", "站点计划已结束，不能重复上报结果");
+                    if (SiteCommandRepository.complete(con, id, status, normalizedError, now) != 1) {
+                        throw new SiteCommandException(409, "PLAN_ALREADY_FINISHED", "站点计划已结束，不能重复上报结果");
                     }
                     con.commit();
                     committed = true;
@@ -418,7 +395,7 @@ public final class SiteCommandService {
                 }
                 if ("PLANNED".equals(row.status())) {
                     if (row.expiresAt() <= now) {
-                        markExpired(con, id, now);
+                        SiteCommandRepository.markExpired(con, id, now);
                         con.commit();
                         committed = true;
                         throw new SiteCommandException(410, "PLAN_EXPIRED", "站点计划已过期，请重新向 AI 发起请求");
@@ -440,32 +417,10 @@ public final class SiteCommandService {
         throw notFound();
     }
 
-    private static PlanRow lockRow(Connection con, String id) throws SQLException {
-        try (PreparedStatement ps = con.prepareStatement(LOCK_SQL)) {
-            ps.setString(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) return null;
-                long ownerRaw = rs.getLong("owner_id");
-                Long ownerId = rs.wasNull() ? null : ownerRaw;
-                BigDecimal expiresEpoch = rs.getBigDecimal("expires_epoch");
-                long expiresAt = expiresEpoch == null ? 0L : expiresEpoch.movePointRight(3).setScale(0, RoundingMode.HALF_UP).longValue();
-                return new PlanRow(ownerId, rs.getString("session_hash"), rs.getString("status"), rs.getString("plan_json"), expiresAt);
-            }
-        }
-    }
-
-    private static boolean owned(PlanRow row, Long userId, String sessionHash) {
+    private static boolean owned(SiteCommandRepository.PlanRow row, Long userId, String sessionHash) {
         if (!row.sessionHash().equals(sessionHash)) return false;
         if (row.ownerId() == null) return userId == null;
         return userId != null && row.ownerId().equals(userId);
-    }
-
-    private static void markExpired(Connection con, String id, long now) throws SQLException {
-        try (PreparedStatement ps = con.prepareStatement("UPDATE ai_site_command_plan SET status='EXPIRED', completed_at=FROM_UNIXTIME(? / 1000) WHERE id=? AND status='PLANNED'")) {
-            ps.setLong(1, now);
-            ps.setString(2, id);
-            ps.executeUpdate();
-        }
     }
 
     private static JsonObject parsePlan(String json, String planId) throws SiteCommandException {
@@ -808,42 +763,30 @@ public final class SiteCommandService {
     }
 
     private static void requireOwnedWork(Connection con, Long userId, long workId) throws SQLException, SiteCommandException {
-        try (PreparedStatement ps = con.prepareStatement("SELECT owner_id FROM design_work WHERE id=? AND deleted_at IS NULL LIMIT 1")) {
-            ps.setLong(1, workId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) throw new SiteCommandException(400, "WORK_NOT_FOUND", "作品不存在或已删除（workId=" + workId + "）");
-                long ownerId = rs.getLong("owner_id");
-                if (userId == null || ownerId != userId) throw new SiteCommandException(403, "WORK_FORBIDDEN", "只能操作自己的作品（workId=" + workId + "）");
-            }
+        Long ownerId = SiteCommandRepository.findWorkOwner(con, workId);
+        if (ownerId == null) {
+            throw new SiteCommandException(400, "WORK_NOT_FOUND", "作品不存在或已删除（workId=" + workId + "）");
+        }
+        if (userId == null || ownerId.longValue() != userId) {
+            throw new SiteCommandException(403, "WORK_FORBIDDEN", "只能操作自己的作品（workId=" + workId + "）");
         }
     }
 
     private static void requirePublicWork(Connection con, long workId) throws SQLException, SiteCommandException {
-        try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM design_work WHERE id=? AND visibility='PUBLIC' AND published_at IS NOT NULL AND deleted_at IS NULL LIMIT 1")) {
-            ps.setLong(1, workId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) throw new SiteCommandException(403, "WORK_NOT_PUBLIC", "作品不存在或未发表，仅公开作品可评论或点赞（workId=" + workId + "）");
-            }
+        if (!SiteCommandRepository.publicWorkExists(con, workId)) {
+            throw new SiteCommandException(403, "WORK_NOT_PUBLIC", "作品不存在或未发表，仅公开作品可评论或点赞（workId=" + workId + "）");
         }
     }
 
     private static void requireVersion(Connection con, long workId, long versionId) throws SQLException, SiteCommandException {
-        try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM work_version WHERE id=? AND work_id=? LIMIT 1")) {
-            ps.setLong(1, versionId);
-            ps.setLong(2, workId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) throw new SiteCommandException(400, "VERSION_NOT_FOUND", "历史版本不存在或不属于该作品（versionId=" + versionId + "）");
-            }
+        if (!SiteCommandRepository.versionExists(con, workId, versionId)) {
+            throw new SiteCommandException(400, "VERSION_NOT_FOUND", "历史版本不存在或不属于该作品（versionId=" + versionId + "）");
         }
     }
 
     private static void requireParentComment(Connection con, long workId, long parentId) throws SQLException, SiteCommandException {
-        try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM work_comment WHERE id=? AND work_id=? AND deleted_at IS NULL LIMIT 1")) {
-            ps.setLong(1, parentId);
-            ps.setLong(2, workId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) throw new SiteCommandException(400, "COMMENT_NOT_FOUND", "回复目标评论不存在或不属于该作品（parentId=" + parentId + "）");
-            }
+        if (!SiteCommandRepository.liveCommentExists(con, workId, parentId)) {
+            throw new SiteCommandException(400, "COMMENT_NOT_FOUND", "回复目标评论不存在或不属于该作品（parentId=" + parentId + "）");
         }
     }
 
@@ -852,30 +795,19 @@ public final class SiteCommandService {
      * the comment must be a live comment of that work authored by the current logged-in user.
      */
     private static void requireOwnedPublicComment(Connection con, Long userId, long workId, long commentId) throws SQLException, SiteCommandException {
-        try (PreparedStatement ps = con.prepareStatement("SELECT visibility,published_at,deleted_at FROM design_work WHERE id=? LIMIT 1")) {
-            ps.setLong(1, workId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next() || rs.getTimestamp("deleted_at") != null) {
-                    throw new SiteCommandException(400, "WORK_NOT_FOUND", "作品不存在或已删除（workId=" + workId + "）");
-                }
-                if (!"PUBLIC".equals(rs.getString("visibility")) || rs.getTimestamp("published_at") == null) {
-                    throw new SiteCommandException(403, "WORK_NOT_PUBLIC", "作品未公开发布，不能删除其中的评论（workId=" + workId + "）");
-                }
-            }
+        SiteCommandRepository.WorkState work = SiteCommandRepository.findWorkState(con, workId);
+        if (work == null || work.deleted()) {
+            throw new SiteCommandException(400, "WORK_NOT_FOUND", "作品不存在或已删除（workId=" + workId + "）");
         }
-        try (PreparedStatement ps = con.prepareStatement("SELECT user_id,deleted_at FROM work_comment WHERE id=? AND work_id=? LIMIT 1")) {
-            ps.setLong(1, commentId);
-            ps.setLong(2, workId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next() || rs.getTimestamp("deleted_at") != null) {
-                    throw new SiteCommandException(400, "COMMENT_NOT_FOUND", "评论不存在、已删除或不属于该作品（commentId=" + commentId + "）");
-                }
-                long authorId = rs.getLong("user_id");
-                boolean guestComment = rs.wasNull();
-                if (guestComment || userId == null || authorId != userId) {
-                    throw new SiteCommandException(403, "COMMENT_FORBIDDEN", "只能删除当前登录用户自己的评论（commentId=" + commentId + "）");
-                }
-            }
+        if (!"PUBLIC".equals(work.visibility()) || work.publishedAt() == null) {
+            throw new SiteCommandException(403, "WORK_NOT_PUBLIC", "作品未公开发布，不能删除其中的评论（workId=" + workId + "）");
+        }
+        SiteCommandRepository.CommentState comment = SiteCommandRepository.findCommentState(con, commentId, workId);
+        if (comment == null || comment.deleted()) {
+            throw new SiteCommandException(400, "COMMENT_NOT_FOUND", "评论不存在、已删除或不属于该作品（commentId=" + commentId + "）");
+        }
+        if (comment.userId() == null || userId == null || comment.userId().longValue() != userId) {
+            throw new SiteCommandException(403, "COMMENT_FORBIDDEN", "只能删除当前登录用户自己的评论（commentId=" + commentId + "）");
         }
     }
 

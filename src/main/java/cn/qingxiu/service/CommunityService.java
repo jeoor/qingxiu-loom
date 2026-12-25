@@ -1,10 +1,9 @@
 package cn.qingxiu.service;
 
+import cn.qingxiu.repository.CommunityRepository;
 import com.google.gson.JsonParser;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -40,48 +39,26 @@ public final class CommunityService {
         int safePage = Math.max(1, page);
         int safeSize = Math.max(1, Math.min(24, size));
         int offset = (safePage - 1) * safeSize;
-        String countSql = "SELECT COUNT(*) FROM design_work w WHERE w.visibility='PUBLIC' AND w.published_at IS NOT NULL AND w.deleted_at IS NULL";
-        String sql = "SELECT w.id,w.title,w.description,w.design_json,w.published_at,w.updated_at,u.display_name,u.avatar_key,"
-            + "(SELECT COUNT(*) FROM work_like l WHERE l.work_id=w.id) AS like_count,"
-            + "(SELECT COUNT(*) FROM work_comment c WHERE c.work_id=w.id AND c.deleted_at IS NULL) AS comment_count,"
-            + "(SELECT c.body FROM work_comment c WHERE c.work_id=w.id AND c.deleted_at IS NULL ORDER BY c.created_at DESC,c.id DESC LIMIT 1) AS latest_comment,"
-            + "(SELECT COALESCE(u2.display_name,c.guest_name,'游客') FROM work_comment c LEFT JOIN app_user u2 ON u2.id=c.user_id WHERE c.work_id=w.id AND c.deleted_at IS NULL ORDER BY c.created_at DESC,c.id DESC LIMIT 1) AS latest_comment_author,"
-            + "EXISTS(SELECT 1 FROM work_like l2 WHERE l2.work_id=w.id AND ((l2.user_id IS NOT NULL AND l2.user_id=?) OR (l2.guest_hash IS NOT NULL AND l2.guest_hash=?))) AS liked "
-            + ",u.role AS author_role FROM design_work w JOIN app_user u ON u.id=w.owner_id "
-            + "WHERE w.visibility='PUBLIC' AND w.published_at IS NOT NULL AND w.deleted_at IS NULL "
-            + "ORDER BY w.published_at DESC,w.id DESC LIMIT ? OFFSET ?";
         try (Connection con = connection()) {
-            int total;
-            try (PreparedStatement ps = con.prepareStatement(countSql); ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                total = rs.getInt(1);
-            }
+            int total = CommunityRepository.countPublic(con);
             List<Map<String, Object>> items = new ArrayList<>();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setLong(1, viewerId);
-                ps.setString(2, guestHash == null ? "" : guestHash);
-                ps.setInt(3, safeSize);
-                ps.setInt(4, offset);
-                try (ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        Map<String, Object> row = new LinkedHashMap<>();
-                        row.put("id", String.valueOf(rs.getLong("id")));
-                        row.put("title", rs.getString("title"));
-                        row.put("description", rs.getString("description") == null ? "" : rs.getString("description"));
-                        row.put("design", JsonParser.parseString(rs.getString("design_json")));
-                        row.put("publishedAt", instant(rs.getTimestamp("published_at")));
-                        row.put("updatedAt", instant(rs.getTimestamp("updated_at")));
-                        row.put("author", rs.getString("display_name"));
-                        row.put("avatarKey", rs.getString("avatar_key") == null ? "" : rs.getString("avatar_key"));
-                        row.put("authorRole", rs.getString("author_role"));
-                        row.put("likeCount", rs.getInt("like_count"));
-                        row.put("commentCount", rs.getInt("comment_count"));
-                        row.put("latestComment", rs.getString("latest_comment") == null ? "" : rs.getString("latest_comment"));
-                        row.put("latestCommentAuthor", rs.getString("latest_comment_author") == null ? "" : rs.getString("latest_comment_author"));
-                        row.put("liked", rs.getBoolean("liked"));
-                        items.add(row);
-                    }
-                }
+            for (CommunityRepository.GalleryRow row : CommunityRepository.galleryItems(con, viewerId, guestHash, safeSize, offset)) {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("id", String.valueOf(row.id()));
+                item.put("title", row.title());
+                item.put("description", row.description());
+                item.put("design", JsonParser.parseString(row.designJson()));
+                item.put("publishedAt", instant(row.publishedAt()));
+                item.put("updatedAt", instant(row.updatedAt()));
+                item.put("author", row.displayName());
+                item.put("avatarKey", row.avatarKey());
+                item.put("authorRole", row.authorRole());
+                item.put("likeCount", row.likeCount());
+                item.put("commentCount", row.commentCount());
+                item.put("latestComment", row.latestComment());
+                item.put("latestCommentAuthor", row.latestCommentAuthor());
+                item.put("liked", row.liked());
+                items.add(item);
             }
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("items", items);
@@ -99,23 +76,8 @@ public final class CommunityService {
     public static int pageForWork(long workId, int size) throws CommunityException {
         int safeSize = Math.max(1, Math.min(24, size));
         try (Connection con = connection()) {
-            try (PreparedStatement target = con.prepareStatement(
-                "SELECT published_at FROM design_work WHERE id=? AND visibility='PUBLIC' AND published_at IS NOT NULL AND deleted_at IS NULL")) {
-                target.setLong(1, workId);
-                try (ResultSet rs = target.executeQuery()) {
-                    if (!rs.next()) return 0;
-                }
-            }
-            String sql = "SELECT COUNT(*) FROM design_work w JOIN design_work target ON target.id=? "
-                + "WHERE w.visibility='PUBLIC' AND w.published_at IS NOT NULL AND w.deleted_at IS NULL "
-                + "AND (w.published_at>target.published_at OR (w.published_at=target.published_at AND w.id>target.id))";
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setLong(1, workId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (!rs.next()) return 0;
-                    return rs.getInt(1) / safeSize + 1;
-                }
-            }
+            if (CommunityRepository.findPublishedAt(con, workId) == null) return 0;
+            return CommunityRepository.countAfterPublished(con, workId) / safeSize + 1;
         } catch (SQLException error) {
             throw new CommunityException(503, "COMMUNITY_DB_UNAVAILABLE", "共创展厅暂不可用");
         }
@@ -125,33 +87,17 @@ public final class CommunityService {
         try (Connection con = connection()) {
             con.setAutoCommit(false);
             try {
-                requirePublic(con, workId);
+                if (!CommunityRepository.isPublic(con, workId)) {
+                    throw new CommunityException(404, "WORK_NOT_PUBLIC", "作品不存在或未发表");
+                }
                 if (userId == null && (guestHash == null || guestHash.isBlank())) {
                     throw new CommunityException(400, "GUEST_ID_REQUIRED", "无法识别游客设备");
                 }
-                int deleted;
-                if (userId != null) {
-                    try (PreparedStatement ps = con.prepareStatement("DELETE FROM work_like WHERE work_id=? AND user_id=?")) {
-                        ps.setLong(1, workId);
-                        ps.setLong(2, userId);
-                        deleted = ps.executeUpdate();
-                    }
-                } else {
-                    try (PreparedStatement ps = con.prepareStatement("DELETE FROM work_like WHERE work_id=? AND guest_hash=?")) {
-                        ps.setLong(1, workId);
-                        ps.setString(2, guestHash);
-                        deleted = ps.executeUpdate();
-                    }
-                }
+                int deleted = CommunityRepository.unlike(con, workId, userId, guestHash);
                 boolean liked;
                 if (deleted == 0) {
-                    String insert = userId != null
-                        ? "INSERT INTO work_like(work_id,user_id) VALUES(?,?)"
-                        : "INSERT INTO work_like(work_id,guest_hash) VALUES(?,?)";
-                    try (PreparedStatement ps = con.prepareStatement(insert)) {
-                        ps.setLong(1, workId);
-                        if (userId != null) ps.setLong(2, userId); else ps.setString(2, guestHash);
-                        ps.executeUpdate();
+                    try {
+                        CommunityRepository.insertLike(con, workId, userId, guestHash);
                     } catch (SQLException duplicate) {
                         con.rollback();
                         throw new CommunityException(409, "ALREADY_LIKED", "已经点过赞");
@@ -160,15 +106,11 @@ public final class CommunityService {
                 } else {
                     liked = false;
                 }
-                int count;
-                try (PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM work_like WHERE work_id=?")) {
-                    ps.setLong(1, workId);
-                    try (ResultSet rs = ps.executeQuery()) { rs.next(); count = rs.getInt(1); }
-                }
+                int count = CommunityRepository.likeCount(con, workId);
                 con.commit();
                 if (liked) {
-                    long ownerId = owner(con, workId);
-                    Actor actor = actor(con, userId);
+                    long ownerId = CommunityRepository.ownerId(con, workId);
+                    CommunityRepository.Actor actor = CommunityRepository.actor(con, userId);
                     NotificationService.notify(ownerId, userId, actor.name(), actor.role(), "LIKE", workId, null);
                 }
                 Map<String, Object> result = new LinkedHashMap<>();
@@ -193,52 +135,29 @@ public final class CommunityService {
         try (Connection con = connection()) {
             con.setAutoCommit(false);
             try {
-                requirePublic(con, workId);
+                if (!CommunityRepository.isPublic(con, workId)) {
+                    throw new CommunityException(404, "WORK_NOT_PUBLIC", "作品不存在或未发表");
+                }
                 long id;
                 long rootId = 0;
                 int depth = 0;
                 Long parentUserId = null;
                 if (parentId != null) {
-                    try (PreparedStatement parent = con.prepareStatement(
-                        "SELECT user_id,root_id,depth FROM work_comment WHERE id=? AND work_id=? AND deleted_at IS NULL")) {
-                        parent.setLong(1, parentId);
-                        parent.setLong(2, workId);
-                        try (ResultSet parentRs = parent.executeQuery()) {
-                            if (!parentRs.next()) throw new CommunityException(400, "PARENT_NOT_FOUND", "回复的评论不存在");
-                            long value = parentRs.getLong("user_id");
-                            if (!parentRs.wasNull()) parentUserId = value;
-                            long parentRoot = parentRs.getLong("root_id");
-                            rootId = parentRoot > 0 ? parentRoot : parentId;
-                            depth = parentRs.getInt("depth") + 1;
-                            if (depth > 12) throw new CommunityException(400, "THREAD_TOO_DEEP", "讨论层级过深，请直接回复主评论");
-                        }
-                    }
+                    CommunityRepository.Parent parent = CommunityRepository.findParent(con, parentId, workId);
+                    if (parent == null) throw new CommunityException(400, "PARENT_NOT_FOUND", "回复的评论不存在");
+                    parentUserId = parent.userId();
+                    long parentRoot = parent.rootId();
+                    rootId = parentRoot > 0 ? parentRoot : parentId;
+                    depth = parent.depth() + 1;
+                    if (depth > 12) throw new CommunityException(400, "THREAD_TOO_DEEP", "讨论层级过深，请直接回复主评论");
                 }
-                try (PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO work_comment(work_id,parent_id,root_id,depth,user_id,guest_name,guest_hash,body) VALUES(?,?,?,?,?,?,?,?)",
-                    PreparedStatement.RETURN_GENERATED_KEYS)) {
-                    ps.setLong(1, workId);
-                    if (parentId == null) ps.setNull(2, java.sql.Types.BIGINT); else ps.setLong(2, parentId);
-                    if (rootId > 0) ps.setLong(3, rootId); else ps.setNull(3, java.sql.Types.BIGINT);
-                    ps.setInt(4, depth);
-                    if (userId == null) ps.setNull(5, java.sql.Types.BIGINT); else ps.setLong(5, userId);
-                    ps.setString(6, "游客");
-                    ps.setString(7, guestHash);
-                    ps.setString(8, text);
-                    ps.executeUpdate();
-                    try (ResultSet keys = ps.getGeneratedKeys()) {
-                        if (!keys.next()) throw new CommunityException(500, "COMMENT_FAILED", "评论发表失败");
-                        id = keys.getLong(1);
-                    }
-                }
+                id = CommunityRepository.insertComment(con, workId, parentId, rootId, depth, userId, guestHash, text);
+                if (id <= 0) throw new CommunityException(500, "COMMENT_FAILED", "评论发表失败");
                 if (parentId == null) {
-                    try (PreparedStatement ps = con.prepareStatement("UPDATE work_comment SET root_id=id WHERE id=?")) {
-                        ps.setLong(1, id);
-                        ps.executeUpdate();
-                    }
+                    CommunityRepository.setRootId(con, id);
                 }
-                long ownerId = owner(con, workId);
-                Actor actor = actor(con, userId);
+                long ownerId = CommunityRepository.ownerId(con, workId);
+                CommunityRepository.Actor actor = CommunityRepository.actor(con, userId);
                 Map<String, Object> result = commentById(con, id);
                 con.commit();
                 NotificationService.notify(ownerId, userId, actor.name(), actor.role(), "COMMENT", workId, id);
@@ -266,20 +185,12 @@ public final class CommunityService {
         try (Connection con = connection()) {
             con.setAutoCommit(false);
             try {
-                Long authorUserId = null;
-                String authorGuestHash = null;
-                try (PreparedStatement ps = con.prepareStatement("SELECT user_id,guest_hash,deleted_at FROM work_comment WHERE id=? AND work_id=? FOR UPDATE")) {
-                    ps.setLong(1, commentId);
-                    ps.setLong(2, workId);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        if (!rs.next() || rs.getTimestamp("deleted_at") != null) {
-                            throw new CommunityException(404, "COMMENT_NOT_FOUND", "评论不存在或已删除");
-                        }
-                        long rawUserId = rs.getLong("user_id");
-                        if (!rs.wasNull()) authorUserId = rawUserId;
-                        authorGuestHash = rs.getString("guest_hash");
-                    }
+                CommunityRepository.CommentOwnership ownership = CommunityRepository.lockComment(con, commentId, workId);
+                if (ownership == null || ownership.deleted()) {
+                    throw new CommunityException(404, "COMMENT_NOT_FOUND", "评论不存在或已删除");
                 }
+                Long authorUserId = ownership.userId();
+                String authorGuestHash = ownership.guestHash();
                 boolean allowed;
                 if (userId != null) {
                     allowed = authorUserId != null && authorUserId.equals(userId);
@@ -288,16 +199,10 @@ public final class CommunityService {
                         && guestHash.equals(authorGuestHash);
                 }
                 if (!allowed) throw new CommunityException(403, "COMMENT_FORBIDDEN", "只能删除自己的评论");
-                try (PreparedStatement ps = con.prepareStatement("UPDATE work_comment SET deleted_at=NOW(3) WHERE id=? AND work_id=? AND deleted_at IS NULL")) {
-                    ps.setLong(1, commentId);
-                    ps.setLong(2, workId);
-                    if (ps.executeUpdate() != 1) throw new CommunityException(404, "COMMENT_NOT_FOUND", "评论不存在或已删除");
+                if (CommunityRepository.softDeleteComment(con, commentId, workId) != 1) {
+                    throw new CommunityException(404, "COMMENT_NOT_FOUND", "评论不存在或已删除");
                 }
-                int count;
-                try (PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM work_comment WHERE work_id=? AND deleted_at IS NULL")) {
-                    ps.setLong(1, workId);
-                    try (ResultSet rs = ps.executeQuery()) { rs.next(); count = rs.getInt(1); }
-                }
+                int count = CommunityRepository.commentCount(con, workId);
                 con.commit();
                 Map<String, Object> result = new LinkedHashMap<>();
                 result.put("deleted", true);
@@ -322,50 +227,29 @@ public final class CommunityService {
      * Returns {items, count} where count only counts live (non-deleted) comments.
      */
     public static Map<String, Object> comments(long workId, Long viewerUserId, String viewerGuestHash) throws CommunityException {
-        String sql = "SELECT c.id,c.parent_id,c.root_id,c.depth,c.user_id,c.guest_hash,c.deleted_at,c.body,c.created_at,"
-            + "COALESCE(u.display_name,c.guest_name,'游客') AS display_name,u.avatar_key,u.role AS author_role "
-            + "FROM work_comment c LEFT JOIN app_user u ON u.id=c.user_id "
-            + "WHERE c.work_id=? ORDER BY c.created_at ASC,c.id ASC LIMIT 500";
-        String countSql = "SELECT COUNT(*) FROM work_comment WHERE work_id=? AND deleted_at IS NULL";
         try (Connection con = connection()) {
-            requirePublic(con, workId);
-            List<CommentRow> rows = new ArrayList<>();
-            Map<Long, CommentRow> byId = new LinkedHashMap<>();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setLong(1, workId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        long id = rs.getLong("id");
-                        long parentRaw = rs.getLong("parent_id");
-                        Long parentId = rs.wasNull() ? null : parentRaw;
-                        long userRaw = rs.getLong("user_id");
-                        Long userId = rs.wasNull() ? null : userRaw;
-                        CommentRow row = new CommentRow(id, parentId, rs.getLong("root_id"), rs.getInt("depth"), userId,
-                            rs.getString("guest_hash"), rs.getTimestamp("deleted_at") != null,
-                            rs.getString("body"), instant(rs.getTimestamp("created_at")),
-                            rs.getString("display_name"), rs.getString("avatar_key") == null ? "" : rs.getString("avatar_key"),
-                            rs.getString("author_role") == null ? "GUEST" : rs.getString("author_role"));
-                        rows.add(row);
-                        byId.put(id, row);
-                    }
-                }
+            if (!CommunityRepository.isPublic(con, workId)) {
+                throw new CommunityException(404, "WORK_NOT_PUBLIC", "作品不存在或未发表");
             }
+            List<CommunityRepository.CommentRow> rows = CommunityRepository.listComments(con, workId);
+            Map<Long, CommunityRepository.CommentRow> byId = new LinkedHashMap<>();
+            for (CommunityRepository.CommentRow row : rows) byId.put(row.id(), row);
             Set<Long> keepDeleted = new LinkedHashSet<>();
-            for (CommentRow row : rows) {
+            for (CommunityRepository.CommentRow row : rows) {
                 if (row.deleted()) continue;
                 Set<Long> seen = new HashSet<>();
                 Long parent = row.parentId();
                 while (parent != null && seen.add(parent)) {
-                    CommentRow parentRow = byId.get(parent);
+                    CommunityRepository.CommentRow parentRow = byId.get(parent);
                     if (parentRow == null) break;
                     if (parentRow.deleted()) keepDeleted.add(parentRow.id());
                     parent = parentRow.parentId();
                 }
             }
             List<Map<String, Object>> items = new ArrayList<>();
-            for (CommentRow row : rows) {
+            for (CommunityRepository.CommentRow row : rows) {
                 if (row.deleted() && !keepDeleted.contains(row.id())) continue;
-                CommentRow parentRow = row.parentId() == null ? null : byId.get(row.parentId());
+                CommunityRepository.CommentRow parentRow = row.parentId() == null ? null : byId.get(row.parentId());
                 String parentAuthor = "";
                 String parentBody = "";
                 if (row.parentId() != null) {
@@ -373,7 +257,7 @@ public final class CommunityService {
                         parentAuthor = "已删除";
                         parentBody = "";
                     } else {
-                        parentAuthor = parentRow.author();
+                        parentAuthor = parentRow.displayName();
                         parentBody = parentRow.body();
                     }
                 }
@@ -381,7 +265,7 @@ public final class CommunityService {
                 Map<String, Object> item = new LinkedHashMap<>();
                 item.put("id", String.valueOf(row.id()));
                 item.put("body", placeholder ? "" : row.body());
-                item.put("author", placeholder ? "已删除" : row.author());
+                item.put("author", placeholder ? "已删除" : row.displayName());
                 item.put("avatarKey", placeholder ? "" : row.avatarKey());
                 item.put("authorRole", placeholder ? "" : row.authorRole());
                 item.put("parentId", row.parentId() == null ? "" : String.valueOf(row.parentId()));
@@ -389,16 +273,12 @@ public final class CommunityService {
                 item.put("rootId", String.valueOf(row.rootId()));
                 item.put("depth", row.depth());
                 item.put("parentAuthor", parentAuthor);
-                item.put("createdAt", row.createdAt());
+                item.put("createdAt", instant(row.createdAt()));
                 item.put("deleted", placeholder);
                 item.put("mine", !placeholder && isMine(row, viewerUserId, viewerGuestHash));
                 items.add(item);
             }
-            int count;
-            try (PreparedStatement ps = con.prepareStatement(countSql)) {
-                ps.setLong(1, workId);
-                try (ResultSet rs = ps.executeQuery()) { rs.next(); count = rs.getInt(1); }
-            }
+            int count = CommunityRepository.commentCount(con, workId);
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("items", items);
             result.put("count", count);
@@ -408,11 +288,7 @@ public final class CommunityService {
         }
     }
 
-    private record CommentRow(long id, Long parentId, long rootId, int depth, Long userId, String guestHash,
-                              boolean deleted, String body, String createdAt, String author, String avatarKey,
-                              String authorRole) { }
-
-    private static boolean isMine(CommentRow row, Long viewerUserId, String viewerGuestHash) {
+    private static boolean isMine(CommunityRepository.CommentRow row, Long viewerUserId, String viewerGuestHash) {
         if (row.userId() != null) return viewerUserId != null && row.userId().equals(viewerUserId);
         return viewerUserId == null && viewerGuestHash != null && !viewerGuestHash.isBlank()
             && viewerGuestHash.equals(row.guestHash());
@@ -424,37 +300,20 @@ public final class CommunityService {
     public static Map<String, Object> agentSearchPublicWorks(String rawQuery, int limit) throws CommunityException {
         String query = rawQuery == null ? "" : rawQuery.strip();
         int safeLimit = Math.max(1, Math.min(8, limit));
-        String sql = "SELECT w.id,w.title,w.description,w.published_at,u.display_name,u.role AS author_role,"
-            + "(SELECT COUNT(*) FROM work_like l WHERE l.work_id=w.id) AS like_count,"
-            + "(SELECT COUNT(*) FROM work_comment c WHERE c.work_id=w.id AND c.deleted_at IS NULL) AS comment_count,"
-            + "(SELECT COUNT(*) FROM design_work w2 WHERE w2.visibility='PUBLIC' AND w2.published_at IS NOT NULL AND w2.deleted_at IS NULL "
-            + "AND (w2.published_at>w.published_at OR (w2.published_at=w.published_at AND w2.id>w.id))) AS before_count "
-            + "FROM design_work w JOIN app_user u ON u.id=w.owner_id "
-            + "WHERE w.visibility='PUBLIC' AND w.published_at IS NOT NULL AND w.deleted_at IS NULL "
-            + "AND (?='' OR w.title LIKE ? OR u.display_name LIKE ? OR w.description LIKE ?) "
-            + "ORDER BY w.published_at DESC,w.id DESC LIMIT ?";
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            String like = "%" + query + "%";
-            ps.setString(1, query);
-            ps.setString(2, like);
-            ps.setString(3, like);
-            ps.setString(4, like);
-            ps.setInt(5, safeLimit);
+        try (Connection con = connection()) {
             List<Map<String, Object>> items = new ArrayList<>();
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Map<String, Object> row = new LinkedHashMap<>();
-                    row.put("workId", String.valueOf(rs.getLong("id")));
-                    row.put("title", rs.getString("title"));
-                    row.put("author", rs.getString("display_name"));
-                    row.put("authorRole", rs.getString("author_role") == null ? "USER" : rs.getString("author_role"));
-                    row.put("description", rs.getString("description") == null ? "" : rs.getString("description"));
-                    row.put("publishedAt", instant(rs.getTimestamp("published_at")));
-                    row.put("likeCount", rs.getInt("like_count"));
-                    row.put("commentCount", rs.getInt("comment_count"));
-                    row.put("page", rs.getInt("before_count") / 12 + 1);
-                    items.add(row);
-                }
+            for (CommunityRepository.AgentSearchRow row : CommunityRepository.searchPublic(con, query, safeLimit)) {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("workId", String.valueOf(row.id()));
+                item.put("title", row.title());
+                item.put("author", row.displayName());
+                item.put("authorRole", row.authorRole());
+                item.put("description", row.description());
+                item.put("publishedAt", instant(row.publishedAt()));
+                item.put("likeCount", row.likeCount());
+                item.put("commentCount", row.commentCount());
+                item.put("page", row.beforeCount() / 12 + 1);
+                items.add(item);
             }
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("query", query);
@@ -471,39 +330,21 @@ public final class CommunityService {
      * Each item carries mine=true only for the logged-in viewer's own comments; guests get mine=false.
      */
     public static Map<String, Object> agentComments(long workId, Long viewerUserId) throws CommunityException {
-        String workSql = "SELECT title FROM design_work WHERE id=? AND visibility='PUBLIC' AND published_at IS NOT NULL AND deleted_at IS NULL LIMIT 1";
-        String commentSql = "SELECT c.id,c.parent_id,c.user_id,c.body,c.created_at,COALESCE(u.display_name,c.guest_name,'游客') AS display_name,"
-            + "CASE WHEN c.user_id IS NULL THEN 'GUEST' ELSE COALESCE(u.role,'USER') END AS author_role "
-            + "FROM work_comment c LEFT JOIN app_user u ON u.id=c.user_id "
-            + "WHERE c.work_id=? AND c.deleted_at IS NULL ORDER BY c.created_at ASC,c.id ASC LIMIT 100";
         try (Connection con = connection()) {
-            String workTitle;
-            try (PreparedStatement ps = con.prepareStatement(workSql)) {
-                ps.setLong(1, workId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (!rs.next()) throw new CommunityException(404, "WORK_NOT_PUBLIC", "作品不存在或未发表");
-                    workTitle = rs.getString("title");
-                }
-            }
+            String workTitle = CommunityRepository.publicWorkTitle(con, workId);
+            if (workTitle == null) throw new CommunityException(404, "WORK_NOT_PUBLIC", "作品不存在或未发表");
             List<Map<String, Object>> items = new ArrayList<>();
-            try (PreparedStatement ps = con.prepareStatement(commentSql)) {
-                ps.setLong(1, workId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        Map<String, Object> row = new LinkedHashMap<>();
-                        row.put("commentId", String.valueOf(rs.getLong("id")));
-                        long parentId = rs.getLong("parent_id");
-                        if (rs.wasNull()) row.put("parentId", null); else row.put("parentId", String.valueOf(parentId));
-                        row.put("author", rs.getString("display_name"));
-                        row.put("authorRole", rs.getString("author_role") == null ? "GUEST" : rs.getString("author_role"));
-                        row.put("body", rs.getString("body"));
-                        row.put("createdAt", instant(rs.getTimestamp("created_at")));
-                        long authorRaw = rs.getLong("user_id");
-                        boolean authorMissing = rs.wasNull();
-                        row.put("mine", viewerUserId != null && !authorMissing && viewerUserId.longValue() == authorRaw);
-                        items.add(row);
-                    }
-                }
+            for (CommunityRepository.AgentCommentRow comment : CommunityRepository.agentComments(con, workId)) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("commentId", String.valueOf(comment.id()));
+                row.put("parentId", comment.parentId() == null ? null : String.valueOf(comment.parentId()));
+                row.put("author", comment.displayName());
+                row.put("authorRole", comment.authorRole());
+                row.put("body", comment.body());
+                row.put("createdAt", instant(comment.createdAt()));
+                row.put("mine", viewerUserId != null && comment.userId() != null
+                    && viewerUserId.longValue() == comment.userId());
+                items.add(row);
             }
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("workId", String.valueOf(workId));
@@ -517,61 +358,21 @@ public final class CommunityService {
     }
 
     private static Map<String, Object> commentById(Connection con, long id) throws SQLException, CommunityException {
-        String sql = "SELECT c.id,c.parent_id,c.root_id,c.depth,c.body,c.created_at,COALESCE(u.display_name,c.guest_name,'游客') AS display_name,u.avatar_key,u.role AS author_role,"
-            + "pc.body AS parent_body,"
-            + "CASE WHEN c.parent_id IS NULL THEN NULL ELSE COALESCE(pu.display_name,pc.guest_name,'游客') END AS parent_author "
-            + "FROM work_comment c LEFT JOIN app_user u ON u.id=c.user_id "
-            + "LEFT JOIN work_comment pc ON pc.id=c.parent_id LEFT JOIN app_user pu ON pu.id=pc.user_id WHERE c.id=?";
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) throw new CommunityException(500, "COMMENT_FAILED", "评论发表失败");
-                Map<String, Object> row = new LinkedHashMap<>();
-                row.put("id", String.valueOf(rs.getLong("id")));
-                row.put("body", rs.getString("body"));
-                row.put("author", rs.getString("display_name"));
-                row.put("avatarKey", rs.getString("avatar_key") == null ? "" : rs.getString("avatar_key"));
-                row.put("authorRole", rs.getString("author_role") == null ? "GUEST" : rs.getString("author_role"));
-                long parentId = rs.getLong("parent_id");
-                row.put("parentId", rs.wasNull() ? "" : String.valueOf(parentId));
-                row.put("parentBody", rs.getString("parent_body") == null ? "" : rs.getString("parent_body"));
-                row.put("rootId", String.valueOf(rs.getLong("root_id")));
-                row.put("depth", rs.getInt("depth"));
-                row.put("parentAuthor", rs.getString("parent_author") == null ? "" : rs.getString("parent_author"));
-                row.put("createdAt", instant(rs.getTimestamp("created_at")));
-                return row;
-            }
-        }
-    }
-
-    private record Actor(String name, String role) { }
-
-    private static long owner(Connection con, long workId) throws SQLException {
-        try (PreparedStatement ps = con.prepareStatement("SELECT owner_id FROM design_work WHERE id=?")) {
-            ps.setLong(1, workId);
-            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? rs.getLong(1) : 0; }
-        }
-    }
-
-    private static Actor actor(Connection con, Long userId) throws SQLException {
-        if (userId == null) return new Actor("游客", "GUEST");
-        try (PreparedStatement ps = con.prepareStatement("SELECT display_name,role FROM app_user WHERE id=? LIMIT 1")) {
-            ps.setLong(1, userId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return new Actor(rs.getString("display_name"), rs.getString("role"));
-            }
-        }
-        return new Actor("用户", "USER");
-    }
-
-    private static void requirePublic(Connection con, long workId) throws SQLException, CommunityException {
-        try (PreparedStatement ps = con.prepareStatement(
-            "SELECT 1 FROM design_work WHERE id=? AND visibility='PUBLIC' AND published_at IS NOT NULL AND deleted_at IS NULL")) {
-            ps.setLong(1, workId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) throw new CommunityException(404, "WORK_NOT_PUBLIC", "作品不存在或未发表");
-            }
-        }
+        CommunityRepository.CommentView view = CommunityRepository.commentById(con, id);
+        if (view == null) throw new CommunityException(500, "COMMENT_FAILED", "评论发表失败");
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("id", String.valueOf(view.id()));
+        row.put("body", view.body());
+        row.put("author", view.author());
+        row.put("avatarKey", view.avatarKey());
+        row.put("authorRole", view.authorRole());
+        row.put("parentId", view.parentId() == null ? "" : String.valueOf(view.parentId()));
+        row.put("parentBody", view.parentBody());
+        row.put("rootId", String.valueOf(view.rootId()));
+        row.put("depth", view.depth());
+        row.put("parentAuthor", view.parentAuthor());
+        row.put("createdAt", instant(view.createdAt()));
+        return row;
     }
 
     private static String instant(Timestamp timestamp) {

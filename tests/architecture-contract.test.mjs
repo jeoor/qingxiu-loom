@@ -15,6 +15,7 @@ const work = read('src/main/java/cn/qingxiu/service/WorkService.java');
 const account = read('src/main/java/cn/qingxiu/service/AccountDeletionService.java');
 const accountRepo = read('src/main/java/cn/qingxiu/repository/AccountRepository.java');
 const auth = read('src/main/java/cn/qingxiu/service/AuthService.java');
+const authRepo = read('src/main/java/cn/qingxiu/repository/AuthRepository.java');
 const authServlet = read('src/main/java/cn/qingxiu/web/AuthServlet.java');
 const guestIdentity = read('src/main/java/cn/qingxiu/service/GuestIdentityService.java');
 const guestTrial = read('src/main/java/cn/qingxiu/service/GuestTrialService.java');
@@ -43,10 +44,12 @@ test('F2/F3/F15 Services read one curated catalog and Servlets no longer run cat
 });
 
 test('F6 first-admin registration is transactional and serialized with a database lock', () => {
-  assert.match(auth, /GET_LOCK\('qingxiu_first_admin'/, 'bootstrap lock must be acquired');
+  assert.match(authRepo, /GET_LOCK\('qingxiu_first_admin'/, 'bootstrap lock must be acquired');
   assert.match(auth, /setAutoCommit\(false\)/, 'count and insert must share one transaction');
   assert.match(auth, /con\.commit\(\)/, 'successful registration must commit explicitly');
-  assert.match(auth, /SELECT COUNT\(\*\) FROM app_user WHERE deleted_at IS NULL/, 'first-account check must be inside the lock');
+  assert.match(authRepo, /SELECT COUNT\(\*\) FROM app_user WHERE deleted_at IS NULL/, 'first-account check must be inside the lock');
+  assert.match(auth, /AuthRepository\.acquireBootstrapLock\(con\)/, 'service must acquire the repository lock');
+  assert.match(auth, /AuthRepository\.insertUser\(con,/, 'service must delegate account insert to repository');
 });
 
 test('F5/F8/F9 work restore/delete/list paths use shared validation and repositories', () => {

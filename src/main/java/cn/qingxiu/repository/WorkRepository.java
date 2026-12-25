@@ -25,6 +25,8 @@ public final class WorkRepository {
     public record VersionRow(long id, long workId, int versionNo, String kind, String note,
                              Timestamp createdAt) { }
 
+    public record VersionSnapshot(String designJson, int schemaVersion) { }
+
     public record WorkListData(List<WorkRow> works,
                                Map<Long, List<VersionRow>> versions,
                                Map<Long, Integer> likeCounts,
@@ -87,6 +89,163 @@ public final class WorkRepository {
             }
         }
         return result;
+    }
+
+    public static long insertWork(Connection con, long userId, String title) throws SQLException {
+        String sql = "INSERT INTO design_work(owner_id,pattern_id,title,design_json,schema_version,revision,last_version_no,visibility,review_status,source_type) "
+            + "VALUES(?,NULL,?,?, ?,1,1,'PRIVATE','DRAFT','REAL')";
+        try (PreparedStatement ps = con.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
+            ps.setLong(1, userId);
+            ps.setString(2, title);
+            ps.setString(3, "{}");
+            ps.setInt(4, 3);
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                return keys.next() ? keys.getLong(1) : 0;
+            }
+        }
+    }
+
+    public static void updateDesignJson(Connection con, long workId, String json) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement("UPDATE design_work SET design_json=? WHERE id=?")) {
+            ps.setString(1, json);
+            ps.setLong(2, workId);
+            ps.executeUpdate();
+        }
+    }
+
+    public static WorkRow findOwned(Connection con, long userId, long workId, boolean lock) throws SQLException {
+        String sql = "SELECT id,title,description,visibility,published_at,revision,last_version_no,design_json,created_at,updated_at "
+            + "FROM design_work WHERE id=? AND owner_id=? AND deleted_at IS NULL" + (lock ? " FOR UPDATE" : "");
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, workId);
+            ps.setLong(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                return new WorkRow(
+                    rs.getLong("id"),
+                    rs.getString("title"),
+                    rs.getString("description") == null ? "" : rs.getString("description"),
+                    rs.getString("visibility"),
+                    rs.getTimestamp("published_at"),
+                    rs.getInt("revision"),
+                    rs.getInt("last_version_no"),
+                    rs.getString("design_json"),
+                    rs.getTimestamp("created_at"),
+                    rs.getTimestamp("updated_at"));
+            }
+        }
+    }
+
+    public static int updateOwned(Connection con, long userId, long workId, int expectedRevision,
+                                  String title, String json, int nextRevision, int nextVersion) throws SQLException {
+        String sql = "UPDATE design_work SET title=?,design_json=?,schema_version=?,revision=?,last_version_no=?,updated_at=CURRENT_TIMESTAMP(3) "
+            + "WHERE id=? AND owner_id=? AND revision=?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, title);
+            ps.setString(2, json);
+            ps.setInt(3, 3);
+            ps.setInt(4, nextRevision);
+            ps.setInt(5, nextVersion);
+            ps.setLong(6, workId);
+            ps.setLong(7, userId);
+            ps.setInt(8, expectedRevision);
+            return ps.executeUpdate();
+        }
+    }
+
+    public static VersionSnapshot findVersionSnapshot(Connection con, long workId, long versionId) throws SQLException {
+        String sql = "SELECT design_json,schema_version FROM work_version WHERE work_id=? AND id=?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, workId);
+            ps.setLong(2, versionId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? new VersionSnapshot(rs.getString(1), rs.getInt(2)) : null;
+            }
+        }
+    }
+
+    public static void insertVersion(Connection con, long workId, int versionNo, String json,
+                                     String note, String kind, Long restoredFrom) throws SQLException {
+        String sql = "INSERT INTO work_version(work_id,version_no,design_json,schema_version,note,kind,restored_from_id) VALUES(?,?,?,?,?,?,?)";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, workId);
+            ps.setInt(2, versionNo);
+            ps.setString(3, json);
+            ps.setInt(4, 3);
+            ps.setString(5, note);
+            ps.setString(6, kind);
+            if (restoredFrom == null) ps.setNull(7, java.sql.Types.BIGINT); else ps.setLong(7, restoredFrom);
+            ps.executeUpdate();
+        }
+    }
+
+    public static String findVisibilityForUpdate(Connection con, long userId, long workId) throws SQLException {
+        String sql = "SELECT visibility FROM design_work WHERE id=? AND owner_id=? AND deleted_at IS NULL FOR UPDATE";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, workId);
+            ps.setLong(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        }
+    }
+
+    public static int updateVisibility(Connection con, long userId, long workId, boolean published,
+                                       String description, Timestamp publishedAt) throws SQLException {
+        String sql = "UPDATE design_work SET visibility=?,description=?,published_at=? WHERE id=? AND owner_id=? AND deleted_at IS NULL";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, published ? "PUBLIC" : "PRIVATE");
+            ps.setString(2, description);
+            ps.setTimestamp(3, publishedAt);
+            ps.setLong(4, workId);
+            ps.setLong(5, userId);
+            return ps.executeUpdate();
+        }
+    }
+
+    public static boolean lockOwned(Connection con, long userId, long workId) throws SQLException {
+        String sql = "SELECT 1 FROM design_work WHERE id=? AND owner_id=? AND deleted_at IS NULL FOR UPDATE";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, workId);
+            ps.setLong(2, userId);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
+        }
+    }
+
+    public static int deleteOwned(Connection con, long userId, long workId) throws SQLException {
+        String sql = "DELETE FROM design_work WHERE id=? AND owner_id=?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, workId);
+            ps.setLong(2, userId);
+            return ps.executeUpdate();
+        }
+    }
+
+    public static int likeCount(Connection con, long workId) throws SQLException {
+        return scalar(con, "SELECT COUNT(*) FROM work_like WHERE work_id=?", workId);
+    }
+
+    public static int commentCount(Connection con, long workId) throws SQLException {
+        return scalar(con, "SELECT COUNT(*) FROM work_comment WHERE work_id=? AND deleted_at IS NULL", workId);
+    }
+
+    public static List<String> likedByNames(Connection con, long workId) throws SQLException {
+        String sql = "SELECT COALESCE(u.display_name,'游客') AS name FROM work_like l "
+            + "LEFT JOIN app_user u ON u.id=l.user_id WHERE l.work_id=? ORDER BY l.id DESC LIMIT 8";
+        List<String> names = new ArrayList<>();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, workId);
+            try (ResultSet rs = ps.executeQuery()) { while (rs.next()) names.add(rs.getString("name")); }
+        }
+        return names;
+    }
+
+    private static int scalar(Connection con, String sql, long workId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, workId);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? rs.getInt(1) : 0; }
+        }
     }
 
     private static Map<Long, Integer> counts(Connection con, String template, Collection<Long> workIds) throws SQLException {

@@ -1,13 +1,13 @@
 package cn.qingxiu.service;
 
+import cn.qingxiu.repository.RememberRepository;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
@@ -26,12 +26,9 @@ public final class RememberService {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         String raw = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        String sql = "INSERT INTO remember_token(user_id,token_hash,expires_at) VALUES(?,?,?)";
-        try (Connection con = Db.connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, userId);
-            ps.setString(2, hash(raw));
-            ps.setTimestamp(3, java.sql.Timestamp.from(Instant.now().plus(DAYS, ChronoUnit.DAYS)));
-            ps.executeUpdate();
+        try (Connection con = Db.connection()) {
+            RememberRepository.insert(con, userId, hash(raw),
+                Timestamp.from(Instant.now().plus(DAYS, ChronoUnit.DAYS)));
             return Optional.of(raw);
         } catch (SQLException error) {
             return Optional.empty();
@@ -40,21 +37,11 @@ public final class RememberService {
 
     public static Optional<Long> validate(String raw) {
         if (raw == null || raw.length() < 32 || raw.length() > 128) return Optional.empty();
-        String sql = "SELECT r.id,r.user_id FROM remember_token r JOIN app_user u ON u.id=r.user_id "
-            + "WHERE r.token_hash=? AND r.revoked_at IS NULL AND r.expires_at>CURRENT_TIMESTAMP(3) "
-            + "AND u.status='ACTIVE' AND u.deleted_at IS NULL LIMIT 1";
-        try (Connection con = Db.connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, hash(raw));
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) return Optional.empty();
-                long tokenId = rs.getLong(1);
-                long userId = rs.getLong(2);
-                try (PreparedStatement touch = con.prepareStatement("UPDATE remember_token SET last_used_at=CURRENT_TIMESTAMP(3) WHERE id=?")) {
-                    touch.setLong(1, tokenId);
-                    touch.executeUpdate();
-                }
-                return Optional.of(userId);
-            }
+        try (Connection con = Db.connection()) {
+            RememberRepository.Token token = RememberRepository.findValid(con, hash(raw));
+            if (token == null) return Optional.empty();
+            RememberRepository.touch(con, token.id());
+            return Optional.of(token.userId());
         } catch (SQLException error) {
             return Optional.empty();
         }
@@ -62,19 +49,15 @@ public final class RememberService {
 
     public static void revoke(String raw) {
         if (raw == null || raw.isBlank()) return;
-        try (Connection con = Db.connection(); PreparedStatement ps = con.prepareStatement(
-            "UPDATE remember_token SET revoked_at=CURRENT_TIMESTAMP(3) WHERE token_hash=? AND revoked_at IS NULL")) {
-            ps.setString(1, hash(raw));
-            ps.executeUpdate();
+        try (Connection con = Db.connection()) {
+            RememberRepository.revoke(con, hash(raw));
         } catch (SQLException ignored) {
         }
     }
 
     public static void revokeAll(long userId) {
-        try (Connection con = Db.connection(); PreparedStatement ps = con.prepareStatement(
-            "UPDATE remember_token SET revoked_at=CURRENT_TIMESTAMP(3) WHERE user_id=? AND revoked_at IS NULL")) {
-            ps.setLong(1, userId);
-            ps.executeUpdate();
+        try (Connection con = Db.connection()) {
+            RememberRepository.revokeAll(con, userId);
         } catch (SQLException ignored) {
         }
     }
@@ -86,5 +69,4 @@ public final class RememberService {
             throw new IllegalStateException(error);
         }
     }
-
 }

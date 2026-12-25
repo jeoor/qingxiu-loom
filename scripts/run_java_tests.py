@@ -31,6 +31,8 @@ DB_TESTS = [
     "cn.qingxiu.service.AuthConcurrencyDbTest",
     "cn.qingxiu.service.WorkIntegrityDbTest",
     "cn.qingxiu.service.WorkListQueryCountTest",
+    "cn.qingxiu.service.SettingsRepositoryDbTest",
+    "cn.qingxiu.service.CommunitySiteAiDbTest",
 ]
 
 

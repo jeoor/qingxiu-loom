@@ -109,7 +109,7 @@ flowchart TB
 | admin | 项目/纹样维护、审核与审计 | `AdminService`、`AuditLog` | 对所有用户开放演示管理员 |
 | storage | 上传校验、受控文件路径、资源读取 | `MediaService`、`FileStorage` | 执行或直接内联用户 SVG |
 
-依赖从 HTTP → Service → Repository/外部适配器。当前已落地 `domain`（`CatalogEntry`/`CatalogSource`/`CatalogPlate`/`CatalogSnapshot`）与 `repository`（`CatalogRepository`、`CuratedCatalogRepository`、`WorkRepository`、`LegacyCatalogLookup`）包：Servlet 不再执行目录/作品 SQL（`ApiServlet` 仅保留健康检查连接探测），`WorkService.list`/删除和账号注销共用 `WorkRepository`，历史恢复重新走同一 `sanitizeDesign`。`AuthService`/`CommunityService`/`NotificationService` 等仍保留部分 JDBC，按同一端口方向渐进迁移；不为此建空壳 DAO 或重写为 Spring/微服务。Service 不依赖 Servlet API；Repository 不引用 HTTP Session；浏览器不直接连接数据库或第三方 AI。
+依赖从 HTTP → Service → Repository/外部适配器。当前已落地 `domain`（`CatalogEntry`/`CatalogSource`/`CatalogPlate`/`CatalogSnapshot`）与 `repository`（目录、作品、账户、个人资料、管理台、通知、记住登录、游客试用、社区、站点计划、AI 对话及旧链接）包：Servlet 不再执行目录/作品 SQL（`ApiServlet` 仅保留健康检查连接探测），所有 Service 的直接 SQL/JDBC 已移入 Repository，Service 保留连接、事务、权限与状态机边界；`WorkService` 的版本事务、`AuthService` 的首管理员锁、`CommunityService` 的评论/点赞、`SiteCommandService` 的单次计划与 `AiConversationService` 的加密历史均有真实 MySQL 回归。Service 不依赖 Servlet API；Repository 不引用 HTTP Session；浏览器不直接连接数据库或第三方 AI。
 
 初始演示可用一个薄 `ApiServlet` 分派路由，业务逐步落到上述 Service；业务增多后按模块拆 Servlet，不让单个控制器发展成混合业务的大文件。页面请求由独立 PageServlet 选择受控 JSP 并装配 ViewModel；JSON API 与页面共享 Service，不通过服务器 HTTP 自调用拼接数据。
 
@@ -146,7 +146,7 @@ flowchart TB
 │  ├─ web/                      # Servlet、Filter、HTTP 错误映射
 │  ├─ domain/                   # 当前：CatalogEntry/CatalogSource/CatalogPlate/CatalogSnapshot
 │  ├─ service/                  # 业务、权限、事务边界（部分服务仍含 JDBC，渐进迁移）
-│  ├─ repository/               # 当前：CatalogRepository/CuratedCatalogRepository/WorkRepository/LegacyCatalogLookup
+│  ├─ repository/               # 当前：目录/作品/账户/个人资料/管理/通知/记住登录/游客试用 Repository
 │  ├─ dto/                      # 目标：请求/响应 DTO（当前目录 DTO 由 CatalogService.itemPayload 生成）
 │  ├─ demo/                     # 目标：实现同一 Repository 契约的演示数据
 │  ├─ ai/                       # 目标：DeepSeek 适配器、任务执行器（当前由 Node/Pi 承担）

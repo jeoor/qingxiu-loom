@@ -1,6 +1,7 @@
 package cn.qingxiu.service;
 
 import cn.qingxiu.config.AppConfig;
+import cn.qingxiu.repository.AiConversationRepository;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -15,10 +16,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
@@ -90,29 +88,21 @@ public final class AiConversationService {
     public static Conversation create(long userId, String title) throws AiException {
         String safeTitle = title == null || title.isBlank() ? "资料对话" : title.strip();
         if (safeTitle.length() > 60) safeTitle = safeTitle.substring(0, 60);
-        String sql = "INSERT INTO ai_conversation(user_id,title) VALUES(?,?)";
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setLong(1, userId);
-            ps.setString(2, safeTitle);
-            ps.executeUpdate();
-            try (ResultSet keys = ps.getGeneratedKeys()) {
-                if (!keys.next()) throw new AiException(500, "CONVERSATION_FAILED", "对话创建失败");
-                return owned(userId, keys.getLong(1));
-            }
+        try (Connection con = connection()) {
+            long id = AiConversationRepository.insertConversation(con, userId, safeTitle);
+            if (id <= 0) throw new AiException(500, "CONVERSATION_FAILED", "对话创建失败");
+            return owned(userId, id);
         } catch (SQLException error) {
             throw new AiException(503, "AI_DB_UNAVAILABLE", "对话数据库暂不可用");
         }
     }
 
     public static List<Conversation> list(long userId, int limit) throws AiException {
-        String sql = "SELECT id,user_id,title,COALESCE(rolling_summary,'') AS rolling_summary,summarized_until,created_at,updated_at "
-            + "FROM ai_conversation WHERE user_id=? ORDER BY updated_at DESC,id DESC LIMIT ?";
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, userId);
-            ps.setInt(2, Math.max(1, Math.min(30, limit)));
+        try (Connection con = connection()) {
             List<Conversation> rows = new ArrayList<>();
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) rows.add(conversation(rs));
+            for (AiConversationRepository.ConversationRow row
+                : AiConversationRepository.listConversations(con, userId, Math.max(1, Math.min(30, limit)))) {
+                rows.add(conversation(row));
             }
             for (Conversation row : rows) {
                 if (DEFAULT_TITLES.contains(row.title())) maybeAutoTitle(userId, row.id());
@@ -124,15 +114,10 @@ public final class AiConversationService {
     }
 
     public static Conversation owned(long userId, long conversationId) throws AiException {
-        String sql = "SELECT id,user_id,title,COALESCE(rolling_summary,'') AS rolling_summary,summarized_until,created_at,updated_at "
-            + "FROM ai_conversation WHERE id=? AND user_id=?";
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, conversationId);
-            ps.setLong(2, userId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) throw new AiException(404, "CONVERSATION_NOT_FOUND", "对话不存在");
-                return conversation(rs);
-            }
+        try (Connection con = connection()) {
+            AiConversationRepository.ConversationRow row = AiConversationRepository.findOwned(con, conversationId, userId);
+            if (row == null) throw new AiException(404, "CONVERSATION_NOT_FOUND", "对话不存在");
+            return conversation(row);
         } catch (SQLException error) {
             throw new AiException(503, "AI_DB_UNAVAILABLE", "对话数据库暂不可用");
         }
@@ -140,13 +125,11 @@ public final class AiConversationService {
 
     public static List<Message> messages(long userId, long conversationId, int limit) throws AiException {
         owned(userId, conversationId);
-        String sql = "SELECT id,role,content,image,created_at FROM ai_message WHERE conversation_id=? ORDER BY id ASC LIMIT ?";
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, conversationId);
-            ps.setInt(2, Math.max(1, Math.min(200, limit)));
+        try (Connection con = connection()) {
             List<Message> rows = new ArrayList<>();
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) rows.add(message(rs));
+            for (AiConversationRepository.MessageRow row
+                : AiConversationRepository.messages(con, conversationId, Math.max(1, Math.min(200, limit)))) {
+                rows.add(message(row));
             }
             return rows;
         } catch (SQLException error) {
@@ -171,21 +154,10 @@ public final class AiConversationService {
             image = encrypt(rawImage);
         }
         String ciphertext = encrypt(content);
-        String insert = "INSERT INTO ai_message(conversation_id,role,content,image) VALUES(?,?,?,?)";
-        String touch = "UPDATE ai_conversation SET updated_at=CURRENT_TIMESTAMP(3) WHERE id=?";
         try (Connection con = connection()) {
             con.setAutoCommit(false);
-            try (PreparedStatement ps = con.prepareStatement(insert)) {
-                ps.setLong(1, conversationId);
-                ps.setString(2, normalizedRole);
-                ps.setString(3, ciphertext);
-                if (image == null) ps.setNull(4, java.sql.Types.VARCHAR); else ps.setString(4, image);
-                ps.executeUpdate();
-            }
-            try (PreparedStatement ps = con.prepareStatement(touch)) {
-                ps.setLong(1, conversationId);
-                ps.executeUpdate();
-            }
+            AiConversationRepository.insertMessage(con, conversationId, normalizedRole, ciphertext, image);
+            AiConversationRepository.touchConversation(con, conversationId);
             con.commit();
             con.setAutoCommit(true);
         } catch (SQLException error) {
@@ -196,14 +168,11 @@ public final class AiConversationService {
     /** Summary + last N messages, capped by characters so one request never blows up. */
     public static Context context(long userId, long conversationId) throws AiException {
         Conversation conversation = owned(userId, conversationId);
-        String sql = "SELECT id,role,content,image,created_at FROM ai_message WHERE conversation_id=? AND id>? ORDER BY id DESC LIMIT ?";
         List<Message> recent = new ArrayList<>();
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, conversationId);
-            ps.setLong(2, conversation.summarizedUntil());
-            ps.setInt(3, RECENT_LIMIT);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) recent.add(message(rs));
+        try (Connection con = connection()) {
+            for (AiConversationRepository.MessageRow row
+                : AiConversationRepository.recentAfter(con, conversationId, conversation.summarizedUntil(), RECENT_LIMIT)) {
+                recent.add(message(row));
             }
         } catch (SQLException error) {
             throw new AiException(503, "AI_DB_UNAVAILABLE", "对话数据库暂不可用");
@@ -224,14 +193,11 @@ public final class AiConversationService {
     }
 
     private static List<Message> pendingMessages(long conversationId, long until, int limit) throws AiException {
-        String sql = "SELECT id,role,content,image,created_at FROM ai_message WHERE conversation_id=? AND id>? ORDER BY id ASC LIMIT ?";
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, conversationId);
-            ps.setLong(2, until);
-            ps.setInt(3, Math.max(1, Math.min(60, limit)));
+        try (Connection con = connection()) {
             List<Message> rows = new ArrayList<>();
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) rows.add(message(rs));
+            for (AiConversationRepository.MessageRow row
+                : AiConversationRepository.pendingAfter(con, conversationId, until, Math.max(1, Math.min(60, limit)))) {
+                rows.add(message(row));
             }
             return rows;
         } catch (SQLException error) {
@@ -284,13 +250,8 @@ public final class AiConversationService {
             LOG.warning("AI title generation returned no title for conversation " + conversationId);
             return;
         }
-        String sql = "UPDATE ai_conversation SET title=? WHERE id=? AND user_id=? AND title=?";
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, title);
-            ps.setLong(2, conversationId);
-            ps.setLong(3, userId);
-            ps.setString(4, conversation.title());
-            int updated = ps.executeUpdate();
+        try (Connection con = connection()) {
+            int updated = AiConversationRepository.updateTitle(con, conversationId, userId, conversation.title(), title);
             if (updated > 0) LOG.info("AI title updated for conversation " + conversationId);
             else LOG.warning("AI title update skipped because the title changed for conversation " + conversationId);
         } catch (SQLException error) {
@@ -353,13 +314,9 @@ public final class AiConversationService {
         long until = older.get(older.size() - 1).id();
         String summary = summarize(conversation.summary(), older);
         if (summary.isBlank()) return;
-        String sql = "UPDATE ai_conversation SET rolling_summary=?,summarized_until=GREATEST(summarized_until,?) WHERE id=? AND user_id=?";
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, encrypt(trim(summary, 1800)));
-            ps.setLong(2, until);
-            ps.setLong(3, conversationId);
-            ps.setLong(4, userId);
-            ps.executeUpdate();
+        try (Connection con = connection()) {
+            AiConversationRepository.updateSummary(con, conversationId, userId,
+                encrypt(trim(summary, 1800)), until);
         } catch (SQLException error) {
             throw new AiException(503, "AI_DB_UNAVAILABLE", "对话数据库暂不可用");
         }
@@ -409,16 +366,17 @@ public final class AiConversationService {
         return trim(result.toString(), 1800);
     }
 
-    private static Conversation conversation(ResultSet rs) throws SQLException, AiException {
-        String summary = rs.getString("rolling_summary");
-        return new Conversation(rs.getLong("id"), rs.getLong("user_id"), rs.getString("title"),
+    private static Conversation conversation(AiConversationRepository.ConversationRow row) throws AiException {
+        String summary = row.summary();
+        return new Conversation(row.id(), row.userId(), row.title(),
             summary == null || summary.isBlank() ? "" : decrypt(summary),
-            rs.getLong("summarized_until"), instant(rs.getTimestamp("created_at")), instant(rs.getTimestamp("updated_at")));
+            row.summarizedUntil(), instant(row.createdAt()), instant(row.updatedAt()));
     }
 
-    private static Message message(ResultSet rs) throws SQLException, AiException {
-        String image = rs.getString("image");
-        return new Message(rs.getLong("id"), rs.getString("role"), decrypt(rs.getString("content")), image == null || image.isBlank() ? null : decrypt(image), instant(rs.getTimestamp("created_at")));
+    private static Message message(AiConversationRepository.MessageRow row) throws AiException {
+        String image = row.image();
+        return new Message(row.id(), row.role(), decrypt(row.content()),
+            image == null || image.isBlank() ? null : decrypt(image), instant(row.createdAt()));
     }
 
     private static String instant(Timestamp timestamp) {
