@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="${base}assets/css/product.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/source-archive.css?v=20261220a">
 <link rel="stylesheet" href="${base}assets/css/motion.css?v=20261222c">
-<link rel="stylesheet" href="${base}assets/css/embroidery.css?v=20261225c">
+<link rel="stylesheet" href="${base}assets/css/embroidery.css?v=20261225d">
   <link rel="stylesheet" href="${base}assets/css/ai-widget.css?v=20261220d">
   <link rel="stylesheet" href="${base}assets/css/site-commands.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/notifications.css?v=20261220a">
@@ -59,7 +59,6 @@
 <script type="module" src="${base}assets/js/site.js?v=20261222e"></script>
 </body>
 </html>
-
 
 
 

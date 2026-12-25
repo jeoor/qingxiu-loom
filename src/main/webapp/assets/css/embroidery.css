@@ -457,8 +457,15 @@ body[data-page="home"] .home-art:after{
   border:0;border-radius:0;
 }
 body[data-page="home"] .home-art>span{
-  position:absolute;left:var(--gutter);right:auto;bottom:28px;z-index:3;background:rgba(12,29,44,.78);
-  color:#e9dfcd;padding:8px 12px;font-size:10px;letter-spacing:.08em;
+  position:absolute;left:var(--gutter);right:auto;bottom:28px;z-index:3;background:transparent;
+  color:#e9dfcd;border-top:0;padding:8px 22px;font-size:10px;letter-spacing:.08em;
+  isolation:isolate;text-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+body[data-page="home"] .home-art>span::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:rgba(12,29,44,.78);border-radius:2px 14px 2px 14px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%);
 }
 body[data-page="home"] .hero-copy{
   position:relative;z-index:3;width:min(760px,72%);min-height:calc(100svh - var(--header));
