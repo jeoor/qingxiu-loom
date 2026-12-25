@@ -12,7 +12,7 @@
   <link rel="icon" type="image/webp" sizes="64x64" href="${base}assets/images/favicon-64.png">
   <link rel="icon" type="image/webp" sizes="32x32" href="${base}assets/images/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="${base}assets/images/apple-touch-icon.png">
-  <link rel="manifest" href="${base}assets/site.webmanifest">
+  <link rel="manifest" href="${base}assets/site.webmanifest?v=20261225a">
   <c:if test="${page eq 'home' and catalog.assetCount gt 0}"><link rel="preload" as="image" href="${base}${catalog.heroImage}" fetchpriority="high"></c:if>
   <script src="${base}assets/js/motion-init.js?v=20261220a" defer></script>
   <link rel="stylesheet" href="${base}assets/css/tokens.css?v=20261220a">
@@ -59,7 +59,6 @@
 <script type="module" src="${base}assets/js/site.js?v=20261222e"></script>
 </body>
 </html>
-
 
 
 
