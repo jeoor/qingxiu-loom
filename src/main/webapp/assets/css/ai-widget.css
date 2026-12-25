@@ -4,6 +4,8 @@
 .presence-badge #presence-count{color:var(--gold-light);font-family:Georgia,serif;font-size:13px}
 
 .ai-widget{position:fixed;right:24px;bottom:24px;z-index:85;width:400px;max-width:calc(100vw - 32px);font-family:var(--sans);color:#f4ebda;transition:opacity .2s ease,transform .26s cubic-bezier(.23,1,.32,1)}
+.ai-widget.is-morphing .ai-widget-panel,
+.ai-widget.is-morphing .ai-widget-capsule{transition:none}
 body.dialog-open .ai-widget{opacity:0;pointer-events:none;transform:translateY(10px)}
 body.dialog-open .ai-guide{display:none}
 .ai-widget-panel{position:relative;display:flex;flex-direction:column;overflow:hidden;background:rgba(24,41,54,.92);-webkit-backdrop-filter:blur(12px) saturate(1.08);backdrop-filter:blur(12px) saturate(1.08);border:1px solid rgba(212,175,110,.35);border-radius:18px 18px 18px 3px;box-shadow:0 18px 50px rgba(4,14,23,.34),inset 0 1px 0 rgba(255,255,255,.06);transition:height .24s var(--motion-ease-out,ease)}

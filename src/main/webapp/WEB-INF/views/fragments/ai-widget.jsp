@@ -4,7 +4,7 @@
     <span id="ai-widget-guide-text"></span>
     <button type="button" id="ai-widget-guide-close" aria-label="关闭提示" title="关闭提示">×</button>
   </div>
-  <section class="ai-widget-panel" id="ai-widget-panel" aria-label="青绣知作 AI 助手">
+  <section class="ai-widget-panel" id="ai-widget-panel" data-flip-id="qingxiu-ai-surface" aria-label="青绣知作 AI 助手">
     <header class="ai-widget-head">
       <div><span class="ai-widget-kicker">青绣 AI</span><strong id="ai-widget-context">资料 · 来源 · 构图</strong></div>
       <div class="ai-widget-head-actions">
@@ -45,7 +45,7 @@
       <div class="ai-widget-meta"><span id="ai-widget-status" role="status" aria-live="polite"></span></div>
     </form>
   </section>
-  <button class="ai-widget-capsule" id="ai-widget-orb" type="button" aria-label="打开青绣 AI 助手" title="打开青绣 AI 助手" aria-expanded="false">
+  <button class="ai-widget-capsule" id="ai-widget-orb" data-flip-id="qingxiu-ai-surface" type="button" aria-label="打开青绣 AI 助手" title="打开青绣 AI 助手" aria-expanded="false">
     <span class="ai-capsule-mark" aria-hidden="true"><img src="${base}assets/images/brand/qingxiu-mark.png" alt="" width="24" height="24"></span>
     <span class="ai-capsule-copy"><strong id="ai-widget-capsule-label">青绣 AI</strong><small id="ai-widget-capsule-hint">问纹样 · 找来源</small></span>
     <span class="ai-capsule-live" aria-label="在线人数"><i aria-hidden="true"></i><span id="ai-presence-count">—</span></span>

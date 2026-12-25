@@ -1,4 +1,13 @@
 /* Motion system: museum-quiet choreography; only opacity and transform. */
+@view-transition { navigation: auto; }
+::view-transition-group(*) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(.22,1,.36,1);
+}
+::view-transition-old(*), ::view-transition-new(*) {
+  animation-duration: 280ms;
+}
+
 :root{
   --motion-quick:160ms;
   --motion-base:280ms;

@@ -1,6 +1,10 @@
 import {api,base,connect,session,toast} from './api.js?v=20261220a';
 import {compressChatImage} from './chat-image.js?v=20261220b';
 import {handleAgentPlan} from './site-commands.js?v=20261220b';
+import {animateChildren} from './list-motion.js?v=20261225a';
+
+const canFlip = Boolean(window.gsap && window.Flip);
+if (canFlip) window.gsap.registerPlugin(window.Flip);
 
 const KEY = 'qingxiu:ai-widget-v2';
 const MAX_MESSAGES = 40;
@@ -189,6 +193,23 @@ export function mountAiWidget() {
   let busy = false, ready = false, leaving = false;
   let guideTimer = null, restoreTimer = null, scrollRaf = false, typing = false;
   let lastScrollY = window.scrollY, downward = 0;
+
+  animateChildren(thread);
+
+  const morphSurface = (surfaceState, target) => {
+    if (!surfaceState || !canFlip) return;
+    root.classList.add('is-morphing');
+    window.Flip.from(surfaceState, {
+      targets: target,
+      duration: target === panel ? .5 : .4,
+      ease: 'power3.inOut',
+      scale: true,
+      fade: true,
+      absolute: true,
+      onComplete: () => root.classList.remove('is-morphing'),
+      onInterrupt: () => root.classList.remove('is-morphing')
+    });
+  };
 
   contextLabel.textContent = page.label;
   if (capsuleLabel) capsuleLabel.textContent = page.capsuleLabel;
@@ -563,18 +584,22 @@ const setStatus = (text) => {
   }
 
   const openFull = () => {
+    const surfaceState = canFlip && state.minimized ? window.Flip.getState(orb) : null;
     state.minimized = false;
     state.open = true;
     save();
     renderThread();
     applyLayout();
+    if (surfaceState) morphSurface(surfaceState, panel);
     window.setTimeout(() => { input.focus(); resizeInput(); }, 180);
   };
   let suppressFocusGuide = false;
   const closeFull = () => {
+    const surfaceState = canFlip && !state.minimized ? window.Flip.getState(panel) : null;
     state.minimized = true;
     state.open = false;
     save(); applyLayout();
+    if (surfaceState) morphSurface(surfaceState, orb);
     hideGuide();
     suppressFocusGuide = true;
     orb.focus();
@@ -661,12 +686,14 @@ const setStatus = (text) => {
 
   const continueConversation = detail => {
     if (!detail) return;
+    const surfaceState = canFlip && state.minimized ? window.Flip.getState(orb) : null;
     if (detail.conversationId) state.conversationId = String(detail.conversationId);
     if (Array.isArray(detail.messages)) {
     state.messages = detail.messages.slice(-MAX_MESSAGES).map(message => ({role: message.role, content: message.content, image: message.image || null}));
     }
     state.minimized = false; state.open = true;
     save(); renderThread(); applyLayout(); input.focus();
+    if (surfaceState) morphSurface(surfaceState, panel);
   };
   window.addEventListener('qingxiu:ai-continue', event => continueConversation(event.detail));
   window.qingxiuAiWidget = {

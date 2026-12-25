@@ -2,6 +2,7 @@ import {api,base,connect,session,toast} from './api.js?v=20261220a';
 import {compressChatImage} from './chat-image.js?v=20261220b';
 import {handleAgentPlan,registerPageActions} from './site-commands.js?v=20261220b';
 import {setLoading,setError,clearState} from './ui-state.js?v=20261220b';
+import {animateChildren} from './list-motion.js?v=20261225a';
 
 const DEFAULT_TITLES = new Set(['资料对话','数字展厅','图鉴识图','工坊提案','展厅赏析','AI 档案','AI 工作台']);
 
@@ -112,6 +113,8 @@ export async function mountAssistant() {
   const attachmentNote = document.getElementById('assistant-chat-attachment-note');
   const attachmentRemove = document.getElementById('assistant-chat-attachment-remove');
   if (!list || !messages || !form || !input || !send) return;
+  animateChildren(list);
+  animateChildren(messages);
 
   const welcomeMarkup = messages.innerHTML;
   let historyItems = [];
@@ -288,6 +291,7 @@ export async function mountAssistant() {
         heading.textContent = key;
         group.append(heading);
         list.append(group);
+        animateChildren(group);
       }
       const button = document.createElement('button');
       button.type = 'button';

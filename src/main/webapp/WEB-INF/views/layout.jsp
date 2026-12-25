@@ -24,9 +24,9 @@
   <link rel="stylesheet" href="${base}assets/css/dialogs.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/product.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/source-archive.css?v=20261220a">
-<link rel="stylesheet" href="${base}assets/css/motion.css?v=20261222c">
+  <link rel="stylesheet" href="${base}assets/css/motion.css?v=20261225a">
 <link rel="stylesheet" href="${base}assets/css/embroidery.css?v=20261225e">
-  <link rel="stylesheet" href="${base}assets/css/ai-widget.css?v=20261225b">
+  <link rel="stylesheet" href="${base}assets/css/ai-widget.css?v=20261225c">
   <link rel="stylesheet" href="${base}assets/css/site-commands.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/notifications.css?v=20261220a">
 <link rel="stylesheet" href="${base}assets/css/polish.css?v=20261222c">
@@ -48,20 +48,20 @@
   <dialog id="notification-dialog" class="detail-dialog notification-dialog" aria-labelledby="notification-title">
     <div class="detail-shell"><header class="detail-header"><div><span>账户</span><h2 id="notification-title">通知</h2></div><button class="dialog-close" data-dialog-close aria-label="关闭通知">×</button></header><div class="detail-body"><div id="notification-list" class="notification-list"></div><div class="notification-foot"><button class="text-link" type="button" data-notification-read>全部标为已读</button></div></div></div>
   </dialog>
-  <c:if test="${page eq 'home'}">
+  <c:if test="${page ne 'assistant' and page ne 'studio' and page ne 'recognize'}">
     <script src="${base}assets/vendor/gsap/gsap.min.js?v=3.13.0"></script>
+    <script src="${base}assets/vendor/gsap/Flip.min.js?v=3.13.0"></script>
+  </c:if>
+  <c:if test="${page eq 'home'}">
     <script src="${base}assets/vendor/gsap/ScrollTrigger.min.js?v=3.13.0"></script>
   </c:if>
   <c:if test="${page eq 'home' or page eq 'catalog' or page eq 'about' or page eq 'pattern'}">
     <script src="${base}assets/vendor/rough-notation/rough-notation.iife.js?v=0.5.1"></script>
   </c:if>
   <script type="module" src="${base}assets/js/auth-dialog.js?v=20261220b"></script>
-<script type="module" src="${base}assets/js/site.js?v=20261225b"></script>
+<script type="module" src="${base}assets/js/site.js?v=20261225c"></script>
 </body>
 </html>
-
-
-
 
 
 
