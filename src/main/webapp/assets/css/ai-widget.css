@@ -278,6 +278,15 @@ body.dialog-open .ai-guide{display:none}
   .assistant-chat-bar .btn{flex:1;padding:8px 14px}
 }
 
+@media(max-width:360px){
+  .assistant-page.wrap{width:calc(100% - 16px)}
+  .assistant-archive{grid-template-columns:84px minmax(0,1fr);gap:10px}
+  .assistant-history-panel{padding:8px 6px}
+  .assistant-history-head h2{font-size:13px}
+  .assistant-history-list strong{font-size:10px}
+  .assistant-new-chat{font-size:11px}
+}
+
 /* AI clarification callout: explicit reply choices shared by the floating widget,
    the /assistant workspace and the studio AI panel. */
 .ai-clarify{
