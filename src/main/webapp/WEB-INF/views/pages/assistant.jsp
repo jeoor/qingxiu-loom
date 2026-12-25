@@ -7,17 +7,19 @@
   </div>
 
   <div class="assistant-archive">
-    <aside class="assistant-history-panel" aria-label="历史对话记录">
-      <div class="assistant-history-head"><h2>会话档案树</h2><button class="assistant-new-chat" type="button" id="assistant-new-chat">新对话</button></div>
+    <aside class="assistant-history-panel" id="assistant-history-panel" aria-label="历史对话记录">
+      <div class="assistant-history-head"><h2>会话档案树</h2><button class="assistant-new-chat" type="button" id="assistant-new-chat">新对话</button><button class="assistant-history-close" id="assistant-history-close" type="button" aria-label="关闭会话档案">×</button></div>
       <p class="assistant-history-note">标题由 AI 根据对话内容自动生成</p>
       <div class="assistant-history-list" id="assistant-history-list">
         <div class="ui-loading ui-loading--compact" aria-busy="true"><span class="ui-spinner ui-spinner--sm"></span><span class="ui-loading__title">正在读取历史对话…</span></div>
       </div>
     </aside>
+    <button class="assistant-history-backdrop" id="assistant-history-backdrop" type="button" aria-label="关闭会话档案" aria-hidden="true"></button>
 
     <section class="assistant-chat-panel" aria-label="与青绣 AI 对话">
       <header class="assistant-chat-head">
         <div><span class="eyebrow">当前会话</span><h2 id="assistant-chat-title">新对话</h2><p id="assistant-chat-meta">直接提问，答案会参考已核验的资料与纹样。</p></div>
+        <button class="assistant-history-toggle" id="assistant-history-toggle" type="button" aria-controls="assistant-history-panel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>会话档案</button>
       </header>
       <div class="assistant-chat-messages" id="assistant-chat-messages" aria-live="polite">
         <div class="assistant-chat-welcome">

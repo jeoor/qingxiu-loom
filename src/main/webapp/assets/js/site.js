@@ -118,7 +118,7 @@ if(location.hash.startsWith('#/')){
     if(page==='pattern'){const {mountPattern}=await import('./pattern.js?v=20261220b');await mountPattern();}
     if(page==='catalog'){const {mountCatalogTransitions}=await import('./page-transitions.js?v=20261225a');mountCatalogTransitions();}
     if(page==='pattern'){const {mountPatternTransitions}=await import('./page-transitions.js?v=20261225a');mountPatternTransitions();}
-    if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261225c');await mountAssistant();}
+    if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261225d');await mountAssistant();}
     if(page==='account'){const {mountAccount}=await import('./account.js?v=20261220c');mountAccount();}
     if(page==='catalog'){const {mountQuickView}=await import('./quick-view.js?v=20261220b');mountQuickView();}
     if(page==='recognize'){const {mountRecognize}=await import('./recognize.js?v=20261222e');await mountRecognize();}
@@ -132,7 +132,6 @@ if(location.hash.startsWith('#/')){
     try{const {mountAiWidget}=await import('./ai-widget.js?v=20261225b');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }
-
 
 
 

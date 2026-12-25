@@ -112,9 +112,36 @@ export async function mountAssistant() {
   const attachmentName = document.getElementById('assistant-chat-attachment-name');
   const attachmentNote = document.getElementById('assistant-chat-attachment-note');
   const attachmentRemove = document.getElementById('assistant-chat-attachment-remove');
+  const archive = document.querySelector('.assistant-archive');
+  const historyPanel = document.getElementById('assistant-history-panel');
+  const historyToggle = document.getElementById('assistant-history-toggle');
+  const historyClose = document.getElementById('assistant-history-close');
+  const historyBackdrop = document.getElementById('assistant-history-backdrop');
+  const mobileHistory = window.matchMedia('(max-width: 767px)');
   if (!list || !messages || !form || !input || !send) return;
   animateChildren(list);
   animateChildren(messages);
+
+  const setHistoryOpen = open => {
+    if (!archive) return;
+    const mobile = mobileHistory.matches;
+    const shown = mobile && open;
+    archive.classList.toggle('is-history-open', shown);
+    document.body.classList.toggle('assistant-history-open', shown);
+    historyToggle?.setAttribute('aria-expanded', String(shown));
+    historyPanel?.setAttribute('aria-hidden', String(mobile && !open));
+    historyBackdrop?.setAttribute('aria-hidden', String(!shown));
+    if (historyBackdrop) historyBackdrop.tabIndex = shown ? 0 : -1;
+    if (shown) window.requestAnimationFrame(() => historyClose?.focus({preventScroll: true}));
+  };
+
+  const closeHistory = (restoreFocus = true) => {
+    const mobile = mobileHistory.matches;
+    setHistoryOpen(false);
+    if (mobile && restoreFocus) historyToggle?.focus({preventScroll: true});
+  };
+
+  setHistoryOpen(false);
 
   const welcomeMarkup = messages.innerHTML;
   let historyItems = [];
@@ -304,7 +331,11 @@ export async function mountAssistant() {
       const date = document.createElement('small');
       date.textContent = timeText(item.updatedAt || item.createdAt);
       button.append(name, date);
-      button.onclick = () => { if (!busy) loadConversation(item.id); };
+      button.onclick = () => {
+        if (busy) return;
+        closeHistory(false);
+        loadConversation(item.id);
+      };
       group.append(button);
     });
   };
@@ -607,11 +638,23 @@ export async function mountAssistant() {
   });
   newChat?.addEventListener('click', () => {
     if (busy || !ready) return;
+    closeHistory(false);
     showWelcome();
     input.value = '';
     resizeInput();
     input.focus();
   });
+  historyToggle?.addEventListener('click', () => {
+    if (!archive) return;
+    if (archive.classList.contains('is-history-open')) closeHistory(true);
+    else setHistoryOpen(true);
+  });
+  historyClose?.addEventListener('click', () => closeHistory(true));
+  historyBackdrop?.addEventListener('click', () => closeHistory(true));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && archive?.classList.contains('is-history-open')) closeHistory(true);
+  });
+  mobileHistory.addEventListener?.('change', () => setHistoryOpen(false));
 
   setBusy(true);
   resizeInput();
