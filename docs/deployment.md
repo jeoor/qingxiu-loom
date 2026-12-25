@@ -26,11 +26,11 @@
 | AI 服务 | `ai-service/start.ps1` / `ai-service/start.sh`，`127.0.0.1:8787`；若 8787 被系统保留可改 `8877` | systemd 服务 `qingxiu-ai`，`127.0.0.1:8787` | Java 通过 `PI_SERVICE_URL` 访问；Node 不持有数据库凭据 |
 | MySQL | 本机 3306；可不配置（curated DEMO 模式） | 本机 3306，不向公网开放 | 未配置 `DB_URL` 为 DEMO；已配置但连接失败时明确报 503，不静默切内存 |
 | Nginx | 不需要 | 80/443 终止 TLS、反代、可选静态目录 `/var/www/qingxiu-assets` | SSE 需 `proxy_buffering off` |
-| 静态资源 | 随 WAR 发布，由 Tomcat 直接提供 `assets/`（本地文件） | 同样随 WAR 发布，默认由 Tomcat 提供；可选自有 Nginx 本地静态目录 | **默认部署不需要图床/CDN**：图片都在仓库内，不依赖原站私有图床，也不在运行时从远程下载图片 |
+| 静态资源 | 随 WAR 发布，由 Tomcat 直接提供 `assets/`（本地文件） | 同样随 WAR 发布，默认由 Tomcat 提供；可选自有 Nginx 本地静态目录或 HTTPS 图床 | 默认本地；设置 `ASSET_CDN_ORIGIN` 后浏览器显示图可走 `imagebed-map.json` + Nginx `sub_filter`，画布/识别仍用同源副本 |
 
 本地状态文件、日志、验证脚本都在 `.runtime/`（已 Git 忽略）：`app.json`、`ai.pid`、`app.out.log`、`app.err.log`、`ai.out.log`、`ai.err.log`、发布包等。
 
-> **资源本地化约定**：开源复刻部署直接使用仓库内 `src/main/webapp/assets/` 的本地图片（已随 WAR 打包），不需要任何图床/CDN，也不要在运行时从远程下载图片。部署脚本默认 `QINGXIU_SYNC_ASSETS_CMD` 为空；只有部署者自己维护本地静态目录时才需要设置。`bootstrap.py` 仅在 `.tools/lib` 缺失时下载构建依赖（Maven 依赖 jar），与图片/运行时资源无关；启用 AI 时才访问 DeepSeek API。
+> **资源约定**：默认直接使用仓库内 `src/main/webapp/assets/` 的本地图片（已随 WAR 打包）。需要自有图床时设置 `ASSET_CDN_ORIGIN=https://你的图床域名`，浏览器 JS 使用 `assets/data/imagebed-map.json`，Nginx 可用 `sub_filter` 重写 HTML 图片路径；CSP 只放行该 HTTPS origin，画布/识别仍读取同源副本。部署脚本默认 `QINGXIU_SYNC_ASSETS_CMD` 为空；只有部署者自己维护本地静态目录时才需要设置。`bootstrap.py` 仅在 `.tools/lib` 缺失时下载构建依赖（Maven 依赖 jar），与图片/运行时资源无关；启用 AI 时才访问 DeepSeek API。
 
 ## 2. 前置条件与版本要求
 
@@ -82,7 +82,7 @@
 | `AVATAR_DIR` | `avatars`；生产 `/opt/qingxiu/avatars` | 头像存储目录，必须位于 webroot 之外且对运行用户可写 |
 | `TRUSTED_PROXIES` | `127.0.0.1/32,::1/128` | 逗号分隔的受控代理 IP/CIDR。只有 TCP 对端属于该列表时才读取 `X-Real-IP`/`X-Forwarded-For`；默认仅本机 Nginx。若 Nginx/负载均衡在另一台主机，填其内网地址；不要把公网地址直接放入或绕过代理暴露 Tomcat |
 
-> 图片资源随 WAR 本地提供；仓库已移除 `ASSET_CDN_ORIGIN`/图床映射分支，不要求任何外部 CDN。
+> 图片资源默认随 WAR 本地提供；`ASSET_CDN_ORIGIN` 是可选 HTTPS 图床开关，留空时完全使用同源本地资源。
 
 ### 3.2 AI 服务（`ai.env`）
 
@@ -207,7 +207,7 @@ curl -fsS http://127.0.0.1:8080/api/health
 5. 创建数据库账号与库（或让首次 `deploy` 自动建库）：应用账号只给 DML；迁移账号给 `qingxiu_dna.*` 的 DDL 权限（示例见 [database/README.md §1](../database/README.md#1-环境要求)）。
 6. 安装 systemd 模板：[deploy/systemd/qingxiu.service](../deploy/systemd/qingxiu.service)、[deploy/systemd/qingxiu-ai.service](../deploy/systemd/qingxiu-ai.service) 复制到 `/etc/systemd/system/`，按实际路径/用户调整后 `systemctl daemon-reload`、`systemctl enable qingxiu qingxiu-ai`（首次可在环境文件就绪后再 `start`）。
 7. 安装 Nginx 站点：[deploy/nginx/qingxiu.conf.example](../deploy/nginx/qingxiu.conf.example) 复制并按域名/证书调整；`nginx -t` 通过后 reload；HTTPS 证书可用 certbot/已有证书，注意续期提醒。
-8. 静态资源默认随 WAR 发布并由 Tomcat 本地提供，**不需要图床或额外同步**。仅当你决定用 Nginx 从自己的本地静态目录（如 `/var/www/qingxiu-assets`）提供 `/assets/` 时，才准备自己的同步脚本（幂等、失败返回非零）并在 `deploy.env` 设置 `QINGXIU_SYNC_ASSETS_CMD`；部署脚本会在健康检查通过后调用它。
+8. 静态资源默认随 WAR 发布并由 Tomcat 本地提供。若使用自有图床，设置 `ASSET_CDN_ORIGIN` 并用 `assets/data/imagebed-map.json` 生成 Nginx `sub_filter`；若用 Nginx 本地静态目录 `/var/www/qingxiu-assets`，另设幂等同步脚本 `QINGXIU_SYNC_ASSETS_CMD`。
 
 ### 5.2 环境文件、数据库账号与首次启动
 
@@ -236,11 +236,11 @@ cd /opt/qingxiu/ai-service && sudo -u qingxiu npm ci --omit=dev --no-audit --no-
 ### 5.3 Nginx、HTTPS 与静态资源
 
 - 反向代理到 `127.0.0.1:8080`；SSE（`/api/agent/runs/*/stream`）必须 `proxy_buffering off;` 并适当放宽 `proxy_read_timeout`；`client_max_body_size 6m` 与应用上传限制匹配。
-- 静态资源默认由 Tomcat 从 WAR 本地提供（模板默认反代全部请求）；**不需要图床、CDN 或远程图片下载**，也不要给 `/assets/` 配置 `sub_filter`/`rewrite` 指向外部图片域名。可选方案：用 Nginx 从你自己的本地目录 `/var/www/qingxiu-assets/` 提供 `/assets/`，并在部署后同步本地文件（模板静态块默认注释，按实际启用）。
-- **不要使用外部图床/CDN**：仓库已移除所有历史图床映射、个人图片域名与 `ASSET_CDN_ORIGIN` 放行；CSP 只允许同源资源，所有图片都使用仓库内本地文件（`src/main/webapp/assets/images/...`）随 WAR 发布即可。
+- 静态资源默认由 Tomcat 从 WAR 本地提供。若启用自有图床，在 Nginx `server`/`location` 中用 `sub_filter_once off` 与映射规则把 HTML 中的 `/assets/images/...` 重写到 `ASSET_CDN_ORIGIN`；JS 通过 `imagebed-map.json` 解析显示图，画布/识别仍使用同源本地文件。
+- **图床是显式选择**：`ASSET_CDN_ORIGIN` 必须是单个 HTTPS origin，CSP 的 `img-src`/`connect-src` 会放行它；`imagebed-map.json` 只允许映射到同一 origin。留空时不会读取图床映射，也不会请求外部图片。
 - 图片审核、来源标注与展示口径不因部署方式改变：只能展示已核验/审核通过的本地素材；不要用外链图片绕过审核。
 - 证书续期：设置提醒或自动续期（certbot timer）；`nginx -t` 通过后再 reload。
-- 若使用自己的本地静态目录，目录权限需让 Nginx 可读，并与 WAR 版本同步；升级后确认页面实际请求的是本机资源（浏览器网络面板中不应出现他人图床/CDN 域名）。
+- 若使用自己的图床或本地静态目录，升级后确认映射/Host 已同步，并在浏览器网络面板检查图片实际来源与 404。
 
 ### 5.4 首次部署
 
@@ -279,7 +279,7 @@ cp deploy/deploy.env.example deploy/deploy.env
 
 - **默认（推荐，开源复刻）**：所有图片、样式、脚本都在仓库/`ROOT.war` 内，由 Tomcat 从本机提供；`QINGXIU_SYNC_ASSETS_CMD` 留空即可，部署脚本跳过同步，不请求任何外部图片服务。
 - **可选（部署者自有本地目录）**：如果你希望 Nginx 直接提供本地 `/var/www/qingxiu-assets/`（例如为缓存/解包窗口兜底），启用 Nginx 模板中的 `/assets/` 块，并设置 `QINGXIU_SYNC_ASSETS_CMD` 为你自己的本地同步命令（把当前 `webapps/ROOT/assets` 复制/同步到该目录，幂等、失败返回非零）。`remote-install.sh` 会在 Java 健康检查通过后执行该命令，失败时自动回滚文件并重新同步旧版本；手动回滚脚本也会重新执行它。
-- **本地资源自检**：部署后请在浏览器网络面板确认图片请求来自你自己的域名/本机；仓库默认不配置任何外部图床映射。
+- **资源自检**：部署后在浏览器网络面板确认图片请求来自你配置的图床或本机；`ASSET_CDN_ORIGIN` 留空时不应出现外部图片域名。
 - **完全离线复刻提示**：若部署环境不能访问外网，除本地图片外请检查模板/清单中可能残留的原站引用（`layout.jsp` 的预连接、`site.webmanifest` 的图标 URL、CSP 白名单等），改为本地路径或移除；这些属于业务源码/模板清理，部署脚本不会自动改写页面内容。
 
 ## 6. SQL 初始化与迁移
@@ -368,7 +368,7 @@ journalctl -u qingxiu-ai -n 100 --no-pager
 | 迁移中途失败 | 该文件不会记入 `schema_migrations`。按备份恢复或人工补齐剩余 DDL；MySQL DDL 无事务，详见 [database/README.md §6.3](../database/README.md#63-迁移中途失败) |
 | 502/503（Nginx 后） | Tomcat 未启动/启动失败：看 `journalctl -u qingxiu`、`/opt/tomcat/logs/`；确认 `server.xml` 端口与 Nginx upstream 一致（默认 `127.0.0.1:8080`） |
 | 静态资源 404 / 样式丢失 | 确认 WAR 已解包、`/assets/...` 本地文件存在；若启用了自有 Nginx 静态目录，确认 `QINGXIU_SYNC_ASSETS_CMD` 成功且目录权限正确；不要残留指向外部域名的 `sub_filter`/`rewrite` |
-| 图片请求到了外部域名 / 404 | 复刻部署应使用本地资源；检查 Nginx 配置与页面模板/`site.webmanifest` 是否残留原站图床或外部图片域名并改为本地路径；浏览器网络面板应只请求你自己的站点与可选的 DeepSeek API |
+| 图片请求到了错误域名 / 404 | 检查 `ASSET_CDN_ORIGIN`、`imagebed-map.json`、Nginx `sub_filter` 和静态文件同步；确认映射 URL 属于配置的 origin 且返回 200 |
 | SSE 回答不是流式/超时 | Nginx 需 `proxy_buffering off;`、足够 `proxy_read_timeout`；检查浏览器网络面板与 `/api/agent/runs/{id}/stream` 响应类型 |
 | 上传图片 413 | Nginx `client_max_body_size` 与浏览器压缩后大小匹配（模板 6m）；应用侧还有体积/类型校验（只收 JPEG/PNG/WebP） |
 | 部署健康检查失败并自动回滚 | 按输出查看是 Java 健康、静态同步还是 AI 健康失败；查看 `journalctl`、`/etc/qingxiu/*.env` 与 `/api/health`；备份位于 `/opt/qingxiu/backups/pre-*` |
@@ -386,7 +386,7 @@ journalctl -u qingxiu-ai -n 100 --no-pager
 - 服务器环境文件 `chmod 600`；`remote-install` 拒绝组/其他用户可写的 env 文件；`/opt/qingxiu/backups` 含用户数据与 dump，权限限制为运行/管理员可读。
 - 数据库应用账号只给 DML；迁移账号仅在需要 DDL 时使用，不放进 `app.env` 或 AI 服务。MySQL 不对公网开放。
 - 8080（Tomcat）、8787（AI）、3306（MySQL）只监听回环/内网；公网只开 22/80/443；云安全组与主机防火墙同时配置。
-- **复刻部署使用仓库内本地图片资源**，不要配置原站图床/外链 CDN；运行时唯一的外部网络调用是启用 AI 时的 DeepSeek API（以及可选的上游模型兼容服务）。
+- **图片默认为仓库内本地资源**；启用 `ASSET_CDN_ORIGIN` 时可使用自有 HTTPS 图床。运行时除图片图床外，外部网络调用仍主要是启用 AI 时的 DeepSeek API（以及可选的上游模型兼容服务）。
 - Nginx 终止 HTTPS；确保 `Secure` Cookie 生效（应用在 HTTPS 下设置）并配置 HSTS/安全头（应用已发送基础安全头，按需在 Nginx 补充）。
 - 不要依赖默认凭据：项目没有默认管理员密码，首位注册账号自动成为站长；部署后尽快完成初始注册与账号安全设置。公共演示环境应清理测试账号/测试数据。
 - 部署前可校验发布包：`sha256sum -c .runtime/deploy/releases/<release>.tar.gz.sha256`（Windows `certutil -hashfile` 或 `Get-FileHash`），并核对包内 `SHA256SUMS`；SSH 使用密钥与 `BatchMode=yes`，避免脚本中交互输入密码。

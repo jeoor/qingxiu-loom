@@ -1,21 +1,40 @@
 import {newId} from './ids.js';
 import {base} from './api.js?v=20261220a';
 
-let manifest;
+let manifest,imagebedMap={};
 const images = new Map();
+function assetCdnOrigin(){
+  if(typeof document==='undefined'||typeof document.querySelector!=='function')return '';
+  const meta=document.querySelector('meta[name="qingxiu-asset-cdn"]');
+  const value=meta?.content?.trim()||'';
+  if(!value)return '';
+  try{
+    const url=new URL(value);
+    return url.protocol==='https:'?url.origin:'';
+  }catch{return '';}
+}
 export async function loadMediaManifest(){
   if(!manifest){
-    const mediaResponse=await fetch(`${base}assets/data/media-manifest.json?v=20261220b`,{cache:'no-cache'});
+    const cdnOrigin=assetCdnOrigin();
+    const [mediaResponse,mapResponse]=await Promise.all([
+      fetch(`${base}assets/data/media-manifest.json?v=20261220b`,{cache:'no-cache'}),
+      cdnOrigin?fetch(`${base}assets/data/imagebed-map.json?v=20261220b`,{cache:'no-cache'}).catch(()=>null):Promise.resolve(null)
+    ]);
     if(!mediaResponse.ok)throw new Error('素材清单暂不可用');
     manifest=(await mediaResponse.json()).assets;
+    imagebedMap=mapResponse?.ok?await mapResponse.json():{};
   }
   return manifest;
 }
 function assetSrc(pathValue){
   if(!pathValue)return '';
   if(/^https?:\/\//i.test(pathValue))return pathValue;
-  // Open-source builds always serve bundled local assets. Deployers may still put
-  // their own CDN in front of /assets/ at the Nginx layer; no remote map is needed.
+  // imagebed-map.json is only used when the deployment explicitly configures an HTTPS
+  // image host; local development and clones keep using bundled assets.
+  const cdnOrigin=assetCdnOrigin();
+  if(cdnOrigin&&imagebedMap[pathValue]?.url){
+    try{if(new URL(imagebedMap[pathValue].url).origin===cdnOrigin)return imagebedMap[pathValue].url;}catch{/* local */}
+  }
   return base+pathValue;
 }
 function approvedDisplayVariant(entry){
@@ -31,7 +50,7 @@ export function galleryUrl(asset){
   return isStudioAsset(asset)&&variant?assetSrc(variant.image):'';
 }
 export async function refreshMediaManifest(){
-  manifest=undefined;
+  manifest=undefined;imagebedMap={};
   return loadMediaManifest();
 }
 export function isEditableAsset(asset){

@@ -89,7 +89,7 @@
 
 - 活动素材必须逐张对应可核验原件、可靠来源与图像许可；`REAL/SIMULATED/AI_GENERATED` 与 `DRAFT/PENDING/APPROVED/REJECTED` 分离；AI 提取重绘不是新的传统原件，不可回写为传统原样。
 - 当前 50 枚活动素材：16 枚保留原图局部对照 + 34 枚来源图版提取的 AI 提取重绘；5 组有视觉缺陷的图隔离；不重新发起生图队列（除非明确需求）。详见 [来源清单](heritage-sources.md)、[活动素材范围](active-asset-scope-20261211.md)。
-- 仓库使用**本地 `/assets/...` 资源**（随 WAR 发布）；已移除 `ASSET_CDN_ORIGIN`/Nginx `sub_filter` 镜像分支，CSP 只允许同源资源；画布读取同源副本避免跨域像素问题；不提供原图下载。
+- 仓库使用**本地 `/assets/...` 资源**（随 WAR 发布）；可选设置 `ASSET_CDN_ORIGIN`，由 `imagebed-map.json` + Nginx `sub_filter` 使用自有 HTTPS 图床，CSP 仅放行该 origin；画布/识别读取同源副本避免跨域像素问题；不提供原图下载。
 
 ## 4. 目录结构
 
@@ -114,7 +114,7 @@ tests/          纯前端契约与 HTTP 冒烟测试
 - 纯前端/契约：`node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs tests/recognition-contract.test.mjs tests/ai-image-vision-contract.test.mjs tests/adaptive-ai-trigger-contract.test.mjs tests/recognize-page-contract.test.mjs tests/motion-contract.test.mjs`（分别校验站点命令 10 路由/23 动作与确认/鉴权/宿主/API 接线，工坊纸模 600×130 mm 几何/3 页 A4/无文字纸面/梯形搭边/3D 纸帽与直接打印接线，AI 提案 CLEAR_CANVAS 清空，工坊 AI 覆盖清空/排布/导出 JSON/纸模打印，站长修改角色接口与页面安全约束，全局+局部双通道识别/缩略图/轻量模型与评测文档，独立识图页的桌面附件/手机相机/来源与 AI 视觉复核契约，以及全站页面进出/悬停/加载动效与性能安全契约）。
 - 编译与 Java：`python3 -S scripts/bootstrap.py`；`python3 -S tests/http_smoke.py`（需本地服务/数据）。
 - AI：`ai-service/src/smoke.mjs`（需 DeepSeek key）；真实 DeepSeek + 浏览器 E2E 证据见 `TASKS.md`。
-- 项目检查：`python3 -S scripts/check_project.py` 通过；Java/JSP 12450 行、JS 7015、CSS 4024（server/JS 63.96%，含 CSS 53.00%）。占比来自领域/仓储边界、局部识别、评测/烟测、匹配区域、结果卡提示与安全/并发修复等实际 Java 能力。JS 契约测试 52 项（含 `ui-regression-contract`、`css-syntax`、`architecture-contract`）。
+- 项目检查：`python3 -S scripts/check_project.py` 通过；Java/JSP 12456 行、JS 7034、CSS 4024（server/JS 63.91%，含 CSS 52.97%）。占比来自领域/仓储边界、局部识别、评测/烟测、匹配区域、结果卡提示与安全/并发修复等实际 Java 能力。JS 契约测试 52 项（含 `ui-regression-contract`、`css-syntax`、`architecture-contract`）。
 - 已知边界：**识别算法本身**是全局+局部双通道自研特征 + 10 维逻辑回归（见 §3.3）；视觉理解不另设多模态模型，直接复用全局 `deepseek-flash` 的 vision（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，同一 Agent 服务）对照缩略图、候选图与算法结果（384px 缩略图；识图页发用户图+候选图拼图；历史旧图不重送模型）；AI 模型偶发 `AGENT_NO_ANSWER`；选项按钮只服务当前作答、历史回放不保留；three.js/PhotoSwipe 按需加载；生产完整写路径需在临时账号验收后清理。
 
 ## 6. 相关文档
