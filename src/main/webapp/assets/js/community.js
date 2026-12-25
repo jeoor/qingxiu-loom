@@ -173,13 +173,33 @@ export async function mountCommunity(){
   }
 
   function cleanAiDraftText(answer){
-    let text=String(answer||'').trim()
-      .replace(/^\*\*评论草稿\*\*\s*/,'')
-      .replace(/^(?:评论草稿|评论正文|草稿)[:：]\s*/,'')
-      .replace(/^["“]|["”]$/g,'')
-      .trim();
-    text=text.replace(/\s*[（(][^（）()]*(?:草稿|字数|约\s*\d+\s*字|如需|代你?发表|未引用|未涉及|AI)[^（）()]*[）)]\s*$/g,'').trim();
-    text=text.replace(/\n+[^\n]*(?:如需我|如需让|是否需要我|需要我帮你|评论草稿|约\s*\d+\s*字|代你?发表)[^\n]*$/g,'').trim();
+    const lines=String(answer||'').replace(/\r\n?/g,'\n').split('\n').map(line=>line.trim());
+    while(lines.length){
+      const line=lines[0];
+      if(!line){lines.shift();continue;}
+      const marker=line.match(/(?:以下是|下面是|这是)?[^：:]*?(?:评论草稿|草稿)[^：:]*[：:]\s*(.*)$/);
+      if(marker){
+        const after=marker[1].trim();
+        if(after){lines[0]=after;break;}
+        lines.shift();continue;
+      }
+      if(/^(?:已找到|已为你找到|已定位到|找到)[^。\n]*(?:作品|评论|草稿|《)/.test(line)){lines.shift();continue;}
+      if(/^(?:以下是|下面是|这是)[^。\n]{0,40}(?:评论草稿|草稿)[。.]?$/.test(line)){lines.shift();continue;}
+      if(/^\*\*(?:评论草稿|草稿)\*\*$/.test(line)){lines.shift();continue;}
+      break;
+    }
+    while(lines.length){
+      const line=lines[lines.length-1];
+      if(!line){lines.pop();continue;}
+      if(/^(?:注|备注|说明|提示)\s*[:：]/.test(line)
+        || /^[（(][^）)]*(?:确认|发布|自动|不会|草稿|字数|约\s*\d+\s*字|如需|AI|仅供|参考|备注)[^）)]*[）)]$/.test(line)
+        || /(?:需要你确认|确认后才会发布|不会自动发出|如需我|如需让|是否需要我|代你?发表)/.test(line)){
+        lines.pop();continue;
+      }
+      break;
+    }
+    let text=lines.join('\n').trim();
+    text=text.replace(/^(?:\*\*)?(?:评论草稿|评论正文|草稿)(?:\*\*)?\s*[:：]\s*/,'').trim();
     return text.replace(/^["“]|["”]$/g,'').trim();
   }
 
@@ -187,7 +207,7 @@ export async function mountCommunity(){
     const workId=String(commentsFor||form?.dataset.workId||'').trim();
     const title=String(document.getElementById('community-comments-title')?.textContent||'作品评论').trim();
     const author=String(commentsOwner||'').trim();
-    let text=`请为共创展厅的作品《${title}》${author?`（作者 ${author}）`:''}拟一条可直接编辑的中文评论草稿，约 60–140 字。${tone==='again'?'换一个更口语、更具体的角度，不要重复上一版。':''}要求：围绕作品主题与画面感受，具体、有温度、不过度夸张；不要编造作品事实，不要声称看过原图，不要认定民族、地域或文化寓意。只输出评论正文本身；不要标题、引号、字数说明、括号备注、免责声明或“如需代你发表”之类的话，也不要提及 AI、系统提示或作品简介字段。`;
+    let text=`请为共创展厅的作品《${title}》${author?`（作者 ${author}）`:''}拟一条可直接编辑的中文评论草稿，约 60–140 字。${tone==='again'?'换一个更口语、更具体的角度，不要重复上一版。':''}要求：围绕作品主题与画面感受，具体、有温度、不过度夸张；不要编造作品事实，不要声称看过原图，不要认定民族、地域或文化寓意。只输出评论正文本身；不要标题、引号、字数说明、括号备注、免责声明或“如需代你发表”之类的话，也不要提及 AI、系统提示或作品简介字段；不要输出“已找到作品”“以下是评论草稿”“（约 X 字）”“这条评论需要你确认后才会发布”等任何前后缀或说明。`;
     if(replyTo?.author){
       const quote=String(replyTo.body||'').replace(/\s+/g,' ').slice(0,80);
       text+=`这是回复 @${replyTo.author} 的评论${quote?`（「${quote}」）`:''}，请自然延续讨论。`;
