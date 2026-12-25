@@ -1,5 +1,7 @@
 package cn.qingxiu.service;
 
+import cn.qingxiu.repository.WorkRepository;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -43,9 +45,8 @@ public final class AccountDeletionService {
             try {
                 List<Long> works = ids(con, "SELECT id FROM design_work WHERE owner_id=?", userId);
                 for (Long workId : works) {
-                    exec(con, "DELETE FROM work_version WHERE work_id=?", workId);
-                    exec(con, "DELETE FROM work_comment WHERE work_id=?", workId);
-                    exec(con, "DELETE FROM work_like WHERE work_id=?", workId);
+                    // Delegate to the FK-safe order (RESTORE versions before their snapshots).
+                    WorkRepository.deleteWorkDependents(con, workId);
                 }
                 exec(con, "DELETE FROM design_work WHERE owner_id=?", userId);
                 exec(con, "DELETE FROM work_comment WHERE user_id=?", userId);

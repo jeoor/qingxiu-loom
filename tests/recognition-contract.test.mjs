@@ -87,7 +87,10 @@ test('partial-view evaluation and local retrieval evidence are documented and re
   assert.ok(evaluation.includes('Top-1 **95%**') && evaluation.includes('正确 EXACT **89%**') && evaluation.includes('任何 EXACT **0/60**'), 'current partial metrics must be documented');
   assert.ok(evaluation.includes('Top-1 **98%**') && evaluation.includes('正确素材 EXACT **98%**'), 'current full-frame runtime metrics must be documented');
   assert.ok(evaluation.includes('不是独立手机实拍') && evaluation.includes('图库并不完整'), 'limits and gallery scope must stay explicit');
-  assert.ok(api.includes('local+global+orb-lite+fusion-v1'), 'API engine label must describe the actual two-channel path');
+  assert.ok(service.includes('engineLabel()') && service.includes('local+global+orb-lite+"'),
+    'engine label must be derived from the actually loaded model');
+  assert.ok(api.includes('PatternRecognitionService.diagnosticsPayload()') && api.includes('recognition.get("engine")'),
+    'API engine label must describe the actual two-channel path');
 });
 
 test('layered-flower display label is corrected without cheating applied migrations', () => {

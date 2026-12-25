@@ -1,6 +1,7 @@
 package cn.qingxiu.service;
 
 import cn.qingxiu.config.AppConfig;
+import cn.qingxiu.repository.WorkRepository;
 import com.google.gson.*;
 
 import java.sql.*;
@@ -28,18 +29,20 @@ public final class WorkService {
     }
 
     public static Map<String,Object> list(long userId) throws WorkException {
-        String sql = "SELECT id,title,description,visibility,published_at,revision,last_version_no,design_json,created_at,updated_at "
-            + "FROM design_work WHERE owner_id=? AND deleted_at IS NULL ORDER BY updated_at DESC,id DESC LIMIT 100";
-        List<Map<String,Object>> items = new ArrayList<>();
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, userId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) items.add(workRow(con, rs, true));
+        try (Connection con = connection()) {
+            WorkRepository.WorkListData data = WorkRepository.list(con, userId, 100);
+            List<Map<String,Object>> items = new ArrayList<>();
+            for (WorkRepository.WorkRow row : data.works()) {
+                List<WorkRepository.VersionRow> versions = data.versions().getOrDefault(row.id(), List.of());
+                items.add(workRow(row, versions,
+                    data.likeCounts().getOrDefault(row.id(), 0),
+                    data.commentCounts().getOrDefault(row.id(), 0),
+                    data.likedBy().getOrDefault(row.id(), List.of())));
             }
+            return Map.of("items", items);
         } catch (SQLException error) {
             throw new WorkException(503, "WORK_DB_UNAVAILABLE", "作品数据库暂不可用");
         }
-        return Map.of("items", items);
     }
 
     public static Map<String,Object> get(long userId, long workId) throws WorkException {
@@ -142,7 +145,7 @@ public final class WorkService {
         }
     }
 
-    public static Map<String,Object> restore(long userId, long workId, long versionId, int expectedRevision) throws WorkException {
+    public static Map<String,Object> restore(long userId, long workId, long versionId, int expectedRevision, Set<String> allowedAssets) throws WorkException {
         try (Connection con = connection()) {
             con.setAutoCommit(false);
             try {
@@ -150,24 +153,46 @@ public final class WorkService {
                 if (current == null) throw new WorkException(404, "WORK_NOT_FOUND", "作品不存在");
                 int revision = (Integer) current.get("revision");
                 if (revision != expectedRevision) throw conflict(revision);
-                String sql = "SELECT design_json FROM work_version WHERE work_id=? AND id=?";
+                String sql = "SELECT design_json,schema_version FROM work_version WHERE work_id=? AND id=?";
                 String versionJson;
+                int versionSchema;
                 try (PreparedStatement ps = con.prepareStatement(sql)) {
                     ps.setLong(1, workId);
                     ps.setLong(2, versionId);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) throw new WorkException(404, "VERSION_NOT_FOUND", "历史版本不存在");
                         versionJson = rs.getString(1);
+                        versionSchema = rs.getInt(2);
                     }
                 }
-                JsonObject design = JsonParser.parseString(versionJson).getAsJsonObject();
+                if (versionSchema > 3) {
+                    throw new WorkException(400, "INVALID_SCHEMA", "历史版本使用了较新的设计格式，无法恢复");
+                }
+                JsonObject snapshot;
+                try {
+                    JsonElement parsed = JsonParser.parseString(versionJson);
+                    if (!parsed.isJsonObject()) throw new IllegalArgumentException("not an object");
+                    snapshot = parsed.getAsJsonObject();
+                } catch (RuntimeException error) {
+                    throw new WorkException(400, "INVALID_SCHEMA", "历史版本设计参数无法读取");
+                }
+                // Restoring must pass the same schema/canvas/asset admission as create/update.
+                // Archived or newly unverified assets can never be reactivated by an old snapshot.
+                JsonObject design;
+                try {
+                    design = sanitizeDesign(snapshot, allowedAssets);
+                } catch (WorkException error) {
+                    if ("INVALID_ASSET".equals(error.code())) {
+                        throw new WorkException(400, "INVALID_ASSET", "历史版本包含已移出当前目录的素材，无法恢复");
+                    }
+                    throw error;
+                }
                 int nextRevision = revision + 1;
                 int nextVersion = (Integer) current.get("versionCount") + 1;
                 design.addProperty("workId", String.valueOf(workId));
                 design.addProperty("revision", nextRevision);
                 String json = GSON.toJson(design);
-                String title = design.has("title") && !design.get("title").isJsonNull()
-                    ? design.get("title").getAsString() : (String) current.get("title");
+                String title = design.get("title").getAsString();
                 title = title == null || title.isBlank() ? "我的青绣创作" : title.substring(0, Math.min(60, title.length()));
                 try (PreparedStatement ps = con.prepareStatement(
                     "UPDATE design_work SET title=?,design_json=?,schema_version=?,revision=?,last_version_no=?,updated_at=CURRENT_TIMESTAMP(3) "
@@ -263,21 +288,7 @@ public final class WorkService {
                 }
                 // Remove dependent rows in FK-safe order. Versions with RESTORE kind
                 // reference older snapshots; delete those references first.
-                try (PreparedStatement ps = con.prepareStatement("DELETE FROM notification WHERE work_id=?")) {
-                    ps.setLong(1, workId); ps.executeUpdate();
-                }
-                try (PreparedStatement ps = con.prepareStatement("DELETE FROM work_comment WHERE work_id=?")) {
-                    ps.setLong(1, workId); ps.executeUpdate();
-                }
-                try (PreparedStatement ps = con.prepareStatement("DELETE FROM work_like WHERE work_id=?")) {
-                    ps.setLong(1, workId); ps.executeUpdate();
-                }
-                try (PreparedStatement ps = con.prepareStatement("DELETE FROM work_version WHERE work_id=? AND kind='RESTORE'")) {
-                    ps.setLong(1, workId); ps.executeUpdate();
-                }
-                try (PreparedStatement ps = con.prepareStatement("DELETE FROM work_version WHERE work_id=?")) {
-                    ps.setLong(1, workId); ps.executeUpdate();
-                }
+                WorkRepository.deleteWorkDependents(con, workId);
                 try (PreparedStatement ps = con.prepareStatement("DELETE FROM design_work WHERE id=? AND owner_id=?")) {
                     ps.setLong(1, workId); ps.setLong(2, userId);
                     if (ps.executeUpdate() != 1) throw new WorkException(404, "WORK_NOT_FOUND", "作品不存在");
@@ -301,54 +312,39 @@ public final class WorkService {
      * versions and counters, never design_json or private tokens.
      */
     public static List<Map<String,Object>> agentWorks(long userId) throws WorkException {
-        String sql = "SELECT id,title,description,visibility,revision,last_version_no,updated_at FROM design_work "
-            + "WHERE owner_id=? AND deleted_at IS NULL ORDER BY updated_at DESC,id DESC LIMIT 100";
-        List<Map<String,Object>> items = new ArrayList<>();
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, userId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    long id = rs.getLong("id");
-                    String visibility = rs.getString("visibility");
-                    Map<String,Object> row = new LinkedHashMap<>();
-                    row.put("workId", String.valueOf(id));
-                    row.put("title", rs.getString("title"));
-                    row.put("description", rs.getString("description") == null ? "" : rs.getString("description"));
-                    row.put("visibility", visibility);
-                    row.put("isPublic", "PUBLIC".equals(visibility));
-                    row.put("revision", rs.getInt("revision"));
-                    row.put("versionCount", rs.getInt("last_version_no"));
-                    row.put("likeCount", scalar(con, "SELECT COUNT(*) FROM work_like WHERE work_id=?", id));
-                    row.put("commentCount", scalar(con, "SELECT COUNT(*) FROM work_comment WHERE work_id=? AND deleted_at IS NULL", id));
-                    row.put("updatedAt", instant(rs.getTimestamp("updated_at")));
-                    row.put("versions", agentVersions(con, id));
-                    items.add(row);
+        try (Connection con = connection()) {
+            // Reuse the same batched query shape as the public list (no per-work N+1).
+            WorkRepository.WorkListData data = WorkRepository.list(con, userId, 100);
+            List<Map<String,Object>> items = new ArrayList<>();
+            for (WorkRepository.WorkRow work : data.works()) {
+                Map<String,Object> row = new LinkedHashMap<>();
+                row.put("workId", String.valueOf(work.id()));
+                row.put("title", work.title());
+                row.put("description", work.description());
+                row.put("visibility", work.visibility());
+                row.put("isPublic", "PUBLIC".equals(work.visibility()));
+                row.put("revision", work.revision());
+                row.put("versionCount", work.lastVersionNo());
+                row.put("likeCount", data.likeCounts().getOrDefault(work.id(), 0));
+                row.put("commentCount", data.commentCounts().getOrDefault(work.id(), 0));
+                row.put("updatedAt", instant(work.updatedAt()));
+                List<Map<String,Object>> versions = new ArrayList<>();
+                for (WorkRepository.VersionRow version : data.versions().getOrDefault(work.id(), List.of())) {
+                    Map<String,Object> versionRow = new LinkedHashMap<>();
+                    versionRow.put("versionId", String.valueOf(version.id()));
+                    versionRow.put("versionNo", version.versionNo());
+                    versionRow.put("kind", version.kind());
+                    versionRow.put("note", version.note() == null ? "" : version.note());
+                    versionRow.put("date", instant(version.createdAt()));
+                    versions.add(versionRow);
                 }
+                row.put("versions", versions);
+                items.add(row);
             }
+            return items;
         } catch (SQLException error) {
             throw new WorkException(503, "WORK_DB_UNAVAILABLE", "作品数据库暂不可用");
         }
-        return items;
-    }
-
-    private static List<Map<String,Object>> agentVersions(Connection con, long workId) throws SQLException {
-        String sql = "SELECT id,version_no,kind,note,created_at FROM work_version WHERE work_id=? ORDER BY version_no DESC,id DESC LIMIT 100";
-        List<Map<String,Object>> rows = new ArrayList<>();
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, workId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Map<String,Object> row = new LinkedHashMap<>();
-                    row.put("versionId", String.valueOf(rs.getLong("id")));
-                    row.put("versionNo", rs.getInt("version_no"));
-                    row.put("kind", rs.getString("kind"));
-                    row.put("note", rs.getString("note") == null ? "" : rs.getString("note"));
-                    row.put("date", instant(rs.getTimestamp("created_at")));
-                    rows.add(row);
-                }
-            }
-        }
-        return rows;
     }
 
     private static Map<String,Object> findWork(Connection con, long userId, long workId, boolean lock) throws SQLException {
@@ -382,6 +378,41 @@ public final class WorkService {
         row.put("commentCount", scalar(con, "SELECT COUNT(*) FROM work_comment WHERE work_id=? AND deleted_at IS NULL", id));
         row.put("likedBy", likedBy(con, id));
         return row;
+    }
+
+    private static Map<String,Object> workRow(WorkRepository.WorkRow row, List<WorkRepository.VersionRow> versions,
+                                              int likeCount, int commentCount, List<String> likedBy) {
+        Map<String,Object> out = new LinkedHashMap<>();
+        out.put("id", String.valueOf(row.id()));
+        out.put("title", row.title());
+        out.put("description", row.description());
+        out.put("visibility", row.visibility());
+        out.put("publishedAt", instant(row.publishedAt()));
+        out.put("revision", row.revision());
+        out.put("versionCount", row.lastVersionNo());
+        out.put("schemaVersion", 3);
+        out.put("updatedAt", instant(row.updatedAt()));
+        out.put("createdAt", instant(row.createdAt()));
+        out.put("design", JsonParser.parseString(row.designJson()));
+        out.put("versions", versionPayloads(versions));
+        out.put("likeCount", likeCount);
+        out.put("commentCount", commentCount);
+        out.put("likedBy", likedBy);
+        return out;
+    }
+
+    private static List<Map<String,Object>> versionPayloads(List<WorkRepository.VersionRow> versions) {
+        List<Map<String,Object>> rows = new ArrayList<>();
+        for (WorkRepository.VersionRow version : versions) {
+            Map<String,Object> row = new LinkedHashMap<>();
+            row.put("id", String.valueOf(version.id()));
+            row.put("versionNo", version.versionNo());
+            row.put("kind", version.kind());
+            row.put("note", version.note());
+            row.put("date", instant(version.createdAt()));
+            rows.add(row);
+        }
+        return rows;
     }
 
     private static int scalar(Connection con, String sql, long workId) throws SQLException {
@@ -453,6 +484,18 @@ public final class WorkService {
     }
 
     public static JsonObject sanitizeDesign(JsonObject input, Set<String> allowedAssets) throws WorkException {
+        try {
+            return sanitizeDesignInternal(input, allowedAssets);
+        } catch (WorkException error) {
+            throw error;
+        } catch (RuntimeException error) {
+            // Malformed historical/client JSON (wrong value types, nulls) must be a 400,
+            // never an uncaught 500 from getAsInt()/getAsString().
+            throw new WorkException(400, "INVALID_DESIGN", "设计参数无效");
+        }
+    }
+
+    private static JsonObject sanitizeDesignInternal(JsonObject input, Set<String> allowedAssets) throws WorkException {
         if (input == null) throw new WorkException(400, "INVALID_DESIGN", "设计参数缺失");
         if (!input.has("schemaVersion") || input.get("schemaVersion").getAsInt() != 3) {
             throw new WorkException(400, "INVALID_SCHEMA", "只接受 schemaVersion 3");

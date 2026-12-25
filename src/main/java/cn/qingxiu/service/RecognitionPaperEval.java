@@ -1,5 +1,7 @@
 package cn.qingxiu.service;
 
+import cn.qingxiu.domain.CatalogEntry;
+
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -46,7 +48,7 @@ public final class RecognitionPaperEval {
             Files.newInputStream(web.resolve("assets/data/media-manifest.json")),
             Files.newInputStream(web.resolve("assets/data/patterns.json")),
             Files.newInputStream(web.resolve("assets/data/source-plates.json")));
-        List<CatalogService.Entry> assets = catalog.getAssets();
+        List<CatalogEntry> assets = catalog.getAssets();
         Map<String, AssetInfo> info = new LinkedHashMap<>();
         JsonObject manifest = JsonParser.parseString(Files.readString(web.resolve("assets/data/media-manifest.json"), StandardCharsets.UTF_8)).getAsJsonObject();
         for (var element : manifest.getAsJsonArray("assets")) {
@@ -72,7 +74,7 @@ public final class RecognitionPaperEval {
         };
 
         List<Row> crops = new ArrayList<>();
-        for (CatalogService.Entry entry : assets) {
+        for (CatalogEntry entry : assets) {
             AssetInfo a = info.get(entry.getId());
             if (a == null || a.region() == null || a.reference().isBlank()) continue;
             BufferedImage plate = ImageIO.read(web.resolve(a.reference()).toFile());

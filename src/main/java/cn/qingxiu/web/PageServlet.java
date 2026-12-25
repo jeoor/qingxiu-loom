@@ -1,5 +1,9 @@
 package cn.qingxiu.web;
 
+import cn.qingxiu.domain.CatalogPlate;
+
+import cn.qingxiu.domain.CatalogEntry;
+
 import cn.qingxiu.service.CatalogService;
 import cn.qingxiu.service.CommunityService;
 import cn.qingxiu.service.AdminService;
@@ -9,13 +13,9 @@ import cn.qingxiu.service.WorkService;
 import cn.qingxiu.service.AuthService;
 import cn.qingxiu.service.ProfileService;
 import cn.qingxiu.config.AppConfig;
-import cn.qingxiu.service.Db;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -36,23 +36,19 @@ public final class PageServlet extends HttpServlet {
         CatalogService catalog=ApplicationData.catalog(getServletContext());
         if(route.equals("/plates")){
             String id=Objects.toString(request.getPathInfo(),"").replaceFirst("^/","");
-            Optional<CatalogService.Plate> plate=catalog.findPlate(id);
+            Optional<CatalogPlate> plate=catalog.findPlate(id);
             if(plate.isEmpty()){response.sendError(404);return;}
             page="plate";request.setAttribute("plate",plate.get());request.setAttribute("plateAssets",catalog.assetsForPlate(plate.get()));
         }
         if(route.equals("/patterns")){
             String id=Objects.toString(request.getPathInfo(),"").replaceFirst("^/","");
             if(!id.matches("[A-Za-z0-9_-]{1,80}")){response.sendError(404);return;}
-            Optional<CatalogService.Entry> entry=catalog.find(id);
+            Optional<CatalogEntry> entry=catalog.find(id);
             if(entry.isEmpty() && id.matches("\\d{1,18}") && AppConfig.databaseEnabled()){
-                try(Connection con=Db.connection(); PreparedStatement ps=con.prepareStatement("SELECT asset_key FROM pattern WHERE id=? AND deleted_at IS NULL AND review_status='APPROVED' LIMIT 1")){
-                    ps.setLong(1,Long.parseLong(id));
-                    try(ResultSet rs=ps.executeQuery()){
-                        if(rs.next() && rs.getString(1).matches("[A-Za-z0-9_-]{1,80}")){
-                            response.sendRedirect(request.getContextPath()+"/patterns/"+rs.getString(1));return;
-                        }
-                    }
-                }catch(java.sql.SQLException ignored){}
+                Optional<String> legacy=cn.qingxiu.repository.LegacyCatalogLookup.assetKeyForLegacyId(Long.parseLong(id));
+                if(legacy.isPresent()){
+                    response.sendRedirect(request.getContextPath()+"/patterns/"+legacy.get());return;
+                }
             }
             if(entry.isEmpty()){response.sendError(404);return;}
             page="pattern";request.setAttribute("entry",entry.get());request.setAttribute("entrySources",catalog.sourcesFor(entry.get()));
@@ -115,7 +111,7 @@ public final class PageServlet extends HttpServlet {
             if(!Set.of("all","patterns","ritual","background").contains(context)){response.sendError(400);return;}
             int number;
             try{number=Integer.parseInt(Objects.toString(request.getParameter("p"),"1"));}catch(NumberFormatException error){response.sendError(400);return;}
-            List<CatalogService.Plate> matches=catalog.searchPlates(query,context);int pages=Math.max(1,(matches.size()+11)/12);
+            List<CatalogPlate> matches=catalog.searchPlates(query,context);int pages=Math.max(1,(matches.size()+11)/12);
             if(number<1||number>pages){response.sendError(404);return;}
             request.setAttribute("plates",matches.subList((number-1)*12,Math.min(number*12,matches.size())));
             request.setAttribute("plateTotal",matches.size());request.setAttribute("platePage",number);request.setAttribute("platePages",pages);
@@ -130,7 +126,7 @@ public final class PageServlet extends HttpServlet {
                     int workPage=CommunityService.pageForWork(Long.parseLong(focusWork),12);
                     if(workPage>0)communityPage=workPage;
                 }
-                String guestHash=signedIn?null:cn.qingxiu.service.GuestIdentityService.deviceHash(request);
+                String guestHash=signedIn?null:RequestIdentity.guestDeviceHash(request);
                 Map<String,Object> gallery=CommunityService.gallery(authId instanceof Long id?id:0L,guestHash,communityPage,12);
                 request.setAttribute("communityWorks",gallery);
             }catch(CommunityService.CommunityException error){

@@ -10,12 +10,12 @@
 .clear-design-actions{display:flex;justify-content:flex-end;gap:var(--ui-space-3)}
 .clear-design-dialog .detail-body{padding:var(--dialog-pad)}
 @media(max-width:700px){
-  body[data-page="studio"] .studio-page{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  body[data-page="studio"] .studio-page{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   body[data-page="studio"] .studio-layout{display:block;height:auto;min-height:0}
   body[data-page="studio"] .material-panel,
   body[data-page="studio"] .properties-panel{display:none}
   body[data-page="studio"] .studio-mobile-dock{
-    display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
     position:fixed;left:0;right:0;bottom:0;z-index:60;
     padding:6px 8px calc(6px + env(safe-area-inset-bottom));
     background:rgba(23,43,58,.98);border-top:1px solid rgba(201,168,111,.45);
@@ -27,7 +27,7 @@
   }
   body[data-page="studio"] .studio-mobile-dock button:hover,
   body[data-page="studio"] .studio-mobile-dock button:focus-visible{background:rgba(201,168,111,.12);border-color:rgba(201,168,111,.45)}
-  body[data-page="studio"] .studio-mobile-dock small{font-size:8px;color:#bfae8d;line-height:1.2}
+  body[data-page="studio"] .studio-mobile-dock small{font-size:8px;color:#bfae8d;line-height:1.2;white-space:nowrap}
   body[data-page="studio"] .studio-sheet-backdrop{
     display:block;position:fixed;inset:0;z-index:44;background:rgba(10,24,34,.48);backdrop-filter:blur(2px);
   }
@@ -39,7 +39,7 @@
   }
   body[data-page="studio"][data-studio-sheet] .material-panel,
   body[data-page="studio"][data-studio-sheet] .properties-panel{
-    display:block;position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));
+    display:block;position:fixed;left:0;right:0;bottom:calc(82px + env(safe-area-inset-bottom));
     z-index:45;max-height:min(72vh,620px);overflow:auto;
     padding:12px 14px calc(16px + env(safe-area-inset-bottom));
     background:var(--paper);border-top:1px solid rgba(201,168,111,.55);

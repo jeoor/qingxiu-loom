@@ -47,31 +47,73 @@ public final class AuthService {
         if (displayName.length() > 30) throw new AuthException(400, "INVALID_DISPLAY_NAME", "昵称不能超过 30 个字符");
         String hash = hash(password);
         String publicId = UUID.randomUUID().toString();
-        String role = "USER";
-        try (Connection con = connection()) {
-            try (PreparedStatement count = con.prepareStatement("SELECT COUNT(*) FROM app_user WHERE deleted_at IS NULL"); ResultSet rs = count.executeQuery()) {
-                if (rs.next() && rs.getInt(1) == 0) role = "ADMIN";
-            }
-        } catch (SQLException error) {
-            throw new AuthException(503, "AUTH_UNAVAILABLE", "账户数据库暂不可用");
-        }
         String sql = "INSERT INTO app_user(public_id,username,password_hash,display_name,role,status) VALUES(?,?,?,?,?,'ACTIVE')";
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, publicId);
-            ps.setString(2, username);
-            ps.setString(3, hash);
-            ps.setString(4, displayName);
-            ps.setString(5, role);
-            ps.executeUpdate();
-            try (ResultSet keys = ps.getGeneratedKeys()) {
-                if (keys.next()) return new User(keys.getLong(1), publicId, username, displayName);
+        try (Connection con = connection()) {
+            con.setAutoCommit(false);
+            boolean lockHeld = false;
+            try {
+                // Serialize the "is this the first account?" decision and its INSERT across
+                // connections/instances. Counting on one connection and inserting on another
+                // allowed two simultaneous first registrations to both become ADMIN.
+                lockHeld = acquireBootstrapLock(con);
+                if (!lockHeld) throw new AuthException(503, "AUTH_UNAVAILABLE", "账户数据库暂不可用");
+                String role = "USER";
+                try (PreparedStatement count = con.prepareStatement(
+                    "SELECT COUNT(*) FROM app_user WHERE deleted_at IS NULL")) {
+                    try (ResultSet rs = count.executeQuery()) {
+                        if (rs.next() && rs.getInt(1) == 0) role = "ADMIN";
+                    }
+                }
+                try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                    ps.setString(1, publicId);
+                    ps.setString(2, username);
+                    ps.setString(3, hash);
+                    ps.setString(4, displayName);
+                    ps.setString(5, role);
+                    ps.executeUpdate();
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+                        if (keys.next()) {
+                            con.commit();
+                            return new User(keys.getLong(1), publicId, username, displayName);
+                        }
+                    }
+                }
+                throw new AuthException(500, "ACCOUNT_CREATE_FAILED", "账户创建失败");
+            } catch (SQLIntegrityConstraintViolationException duplicate) {
+                rollbackQuietly(con);
+                throw new AuthException(409, "USERNAME_TAKEN", "这个用户名已被使用");
+            } catch (AuthException error) {
+                rollbackQuietly(con);
+                throw error;
+            } catch (SQLException error) {
+                rollbackQuietly(con);
+                throw new AuthException(503, "AUTH_UNAVAILABLE", "账户数据库暂不可用");
+            } finally {
+                if (lockHeld) releaseBootstrapLock(con);
+                try { con.setAutoCommit(true); } catch (SQLException ignored) { }
             }
-            throw new AuthException(500, "ACCOUNT_CREATE_FAILED", "账户创建失败");
-        } catch (SQLIntegrityConstraintViolationException duplicate) {
-            throw new AuthException(409, "USERNAME_TAKEN", "这个用户名已被使用");
         } catch (SQLException error) {
             throw new AuthException(503, "AUTH_UNAVAILABLE", "账户数据库暂不可用");
         }
+    }
+
+    private static boolean acquireBootstrapLock(Connection con) throws SQLException {
+        try (PreparedStatement lock = con.prepareStatement("SELECT GET_LOCK('qingxiu_first_admin', 10)");
+             ResultSet rs = lock.executeQuery()) {
+            return rs.next() && rs.getInt(1) == 1;
+        }
+    }
+
+    private static void releaseBootstrapLock(Connection con) {
+        try (PreparedStatement lock = con.prepareStatement("SELECT RELEASE_LOCK('qingxiu_first_admin')")) {
+            lock.executeQuery();
+        } catch (SQLException ignored) {
+            // The connection close releases a named lock as well; never mask the real error.
+        }
+    }
+
+    private static void rollbackQuietly(Connection con) {
+        try { con.rollback(); } catch (SQLException ignored) { }
     }
 
     public static User login(String rawUsername, String password) throws AuthException {

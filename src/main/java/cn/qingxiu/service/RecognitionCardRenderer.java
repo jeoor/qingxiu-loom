@@ -1,5 +1,7 @@
 package cn.qingxiu.service;
 
+import cn.qingxiu.domain.CatalogEntry;
+
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -14,7 +16,7 @@ import java.util.Map;
 public final class RecognitionCardRenderer {
     private RecognitionCardRenderer() { }
 
-    public static String render(CatalogService.Entry entry, String relation, int confidence,
+    public static String render(CatalogEntry entry, String relation, int confidence,
                                 List<PatternRecognitionService.Result> results, String base, Map<String, Object> topEvidence) {
         Relation rel = relation(relation);
         String display = entry.getDisplayImage();
@@ -130,7 +132,7 @@ public final class RecognitionCardRenderer {
         return html.toString();
     }
 
-    private static List<String[]> dnaItems(CatalogService.Entry entry) {
+    private static List<String[]> dnaItems(CatalogEntry entry) {
         List<String[]> rows = new ArrayList<>();
         addIfPresent(rows, "类别", entry.getDnaCategory());
         addIfPresent(rows, "元素", String.join("、", entry.getDnaElements()));
@@ -152,7 +154,7 @@ public final class RecognitionCardRenderer {
         return "";
     }
 
-    private static String where(CatalogService.Entry entry) {
+    private static String where(CatalogEntry entry) {
         List<String> parts = new ArrayList<>();
         if (!entry.getOriginFigure().isBlank()) parts.add("Fig." + entry.getOriginFigure());
         if (!entry.getOriginPage().isBlank()) parts.add("p." + entry.getOriginPage());
@@ -183,8 +185,12 @@ public final class RecognitionCardRenderer {
     }
 
     /** Tells the user when EXACT came from a crop/local region instead of a whole-motif frame. */
-    private static String localNote(String relation, Map<String, Object> evidence) {
-        if (!"EXACT".equals(relation) || evidence == null || !"local".equals(evidence.get("matchMode"))) return "";
+    static String localNote(String relation, Map<String, Object> evidence) {
+        // EXACT already requires exactGeometry + localSupport >= 8 (see
+        // PatternRecognitionService.localExact), so the hint depends only on how much of the
+        // motif/frame the transform actually covers. This keeps low-coverage EXACT hints even
+        // if an older caller did not compute matchMode.
+        if (!"EXACT".equals(relation) || evidence == null) return "";
         double coverage = number(evidence.get("coverage"));
         double queryCoverage = number(evidence.get("queryCoverage"));
         double regionArea = 1;

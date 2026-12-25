@@ -1,0 +1,64 @@
+{
+  "homeUrl": "http://localhost:9000/",
+  "camera": {
+    "path": "/recognize",
+    "video": {
+      "hidden": false,
+      "ready": 4,
+      "w": 640,
+      "h": 480,
+      "rect": {
+        "top": 251,
+        "bottom": 500,
+        "left": 29,
+        "right": 362
+      }
+    },
+    "top": {
+      "top": 10,
+      "bottom": 54
+    },
+    "bar": {
+      "top": 750,
+      "bottom": 830
+    },
+    "shutter": {
+      "top": 750,
+      "bottom": 830
+    },
+    "placeholderHidden": true,
+    "placeholderText": "正在开启相机…",
+    "hint": "",
+    "hit": "recognize-viewfinder",
+    "scrollW": 390,
+    "innerW": 390
+  },
+  "captured": true,
+  "result": {
+    "captured": true,
+    "verdict": "EXACT",
+    "title": "层瓣花卉局部",
+    "caution": [
+      "局部特征匹配：画面只包含纹样的一部分，结果按可见区域与图库比对。"
+    ],
+    "imgs": [
+      {
+        "src": "/assets/images/derivatives/minhe-layered-flower__gpt-v1.png",
+        "complete": true,
+        "w": 1254,
+        "h": 1254
+      },
+      {
+        "src": "/assets/images/plates/ahp36-fig09.jpg",
+        "complete": true,
+        "w": 886,
+        "h": 1200
+      }
+    ],
+    "docW": 390,
+    "innerW": 390,
+    "bodyText": "识别到的纹样\n来源图版 · 实物照片\nEXACT\n强几何对应\n模型融合分 98 · 非准确率\n\n局部特征匹配：画面只包含纹样的一部分，结果按可见区域与图库比对。\n\n层瓣花卉局部\n\n花卉 · 民和土族传统刺绣\n\n纹样小记\n\n完整图版下半部的大型粉红/米黄层瓣花头，保留原有非对称层瓣，不含周围枝叶与其他花朵。\n\n类别\n花卉（图像观察）\n地域\n民和；不是从图像推断的原产地认证\n\n来源与授权\n\nAila Pullinen, 2015, AHP 36, Fig.9, p.199. Photo: Aila Pullinen.\n\n来源图版位置：Fig.9 · 来源 H05\n\n许可：CC BY-NC 3.0\n"
+  },
+  "errors": [],
+  "bad": []
+}

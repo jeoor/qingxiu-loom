@@ -18,8 +18,8 @@
 
 ## 验证摘要
 
-- 契约测试：38/38 通过（编辑、作品存储、站点命令、工坊纸模、AI 动作、角色、识别、视觉图片、自适应 AI 入口、独立识图页、动效）。
-- CI：JDK 17 编译、JS 语法、38 项契约测试、AI 服务语法、依赖重试/缓存；工作流见 `.github/workflows/ci.yml`。
+- 契约测试：JS 52/52 通过；Java 8 个纯契约类（含 `AssetProvenanceCheck`、`RecognitionSmokeTest`、并发/恢复/列表/信任/限流/诊断）与 3 个隔离 MySQL 集成类共 11/11 通过（`scripts/run_db_tests.ps1` 使用临时 MySQL，不触碰 `qingxiu_dna`）。
+- CI：JDK 17 编译、JS 语法、52 项 JS 契约测试、`check_project.py`（含 CSS 结构检查）、Java 契约测试、`RecognitionPartialEval --assert` 离线门禁、AI 服务语法；工作流见 `.github/workflows/ci.yml`。
 - 识别评测（2026-12-24，脚本与数据均为同源，不是独立手机实拍；34/50 gallery 为 AI 重绘）：
   - 完整帧 held-out（`RecognitionRuntimeEval`，100 queries）：Top-1 **98%**、Top-3 **98%**、正确 EXACT **98%**、错误 EXACT **0**；本地热身后 mean 97.1ms / p50 93.4ms / p95 158.4ms；
   - 局部裁剪（`RecognitionPartialEval`，200 queries：center52/center38/tilted55/small55）：Top-1 **95%**、Top-3 **95%**、正确 EXACT **89%**、错误 EXACT **0**；分项 center52 98%/94%、center38 86%/68%、tilted55 98%/96%、small55 98%/98%（Top-1/正确 EXACT）；
@@ -42,7 +42,36 @@
 - 镜头缩放修复：查看 W3C Media Capture and Streams 约束语义（Context7 `/websites/w3_tr_mediacapture-streams`）确认 `ideal` 仅尽量满足；原方形 1600×1600 请求会让 Android 相机裁剪/数码变焦，且中心方形裁切预览更显“大”。现仅请求 `facingMode ideal` 的原生全视场，取景框按 `videoWidth/videoHeight` 等比适配（1280×720 → 335×188），拍照截取完整视频帧；资源升 `?v=20261222d`。模拟 1280×720 流实测完整帧识别 EXACT。
 - 视觉能力统一：不另设独立多模态视觉模型/第二套密钥；带图提问与识图页 AI 视觉复核都走现有全局 `deepseek-flash`（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，`/api/agent/runs` → `ai-service`），图片只以 384px 缩略图/用户图+候选图拼图的形式随请求发送。
 - 论文原始照片评测（`RecognitionPaperEval.java`，2026-12-24 复评）：16 个真实取样的论文区域裁切 Top-1/Top-3/EXACT 均 16/16，错误 EXACT 0；29 张整图版 Top-1/EXACT 为 11/29、10/29（整页≠单纹样），错误 EXACT 0；30 张未收录论文图版负样本 0 EXACT、23/30 UNKNOWN、7/30 SIMILAR。是真实照片补充证据，但与 gallery 同源，不等于全新独立实拍。
-- 检查：`scripts/check_project.py` 通过；Java/JSP 11109 行、JS 6994、CSS 4023（server/JS 61.37%，含 CSS 50.21%）；新增 `RecognitionPartialEval`、`RecognitionRuntimeEval`、`RecognitionSmokeTest` 与局部外接框/结果卡提示。
+- 检查（2026-12-25 修复后）：`scripts/check_project.py` 通过；Java/JSP 12264 行、JS 7011、CSS 4024（server/JS 63.63%，含 CSS 52.64%）。
+
+## 架构审查修复批次（2026-12-25）
+
+依据 [架构审查报告](docs/architecture/review/2026-12-25-qingxiu-codebase-architecture.html) 与原始证据逐项收敛；以下为最终状态（详见本轮交付说明）：
+
+| 编号 | 状态 | 证据/说明 |
+| --- | --- | --- |
+| F1 | 已修复 | `site.js` 离场 `preventDefault` + 可取消 timer + `pagehide`/`pageshow` 重置；真实浏览器 1440×900 返回与 390×844 结果关闭回到 `/`，无 BFCache 弹回（`docs/architecture/review/browser-verify-2026-12-25.json`） |
+| F2 | 部分修复 | 新增 `domain`/`repository` 包；Servlet 已无目录/作品 SQL；`WorkService.list/delete`、`AccountDeletionService`、`PageServlet` 旧链接查询走 Repository；`AuthService`/`CommunityService` 等剩余 JDBC 待后续按服务迁移 |
+| F3 | 已修复 | 活动目录统一 `CuratedCatalogRepository` 快照；JSP/REST/Agent/识别同源；MySQL pattern 表定位与迁移方案写入 `docs/architecture.md §4.1`（未静默切换） |
+| F4 | 已修复 | `/api/ai/explain` 下线返回 `410 AI_LEGACY_REMOVED`；Java 不再含直连模型代码；API 自动化验证通过 |
+| F5 | 已修复 | 历史恢复重新校验 `schemaVersion`/canvas/objects/资产归属；非法/归档资产返回 400 `INVALID_ASSET`；真实 MySQL 恢复/拒绝用例通过 |
+| F6 | 已修复 | 首管理员注册改为单事务 + `GET_LOCK('qingxiu_first_admin')`；真实 MySQL 并发 8 线程仅 1 个 ADMIN |
+| F7 | 已修复 | 移动 dock 6 列单行；390×844 实测 6 键同排、无溢出/覆盖，底部预留 84px 覆盖 69px dock；`studio.jsp` 短标签单行 |
+| F8 | 已修复 | 作品依赖删除收敛到 `WorkRepository.deleteWorkDependents`，按叶子→父循环删除 RESTORE 链再删快照；真实 MySQL 含多级 RESTORE→RESTORE 链注销成功 |
+| F9 | 已修复 | `WorkRepository.list` 用固定 5 条批量/聚合查询（版本、点赞、评论、likedBy）；12 作品查询计数测试通过且计数正确 |
+| F10 | 已修复 | `BoundedExecutor`（2 线程/64 队列/AbortPolicy）+ 拒绝时释放游客试用 + prune/取消打断 Future、从队列移除并通知 Node（取消线程池饱和时同步兜底）；队列满 429；单测通过，健康检查暴露 `agentQueue` |
+| F11 | 已修复 | `LoginAttemptGuard` 有界 LRU（4096）+ 过期清理 + ip+account/ip/account 计数；鉴权前只按 ip+account/ip 拦截，避免跨 IP 账号锁死；AuthServlet 接入；纯契约测试通过 |
+| F12 | 已修复 | `ClientIpPolicy` 仅信任 `TRUSTED_PROXIES`（默认回环），直连伪造 `X-Forwarded-For` 无效；Nginx 示例覆盖头；`GuestTrialService` 等移除 Servlet 依赖；测试通过 |
+| F13 | 已修复 | 识别索引/模型失败记录日志、暴露于 `/api/health` 与 `/api/recognize` 的 `recognition`/`recognitionDegraded`；模型校验 version/features/weights 长度与阈值范围，`engine`/`model` 随实际加载 JSON 生成；诊断快照原子发布；测试通过 |
+| F14 | 已修复 | CI 增加 JS 新契约测试、`check_project.py`（必需）、Java 契约测试（含 `AssetProvenanceCheck`/Smoke）、`RecognitionPartialEval --assert`；不依赖 DeepSeek/MySQL/生产。评测/训练类仍在 `src/main`（WAR）作为后续独立 benchmark 源集优化，受 Java/JSP 占比门禁约束 |
+| F15 | 已修复 | `/api/catalog` 固定 DTO 字段（含 project/license/sourceIds/referenceImage/displayImage/attribution/dna 等）；Agent 工具从目录取来源/许可，去除 H05/CC 硬编码 |
+| F16 | 已修复 | 更新 architecture/api/design/deployment/ai-architecture/tech-stack 与配置示例；移除 `ASSET_CDN_ORIGIN` 残留支持；事实所有者同步 |
+| F17 | 已修复 | `recognize.css` 两处多余 `)` 删除；`scripts/css_syntax.py` 接入 `check_project.py`；坏 CSS 回归测试通过 |
+| F18 | 已修复 | AI 引导气泡移到印章球上方（`bottom:92px`）；仅首页顶部每次会话自动显示一次，其余页面悬停/聚焦显示，滚动隐藏；1440×900 insights/community/account 默认不遮挡，截图见 review/screenshots |
+| F19 | 已修复 | 目录版本哈希覆盖全部条目/来源/图版/assetFigures 字段；识别索引缓存以目录哈希为版本，变更自动重建；Agent 来源/许可来自目录；`/api/catalog` 与 JSP/Agent 集合一致。原地替换同路径图片而不改 manifest 时需重启或调用 `invalidateIndex()` |
+| F20 | 已修复 | `localExact` 与 EXACT 条件统一（`support>=8 && exactGeometry`）；结果卡局部提示仅由 EXACT + coverage/area 阈值决定；极端低覆盖 EXACT 契约测试通过 |
+
+验证命令：`python -S scripts/check_project.py`；`node --test tests/*.test.mjs`；`python -S scripts/run_java_tests.py`；`pwsh -File scripts/run_db_tests.ps1`；`node scripts/browser-verify.mjs`；识别评测 `RecognitionSmokeTest`、`RecognitionPartialEval --assert`、`RecognitionRuntimeEval --assert`、`RecognitionPaperEval`。真实浏览器报告：`docs/architecture/review/browser-verify-2026-12-25.json`。浏览器脚本允许游客 AI 复核在试用用尽时返回一次 `/api/agent/runs` 429（并记入报告）；其他 4xx/5xx 仍按失败处理，核心识别结果与返回/关闭流程必须继续通过。
 
 ## 已知边界
 
@@ -61,6 +90,8 @@
 3. 用真实强透视样本评估是否需要仿射/单应。
 4. 更低误接受的 SIMILAR 校准或前端匹配区域可视化（API 已返回内点外接框）。
 5. 可选的部署者自有 CDN 说明（仓库默认全部本地资源，不提供任何个人图床地址）。
+6. F2 后续：把 `AuthService`/`AccountDeletionService`/`CommunityService`/`NotificationService`/`SiteCommandService`/`AiConversationService` 的剩余 JDBC 分批移入对应 Repository（保持现有事务/归属与真实 MySQL 测试）；不得以空壳类凑数。
+7. 纹样识别算法审查（2026-12-25，仅静态审查、未改代码）：P0 为解码前未校验尺寸、5ms 目标与当前约 97ms（不含解码）链路不匹配、识别接口未单独限流；P1 为模型过期且 EXACT 可绕开模型分、几何不看颜色、描述子重复扫描、预热竞态与无热刷新入口。详见 [审查记录](docs/architecture/review/2026-12-25-recognition-algorithm-review.md)。
 
 ## 公开仓库清理与部署验证（2026-12-22）
 

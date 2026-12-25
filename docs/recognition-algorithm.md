@@ -78,7 +78,7 @@
 - `EXACT`：存在强几何对应（并且通过局部支持/双向覆盖约束），可能是同一素材的照片或局部裁切；仍需人工核对原件；不能据此认定民族/地域/寓意。
 - `SIMILAR`：召回相近，但几何或局部证据不足；只作参考。
 - `UNKNOWN`：不返回匹配。
-- 响应字段：`matches[]`（id/name/category/project/description/image/region/sourceIds/DNA + `relation` + `confidence` + `evidence`）、`relation`、`engine`（`local+global+orb-lite+fusion-v1` 或 `legacy-dhash`）。
+- 响应字段：`matches[]`（id/name/category/project/description/image/region/sourceIds/DNA + `relation` + `confidence` + `evidence`）、`relation`、`engine`（按实际加载结果生成：`local+global+orb-lite+fusion-v1`，模型降级时 `local+global+orb-lite+deterministic-fusion-v1`，旧 hash 路径 `legacy-dhash`）与 `recognition` 诊断（`modelState/cacheVersion/indexedAssets/totalAssets/failures/warnings/degraded`）。索引失败与模型 fallback 会记录日志并进入 `/api/health`，不再静默跳过；索引缓存以目录内容 hash 为版本，目录变更后下次识别自动重建。
 - `evidence` 新增/包含：`localSupport`、`queryCoverage`、`meanDistance`、`matchedQueryRegion`、`matchedReferenceRegion`，以及原有的 `matches/inliers/inlierRatio/coverage/meanError/geomValid/modelScore/model`。区域字段为 `{x,y,width,height,area}`（按关键点范围归一化）。被同查询淘汰的次级 EXACT 会带 `demotedFromExact=true` 并以 SIMILAR 返回。局部 EXACT 且参考覆盖/查询覆盖低于 60% 或匹配外接框面积低于 50% 时，结果卡提示“局部特征匹配：画面只包含纹样的一部分”。
 - 不返回 `matchedRegion` 四边形，也不在原图上画框；不输出未校准的“准确率”。
 
@@ -202,3 +202,276 @@ Context7 `/opencv/opencv` 恢复后，重新查询了 ORB、BFMatcher/ratio/symm
 | **当前：Top-8 + 位掩码 FAST-9 + 积分图 Harris + 自适应 RANSAC** | **95% / 89%** | **98% / 98%** | **97.1ms / 158.4ms**（p50 93.4ms） | **采用** |
 
 当前局部 200 queries 平均约 107.9ms；优化从 125.2ms 降到 97.1ms（约 -22%），同时局部与完整帧指标不回退、错误 EXACT/负样本 EXACT 仍为 0。延迟是开发机、热身后、离线读入已解码图片的测量；真实手机、弱网和 2 核生产机仍须独立验证。
+
+## 11. 数学公式与实现对照
+
+本节给出当前实现实际使用的数学定义，参数与 `OrbLite.java`、`PatternRecognitionService.java`、`assets/data/recognition-model.json` 对齐。这里的“公式”是实现说明，不是独立的统计显著性结论。
+
+### 11.1 符号
+
+| 符号 | 含义 |
+| --- | --- |
+| `I(x,y)` | 归一化后的灰度强度（0–255）；图像宽高为 `W,H` |
+| `q_i`, `r_j` | 查询关键点、参考关键点的图像坐标 |
+| `d_i` | 256-bit BRIEF 描述子（4 个 64-bit long） |
+| `d_H(a,b)` | 两个 256-bit 描述子的 Hamming 距离 |
+| `Q`, `C` | 查询图、候选参考图；`S_L` 为候选的局部票数 |
+| `N_m`, `N_in` | ORB 匹配对数、RANSAC 内点数 |
+| `c_ref`, `c_query` | 参考图/查询图 4×4 网格覆盖率 |
+| `P` | 10 维逻辑回归融合分（不是概率校准后的准确率） |
+
+### 11.2 归一化与关键点
+
+```text
+图像最长边归一化：
+  scale = 384 / max(W0, H0)
+  (W,H) = (round(W0·scale), round(H0·scale))
+  （允许放大；放大不创造细节，只统一特征尺度）
+
+五尺度金字塔：
+  σ_l ∈ {1.0, 0.75, 0.56, 0.42, 0.31}
+  I_l(x,y) = I(σ_l·x, σ_l·y)    （实际用双线性重采样）
+  关键点坐标还原到基础尺度：q = q_l / σ_l
+
+每层网格：
+  cell = max(10, floor(min(W_l,H_l)/9))
+  每个网格最多保留 1 个 Harris 响应最高的 FAST-9 候选；
+  每层最多 100 个，整张图最多 500 个。
+```
+
+FAST-9 环检测（16 个半径 3 的环形像素）：
+
+```text
+B_i = 1  当 I(p_i) - I(x,y) > 20
+D_i = 1  当 I(p_i) - I(x,y) < -20
+若 B 或 D 中存在至少 9 个连续标记，则 (x,y) 是 FAST-9 候选。
+```
+
+Harris 5×5 响应（`k=0.04`）：
+
+```text
+Gx(x,y) = I(x+1,y) - I(x-1,y)
+Gy(x,y) = I(x,y+1) - I(x,y-1)
+Sxx = Σ_{dx,dy=-2..2} Gx(x+dx,y+dy)^2
+Syy = Σ_{dx,dy=-2..2} Gy(x+dx,y+dy)^2
+Sxy = Σ_{dx,dy=-2..2} Gx(x+dx,y+dy)·Gy(x+dx,y+dy)
+R   = Sxx·Syy - Sxy^2 - 0.04·(Sxx+Syy)^2
+score = max(0, R)
+```
+
+实现用 `Gx²`、`Gy²`、`GxGy` 的二维前缀和（积分图）使每个 5×5 窗口查询为常数时间：
+
+```text
+box_sum(x-2,y-2,x+2,y+2) = F[x2,y2] - F[x1,y2] - F[x2,y1] + F[x1,y1]
+x2 = x+3, x1 = x-2, y2 = y+3, y1 = y-2
+```
+
+方向与描述子：
+
+```text
+θ(x,y) = atan2(m01, m10)
+m10 = Σ_{dx^2+dy^2≤49} dx·(I(x+dx,y+dy) - 128)
+m01 = Σ_{dx^2+dy^2≤49} dy·(I(x+dx,y+dy) - 128)
+
+对 256 对固定半径 2.5–10 的采样点 p1_i,p2_i：
+  p'_i = Rot(θ)·p_i + (x,y)
+  bit_i = 1  当 I(p'1_i) < I(p'2_i)，否则 0
+  d = Σ_{i=0}^{255} bit_i·2^i
+```
+
+### 11.3 Hamming、局部支持与全局召回
+
+```text
+d_H(a,b) = popcount(a0 XOR b0) + popcount(a1 XOR b1)
+         + popcount(a2 XOR b2) + popcount(a3 XOR b3)
+```
+
+ORB 验证阶段的 Lowe ratio test（对查询描述子在候选参考中取最近两个距离 `d1≤d2`）：
+
+```text
+接受匹配  ⇔  d1 ≤ 78 且 d1 ≤ 0.78·d2
+```
+
+当 ratio 匹配少于 10 且参考关键点数 ≤512 时，额外加入互为最近邻的匹配（两方向最近距离均 ≤90）；所有匹配按距离排序后最多保留 160 对。
+
+局部候选投票（只用于生成候选，不直接判定 EXACT）：
+
+```text
+对每个查询关键点 q_i，在每个参考 C 内取 d1,d2：
+  接受  ⇔  d1 ≤ 70 且 d1 ≤ 0.86·d2
+
+S_L(C) = 被至少一个查询关键点接受匹配的“不同参考关键点”数量
+候选 = 全局 Top-8 ∪ 局部 S_L Top-8，去重后最多约 16 个
+```
+
+全局描述子：
+
+```text
+S_p = 1 - Hamming(h_query, h_ref)/63         （63-bit DCT pHash）
+S_c = Σ_k min(C_query[k], C_ref[k])         （4×4×4 CIELAB 直方图交集）
+S_e = max_{s=0..11} (Σ_i a_i·b_{(i+s) mod 12}) / (||a||·||b||)
+                                              （12-bin 方向直方图，模 π）
+
+融合特征中的旧召回分：
+  R = 0.30·S_p + 0.40·S_c + 0.30·S_e
+
+实际候选排序分（弱化 pHash）：
+  R_rank = 0.40·S_c + 0.30·S_e
+```
+
+每个参考图预计算原图、90/180/270° 与镜像组合的 8 个粗变体；全局通道按 `R_rank` 取 Top-8。
+
+### 11.4 几何验证：两点相似 RANSAC
+
+查询点到参考点的相似变换为：
+
+```text
+[x_r]       [cosθ  -sinθ] [x_q]   [tx]
+[y_r] = s · [sinθ   cosθ] [y_q] + [ty]
+
+记 R(θ) = [[c,-sn],[sn,c]]，c²+sn²=1，s>0。
+```
+
+两点最小样本估计：
+
+```text
+dq = ||q_b - q_a||₂,   dr = ||r_b - r_a||₂
+s  = dr / dq
+c  = (dq_x·dr_x + dq_y·dr_y) / dq²
+sn = (dq_x·dr_y - dq_y·dr_x) / dq²
+s  = hypot(c,sn),  c = c/s, sn = sn/s
+tx = r_a.x - s·(c·q_a.x - sn·q_a.y)
+ty = r_a.y - s·(sn·q_a.x + c·q_a.y)
+
+约束：dq ≥ 12·max(1, max(QW,QH)/256)
+      0.20 ≤ s ≤ 5.0
+```
+
+重投影与内点：
+
+```text
+τ = 5.5·max(1, max(RW,RH)/256)
+e_i = || s·R(θ)·q_i + t - r_i ||₂
+内点 ⇔ e_i ≤ τ
+```
+
+置信度驱动的 RANSAC 迭代：
+
+```text
+w = N_in / N_m
+p = 0.995
+N_req = ceil(log(1-p) / log(1 - w²))       （2 点最小样本）
+T ← min(T, max(360, N_req)),  T 初值 800
+```
+
+当 `w` 接近 1 时取最小 `N_req=0`，仍保留最少 360 次；若 `w≤0.001` 保持最大 800 次。最后对精化后的内点做两轮中心化最小二乘：
+
+```text
+q' = q - mean(q), r' = r - mean(r)
+a = Σ(q'_x·r'_x + q'_y·r'_y)
+b = Σ(q'_x·r'_y - q'_y·r'_x)
+D = Σ(q'_x² + q'_y²)
+c = a/D, sn = b/D, s = hypot(c,sn)
+c = c/s, sn = sn/s
+tx = mean(r)_x - s·(c·mean(q)_x - sn·mean(q)_y)
+ty = mean(r)_y - s·(sn·mean(q)_x + c·mean(q)_y)
+```
+
+验证统计：
+
+```text
+inlierRatio = N_in / N_m
+c_ref  = |参考 4×4 网格中被内点覆盖的格子| / 16
+c_query = |查询 4×4 网格中被内点覆盖的格子| / 16
+meanError = (1/N_in)·Σ_{内点} e_i
+meanDistance = (1/N_in)·Σ_{内点} d_H(i)
+```
+
+内点外接框归一化坐标：
+
+```text
+x = min(q_x)/QW,  y = min(q_y)/QH
+width  = (max(q_x)-min(q_x))/QW
+height = (max(q_y)-min(q_y))/QH
+area   = width·height
+```
+
+### 11.5 融合模型与判定
+
+10 维特征向量（与 `pairVector` 一致）：
+
+```text
+x = [
+  R, S_p, S_c, S_e,
+  min(1, N_in/15),
+  inlierRatio,
+  min(1, c_ref/0.35),
+  valid ? exp(-meanError/5) : 0,
+  min(1, N_m/40),
+  (valid && N_in≥6 && inlierRatio≥0.25 && c_ref≥0.0625) ? 1 : 0
+]
+```
+
+融合分：
+
+```text
+P = σ(wᵀx + b) = 1 / (1 + exp(-(wᵀx + b)))
+```
+
+`w,b` 从 `src/main/webapp/assets/data/recognition-model.json` 读取；无模型文件时使用代码中的确定性权重和 `bias=-3.55`。当前权重文件是 10 维逻辑回归，阈值 `exactThreshold=0.90`、`similarThreshold=0.20`、`minInliers=6`、`minInlierRatio=0.25`、`minCoverage=0.0625`。
+
+判定条件（使用上述变量）：
+
+```text
+G_gate = valid ∧ N_in≥6 ∧ inlierRatio≥0.25
+         ∧ (c_ref≥0.0625 ∨ c_query≥0.0625)
+
+G_strong = valid ∧ N_in≥6 ∧ inlierRatio≥0.25
+           ∧ meanError≤4.5 ∧ meanDistance≤55
+           ∧ (c_ref≥0.125 ∨ c_query≥0.125)
+
+G_exact = G_strong ∧ c_ref≥0.1875 ∧ c_query≥0.1875
+
+EXACT ⇔ G_exact ∧ S_L≥8
+         ∧ (P≥0.90 ∨ S_L≥12 ∨ N_in≥8)
+```
+
+若多个候选同时满足 EXACT，定义候选质量：
+
+```text
+Q_quality = N_in + 0.15·S_L + 4·P
+```
+
+只保留 `argmax Q_quality` 为 EXACT；其余候选降级为 SIMILAR，并记录 `demotedFromExact=true`。
+
+非 EXACT 分支：
+
+```text
+若 ¬G_gate：
+    R ≥ 0.74 → SIMILAR；否则 UNKNOWN
+否则：
+    P≥0.90 → SIMILAR
+    P≥0.20 或 R≥0.68 → SIMILAR
+    G_strong → SIMILAR
+    否则 UNKNOWN
+```
+
+局部匹配提示使用单独的标记条件：
+
+```text
+matchMode = local  ⇔ S_L≥8 ∧ G_exact   （与 EXACT 的几何/局部支持前置条件一致；不再额外要求 N_in≥8 或 S_L≥12）
+```
+
+当结果为 EXACT 且 `c_ref<0.60 ∨ c_query<0.60 ∨ area<0.50` 时，Java 结果卡显示局部特征匹配提示（提示只取决于 EXACT 与覆盖/面积阈值，不再被更窄的 `matchMode=local` 条件漏掉；极端低覆盖 EXACT 也会提示）；最终结果最多返回 3 条，EXACT 优先、同关系按 `P` 降序。
+
+### 11.6 复杂度
+
+设查询关键点数 `N_q≤500`，第 `c` 个参考关键点数 `N_r,c≤500`，候选数为 `C≤16`，匹配对数为 `M≤160`，RANSAC 采样数为 `T≤800`：
+
+```text
+局部候选投票：O(Σ_c N_q·N_r,c) ≤ 50·500·500 = 12.5×10^6 次 Hamming 比较
+全局召回：O(50·8·(64 + 12²)) 量级
+候选验证：O(C·(N_q·N_r + T·M))，其中 C≤16、T≤800、M≤160
+```
+
+参考关键点、粗描述子和融合模型只在启动/预热时构建；每个请求只准备查询图、扫描索引并验证候选。当前实现不在请求中写数据库、写磁盘或调用外部视觉服务。

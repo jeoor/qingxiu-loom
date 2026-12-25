@@ -1,6 +1,7 @@
 package cn.qingxiu.web;
 
 import cn.qingxiu.service.AuthService;
+import cn.qingxiu.service.LoginAttemptGuard;
 import cn.qingxiu.service.RememberService;
 import cn.qingxiu.service.ProfileService;
 import com.google.gson.*;
@@ -8,21 +9,12 @@ import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** Real account endpoints backed by MySQL app_user. */
 public final class AuthServlet extends HttpServlet {
     private static final Gson GSON = new Gson();
     private static final int MAX_BODY = 16_384;
-    private static final int MAX_LOGIN_FAILURES = 5;
-    private static final long LOGIN_WINDOW_MS = 10 * 60 * 1000L;
-    private static final Map<String, Attempt> ATTEMPTS = new ConcurrentHashMap<>();
-
-    private static final class Attempt {
-        int count;
-        long first;
-        Attempt(long now) { first = now; }
-    }
+    private static final LoginAttemptGuard LOGIN_ATTEMPTS = new LoginAttemptGuard();
 
     private void send(HttpServletResponse res, int status, Object body) throws IOException {
         res.setStatus(status);
@@ -75,7 +67,7 @@ public final class AuthServlet extends HttpServlet {
         } catch (ProfileService.ProfileException ignored) {
             session.removeAttribute("authAvatarKey");
         }
-        RememberService.issue(user.id()).ifPresent(raw -> RememberService.writeCookie(req, res, raw));
+        RememberService.issue(user.id()).ifPresent(raw -> RememberSession.writeCookie(req, res, raw));
     }
 
     private void clear(HttpServletRequest req) {
@@ -87,31 +79,6 @@ public final class AuthServlet extends HttpServlet {
             session.removeAttribute("authDisplayName");
             session.removeAttribute("authAvatarKey");
         }
-    }
-
-    private String loginKey(HttpServletRequest req, String username) {
-        return req.getRemoteAddr() + "|" + username.toLowerCase(Locale.ROOT);
-    }
-
-    private boolean blocked(String key) {
-        Attempt attempt = ATTEMPTS.get(key);
-        if (attempt == null) return false;
-        long now = System.currentTimeMillis();
-        if (now - attempt.first > LOGIN_WINDOW_MS) { ATTEMPTS.remove(key, attempt); return false; }
-        return attempt.count >= MAX_LOGIN_FAILURES;
-    }
-
-    private void failed(String key) {
-        long now = System.currentTimeMillis();
-        ATTEMPTS.compute(key, (ignored, current) -> {
-            if (current == null || now - current.first > LOGIN_WINDOW_MS) {
-                Attempt attempt = new Attempt(now);
-                attempt.count = 1;
-                return attempt;
-            }
-            current.count++;
-            return current;
-        });
     }
 
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
@@ -145,9 +112,9 @@ public final class AuthServlet extends HttpServlet {
             if (path.equals("/register")) { register(req, res, input); return; }
             if (path.equals("/login")) { login(req, res, input); return; }
             if (path.equals("/logout")) {
-                RememberService.revoke(RememberService.read(req));
+                RememberService.revoke(RememberSession.read(req));
                 req.getSession().invalidate();
-                RememberService.clearCookie(req, res);
+                RememberSession.clearCookie(req, res);
                 send(res, 200, Map.of("ok", true));
                 return;
             }
@@ -175,21 +142,21 @@ public final class AuthServlet extends HttpServlet {
 
     private void login(HttpServletRequest req, HttpServletResponse res, JsonObject input) throws IOException {
         String username = string(input, "username").strip().toLowerCase(Locale.ROOT);
-        String key = loginKey(req, username);
-        if (blocked(key)) {
+        String ip = RequestIdentity.clientIp(req);
+        if (LOGIN_ATTEMPTS.blocked(ip, username)) {
             send(res, 429, error("RATE_LIMITED", "尝试次数过多，请 10 分钟后再试"));
             return;
         }
         try {
             AuthService.User user = AuthService.login(username, string(input, "password"));
-            ATTEMPTS.remove(key);
+            LOGIN_ATTEMPTS.succeeded(ip, username);
             establish(req, res, user);
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("authenticated", true);
             row.put("user", user(user));
             send(res, 200, row);
         } catch (AuthService.AuthException failure) {
-            if (failure.status() == 401) failed(key);
+            if (failure.status() == 401) LOGIN_ATTEMPTS.failed(ip, username);
             send(res, failure.status(), error(failure.code(), failure.getMessage()));
         }
     }

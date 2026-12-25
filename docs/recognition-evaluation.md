@@ -6,6 +6,8 @@
 
 ## 0. 2026-12-24 当前结果
 
+> **2026-12-25 架构审查修复后复跑**（本机 JDK 25，热身后；命令：`RecognitionSmokeTest`、`RecognitionRuntimeEval --assert`、`RecognitionPartialEval --assert`、`RecognitionPaperEval`）：Smoke 10/10；完整帧 100 queries Top-1/Top-3/正确 EXACT 均为 **98%**、错误 EXACT **0**，mean **67.5ms** / p50 70.2ms / p95 91.2ms；局部 200 queries Top-1 **95%**、正确 EXACT **89%**、错误 EXACT **0**，负样本 **0/60** EXACT（14 SIMILAR / 46 UNKNOWN），局部平均 **74.6ms/query**；论文区域裁切 **16/16**、图版整图 Top-1 37.9% / EXACT 34.5%、错误 EXACT 0、负样本 0/30 EXACT。指标与 2026-12-24 一致（F20 仅统一 `matchMode` 与提示判定，不改变判定阈值）；延迟受机器/JDK/热身影响，不能与 97.1ms 直接等同。
+
 ### 0.1 完整帧 held-out（端到端运行时）
 
 - 数据：50 枚 gallery × 2 个 held-out 增强（`scale 1.15 + crop 0.78 + dark`、`rotate 90° + scale 0.8`），共 100 queries；JPEG 重编码后直接调用 `PatternRecognitionService.recognize`。

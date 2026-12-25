@@ -149,8 +149,8 @@
   .recognize-start[hidden],.recognize-native[hidden]{display:none}
   .recognize-placeholder[hidden]{display:none}
   .recognize-crosshair{position:absolute;inset:0;pointer-events:none;z-index:2}
-  .recognize-crosshair-h{position:absolute;left:8%;right:8%;top:50%;border-top:1px dashed rgba(244,236,221,.62);)}
-  .recognize-crosshair-v{position:absolute;top:8%;bottom:8%;left:50%;border-left:1px dashed rgba(244,236,221,.62);)}
+  .recognize-crosshair-h{position:absolute;left:8%;right:8%;top:50%;border-top:1px dashed rgba(244,236,221,.62)}
+  .recognize-crosshair-v{position:absolute;top:8%;bottom:8%;left:50%;border-left:1px dashed rgba(244,236,221,.62)}
   .recognize-crosshair-ring{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border:1px dashed rgba(236,209,155,.78);border-radius:50%}
   .recognize-scanning{display:none}
   .recognize-scanning[hidden]{display:none}

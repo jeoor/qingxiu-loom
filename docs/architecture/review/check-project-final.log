@@ -1,0 +1,3 @@
+PASS: 22 documents, local links, JSON/XML and own JavaScript syntax.
+Java/JSP 11109 lines; JS 6994; CSS 4023; server/JS 61.37%, server/all 50.21%.
+This does not verify rendered UI, model calls, authentication or database transactions.

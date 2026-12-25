@@ -393,7 +393,7 @@ function makeTools(run) {
   const searchAssets = {
     name: "search_motif_assets",
     label: "Search motif assets",
-    description: "查询 MySQL 中已核验的纹样素材，返回的 assetId 才能用于视觉观察与提案。用户只说“用馆藏素材/随便找素材”或未指定题材时，query 留空（优先）或单个宽泛词（如“花”）、limit≤5，直接取馆藏前几枚；不要用“青绣 传统纹样”“刺绣 花纹”这类复合词。若返回 0 条，可改用空 query 重试一次，再继续 propose_design_edit，不要因 0 结果直接放弃。",
+      description: "从 Java 统一目录服务检索已核验的纹样素材（当前为 curated 快照，不再直接查 MySQL），返回的 assetId 才能用于视觉观察与提案。用户只说“用馆藏素材/随便找素材”或未指定题材时，query 留空（优先）或单个宽泛词（如“花”）、limit≤5，直接取馆藏前几枚；不要用“青绣 传统纹样”“刺绣 花纹”这类复合词。若返回 0 条，可改用空 query 重试一次，再继续 propose_design_edit，不要因 0 结果直接放弃。",
     promptSnippet: "Search curated motif assets; leave query empty (or one broad word) for general collection picks.",
     parameters: Type.Object({
       query: Type.Optional(Type.String({ maxLength: 80, description: "搜索词；未指定题材时留空（优先）或单个宽泛词（如“花”），避免“青绣 传统纹样”“刺绣 花纹”等复合词" })),

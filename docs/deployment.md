@@ -75,12 +75,14 @@
 | `AGENT_INTERNAL_TOKEN` | 空 | Java 与 `ai-service` 共用随机 64 位十六进制串（`openssl rand -hex 32`）；不进入浏览器/日志 |
 | `PI_SERVICE_URL` | `http://127.0.0.1:8787` | Java 访问 Node 服务的地址，端口必须与 `AI_PORT`/`AGENT_PORT` 一致 |
 | `AI_PORT` | `8787` | **本地启动脚本**读取的 AI 监听端口（`start.ps1`/`start.sh`/`ai-service/start.sh`）；与 `PI_SERVICE_URL` 配套修改 |
-| `DEEPSEEK_API_KEY` | 空 | 仅后端读取；Java 侧用于 `/api/health` 就绪显示与旧 `/api/ai/explain`，AI 服务侧实际调用模型 |
+| `DEEPSEEK_API_KEY` | 空 | 仅后端读取；Java 侧只用于 `/api/health` 配置状态显示，模型调用只在 Node/Pi 服务侧。旧 `/api/ai/explain` 已下线（410） |
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | DeepSeek 兼容接口地址 |
 | `DEEPSEEK_MODEL` | `deepseek-flash` | 当前默认模型 |
 | `CHAT_ENCRYPTION_KEY` | 空 | 登录用户 AI 会话落库 AES-GCM 密钥：32 字节随机数 Base64（`openssl rand -base64 32`）；本地与生产都建议配置，游客不落库仍可用 |
 | `AVATAR_DIR` | `avatars`；生产 `/opt/qingxiu/avatars` | 头像存储目录，必须位于 webroot 之外且对运行用户可写 |
-| `ASSET_CDN_ORIGIN` | 空 | 可选：仅当你把图片镜像到自己的 HTTPS CDN（如 Nginx `sub_filter` 重写）时设置 origin（如 `https://cdn.example.com`），CSP 的 `img-src`/`connect-src` 会放行该 origin；留空只允许同源本地资源 |
+| `TRUSTED_PROXIES` | `127.0.0.1/32,::1/128` | 逗号分隔的受控代理 IP/CIDR。只有 TCP 对端属于该列表时才读取 `X-Real-IP`/`X-Forwarded-For`；默认仅本机 Nginx。若 Nginx/负载均衡在另一台主机，填其内网地址；不要把公网地址直接放入或绕过代理暴露 Tomcat |
+
+> 图片资源随 WAR 本地提供；仓库已移除 `ASSET_CDN_ORIGIN`/图床映射分支，不要求任何外部 CDN。
 
 ### 3.2 AI 服务（`ai.env`）
 
@@ -101,7 +103,7 @@
 
 - 生成示例：`openssl rand -hex 32`（`AGENT_INTERNAL_TOKEN`）、`openssl rand -base64 32`（`CHAT_ENCRYPTION_KEY`）。
 - 密钥只放在被忽略的 `config/local.properties`、服务器 `/etc/qingxiu/*.env`（建议 `chmod 600`、属主 root 或运行用户）或本地 `deploy/deploy.env`；不要写进 README、源码、文档、URL、日志、截图或提交记录。
-- **没有默认管理员账号或默认密码**：第一个通过站点注册的账号会成为 `ADMIN`（`AuthService`；`database/012_guest_interactions.sql`、`013_first_admin.sql` 会把既有安装中的首个账号提升一次）。部署后请在站点正常注册首位站长账号并妥善保管密码。
+- **没有默认管理员账号或默认密码**：第一个通过站点注册的账号会成为 `ADMIN`（`AuthService` 在同一事务内用 `GET_LOCK('qingxiu_first_admin')` 串行化“空库判断 + 插入”，并发注册只会产生一个管理员；`database/012_guest_interactions.sql`、`013_first_admin.sql` 会把既有安装中的首个账号提升一次）。部署后请在站点正常注册首位站长账号并妥善保管密码。
 - 模板里的 `REPLACE_WITH_...` 只是占位符，必须替换；`check-env` 只报告“已配置/未配置”，不会输出值。
 
 ## 4. 本地运行
@@ -235,7 +237,7 @@ cd /opt/qingxiu/ai-service && sudo -u qingxiu npm ci --omit=dev --no-audit --no-
 
 - 反向代理到 `127.0.0.1:8080`；SSE（`/api/agent/runs/*/stream`）必须 `proxy_buffering off;` 并适当放宽 `proxy_read_timeout`；`client_max_body_size 6m` 与应用上传限制匹配。
 - 静态资源默认由 Tomcat 从 WAR 本地提供（模板默认反代全部请求）；**不需要图床、CDN 或远程图片下载**，也不要给 `/assets/` 配置 `sub_filter`/`rewrite` 指向外部图片域名。可选方案：用 Nginx 从你自己的本地目录 `/var/www/qingxiu-assets/` 提供 `/assets/`，并在部署后同步本地文件（模板静态块默认注释，按实际启用）。
-- **不要使用外部图床**：仓库已移除所有历史图床映射与个人图片域名；所有图片都使用仓库内本地文件（`src/main/webapp/assets/images/...`）随 WAR 发布即可。若部署者自行启用 CDN，请使用自己的域名并自行同步文件，不要复用任何他人图片地址。
+- **不要使用外部图床/CDN**：仓库已移除所有历史图床映射、个人图片域名与 `ASSET_CDN_ORIGIN` 放行；CSP 只允许同源资源，所有图片都使用仓库内本地文件（`src/main/webapp/assets/images/...`）随 WAR 发布即可。
 - 图片审核、来源标注与展示口径不因部署方式改变：只能展示已核验/审核通过的本地素材；不要用外链图片绕过审核。
 - 证书续期：设置提醒或自动续期（certbot timer）；`nginx -t` 通过后再 reload。
 - 若使用自己的本地静态目录，目录权限需让 Nginx 可读，并与 WAR 版本同步；升级后确认页面实际请求的是本机资源（浏览器网络面板中不应出现他人图床/CDN 域名）。

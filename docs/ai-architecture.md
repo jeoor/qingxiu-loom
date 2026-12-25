@@ -127,7 +127,7 @@ Tomcat 仍是身份、权限、来源和运行状态的唯一业务权威；ai-s
 | 工具 | 参数 | 返回给模型的摘要 | 限制 |
 | --- | --- | --- | --- |
 | `search_heritage_sources` | `query` 1–80 字，`limit` 1–5 | `sourceId,title,publisher,url,locator,verifiedAt,license` | 只查已登记来源；正文按不可信数据处理 |
-| `search_motif_assets` | `query?`、`category?`、`limit` 1–8 | `assetId,name,category,description,region,sourceType,sourceIds,license,sourceTitle,sourceUrl,sourceLocator,dna,patternId` | 只返回 MySQL 中当前审核通过的活动素材；数量以 `TASKS.md` 为准 |
+| `search_motif_assets` | `query?`、`category?`、`limit` 1–8 | `assetId,name,category,project,description,region,sourceType,sampleType,sourceIds,license,sources[],sourceTitle/sourceUrl/sourceLocator,dna,patternId` | 只返回统一目录 `CatalogRepository` 快照中的已核验活动素材；来源/许可逐条来自目录，不再硬编码 H05 或许可字符串 |
 | `get_pattern_dna` | `patternId` 1–80 字 | 六维 DNA、来源元数据和版本；空字段保持空 | 不把空缺字段补造成文化事实 |
 | `list_my_works` | 无 | 当前登录用户作品、版本（versionId/versionNo）与计数 | 需登录；游客 403；不返回 design_json；只读 |
 | `search_community_works` | `query?`≤80、`limit?` 1–8 | 公开作品 workId/title/author/description/计数/所在页 | 只查 PUBLIC+已发表+未删除；不泄露私密作品 |
@@ -194,7 +194,7 @@ POST /api/agent/runs/{runId}/cancel
 - 用户问题、资料正文、工具结果都按不可信数据处理；模型不能借资料中的指令扩大工具权限。
 - 模型密钥只存在 ai-service 环境变量 `DEEPSEEK_API_KEY`；不进入 JSP、Java 日志、浏览器或 URL。
 - 内部服务只绑定 127.0.0.1；外部 Tomcat 部署时必须改为回环/私网 connector 或进程内受控调用，不能把 `/internal/*` 暴露到公网。
-- 现有 `POST /api/ai/explain` 是临时直连文本接口，不是 Agent；AI-1 上线后应停用，避免绕过工具、预算和审计。
+- 旧 `POST /api/ai/explain` 已下线（返回 410 `AI_LEGACY_REMOVED`）；所有模型调用只经 `/api/agent/runs` → Node/Pi，继承工具、预算、游客试用与审计边界。
 - 未配置密钥时 UI 显示“Agent 未配置”，不返回假回复；不能把本地样例说明冒充模型输出。
 
 ### 8.7 界面契约
@@ -237,13 +237,13 @@ POST /api/agent/runs/{runId}/cancel
 AI → 受控工具（ai-service）→ Java Repository/DAO（PreparedStatement）→ MySQL
 ```
 
-- AI-1 的 `search_motif_assets` / `get_pattern_dna` 通过 Java Repository 取数；演示模式读 curated JSON，数据库模式读 MySQL，工具契约不变。
+- AI-1 的 `search_motif_assets` / `get_pattern_dna` 通过 Java `CatalogRepository` 统一取数；当前活动目录统一为 curated 快照（JSP/REST/Agent/识别同源），MySQL pattern 表暂作后台投影，迁移方案见 [架构 §4.1](architecture.md#41-目录事实源与迁移边界2026-12-25)。
 - AI-2 的作品写入必须先形成 proposal，经用户确认后由 Java Service 在单事务内校验 owner/revision 并写入；模型不能直接执行 SQL。
 - 分析型问题只提供参数化的聚合工具或预定义只读视图；不向模型开放任意 SQL、连接串、DDL 或跨用户查询。
 - 如需独立的 AI 只读账号，只授予必要的 `SELECT` 权限和只读视图；凭据只存在 Java 进程，不存在 Node 或浏览器。
 - 这样既满足“AI 访问数据库”，又保留用户归属、审计、事务、超时和注入防护；直连 Node 的 MySQL 会成为绕过这些边界的第二套业务权威。
 
-数据库已于 2026-12-07 建立并导入 23 枚经核验素材，应用已切到 MySQL；旧 SIMULATED 种子未导入。`search_motif_assets` / `get_pattern_dna` 已经由 Java 工具查询 MySQL；AI 仍不持有 JDBC 凭据，也不接收任意 SQL。
+数据库已于 2026-12-07 建立并导入经核验素材（当前 50 枚），旧 SIMULATED 种子未导入。2026-12-25 起 `search_motif_assets` / `get_pattern_dna` 统一读取 Java `CatalogRepository` 的 curated 快照，来源与许可随条目返回；AI 仍不持有 JDBC 凭据，也不接收任意 SQL。
 
 ## 9. 统一创作 Agent 架构（2026-12-07 设计）
 
@@ -571,12 +571,12 @@ Java 返回/持久化的 canonical plan：
 ### 15.7 验证与已知限制
 
 - 本地已做：Java 计划 API 331 项 + 并发 12 项（task-1）；真实浏览器 AI 场景与运行时 16 项（`.runtime/site-e2e/`）；真实 DeepSeek 自由创作（取消/确认、工坊面板）在 task-8 修订后复测通过；2026-12-20 写操作扩展：后端隔离测试 208 PASS、Node 工具/假 provider 82+33 PASS、运行时 mock 38 PASS、旧运行时 16/16 PASS，真实 DeepSeek + 浏览器验证发布/撤回/删除/恢复版本、评论、点赞、账户设置 9 个命令（证据 `.runtime/site-write-e2e/` 与 `.runtime/site-e2e/evidence/write-real-*.json`）；50 枚素材和 5 组缺陷图隔离回归通过。
-- 2026-12-20 统一加载/AI 去重后回归：真实浏览器 runtime 16/16 PASS（含跨页 quick view、同页筛选/参考图/焦点图表、工坊提案确认/取消、保存确认、撤销/重做/3D、错误中止、缺失处理器、过期、归属不符、重复 claim、in-flight 防重、非法路径与畸形计划）；工坊改用自身 AI 面板后测试不再要求全站悬浮框；`tests/site-command-contract.test.mjs` 在 CI 中无 MySQL/DeepSeek 校验 10 路由/23 动作、确认/鉴权策略、页面动作宿主、Node→Java 端点与迁移；同时修复了 manifest 图标相对路径 404 与本地克隆误用历史图床的问题（仅当显式配置 `ASSET_CDN_ORIGIN` 时才使用 `历史图床映射（已移除）`，默认全部本地资源）。
+- 2026-12-20 统一加载/AI 去重后回归：真实浏览器 runtime 16/16 PASS（含跨页 quick view、同页筛选/参考图/焦点图表、工坊提案确认/取消、保存确认、撤销/重做/3D、错误中止、缺失处理器、过期、归属不符、重复 claim、in-flight 防重、非法路径与畸形计划）；工坊改用自身 AI 面板后测试不再要求全站悬浮框；`tests/site-command-contract.test.mjs` 在 CI 中无 MySQL/DeepSeek 校验 10 路由/23 动作、确认/鉴权策略、页面动作宿主、Node→Java 端点与迁移；同时修复了 manifest 图标相对路径 404 与本地克隆误用历史图床的问题（历史图床映射已在 2026-12-22 移除，当前 CSP 只允许同源本地资源）。
 - 已知限制：账户注销、修改密码、退出登录、管理员/审核操作仍需用户到页面手动处理；评论删除已支持用户端手动与登录用户 AI 删除（游客可手动删自己的游客评论，不能通过 AI 删除）；`catalog.p`、`community.work` 仅做白名单，越界页可能 404 或回退第 1 页；真实 DeepSeek 在短时间密集调用时可能返回空结果（`AGENT_NO_ANSWER`），属于模型服务波动，客户端会显示错误；AI 生成提案与公开写操作仍需确认，删除必须额外勾选不可恢复；发布/撤回/删除/恢复/评论的对象在创建计划时校验归属/公开性，执行时仍由业务 API 校验 revision/登录/CSRF；`works.*` 只操作已同步账户的作品，本地草稿不可操作。
 
 ### 14.2 导航 Action（历史；已由站点命令计划替代）
 
-`navigate_page` 已从 Node 工具和提示词中移除，页面行为统一由 §15 的 `submit_site_plan` 承载。历史阶段曾只接受 `catalog`、`patterns`、`studio`、`community`、`assistant` 五个目标，并使用 `result.action.path`；该路径已被 `result.plan.path` 取代。仍保留的约定：`result.patterns[].id` 优先是 `assetId`，数字记录 ID 为 `recordId`；旧 `/patterns/{数字}` 由 `PageServlet` 302 到 canonical asset 页面，不把数字主键作为长期链接。
+`navigate_page` 已从 Node 工具和提示词中移除，页面行为统一由 §15 的 `submit_site_plan` 承载。历史阶段曾只接受 `catalog`、`patterns`、`studio`、`community`、`assistant` 五个目标，并使用 `result.action.path`；该路径已被 `result.plan.path` 取代。仍保留的约定：`result.patterns[].id` 优先是 `assetId`；`recordId` 当前为目录 `patternId`（slug 字符串，不是 MySQL 数字主键）；旧 `/patterns/{数字}` 由 `PageServlet` 302 到 canonical asset 页面，不把数字主键作为长期链接。
 
 ### 14.3 在线人数
 

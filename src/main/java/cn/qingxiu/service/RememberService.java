@@ -1,8 +1,5 @@
 package cn.qingxiu.service;
 
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -82,64 +79,6 @@ public final class RememberService {
         }
     }
 
-    public static String read(HttpServletRequest request) {
-        Cookie[] cookies = request.getCookies();
-        if (cookies == null) return null;
-        for (Cookie cookie : cookies) if (COOKIE.equals(cookie.getName())) return cookie.getValue();
-        return null;
-    }
-
-    public static void writeCookie(HttpServletRequest request, HttpServletResponse response, String raw) {
-        if (raw == null || raw.isBlank()) return;
-        String cookie = COOKIE + "=" + raw
-            + "; Path=" + (request.getContextPath().isBlank() ? "/" : request.getContextPath())
-            + "; Max-Age=" + (DAYS * 24 * 60 * 60)
-            + "; HttpOnly; SameSite=Lax"
-            + (isSecure(request) ? "; Secure" : "");
-        response.addHeader("Set-Cookie", cookie);
-    }
-
-    public static void clearCookie(HttpServletRequest request, HttpServletResponse response) {
-        String cookie = COOKIE + "=; Path=" + (request.getContextPath().isBlank() ? "/" : request.getContextPath())
-            + "; Max-Age=0; HttpOnly; SameSite=Lax" + (isSecure(request) ? "; Secure" : "");
-        response.addHeader("Set-Cookie", cookie);
-    }
-
-    public static void restore(HttpServletRequest request, HttpServletResponse response) {
-        Object existing = request.getSession(false) == null ? null : request.getSession(false).getAttribute("authUserId");
-        if (existing instanceof Long) return;
-        String raw = read(request);
-        if (raw == null || raw.isBlank()) return;
-        Optional<Long> userId = validate(raw);
-        if (userId.isEmpty()) {
-            clearCookie(request, response);
-            return;
-        }
-        try {
-            AuthService.User user = AuthService.find(userId.get());
-            if (user == null) {
-                clearCookie(request, response);
-                return;
-            }
-            var session = request.getSession(true);
-            request.changeSessionId();
-            session.setAttribute("authUserId", user.id());
-            session.setAttribute("authPublicId", user.publicId());
-            session.setAttribute("authUsername", user.username());
-            session.setAttribute("authDisplayName", user.displayName());
-            try { session.setAttribute("authRole", AuthService.isAdmin(user.id()) ? "ADMIN" : "USER"); }
-            catch (AuthService.AuthException ignored) { session.setAttribute("authRole", "USER"); }
-            try {
-                ProfileService.Profile profile = ProfileService.get(user.id());
-                session.setAttribute("authDisplayName", profile.displayName());
-                if (profile.avatarKey() != null && !profile.avatarKey().isBlank()) session.setAttribute("authAvatarKey", profile.avatarKey());
-            } catch (ProfileService.ProfileException ignored) {
-            }
-        } catch (AuthService.AuthException error) {
-            clearCookie(request, response);
-        }
-    }
-
     private static String hash(String raw) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw.getBytes(StandardCharsets.UTF_8)));
@@ -148,9 +87,4 @@ public final class RememberService {
         }
     }
 
-    private static boolean isSecure(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-Proto");
-        return request.isSecure() || "https".equalsIgnoreCase(forwarded);
-    }
 }
-

@@ -7,14 +7,15 @@ API 相对 JSP 注入的应用上下文寻址，支持根路径或 `/qingxiu/`�
 | 方法与路径 | 行为 |
 | --- | --- |
 | `GET /api/session` | 创建/读取演示会话，返回 csrfToken、storage、workStorage、deepseekConfigured、instanceId |
-| `GET /api/health` | 启动脚本健康检查；storage 可为 DEMO / MYSQL / MYSQL_UNAVAILABLE |
-| `GET /api/catalog` | 返回 50 枚创作素材；未配置数据库时使用本地目录，配置数据库时查询 MySQL（故障返回 503） |
+| `GET /api/health` | 启动脚本健康检查；storage 可为 DEMO / MYSQL / MYSQL_UNAVAILABLE；另含 `recognition`（索引/模型状态、degraded、失败清单）与 `agentQueue`（线程/队列/容量/拒绝策略）诊断 |
+| `GET /api/catalog` | 返回 50 枚创作素材的统一 DTO（`CURATED_LOCAL` 快照，含 `catalogVersion`、project/asset/sourceIds/license/sampleType/sourceType/referenceImage/displayImage/attribution/dna 等）；JSP/REST/Agent/识别同源 |
 | `GET /api/workbench` | 数字共创工作台的 50 枚当前 AI/展示复绘素材与名称、分类、来源说明 |
-| `POST /api/ai/explain` | 临时短文本接口；需 CSRF 与后端密钥，未配置返回 503；不是 Pi Agent，不在本轮验收范围 |
 | `GET /api/presence` | 返回最近 2 分钟活跃的浏览器页面 Session 数，`{active}`；不创建新 Session，不统计 Headless/API 探测 |
 | `POST /api/recognize` | 图样感知哈希识别；请求 `{hash}`，返回候选与匹配详情；不是视觉大模型 |
 
-`catalog` 返回 `{source,items}`。数据库模式 items 包含审核通过的 50 枚创作素材，与 JSP 图鉴共用同一创作素材目录；数字共创工坊也通过 `/api/workbench` 获取这 50 枚及其来源说明（16 枚保留原图局部对照，34 枚由研究图版 AI 提取重绘）。当前发布数、待审数和隔离项以 [TASKS.md](../TASKS.md) 与 [活动素材范围](active-asset-scope-20261211.md) 为准，不在本文件维护另一套数字。`pattern-evidence.json` 的文献记录没有可编辑原图，不计作素材。旧 SQL 种子仍是隔离的 SIMULATED 测试数据，未导入项目库。登录后作品与版本通过 `/api/works` 保存到 MySQL；未登录仍由浏览器本地保存。正式 Java 业务仍需重新执行来源准入校验，不能依赖浏览器门禁。
+`POST /api/ai/explain` 已下线：携带合法 CSRF 时返回 `410` 与 `code: AI_LEGACY_REMOVED`（缺少/错误 CSRF 仍由 `SecurityFilter` 返回 `403 CSRF_INVALID`），请改用统一 Agent 接口 `/api/agent/runs`（见下）。这保证模型调用只发生在一处，并继承游客试用、限流、审计与日志。
+
+`catalog` 返回 `{source:"CURATED_LOCAL",catalogVersion,items:[...]}`，每个 item 都带 `id/name/category/project/asset/description/region/sourceIds/sourceCount/sourceType/sampleType/sampleLabel/license/editable/image/displayImage/referenceImage/attribution/originFigure/originPage/dna/pixelWidth/pixelHeight`。JSP 图鉴、REST、Agent 工具和识别索引读取同一份 curated 快照；数字共创工坊通过 `/api/workbench` 获取同一集合的创作素材及来源说明（16 枚保留原图局部对照，34 枚由研究图版 AI 提取重绘）。MySQL `pattern` 表当前是后台审核投影，暂不作为活动目录；迁移需先补 provenance/display 字段并用同一 `CatalogRepository`/DTO 契约验证，详见 [架构 §4.1](architecture.md#41-目录事实源与迁移边界2026-12-25)。当前发布数、待审数和隔离项以 [TASKS.md](../TASKS.md) 与 [活动素材范围](active-asset-scope-20261211.md) 为准，不在本文件维护另一套数字。`pattern-evidence.json` 的文献记录没有可编辑原图，不计作素材。旧 SQL 种子仍是隔离的 SIMULATED 测试数据，未导入项目库。登录后作品与版本通过 `/api/works` 保存到 MySQL；未登录仍由浏览器本地保存。正式 Java 业务仍需重新执行来源准入校验，不能依赖浏览器门禁。
 
 ## 视觉检查后的目标接口
 
@@ -37,7 +38,7 @@ API 相对 JSP 注入的应用上下文寻址，支持根路径或 `/qingxiu/`�
 
 - 新版路径：浏览器压缩为最长边 384px JPEG 缩略图（`#F7F5EF` 纸色底），内存解码、识别、丢弃；不落盘、不写库、不用于训练。客户端生成 384px；服务端限制 `thumb` 解码后 ≤180KB、边长 8–2048px。
 - 带图提问时：同一缩略图（`data:image/jpeg;base64,...`）随 `POST /api/agent/runs` 的 `image` 字段发送；Java 校验（jpeg/png/webp、≤160KB）后转发 Node 并作为 `PromptOptions.images` 交给支持图像输入的 `deepseek-flash`；登录用户消息的缩略图加密存入 `ai_message.image`（迁移 021），历史消息接口在 `image` 字段返回；游客仅当前会话显示。原图仍不上传。
-- 识别：全局通道用 Lab 颜色直方图 + 梯度方向直方图（8 个旋转/镜像粗变体，按颜色/方向排序取 Top-8；pHash 保留为融合特征）；局部通道用 5 尺度、最多 500 个 ORB-lite 关键点（FAST 候选 + 5×5 Harris 响应排序）描述子扫描全库（Hamming ≤70、ratio 0.86、每参考关键点最多一票，取 Top-8 且至少 3 票）；两通道按素材去重合并后做 ORB-lite（Lowe ratio 0.78 + 互近邻回退）与两点 RANSAC 相似变换（360–800 次、置信度 0.995 自适应），再用 10 维逻辑回归融合和几何/局部支持门槛判定。每条查询最多一个 EXACT；返回 `matches[]` 含 `relation`（`EXACT/SIMILAR`）、`confidence`、`evidence`（matches/inliers/inlierRatio/coverage/queryCoverage/meanError/meanDistance/localSupport/geomValid/modelScore/model/matchMode/demotedFromExact/matchedQueryRegion/matchedReferenceRegion；区域为 x/y/width/height/area 归一化外接框），顶层 `relation` 与 `engine`（`local+global+orb-lite+fusion-v1`）。
+- 识别：全局通道用 Lab 颜色直方图 + 梯度方向直方图（8 个旋转/镜像粗变体，按颜色/方向排序取 Top-8；pHash 保留为融合特征）；局部通道用 5 尺度、最多 500 个 ORB-lite 关键点（FAST 候选 + 5×5 Harris 响应排序）描述子扫描全库（Hamming ≤70、ratio 0.86、每参考关键点最多一票，取 Top-8 且至少 3 票）；两通道按素材去重合并后做 ORB-lite（Lowe ratio 0.78 + 互近邻回退）与两点 RANSAC 相似变换（360–800 次、置信度 0.995 自适应），再用 10 维逻辑回归融合和几何/局部支持门槛判定。每条查询最多一个 EXACT；返回 `matches[]` 含 `relation`（`EXACT/SIMILAR`）、`confidence`、`evidence`（matches/inliers/inlierRatio/coverage/queryCoverage/meanError/meanDistance/localSupport/geomValid/modelScore/model/matchMode/demotedFromExact/matchedQueryRegion/matchedReferenceRegion；区域为 x/y/width/height/area 归一化外接框），顶层 `relation` 与 `engine`（按实际加载模型生成：`local+global+orb-lite+fusion-v1` 或降级时的 `local+global+orb-lite+deterministic-fusion-v1`）以及 `recognition` 诊断对象（`engine/model/modelState/cacheVersion/indexedAssets/totalAssets/warmed/degraded/failures/warnings`）。识别响应另有 `recognitionDegraded`。模型缺失/非法与素材读取失败会在识别响应、`/api/health` 和日志中同时暴露，不再静默跳过；索引缓存以目录内容 hash 为版本，目录变更自动重建。
 - 旧版兼容：仅 `hash` 时走 9×8 dHash 汉明 ≤14 Top-3，`engine:"legacy-dhash"`，`relation:"LEGACY_HASH"`；匹配项保留原字段。接口不保存用户原图；识别结果只是 AI 的文本线索。
 
 站长用户管理接口（每次请求重新校验 ADMIN，POST 需 CSRF）：

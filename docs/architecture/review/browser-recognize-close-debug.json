@@ -1,0 +1,21 @@
+{
+  "start": {
+    "path": "/",
+    "history": 1
+  },
+  "camera": {
+    "path": "/recognize",
+    "history": 2
+  },
+  "result": {
+    "path": "/recognize",
+    "history": 2,
+    "closeBtn": true,
+    "closeVisible": true
+  },
+  "afterClose": {
+    "path": "/recognize",
+    "history": 2,
+    "still": false
+  }
+}

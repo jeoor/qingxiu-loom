@@ -2,7 +2,6 @@ package cn.qingxiu.web;
 
 import cn.qingxiu.service.AccountSecurityService;
 import cn.qingxiu.service.AccountDeletionService;
-import cn.qingxiu.service.RememberService;
 import cn.qingxiu.service.ProfileService;
 import com.google.gson.*;
 import jakarta.servlet.ServletException;
@@ -94,7 +93,7 @@ public final class ProfileServlet extends HttpServlet {
                 try {
                     AccountDeletionService.delete(userId, password, confirmation);
                     req.getSession().invalidate();
-                    RememberService.clearCookie(req, res);
+        RememberSession.clearCookie(req, res);
                     send(res, 200, Map.of("ok", true));
                 } catch (AccountDeletionService.DeleteException failure) {
                     send(res, failure.status(), error(failure.code(), failure.getMessage()));

@@ -35,8 +35,8 @@
 </div>
 <nav class="studio-mobile-dock" aria-label="工坊工具">
   <button type="button" data-studio-sheet="materials"><span>素材</span><small>有据图案</small></button>
-  <button type="button" data-studio-sheet="canvas"><span>画布</span><small>尺寸与底色</small></button>
-  <button type="button" data-studio-sheet="layers"><span>图层</span><small>对象与排布</small></button>
+  <button type="button" data-studio-sheet="canvas"><span>画布</span><small>画布设置</small></button>
+  <button type="button" data-studio-sheet="layers"><span>图层</span><small>图层排布</small></button>
   <button type="button" data-clear-design><span>清空</span><small>可撤销</small></button>
   <button type="button" data-studio-print><span>打印</span><small>纸模</small></button>
   <button type="button" data-studio-ai><span>AI</span><small>协作</small></button>

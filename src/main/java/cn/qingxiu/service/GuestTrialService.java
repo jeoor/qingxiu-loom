@@ -1,7 +1,5 @@
 package cn.qingxiu.service;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.sql.Connection;
@@ -14,8 +12,8 @@ import java.util.HexFormat;
 public final class GuestTrialService {
     private GuestTrialService() { }
 
-    public static boolean available(HttpServletRequest request) {
-        String deviceHash = GuestIdentityService.deviceHash(request);
+    public static boolean available(String deviceHash) {
+        if (deviceHash == null || deviceHash.isBlank()) return false;
         try (Connection con = Db.connection(); PreparedStatement ps = con.prepareStatement(
             "SELECT 1 FROM ai_guest_trial WHERE device_hash=?")) {
             ps.setString(1, deviceHash);
@@ -27,12 +25,12 @@ public final class GuestTrialService {
         }
     }
 
-    public static boolean reserve(HttpServletRequest request) {
-        String deviceHash = GuestIdentityService.deviceHash(request);
+    public static boolean reserve(String deviceHash, String clientIp) {
+        if (deviceHash == null || deviceHash.isBlank()) return false;
         try (Connection con = Db.connection(); PreparedStatement ps = con.prepareStatement(
             "INSERT INTO ai_guest_trial(device_hash,ip_hash) VALUES(?,?)")) {
             ps.setString(1, deviceHash);
-            ps.setString(2, ipHash(request));
+            ps.setString(2, hashIp(clientIp));
             ps.executeUpdate();
             return true;
         } catch (SQLException duplicate) {
@@ -40,10 +38,22 @@ public final class GuestTrialService {
         }
     }
 
-    private static String ipHash(HttpServletRequest request) {
+    /** Release a reservation that never reached the model (for example when the run queue is full). */
+    public static void release(String deviceHash) {
+        if (deviceHash == null || deviceHash.isBlank()) return;
+        try (Connection con = Db.connection(); PreparedStatement ps = con.prepareStatement(
+            "DELETE FROM ai_guest_trial WHERE device_hash=?")) {
+            ps.setString(1, deviceHash);
+            ps.executeUpdate();
+        } catch (SQLException ignored) {
+            // The guest simply keeps the trial consumed; never mask the original queue failure.
+        }
+    }
+
+    private static String hashIp(String clientIp) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                .digest(String.valueOf(request.getRemoteAddr()).getBytes(StandardCharsets.UTF_8)));
+                .digest(String.valueOf(clientIp == null ? "" : clientIp).getBytes(StandardCharsets.UTF_8)));
         } catch (Exception error) {
             return null;
         }

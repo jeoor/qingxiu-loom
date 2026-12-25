@@ -1,9 +1,12 @@
 package cn.qingxiu.web;
 
+import cn.qingxiu.domain.CatalogSource;
+
+import cn.qingxiu.domain.CatalogEntry;
+
 import cn.qingxiu.config.AppConfig;
 import cn.qingxiu.service.CatalogService;
 import cn.qingxiu.service.CommunityService;
-import cn.qingxiu.service.Db;
 import cn.qingxiu.service.SiteCommandService;
 import cn.qingxiu.service.WorkService;
 import com.google.gson.*;
@@ -92,10 +95,6 @@ public final class AgentToolServlet extends HttpServlet {
         }
     }
 
-    private Connection connection() throws SQLException {
-        return Db.connection();
-    }
-
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
         send(res, 405, error("METHOD_NOT_ALLOWED"));
     }
@@ -118,7 +117,7 @@ public final class AgentToolServlet extends HttpServlet {
             send(res, 200, output);
         } catch (IllegalArgumentException error) {
             send(res, 400, error("BAD_INPUT"));
-        } catch (SQLException | IllegalStateException error) {
+        } catch (IllegalStateException error) {
             send(res, 503, error("AGENT_DB_UNAVAILABLE"));
         } catch (RuntimeException error) {
             send(res, 500, error("TOOL_FAILED"));
@@ -314,13 +313,13 @@ public final class AgentToolServlet extends HttpServlet {
         CatalogService catalog = ApplicationData.catalog(getServletContext());
         JsonArray items = new JsonArray();
         Set<String> seen = new LinkedHashSet<>();
-        List<CatalogService.Entry> matches = new ArrayList<>(catalog.search(query, false));
+        List<CatalogEntry> matches = new ArrayList<>(catalog.search(query, false));
         if (matches.isEmpty()) {
             for (String token : query.split("\\s+")) {
                 if (token.length() >= 2) matches.addAll(catalog.search(token, false));
             }
         }
-        for (CatalogService.Entry entry : matches) {
+        for (CatalogEntry entry : matches) {
             for (String sourceId : entry.getSourceIds()) {
                 if (items.size() >= limit) break;
                 var source = catalog.getSources().stream().filter(item -> item.getId().equals(sourceId)).findFirst();
@@ -339,7 +338,7 @@ public final class AgentToolServlet extends HttpServlet {
                 items.add(item);
             }
         }
-        for (CatalogService.Source source : catalog.getSources()) {
+        for (CatalogSource source : catalog.getSources()) {
             if (items.size() >= limit) break;
             if (!seen.add(source.getId())) continue;
             if (!(source.getTitle().contains(query) || source.getPublisher().contains(query) || source.getLocator().contains(query) || query.toUpperCase().contains(source.getId()))) continue;
@@ -359,90 +358,76 @@ public final class AgentToolServlet extends HttpServlet {
         return output;
     }
 
-    private JsonObject assets(JsonObject input) throws SQLException, IOException {
+    private JsonObject assets(JsonObject input) throws IOException {
         CatalogService catalog = ApplicationData.catalog(getServletContext());
-        var h05 = catalog.getSources().stream().filter(item -> item.getId().equals("H05")).findFirst().orElse(null);
         String query = string(input, "query").strip();
         String category = string(input, "category").strip();
         int limit = integer(input, "limit", 5, 1, 8);
         if (query.length() > 80 || category.length() > 20) throw new IllegalArgumentException("query");
-        String sql = "SELECT p.id,p.name,p.category,p.asset_key,p.description,p.source_type,r.name AS region,d.dna_json "
-            + "FROM pattern p JOIN heritage_project h ON h.id=p.project_id JOIN region r ON r.id=h.region_id "
-            + "LEFT JOIN pattern_dna d ON d.id=p.current_dna_id "
-            + "WHERE p.deleted_at IS NULL AND p.review_status='APPROVED' AND h.deleted_at IS NULL AND h.review_status='APPROVED' "
-            + "AND (?='' OR p.name LIKE ? OR p.description LIKE ? OR p.category LIKE ?) AND (?='' OR p.category=?) "
-            + "ORDER BY p.id LIMIT ?";
+        String term = query.toLowerCase(java.util.Locale.ROOT);
+        List<CatalogEntry> matches = catalog.getAssets().stream()
+            .filter(entry -> category.isEmpty() || entry.getCategory().equals(category))
+            .filter(entry -> query.isEmpty() || (entry.getName() + " " + entry.getDescription() + " " + entry.getCategory())
+                .toLowerCase(java.util.Locale.ROOT).contains(term))
+            .limit(limit)
+            .toList();
         JsonArray items = new JsonArray();
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            String like = "%" + query + "%";
-            ps.setString(1, query);
-            ps.setString(2, like);
-            ps.setString(3, like);
-            ps.setString(4, like);
-            ps.setString(5, category);
-            ps.setString(6, category);
-            ps.setInt(7, limit);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    JsonObject item = new JsonObject();
-                    item.addProperty("patternId", rs.getLong("id"));
-                    item.addProperty("assetId", rs.getString("asset_key"));
-                    item.addProperty("name", rs.getString("name"));
-                    item.addProperty("category", rs.getString("category"));
-                    item.addProperty("description", rs.getString("description"));
-                    item.addProperty("region", rs.getString("region"));
-                    item.addProperty("sourceType", rs.getString("source_type"));
-                    item.addProperty("license", "CC BY-NC 3.0 · 署名/非商业");
-                    JsonArray sourceIds = new JsonArray();
-                    sourceIds.add("H05");
-                    item.add("sourceIds", sourceIds);
-                    if (h05 != null) { item.addProperty("sourceTitle", h05.getTitle()); item.addProperty("sourceUrl", h05.getUrl()); item.addProperty("sourceLocator", h05.getLocator()); }
-                    String dna = rs.getString("dna_json");
-                    if (dna != null) item.add("dna", JsonParser.parseString(dna));
-                    items.add(item);
-                }
-            }
-        }
+        for (CatalogEntry entry : matches) items.add(catalogItem(catalog, entry));
         JsonObject output = new JsonObject();
         output.addProperty("query", query);
         output.addProperty("category", category);
+        output.addProperty("catalogVersion", catalog.getVersion());
         output.add("items", items);
         return output;
     }
 
-    private JsonObject dna(JsonObject input) throws SQLException, IOException {
+    private JsonObject dna(JsonObject input) throws IOException {
         CatalogService catalog = ApplicationData.catalog(getServletContext());
-        var h05 = catalog.getSources().stream().filter(item -> item.getId().equals("H05")).findFirst().orElse(null);
         String patternId = string(input, "patternId").strip();
         if (!patternId.matches("[A-Za-z0-9_-]{1,80}")) throw new IllegalArgumentException("patternId");
-        String sql = "SELECT p.id,p.name,p.category,p.asset_key,p.description,p.source_type,r.name AS region,d.dna_json,d.dna_version "
-            + "FROM pattern p JOIN heritage_project h ON h.id=p.project_id JOIN region r ON r.id=h.region_id "
-            + "LEFT JOIN pattern_dna d ON d.id=p.current_dna_id "
-            + "WHERE p.deleted_at IS NULL AND p.review_status='APPROVED' AND h.deleted_at IS NULL AND h.review_status='APPROVED' "
-            + "AND (p.id=? OR p.asset_key=?) LIMIT 1";
-        try (Connection con = connection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            Long numeric = patternId.matches("\\d{1,18}") ? Long.valueOf(patternId) : null;
-            if (numeric == null) { ps.setNull(1, Types.BIGINT); } else { ps.setLong(1, numeric); }
-            ps.setString(2, patternId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) return error("PATTERN_NOT_FOUND");
-                JsonObject item = new JsonObject();
-                item.addProperty("patternId", rs.getLong("id"));
-                item.addProperty("assetId", rs.getString("asset_key"));
-                item.addProperty("name", rs.getString("name"));
-                item.addProperty("category", rs.getString("category"));
-                item.addProperty("description", rs.getString("description"));
-                item.addProperty("region", rs.getString("region"));
-                item.addProperty("sourceType", rs.getString("source_type"));
-                item.addProperty("dnaVersion", rs.getInt("dna_version"));
-                JsonArray sourceIds = new JsonArray();
-                sourceIds.add("H05");
-                item.add("sourceIds", sourceIds);
-                if (h05 != null) { item.addProperty("sourceTitle", h05.getTitle()); item.addProperty("sourceUrl", h05.getUrl()); item.addProperty("sourceLocator", h05.getLocator()); }
-                String dna = rs.getString("dna_json");
-                item.add("dna", dna == null ? JsonNull.INSTANCE : JsonParser.parseString(dna));
-                return item;
-            }
+        Optional<CatalogEntry> entry = catalog.findIdOrAsset(patternId);
+        if (entry.isEmpty()) return error("PATTERN_NOT_FOUND");
+        JsonObject item = catalogItem(catalog, entry.get());
+        item.addProperty("catalogVersion", catalog.getVersion());
+        return item;
+    }
+
+    /** Same DTO fields for both Agent tools; provenance/license come from the catalog entry. */
+    private JsonObject catalogItem(CatalogService catalog, CatalogEntry entry) {
+        JsonObject item = new JsonObject();
+        item.addProperty("patternId", entry.getId());
+        item.addProperty("assetId", entry.getAsset());
+        item.addProperty("name", entry.getName());
+        item.addProperty("category", entry.getCategory());
+        item.addProperty("project", entry.getProject());
+        item.addProperty("description", entry.getDescription());
+        item.addProperty("region", entry.getRegion());
+        item.addProperty("sourceType", entry.getSourceType());
+        item.addProperty("sampleType", entry.getSampleType());
+        item.addProperty("license", entry.getLicense());
+        item.add("sourceIds", entry.sourceIdArray());
+        JsonArray sources = new JsonArray();
+        for (CatalogSource source : catalog.sourcesFor(entry)) {
+            JsonObject row = new JsonObject();
+            row.addProperty("sourceId", source.getId());
+            row.addProperty("title", source.getTitle());
+            row.addProperty("publisher", source.getPublisher());
+            row.addProperty("url", source.getUrl());
+            row.addProperty("locator", source.getLocator());
+            row.addProperty("verifiedAt", source.getVerifiedAt());
+            row.addProperty("license", source.getLicense());
+            sources.add(row);
         }
+        item.add("sources", sources);
+        if (!entry.getSourceIds().isEmpty()) {
+            String primaryId = entry.getSourceIds().get(0);
+            catalog.getSources().stream().filter(source -> source.getId().equals(primaryId)).findFirst().ifPresent(source -> {
+                item.addProperty("sourceTitle", source.getTitle());
+                item.addProperty("sourceUrl", source.getUrl());
+                item.addProperty("sourceLocator", source.getLocator());
+            });
+        }
+        item.add("dna", entry.getDna());
+        return item;
     }
 }

@@ -7,6 +7,9 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.dont_write_bytecode = True
+from css_syntax import check_file as css_check_file
+
 errors = []
 docs = [ROOT / name for name in ('AGENTS.md', 'TASKS.md', 'README.md')]
 docs += list((ROOT / 'docs').glob('*.md'))
@@ -50,6 +53,9 @@ for path in (ROOT / 'src/main/webapp/assets/js').rglob('*.js'):
     result = subprocess.run(['node', '--check', str(path)], capture_output=True, text=True, encoding='utf-8', errors='replace')
     if result.returncode:
         errors.append(f'JS syntax {path.name}: {result.stderr.strip()}')
+for path in (ROOT / 'src/main/webapp/assets/css').rglob('*.css'):
+    for line, message in css_check_file(path):
+        errors.append(f'CSS syntax {path.relative_to(ROOT)}:{line}: {message}')
 
 # Guard against the most common stale-page cause: a JSP or ES module pointing at a missing asset.
 webapp = ROOT / 'src/main/webapp'

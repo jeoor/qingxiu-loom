@@ -59,7 +59,7 @@ public final class CommunityServlet extends HttpServlet {
 
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
         Long userId = user(req);
-        String guestHash = userId == null ? cn.qingxiu.service.GuestIdentityService.deviceHash(req) : null;
+        String guestHash = userId == null ? RequestIdentity.guestDeviceHash(req) : null;
         String path = Objects.toString(req.getPathInfo(), "");
         var comments = Pattern.compile("/works/(\\d{1,18})/comments").matcher(path);
         try {
@@ -76,7 +76,7 @@ public final class CommunityServlet extends HttpServlet {
 
     @Override protected void doPost(HttpServletRequest req, HttpServletResponse res) throws IOException {
         Long userId = user(req);
-        String guestHash = userId == null ? cn.qingxiu.service.GuestIdentityService.deviceHash(req) : null;
+        String guestHash = userId == null ? RequestIdentity.guestDeviceHash(req) : null;
         String path = Objects.toString(req.getPathInfo(), "");
         try {
             JsonObject input = body(req);
@@ -113,7 +113,7 @@ public final class CommunityServlet extends HttpServlet {
         long workId = id(match.group(1));
         long commentId = id(match.group(2));
         Long userId = user(req);
-        String guestHash = userId == null ? cn.qingxiu.service.GuestIdentityService.deviceHash(req) : null;
+        String guestHash = userId == null ? RequestIdentity.guestDeviceHash(req) : null;
         try {
             send(res, 200, CommunityService.deleteComment(userId, guestHash, workId, commentId));
         } catch (CommunityService.CommunityException failure) {

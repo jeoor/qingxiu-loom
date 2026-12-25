@@ -1,0 +1,4 @@
+summary {n=100, top1=0.98, top3=0.98, exactHit=0.98, wrongExact=0}
+byVariant {scale-1.15+crop-0.78+dark={n=50, top1=0.98, top3=0.98, exactHit=0.98, wrongExact=0}, rotate90+scale-0.8={n=50, top1=0.98, top3=0.98, exactHit=0.98, wrongExact=0}}
+latency {n=100, mean=131.9, p50=141.5, p95=202.3}
+wrote D:\Projects\web 大作业\.runtime\recognition-runtime-full.json

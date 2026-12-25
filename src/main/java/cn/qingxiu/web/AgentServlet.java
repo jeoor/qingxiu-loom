@@ -2,6 +2,7 @@ package cn.qingxiu.web;
 
 import cn.qingxiu.config.AppConfig;
 import cn.qingxiu.service.AiConversationService;
+import cn.qingxiu.service.BoundedExecutor;
 import cn.qingxiu.service.GuestTrialService;
 import com.google.gson.*;
 import jakarta.servlet.http.*;
@@ -20,7 +21,11 @@ import java.util.concurrent.*;
 public final class AgentServlet extends HttpServlet {
     private static final Gson GSON = new Gson();
     private static final Map<String, Run> RUNS = new ConcurrentHashMap<>();
-    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2);
+    private static final int RUN_QUEUE_CAPACITY = 64;
+    private static final BoundedExecutor RUN_EXECUTOR = new BoundedExecutor(2, RUN_QUEUE_CAPACITY, "agent-run-");
+    private static final BoundedExecutor CANCEL_EXECUTOR = new BoundedExecutor(1, 32, "agent-cancel-");
+    private static final java.util.concurrent.atomic.AtomicInteger CANCEL_SYNC_FALLBACKS =
+        new java.util.concurrent.atomic.AtomicInteger();
     private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     private static final class Run {
@@ -36,6 +41,7 @@ public final class AgentServlet extends HttpServlet {
         final List<SseClient> clients = new CopyOnWriteArrayList<>();
         int seq;
         volatile boolean finished;
+        volatile Future<?> future;
         long createdAt = System.currentTimeMillis(), updatedAt = createdAt;
         volatile boolean cancelRequested;
 
@@ -154,11 +160,30 @@ public final class AgentServlet extends HttpServlet {
 
     private void prune() {
         long cutoff = System.currentTimeMillis() - 10 * 60 * 1000;
-        RUNS.entrySet().removeIf(entry -> entry.getValue().updatedAt < cutoff);
-        while (RUNS.size() > 100) {
-            RUNS.entrySet().stream().min(java.util.Comparator.comparingLong(entry -> entry.getValue().updatedAt))
-                .ifPresent(entry -> RUNS.remove(entry.getKey(), entry.getValue()));
+        List<Run> ordered = RUNS.values().stream()
+            .sorted(java.util.Comparator.comparingLong(run -> run.updatedAt))
+            .toList();
+        int excess = Math.max(0, ordered.size() - 100);
+        for (int i = 0; i < ordered.size(); i++) {
+            Run run = ordered.get(i);
+            boolean expired = run.updatedAt < cutoff;
+            boolean overCapacity = i < excess;
+            if (!expired && !overCapacity) continue;
+            // Removing a map entry is not cancellation: queued/running tasks must also be
+            // cancelled and told to the Node service so a freshly cleaned map cannot keep
+            // spending model budget in the background.
+            if (!run.finished) cancelInternal(run, expired ? "AGENT_EXPIRED" : "AGENT_QUEUE_EVICTED", true);
+            RUNS.remove(run.id, run);
         }
+    }
+
+    /** Queue/run metrics for /api/health; contains no user content. */
+    public static Map<String, Object> queueStats() {
+        Map<String, Object> row = new LinkedHashMap<>(RUN_EXECUTOR.stats());
+        row.put("runs", RUNS.size());
+        row.put("maxRuns", 100);
+        row.put("cancelSyncFallbacks", CANCEL_SYNC_FALLBACKS.get());
+        return row;
     }
 
     private Run owned(HttpServletRequest req, String id) {
@@ -220,7 +245,7 @@ public final class AgentServlet extends HttpServlet {
         if (path.equals("/trial")) {
             JsonObject row = new JsonObject();
             row.addProperty("authenticated", authId != null);
-            row.addProperty("available", authId != null || GuestTrialService.available(req));
+            row.addProperty("available", authId != null || GuestTrialService.available(RequestIdentity.guestDeviceHash(req)));
             send(res, 200, row);
             return;
         }
@@ -353,7 +378,8 @@ public final class AgentServlet extends HttpServlet {
         long active = RUNS.values().stream().filter(run -> run.sessionId.equals(sessionId) && (run.status.equals("QUEUED") || run.status.equals("RUNNING"))).count();
         if (active >= 1) { send(res, 429, error("AGENT_BUSY")); return; }
         boolean guest = authId == null;
-        if (guest && !GuestTrialService.reserve(req)) {
+        String guestHash = guest ? RequestIdentity.guestDeviceHash(req) : null;
+        if (guest && !GuestTrialService.reserve(guestHash, RequestIdentity.clientIp(req))) {
             JsonObject denied = error("AI_TRIAL_USED");
             denied.addProperty("message", "本设备的一次 AI 试用已用完，登录后可以继续。");
             send(res, 429, denied);
@@ -373,7 +399,26 @@ public final class AgentServlet extends HttpServlet {
             catch (AiConversationService.AiException failure) { sendAiError(res, failure); return; }
         }
         RUNS.put(run.id, run);
-        EXECUTOR.submit(() -> execute(run));
+        // Assign the cancellable handle before the task can start so a concurrent cancel
+        // cannot miss it and leave a model call running.
+        FutureTask<Void> task = new FutureTask<>(() -> { execute(run); return null; });
+        synchronized (run) {
+            if (run.finished || run.cancelRequested) {
+                RUNS.remove(run.id, run);
+                if (guest) GuestTrialService.release(guestHash);
+                send(res, 429, error("AGENT_BUSY"));
+                return;
+            }
+            run.future = task;
+        }
+        if (!RUN_EXECUTOR.execute(task)) {
+            run.future = null;
+            RUNS.remove(run.id, run);
+            if (guest) GuestTrialService.release(guestHash);
+            send(res, 429, error("AGENT_BUSY"));
+            return;
+        }
+        if (task.isCancelled()) RUN_EXECUTOR.remove(task);
         JsonObject view = new JsonObject();
         view.addProperty("runId", run.id);
         view.addProperty("status", "QUEUED");
@@ -387,30 +432,51 @@ public final class AgentServlet extends HttpServlet {
         if (run.status.equals("SUCCEEDED") || run.status.equals("FAILED") || run.status.equals("CANCELLED")) {
             send(res, 409, error("RUN_ALREADY_FINISHED")); return;
         }
-        run.cancelRequested = true;
-        run.status = "CANCELLED";
-        run.error = "AGENT_CANCELLED";
-        run.updatedAt = System.currentTimeMillis();
-        EXECUTOR.submit(() -> {
+        cancelInternal(run, "AGENT_CANCELLED", true);
+        JsonObject view = new JsonObject();
+        view.addProperty("runId", id);
+        view.addProperty("status", "CANCELLED");
+        send(res, 202, view);
+    }
+
+    private void cancelInternal(Run run, String errorCode, boolean notifyNode) {
+        Future<?> future;
+        synchronized (run) {
+            if (run.finished) return;
+            run.cancelRequested = true;
+            run.status = "CANCELLED";
+            run.error = errorCode;
+            run.updatedAt = System.currentTimeMillis();
+            future = run.future;
+        }
+        if (future != null) RUN_EXECUTOR.cancel(future, true);
+        if (notifyNode) notifyNodeCancel(run.id);
+        JsonObject done = new JsonObject();
+        done.addProperty("type", "done");
+        done.addProperty("status", "CANCELLED");
+        done.addProperty("error", errorCode);
+        done.add("toolTrace", run.toolTrace);
+        finish(run, done);
+    }
+
+    private void notifyNodeCancel(String runId) {
+        Runnable notify = () -> {
             try {
-                HttpRequest request = HttpRequest.newBuilder(URI.create(service() + "/v1/runs/" + id + "/cancel"))
-                    .timeout(Duration.ofSeconds(10))
+                HttpRequest request = HttpRequest.newBuilder(URI.create(service() + "/v1/runs/" + runId + "/cancel"))
+                    .timeout(Duration.ofSeconds(8))
                     .header("X-Agent-Token", token())
                     .POST(HttpRequest.BodyPublishers.noBody())
                     .build();
                 CLIENT.send(request, HttpResponse.BodyHandlers.discarding());
             } catch (Exception ignored) { }
-        });
-        JsonObject done = new JsonObject();
-        done.addProperty("type", "done");
-        done.addProperty("status", "CANCELLED");
-        done.addProperty("error", "AGENT_CANCELLED");
-        done.add("toolTrace", run.toolTrace);
-        finish(run, done);
-        JsonObject view = new JsonObject();
-        view.addProperty("runId", id);
-        view.addProperty("status", "CANCELLED");
-        send(res, 202, view);
+        };
+        // The dedicated cancel executor keeps cancellation off the request/run pool. If it
+        // is momentarily saturated, take the bounded synchronous fallback so the Node side
+        // is still told to stop spending model budget (rare, 8s worst case).
+        if (CANCEL_EXECUTOR.submit(notify) == null) {
+            CANCEL_SYNC_FALLBACKS.incrementAndGet();
+            notify.run();
+        }
     }
 
     private void stream(HttpServletRequest req, HttpServletResponse res, Run run) throws IOException {
@@ -447,8 +513,11 @@ public final class AgentServlet extends HttpServlet {
     }
 
     private void execute(Run run) {
-        run.status = "RUNNING";
-        run.updatedAt = System.currentTimeMillis();
+        synchronized (run) {
+            if (run.finished || run.cancelRequested) return;
+            run.status = "RUNNING";
+            run.updatedAt = System.currentTimeMillis();
+        }
         try {
             JsonObject payload = new JsonObject();
             payload.addProperty("runId", run.id);
@@ -463,6 +532,8 @@ public final class AgentServlet extends HttpServlet {
                 .header("X-Agent-Token", token())
                 .POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(payload), StandardCharsets.UTF_8))
                 .build();
+            // A cancel can arrive between the RUNNING transition and the HTTP call.
+            if (run.finished || run.cancelRequested) return;
             HttpResponse<InputStream> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofInputStream());
             if (response.statusCode() == 503) { fail(run, "AGENT_NOT_CONFIGURED"); return; }
             if (response.statusCode() == 429) { fail(run, "AGENT_BUSY"); return; }

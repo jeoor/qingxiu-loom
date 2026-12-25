@@ -1,0 +1,4 @@
+crops {n=16, top1=1.0, top3=1.0, exactHit=1.0, wrongExactQueries=0, wrongExamples=[]}
+plates {n=29, top1=0.3793, top3=0.3793, exactHit=0.3448, wrongExactQueries=0, wrongExamples=[]}
+negatives {n=30, anyExactQueries=0, anySimilarQueries=7, allUnknownQueries=23, exactExamples=[]}
+wrote D:\Projects\web 大作业\.runtime\recognition-paper-eval.json

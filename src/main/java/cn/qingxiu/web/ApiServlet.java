@@ -1,5 +1,7 @@
 package cn.qingxiu.web;
 
+import cn.qingxiu.domain.CatalogEntry;
+
 import cn.qingxiu.config.AppConfig;
 import cn.qingxiu.service.CatalogService;
 import cn.qingxiu.service.Db;
@@ -11,21 +13,15 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.io.ByteArrayInputStream;
-import java.net.URI;
-import java.net.http.*;
 import java.nio.charset.StandardCharsets;
 import java.sql.*;
-import java.time.Duration;
 import java.util.*;
-import java.util.concurrent.Semaphore;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 
 /** Initial demo endpoints. Full transactional work APIs are specified in docs/api.md. */
 public final class ApiServlet extends HttpServlet {
     private final Gson gson = new Gson();
-    private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
-    private final Semaphore aiSlots = new Semaphore(2);
 
     @Override public void init() throws ServletException {
         Thread warmup = new Thread(() -> {
@@ -56,9 +52,22 @@ public final class ApiServlet extends HttpServlet {
                 try (var connection = connection()) { dbReady = connection.isValid(3); }
                 catch (SQLException e) { getServletContext().log("Database health check failed; SQLState=" + e.getSQLState()); }
             }
-            send(res, 200, Map.of("app", "青绣知作", "stage", "INTERACTIVE_DEMO", "csrfToken", req.getSession().getAttribute("csrf"),
-                "storage", AppConfig.databaseEnabled() ? (dbReady ? "MYSQL" : "MYSQL_UNAVAILABLE") : "DEMO",
-                "deepseekConfigured", !AppConfig.get("DEEPSEEK_API_KEY", "").isBlank(), "agentEnabled", AppConfig.get("AGENT_ENABLED", "false").equalsIgnoreCase("true") && !AppConfig.get("AGENT_INTERNAL_TOKEN", "").isBlank() && !AppConfig.get("PI_SERVICE_URL", "").isBlank(), "agentModel", AppConfig.get("DEEPSEEK_MODEL", "deepseek-flash"), "authenticated", req.getSession().getAttribute("authUserId") != null, "workStorage", req.getSession().getAttribute("authUserId") != null ? "MYSQL" : "BROWSER_LOCAL", "instanceId", System.getProperty("qingxiu.instance", "foreground")));
+            Map<String, Object> health = new LinkedHashMap<>();
+            health.put("app", "青绣知作");
+            health.put("stage", "INTERACTIVE_DEMO");
+            health.put("csrfToken", req.getSession().getAttribute("csrf"));
+            health.put("storage", AppConfig.databaseEnabled() ? (dbReady ? "MYSQL" : "MYSQL_UNAVAILABLE") : "DEMO");
+            health.put("deepseekConfigured", !AppConfig.get("DEEPSEEK_API_KEY", "").isBlank());
+            health.put("agentEnabled", AppConfig.get("AGENT_ENABLED", "false").equalsIgnoreCase("true")
+                && !AppConfig.get("AGENT_INTERNAL_TOKEN", "").isBlank()
+                && !AppConfig.get("PI_SERVICE_URL", "").isBlank());
+            health.put("agentModel", AppConfig.get("DEEPSEEK_MODEL", "deepseek-flash"));
+            health.put("authenticated", req.getSession().getAttribute("authUserId") != null);
+            health.put("workStorage", req.getSession().getAttribute("authUserId") != null ? "MYSQL" : "BROWSER_LOCAL");
+            health.put("instanceId", System.getProperty("qingxiu.instance", "foreground"));
+            health.put("recognition", PatternRecognitionService.diagnosticsPayload());
+            health.put("agentQueue", AgentServlet.queueStats());
+            send(res, 200, health);
             return;
         }
         if (path.equals("/presence")) {
@@ -74,7 +83,7 @@ public final class ApiServlet extends HttpServlet {
         }
         if (path.equals("/workbench")) {
             var items = new ArrayList<Map<String,Object>>();
-            for (CatalogService.Entry entry : ApplicationData.catalog(getServletContext()).getWorkbenchAssets()) {
+            for (CatalogEntry entry : ApplicationData.catalog(getServletContext()).getWorkbenchAssets()) {
                 var row = new LinkedHashMap<String,Object>();
                 row.put("id", entry.getId());
                 row.put("asset", entry.getAsset());
@@ -90,25 +99,9 @@ public final class ApiServlet extends HttpServlet {
             return;
         }
         if (path.equals("/catalog")) {
-            if (!AppConfig.databaseEnabled()) {
-                send(res,200,ApplicationData.catalog(getServletContext()).catalogPayload());
-            } else {
-                var rows = new ArrayList<Map<String,Object>>();
-                String sql = "SELECT p.id,p.name,p.category,p.asset_key,p.description,p.source_type,r.name AS region,d.dna_json "
-                    + "FROM pattern p JOIN heritage_project h ON h.id=p.project_id JOIN region r ON r.id=h.region_id "
-                    + "LEFT JOIN pattern_dna d ON d.id=p.current_dna_id WHERE p.deleted_at IS NULL AND p.review_status='APPROVED' "
-                    + "AND h.deleted_at IS NULL AND h.review_status='APPROVED' ORDER BY p.id LIMIT 50";
-                try (var con = connection(); var statement = con.prepareStatement(sql); var rs = statement.executeQuery()) {
-                    while (rs.next()) {
-                        var row = new LinkedHashMap<String,Object>();
-                        row.put("id",rs.getString("id")); row.put("name",rs.getString("name")); row.put("category",rs.getString("category"));
-                        row.put("asset",rs.getString("asset_key")); row.put("description",rs.getString("description")); row.put("region",rs.getString("region"));
-                        row.put("sourceType",rs.getString("source_type"));
-                        String dna = rs.getString("dna_json"); row.put("dna",dna == null ? null : JsonParser.parseString(dna)); rows.add(row);
-                    }
-                    send(res,200,Map.of("source","MYSQL","items",rows,"documentCount",ApplicationData.catalog(getServletContext()).getDocumentCount()));
-                } catch (SQLException e) { send(res,503,Map.of("error","MySQL 暂不可用，请检查连接及建表。没有切换到演示存储。")); }
-            }
+            // One active catalog for JSP, REST and Agent: the curated verified snapshot.
+            // The MySQL pattern table is an admin projection without full provenance/DTO fields.
+            send(res, 200, ApplicationData.catalog(getServletContext()).catalogPayload());
             return;
         }
         send(res,404,Map.of("error","接口不存在"));
@@ -138,15 +131,25 @@ public final class ApiServlet extends HttpServlet {
                 var catalog = ApplicationData.catalog(getServletContext());
                 var assets = catalog.getAssets();
                 var results = PatternRecognitionService.recognize(assets, image, path -> getServletContext().getResourceAsStream("/" + path));
+                Map<String, Object> recognition = PatternRecognitionService.diagnosticsPayload();
                 if (results.isEmpty()) {
-                    send(res, 200, Map.of("matches", List.of(), "relation", "UNKNOWN", "engine", "local+global+orb-lite+fusion-v1", "message", "图鉴中没有足够接近的记录"));
+                    Map<String, Object> empty = new LinkedHashMap<>();
+                    empty.put("matches", List.of());
+                    empty.put("relation", "UNKNOWN");
+                    empty.put("engine", recognition.get("engine"));
+                    empty.put("recognitionDegraded", recognition.get("degraded"));
+                    empty.put("recognition", recognition);
+                    empty.put("message", "图鉴中没有足够接近的记录");
+                    send(res, 200, empty);
                     return;
                 }
                 var top = results.get(0);
                 Map<String, Object> body = new LinkedHashMap<>();
                 body.put("matches", results.stream().map(PatternRecognitionService::payload).toList());
                 body.put("relation", top.relation());
-                body.put("engine", "local+global+orb-lite+fusion-v1");
+                body.put("engine", recognition.get("engine"));
+                body.put("recognitionDegraded", recognition.get("degraded"));
+                body.put("recognition", recognition);
                 body.put("cardHtml", RecognitionCardRenderer.render(top.entry(), top.relation(),
                     Math.max(0, Math.min(100, (int) Math.round(top.score() * 100))), results, req.getContextPath() + "/",
                     top.evidence()));
@@ -174,11 +177,24 @@ public final class ApiServlet extends HttpServlet {
             long value = Long.parseUnsignedLong(hash, 16);
             var matches = PatternRecognitionService.match(ApplicationData.catalog(getServletContext()).getAssets(), value, path -> getServletContext().getResourceAsStream("/" + path)).stream()
                 .map(match -> PatternRecognitionService.payload(match.entry(), match.distance())).toList();
+            Map<String, Object> recognition = PatternRecognitionService.diagnosticsPayload();
             if (matches.isEmpty()) {
-                send(res, 200, Map.of("matches", List.of(), "relation", "UNKNOWN", "engine", "legacy-dhash", "message", "图鉴中没有足够接近的记录"));
+                Map<String, Object> empty = new LinkedHashMap<>();
+                empty.put("matches", List.of());
+                empty.put("relation", "UNKNOWN");
+                empty.put("engine", "legacy-dhash");
+                empty.put("recognitionDegraded", recognition.get("degraded"));
+                empty.put("recognition", recognition);
+                empty.put("message", "图鉴中没有足够接近的记录");
+                send(res, 200, empty);
                 return;
             }
-            send(res, 200, Map.of("matches", matches, "engine", "legacy-dhash"));
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("matches", matches);
+            body.put("engine", "legacy-dhash");
+            body.put("recognitionDegraded", recognition.get("degraded"));
+            body.put("recognition", recognition);
+            send(res, 200, body);
         } catch (RuntimeException error) {
             getServletContext().log("Pattern recognition failed", error);
             send(res, 503, Map.of("error", "图案识别暂不可用", "code", "RECOGNIZE_UNAVAILABLE"));
@@ -190,36 +206,13 @@ public final class ApiServlet extends HttpServlet {
             recognize(req, res);
             return;
         }
-        if (!"/ai/explain".equals(req.getPathInfo())) { send(res,404,Map.of("error","接口不存在")); return; }
-        String key = AppConfig.get("DEEPSEEK_API_KEY", "");
-        if (key.isBlank()) { send(res,503,Map.of("error","尚未配置 DeepSeek 密钥，可使用本地样例说明。","code","AI_NOT_CONFIGURED")); return; }
-        byte[] bytes = req.getInputStream().readNBytes(16385);
-        if (bytes.length > 16384) { send(res,413,Map.of("error","请求过大")); return; }
-        String prompt;
-        try {
-            var input = JsonParser.parseString(new String(bytes,StandardCharsets.UTF_8)).getAsJsonObject();
-            prompt = input.get("prompt").getAsString();
-            if (prompt.isBlank() || prompt.length() > 4000) throw new IllegalArgumentException();
-        } catch (Exception e) { send(res,400,Map.of("error","请输入 1–4000 字的纹样问题")); return; }
-        synchronized (req.getSession()) {
-            Long last = (Long) req.getSession().getAttribute("lastAi");
-            if (last != null && System.currentTimeMillis()-last < 5000) { send(res,429,Map.of("error","请稍候再提交")); return; }
-            req.getSession().setAttribute("lastAi",System.currentTimeMillis());
+        if ("/ai/explain".equals(req.getPathInfo())) {
+            // The old direct-to-DeepSeek endpoint bypassed the Agent service, guest quota,
+            // model routing and audit. It is removed; keep an explicit 410 so stale callers
+            // see a clear migration answer instead of a generic 404 or a silent model call.
+            send(res, 410, Map.of("error", "该接口已下线，请改用统一 Agent 接口 /api/agent/runs。", "code", "AI_LEGACY_REMOVED"));
+            return;
         }
-        if (!aiSlots.tryAcquire()) { send(res,429,Map.of("error","AI 正忙，请稍后重试")); return; }
-        try {
-            var messages = List.of(Map.of("role","system","content","你是青绣纹样数字创作助手。仅依据用户提供的文字讨论构图与配色；你没有看过图片。区分可观察特征、创作联想与文化事实。地域、民族、寓意无可靠来源时明确不确定。用中文纯文本，200字以内。"),Map.of("role","user","content",prompt));
-            String body = gson.toJson(Map.of("model",AppConfig.get("DEEPSEEK_MODEL","deepseek-flash"),"messages",messages,"max_tokens",700,"stream",false));
-            var request = HttpRequest.newBuilder(URI.create(AppConfig.get("DEEPSEEK_BASE_URL","https://api.deepseek.com").replaceAll("/+$", "")+"/chat/completions"))
-                .timeout(Duration.ofSeconds(45)).header("Authorization","Bearer "+key).header("Content-Type","application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body)).build();
-            var result = client.send(request,HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            if (result.statusCode() != 200) { send(res,502,Map.of("error","DeepSeek 服务返回异常，请检查模型配置、额度后重试。")); return; }
-            String content = JsonParser.parseString(result.body()).getAsJsonObject().getAsJsonArray("choices").get(0).getAsJsonObject().getAsJsonObject("message").get("content").getAsString();
-            send(res,200,Map.of("text",content,"sourceType","AI_GENERATED","provider","DeepSeek"));
-        } catch (HttpTimeoutException e) { send(res,504,Map.of("error","DeepSeek 响应超时，当前设计已保留。")); }
-        catch (InterruptedException e) { Thread.currentThread().interrupt(); send(res,503,Map.of("error","请求已中止")); }
-        catch (Exception e) { send(res,502,Map.of("error","AI 请求失败，请稍后重试。")); }
-        finally { aiSlots.release(); }
+        send(res, 404, Map.of("error", "接口不存在"));
     }
 }

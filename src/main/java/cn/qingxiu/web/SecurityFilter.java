@@ -1,8 +1,6 @@
 package cn.qingxiu.web;
 
 import jakarta.servlet.*;
-import cn.qingxiu.service.RememberService;
-import cn.qingxiu.config.AppConfig;
 import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -27,21 +25,16 @@ public final class SecurityFilter implements Filter {
         res.setHeader("Cross-Origin-Resource-Policy", "same-site");
         res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
         res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-        // Images are served locally by default. Deployments that mirror images to a
-        // CDN (for example via Nginx sub_filter) opt in with a single https origin;
-        // never allow arbitrary schemes/hosts from configuration.
-        String assetCdnOrigin = AppConfig.get("ASSET_CDN_ORIGIN", "").strip();
-        if (!assetCdnOrigin.matches("https://[A-Za-z0-9.-]+(?::\\d{1,5})?")) assetCdnOrigin = "";
-        req.setAttribute("assetCdnOrigin", assetCdnOrigin);
-        String assetCdnSource = assetCdnOrigin.isEmpty() ? "" : " " + assetCdnOrigin;
-        res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:" + assetCdnSource + "; font-src 'self'; connect-src 'self'" + assetCdnSource + "; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
+        // All images/scripts are served locally from the WAR; no external CDN/image origin
+        // is permitted by configuration (matching the documented local-only asset policy).
+        res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
         if (!uri.startsWith(context + "/assets/") && !uri.startsWith(context + "/avatar/")) {
             // HTML must reference the current asset versions; never let a stale shell win.
             res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
             res.setHeader("Pragma", "no-cache");
         }
         if (!uri.startsWith(context + "/assets/") && !uri.startsWith(context + "/avatar/") && !uri.endsWith("/favicon.svg")) {
-            RememberService.restore(req, res);
+            RememberSession.restore(req, res);
         }
         if (req.getRequestURI().startsWith(req.getContextPath() + "/api/")) {
             res.setHeader("Cache-Control", "no-store");

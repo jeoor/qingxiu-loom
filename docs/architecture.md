@@ -93,14 +93,14 @@ flowchart TB
     Pi -->|HTTPS / 后端密钥| DeepSeek[DeepSeek API]
 ```
 
-MySQL 与演示 Repository 在**启动配置时二选一**。启用了 MySQL 而运行期故障时返回 503，不把数据偷偷保存到另一套存储。AI 故障不阻断本地编辑与导出。
+账号/作品等业务数据在启用 MySQL 时以 MySQL 为准，未配置 DB 时才是明确标注的演示/本地存储；启用了 MySQL 而运行期故障时返回 503，不把数据偷偷保存到另一套存储。**活动目录（catalog）是例外且行为统一**：JSP、REST、Agent 工具和识别索引都读取同一份已核验 manifest 的 `CatalogSnapshot`（见 §4.1），不会因 DB 开关在不同入口看到不同集合。AI 故障不阻断本地编辑与导出。
 
 ## 4. 模块职责与依赖方向
 
 | 模块 | 责任 | 关键接口/对象 | 不负责 |
 | --- | --- | --- | --- |
 | identity | 注册登录、访客 principal、Session、角色 | `CurrentUser`、`AuthService`、`PasswordHasher` | 作品归属规则 |
-| catalog | 项目、纹样、分类、地域、来源查询 | `CatalogService`、`PatternDao` | AI 推断事实 |
+| catalog | 项目、纹样、分类、地域、来源查询 | `CatalogService`、`CatalogRepository`、`CuratedCatalogRepository` | AI 推断事实；后台 pattern 表的未核验行 |
 | dna | 六维结果、标签归一化、来源与审核 | `DnaService`、`DnaDocument` | 生成整张作品 |
 | ai | 任务、配额、超时、文本解释与建议 | `AiTaskService`、`TextAiProvider` | 直接写文化事实表 |
 | studio | 作品 JSON 校验、草稿、快照、恢复 | `WorkService`、`DesignDocument` | 浏览器逐帧渲染 |
@@ -109,13 +109,19 @@ MySQL 与演示 Repository 在**启动配置时二选一**。启用了 MySQL 而
 | admin | 项目/纹样维护、审核与审计 | `AdminService`、`AuditLog` | 对所有用户开放演示管理员 |
 | storage | 上传校验、受控文件路径、资源读取 | `MediaService`、`FileStorage` | 执行或直接内联用户 SVG |
 
-依赖从 HTTP → Service → DAO/外部适配器。Service 不依赖 Servlet API；DAO 不引用 HTTP Session；浏览器不直接连接数据库或第三方 AI。
+依赖从 HTTP → Service → Repository/外部适配器。当前已落地 `domain`（`CatalogEntry`/`CatalogSource`/`CatalogPlate`/`CatalogSnapshot`）与 `repository`（`CatalogRepository`、`CuratedCatalogRepository`、`WorkRepository`、`LegacyCatalogLookup`）包：Servlet 不再执行目录/作品 SQL（`ApiServlet` 仅保留健康检查连接探测），`WorkService.list`/删除和账号注销共用 `WorkRepository`，历史恢复重新走同一 `sanitizeDesign`。`AuthService`/`CommunityService`/`NotificationService` 等仍保留部分 JDBC，按同一端口方向渐进迁移；不为此建空壳 DAO 或重写为 Spring/微服务。Service 不依赖 Servlet API；Repository 不引用 HTTP Session；浏览器不直接连接数据库或第三方 AI。
 
 初始演示可用一个薄 `ApiServlet` 分派路由，业务逐步落到上述 Service；业务增多后按模块拆 Servlet，不让单个控制器发展成混合业务的大文件。页面请求由独立 PageServlet 选择受控 JSP 并装配 ViewModel；JSON API 与页面共享 Service，不通过服务器 HTTP 自调用拼接数据。
 
+### 4.1 目录事实源与迁移边界（2026-12-25）
+
+- **当前唯一活动目录**：`CuratedCatalogRepository` 读取 `pattern-evidence.json`/`media-manifest.json`/`patterns.json`/`source-plates.json`，校验来源、许可、可展示变体与本地图片路径后生成不可变 `CatalogSnapshot`（含内容 hash `version`）。`CatalogService` 只做查询与统一 DTO 投影；`/api/catalog`、JSP 图鉴、Agent `search_motif_assets`/`get_pattern_dna` 与识别索引都从它取数，来源/许可不再由工具层写死。
+- **MySQL `pattern` 表的定位**：目前是后台审核/统计投影，缺少逐条 `attribution`、`originEvidence`、展示变体与统一许可字段；因此**不把它直接当作活动目录**，避免 REST/JSP/Agent 静默切换成字段不完整的集合。
+- **迁移方案（未静默切换）**：若将来改以 MySQL 为活动目录，先新增/回填 provenance、display variant、source/license 字段并编写 `JdbcCatalogRepository` 实现同一 `CatalogRepository`/`CatalogSnapshot` 契约；用同一组 DTO 契约测试验证 DEMO/MYSQL 项字段一致，再通过显式配置切换读取适配器。`LegacyCatalogLookup` 仅用于旧 `/patterns/{数字}` 链接重定向。
+
 ## 5. 工程目录
 
-下面是**目标目录**。`Bootstrap`、`AppConfig`、`SecurityFilter`、骨架 `ApiServlet` 与配置描述已建立；其余按实施计划分阶段创建。
+下面是目标目录与当前实现的对应关系。已建立 `config`、`domain`、`repository`、`service`、`tools`、`web`；`dto`/`demo`/`ai`/`storage` 等仍是目标，按实际需要逐步落地，不建空壳包。
 
 ```text
 项目根目录/
@@ -138,13 +144,13 @@ MySQL 与演示 Repository 在**启动配置时二选一**。启用了 MySQL 而
 │  ├─ Bootstrap.java
 │  ├─ config/AppConfig.java
 │  ├─ web/                      # Servlet、Filter、HTTP 错误映射
-│  ├─ domain/                   # 领域对象、枚举、值对象
-│  ├─ dto/                      # 请求/响应 DTO 与边界校验
-│  ├─ service/                  # 业务、权限、事务边界
-│  ├─ dao/                      # DAO 与 JDBC 实现
-│  ├─ demo/                     # 实现同一 Repository 契约的演示数据
-│  ├─ ai/                       # DeepSeek 适配器、任务执行器
-│  └─ storage/                  # 文件校验与受控存储
+│  ├─ domain/                   # 当前：CatalogEntry/CatalogSource/CatalogPlate/CatalogSnapshot
+│  ├─ service/                  # 业务、权限、事务边界（部分服务仍含 JDBC，渐进迁移）
+│  ├─ repository/               # 当前：CatalogRepository/CuratedCatalogRepository/WorkRepository/LegacyCatalogLookup
+│  ├─ dto/                      # 目标：请求/响应 DTO（当前目录 DTO 由 CatalogService.itemPayload 生成）
+│  ├─ demo/                     # 目标：实现同一 Repository 契约的演示数据
+│  ├─ ai/                       # 目标：DeepSeek 适配器、任务执行器（当前由 Node/Pi 承担）
+│  └─ storage/                  # 目标：文件校验与受控存储（当前 ProfileService 本地路径）
 ├─ src/main/webapp/
 │  ├─ index.jsp                 # 受控入口，仅做转跳/承载；业务页面在 WEB-INF/views
 │  ├─ assets/css/               # tokens、基础、组件、页面
@@ -239,7 +245,7 @@ sequenceDiagram
 | 上传不合格 | 文件级提示；不创建成功资源记录 |
 | 网络离线 | 编辑与本地导出继续；未同步状态可见，不伪装已保存 |
 
-当前线上：HTTPS Nginx → 外部 Tomcat → MySQL；MySQL 不向浏览器暴露，应用账号只做 DML；数据库 schema 迁移由独立管理员执行。活动图片由 Nginx 映射到图床；AI 为独立 Node 服务。发布与回滚步骤见 [部署与发布](deployment.md)。
+当前部署：HTTPS Nginx → 外部 Tomcat → MySQL；MySQL 不向浏览器暴露，应用账号只做 DML；数据库 schema 迁移由独立管理员执行。**活动图片随 WAR 由 Tomcat 本地提供（默认不需要图床/CDN）**；AI 为独立 Node/Pi 服务，模型调用只发生在 Node 侧——旧 `POST /api/ai/explain` 已下线并返回 410。Nginx 示例覆盖 `X-Real-IP`/`X-Forwarded-For` 为 `$remote_addr`；应用仅在 TCP 对端属于 `TRUSTED_PROXIES`（默认 `127.0.0.1/32,::1/128`）时读取转发头，直连客户端伪造的头不会改变游客身份或试用配额。发布与回滚步骤见 [部署与发布](deployment.md)。
 
 ## 8. 安全与非功能验收
 
@@ -259,6 +265,11 @@ sequenceDiagram
 | 2026-12-03 | 概念图只作为设计参考 | 生成图像不代表真实非遗资料，也不代表界面已实现 |
 | 2026-12-03 | 用户后续纠正：优先直接复用 Pi SDK | 不自行实现通用 Agent 循环/工作流引擎；当前只交付视觉，AI 服务在视觉检查后接入；现有简短 HTTP 文本接口届时替换 |
 | 2026-12-03 | Java/JSP 承担主体页面和业务，原型逐页迁移至 Servlet MVC | 用户强调 Java/JSP 占比；复用前端交互库，Pi 仅作内部 Agent 运行时；职责与辅助规模双重验收，禁止凑行数 |
+| 2026-12-25 | 活动目录统一为 curated snapshot；MySQL pattern 表暂作后台投影 | 避免 JSP/REST/Agent/识别各取一套集合或静默切换字段不全的存储；迁移需先补 provenance/display 字段与同契约适配器 |
+| 2026-12-25 | 下线 Java Servlet 直连 DeepSeek 的 `/api/ai/explain` | 统一走 `/api/agent/runs` → Node/Pi，保留游客试用、审计、超时与配额边界 |
+| 2026-12-25 | 首管理员注册使用 MySQL 命名锁 + 单事务 | 空库并发注册只能产生一个 ADMIN；不依赖部署者人工抢占 |
+| 2026-12-25 | 游客身份只信任受控代理的转发头 | 默认仅信任回环 Nginx；直连 Tomcat 时忽略客户端自带 `X-Forwarded-For` |
+| 2026-12-25 | 识别降级可见、索引按目录内容版本缓存 | `diagnostics`/健康检查/响应暴露失败清单与模型 fallback；目录变更自动失效缓存 |
 
 ## 10. 已查询的官方资料
 

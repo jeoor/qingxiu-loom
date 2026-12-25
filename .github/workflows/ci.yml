@@ -47,14 +47,19 @@ jobs:
         run: find src/main/webapp/assets/js -name '*.js' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
 
       - name: Run pure JavaScript contract tests
-        run: node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs tests/recognition-contract.test.mjs tests/ai-image-vision-contract.test.mjs tests/adaptive-ai-trigger-contract.test.mjs tests/recognize-page-contract.test.mjs tests/motion-contract.test.mjs
+        run: node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs tests/recognition-contract.test.mjs tests/ai-image-vision-contract.test.mjs tests/adaptive-ai-trigger-contract.test.mjs tests/recognize-page-contract.test.mjs tests/motion-contract.test.mjs tests/ui-regression-contract.test.mjs tests/css-syntax.test.mjs tests/architecture-contract.test.mjs
+
+      - name: Project, document and CSS syntax checks
+        run: python3 -S scripts/check_project.py
+
+      - name: Java contract tests (includes RecognitionSmokeTest)
+        run: python3 -S scripts/run_java_tests.py --no-compile
+
+      - name: Offline recognition partial evaluation gate
+        run: java -cp "target/classes:target/test-classes:.tools/lib/*" cn.qingxiu.service.RecognitionPartialEval --assert
 
       - name: Install and syntax-check AI service
         working-directory: ai-service
         run: |
           npm ci
           npm run check
-
-      - name: Advisory project/document checks
-        continue-on-error: true
-        run: python3 -S scripts/check_project.py

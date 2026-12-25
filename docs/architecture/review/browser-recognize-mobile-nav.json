@@ -1,0 +1,117 @@
+{
+  "steps": {
+    "before": {
+      "path": "/recognize",
+      "history": 4,
+      "live": false,
+      "ready": 0,
+      "w": 0,
+      "h": 0,
+      "hidden": true,
+      "resultHidden": false,
+      "placeholderHidden": true,
+      "fallbackVisible": false,
+      "facing": "",
+      "device": ""
+    },
+    "afterResultClose": {
+      "path": "/recognize",
+      "url": "http://localhost:9000/recognize"
+    },
+    "reopened": {
+      "path": "/recognize",
+      "history": 4,
+      "live": true,
+      "ready": 4,
+      "w": 640,
+      "h": 480,
+      "hidden": false,
+      "resultHidden": true,
+      "placeholderHidden": true,
+      "fallbackVisible": false,
+      "facing": "",
+      "device": "0921049d"
+    },
+    "afterCameraClose": {
+      "path": "/",
+      "url": "http://localhost:9000/"
+    },
+    "beforeSwitch": {
+      "path": "/recognize",
+      "history": 4,
+      "live": true,
+      "ready": 4,
+      "w": 640,
+      "h": 480,
+      "hidden": false,
+      "resultHidden": true,
+      "placeholderHidden": true,
+      "fallbackVisible": false,
+      "facing": "",
+      "device": "0921049d"
+    },
+    "afterSwitch": {
+      "path": "/recognize",
+      "history": 4,
+      "live": true,
+      "ready": 4,
+      "w": 640,
+      "h": 480,
+      "hidden": false,
+      "resultHidden": true,
+      "placeholderHidden": true,
+      "fallbackVisible": false,
+      "facing": "",
+      "device": "0921049d"
+    },
+    "albumResult": {
+      "got": true,
+      "verdict": "EXACT",
+      "title": "层瓣花卉局部",
+      "caution": [
+        "局部特征匹配：画面只包含纹样的一部分，结果按可见区域与图库比对。"
+      ],
+      "imgs": [
+        {
+          "src": "/assets/images/derivatives/minhe-layered-flower__gpt-v1.png",
+          "complete": true,
+          "w": 1254,
+          "h": 1254
+        },
+        {
+          "src": "/assets/images/plates/ahp36-fig09.jpg",
+          "complete": true,
+          "w": 886,
+          "h": 1200
+        }
+      ],
+      "docW": 758,
+      "innerW": 758
+    },
+    "afterRetake": {
+      "path": "/recognize",
+      "history": 4,
+      "live": true,
+      "ready": 4,
+      "w": 640,
+      "h": 480,
+      "hidden": false,
+      "resultHidden": true,
+      "placeholderHidden": true,
+      "fallbackVisible": false,
+      "facing": "",
+      "device": "0921049d"
+    },
+    "afterSecondCameraClose": {
+      "path": "/recognize",
+      "url": "http://localhost:9000/recognize"
+    }
+  },
+  "got": true,
+  "errors": [
+    "LOG:Failed to load resource: the server responded with a status of 429 ()"
+  ],
+  "bad": [
+    "429 http://localhost:9000/api/agent/runs"
+  ]
+}

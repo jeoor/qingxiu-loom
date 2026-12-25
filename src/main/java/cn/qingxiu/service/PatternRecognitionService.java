@@ -1,6 +1,9 @@
 package cn.qingxiu.service;
 
+import cn.qingxiu.domain.CatalogEntry;
+
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -9,13 +12,16 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.logging.Logger;
 
 /**
  * Lightweight pattern recognition for whole and partial views:
@@ -30,9 +36,13 @@ import java.util.function.Function;
  * No image is written to disk; no external vision service or GPU is used.
  */
 public final class PatternRecognitionService {
-    public record Match(CatalogService.Entry entry, int distance) { }
-    public record Result(CatalogService.Entry entry, String relation, double score, Map<String, Object> evidence) { }
+    public record Match(CatalogEntry entry, int distance) { }
+    public record Result(CatalogEntry entry, String relation, double score, Map<String, Object> evidence) { }
+    public record Diagnostics(String engine, String model, String modelState, String cacheVersion,
+                              int indexedAssets, int totalAssets, boolean warmed, boolean degraded,
+                              List<String> failures, List<String> warnings) { }
 
+    private static final Logger LOG = Logger.getLogger(PatternRecognitionService.class.getName());
     private static final int NORM_EDGE = 384;
     private static final int COARSE_EDGE = 32;
     private static final int TOP_K = 8;
@@ -45,15 +55,26 @@ public final class PatternRecognitionService {
         0.85, 0.35, 0.35, 0.20, 2.15, 1.35, 0.95, 0.55, 0.25, 0.55
     };
     private static final double DEFAULT_MODEL_BIAS = -3.55;
-    private static volatile List<Feature> features;
+    private record IndexState(List<Feature> features, String version, int total, List<String> failures) {
+        static final IndexState EMPTY = new IndexState(null, "", 0, List.of());
+    }
+
+    private static volatile IndexState indexState = IndexState.EMPTY;
     private static volatile FusionModel model;
     private static volatile boolean modelLoaded;
+    private static volatile String modelState = "not-loaded";
+    private static volatile String modelIssue = "";
 
     record Coarse(long phash, float[] colorHist, float[] orientHist) { }
-    private record Feature(CatalogService.Entry entry, long dhash, Coarse[] variants, List<OrbLite.Keypoint> keypoints, int width, int height) { }
+    private record Feature(CatalogEntry entry, long dhash, Coarse[] variants, List<OrbLite.Keypoint> keypoints, int width, int height) { }
     private record Candidate(Feature feature, double recall, double phash, double color, double edge, double retrieval, int localSupport) { }
     record Prepared(BufferedImage rgb, float[] gray, int width, int height, Coarse coarse, List<OrbLite.Keypoint> keypoints) { }
-    private record FusionModel(double[] weights, double bias, double exactThreshold, double similarThreshold, int minInliers, double minInlierRatio, double minCoverage) { }
+    private record FusionModel(String version, double[] weights, double bias, double exactThreshold,
+                               double similarThreshold, int minInliers, double minInlierRatio, double minCoverage) {
+        String engineSuffix() {
+            return "logistic-fusion-v1".equals(version) ? "fusion-v1" : version;
+        }
+    }
 
     private PatternRecognitionService() { }
 
@@ -61,7 +82,7 @@ public final class PatternRecognitionService {
     /* Legacy API: 16-hex dHash only                                       */
     /* ------------------------------------------------------------------ */
 
-    public static List<Match> match(List<CatalogService.Entry> assets, long hash, Function<String, InputStream> loader) {
+    public static List<Match> match(List<CatalogEntry> assets, long hash, Function<String, InputStream> loader) {
         List<Feature> rows = features(assets, loader);
         return rows.stream()
             .map(row -> new Match(row.entry(), hashDistance(hash, row.dhash())))
@@ -71,7 +92,7 @@ public final class PatternRecognitionService {
             .toList();
     }
 
-    public static Map<String, Object> payload(CatalogService.Entry entry, int distance) {
+    public static Map<String, Object> payload(CatalogEntry entry, int distance) {
         Map<String, Object> row = basePayload(entry);
         row.put("distance", distance);
         row.put("confidence", Math.max(0, 100 - distance * 100 / 64));
@@ -84,12 +105,78 @@ public final class PatternRecognitionService {
     /* ------------------------------------------------------------------ */
 
     /** Warm the coarse+ORB index and fusion model in the background at app startup. */
-    public static void warm(List<CatalogService.Entry> assets, Function<String, InputStream> loader) {
+    public static void warm(List<CatalogEntry> assets, Function<String, InputStream> loader) {
         features(assets, loader);
         fusionModel(loader);
+        Diagnostics diagnostics = diagnostics();
+        if (diagnostics.degraded()) {
+            LOG.warning("Recognition runtime is degraded: indexed=" + diagnostics.indexedAssets() + "/"
+                + diagnostics.totalAssets() + " modelState=" + diagnostics.modelState()
+                + " failures=" + diagnostics.failures() + " warnings=" + diagnostics.warnings());
+        }
     }
 
-    public static List<Result> recognize(List<CatalogService.Entry> assets, BufferedImage source, Function<String, InputStream> loader) {
+    /** Snapshot of what the recognizer actually loaded; no image bytes or secrets are exposed. */
+    public static Diagnostics diagnostics() {
+        IndexState state = indexState;
+        List<Feature> current = state.features();
+        boolean warmed = current != null;
+        int indexed = warmed ? current.size() : 0;
+        FusionModel currentModel = model;
+        String modelName = currentModel != null ? currentModel.version() : "deterministic-fusion-v1";
+        String engine = engineFor(currentModel);
+        List<String> warnings = new ArrayList<>();
+        if ("missing-fallback".equals(modelState)) warnings.add("recognition-model-missing: deterministic fallback");
+        if ("invalid-fallback".equals(modelState)) warnings.add("recognition-model-invalid(" + modelIssue + "): deterministic fallback");
+        if (!warmed) warnings.add("index-not-warmed");
+        boolean degraded = !warmed || !state.failures().isEmpty() || modelState.endsWith("fallback");
+        return new Diagnostics(engine, modelName, modelState, state.version(), indexed, state.total(), warmed,
+            degraded, List.copyOf(state.failures()), List.copyOf(warnings));
+    }
+
+    /** Engine label must describe the model that was actually loaded, not a hardcoded promise. */
+    public static String engineLabel() {
+        return engineFor(model);
+    }
+
+    private static String engineFor(FusionModel fusion) {
+        return "local+global+orb-lite+" + (fusion == null ? "deterministic-fusion-v1" : fusion.engineSuffix());
+    }
+
+    public static Map<String, Object> diagnosticsPayload() {
+        Diagnostics value = diagnostics();
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("engine", value.engine());
+        row.put("model", value.model());
+        row.put("modelState", value.modelState());
+        row.put("cacheVersion", value.cacheVersion());
+        row.put("indexedAssets", value.indexedAssets());
+        row.put("totalAssets", value.totalAssets());
+        row.put("warmed", value.warmed());
+        row.put("degraded", value.degraded());
+        row.put("failures", value.failures());
+        row.put("warnings", value.warnings());
+        return row;
+    }
+
+    /** Drop the index so the next call rebuilds from the current catalog set. */
+    public static void invalidateIndex() {
+        synchronized (PatternRecognitionService.class) {
+            indexState = IndexState.EMPTY;
+        }
+    }
+
+    static void resetCachesForTests() {
+        synchronized (PatternRecognitionService.class) {
+            indexState = IndexState.EMPTY;
+            model = null;
+            modelLoaded = false;
+            modelState = "not-loaded";
+            modelIssue = "";
+        }
+    }
+
+    public static List<Result> recognize(List<CatalogEntry> assets, BufferedImage source, Function<String, InputStream> loader) {
         List<Feature> refs = features(assets, loader);
         if (refs.isEmpty()) return List.of();
         Prepared query = prepare(source);
@@ -122,7 +209,7 @@ public final class PatternRecognitionService {
             evidence.put("matchMode", localExact(verification, candidate.localSupport()) ? "local" : "global");
             if (verification.queryRegion() != null) evidence.put("matchedQueryRegion", region(verification.queryRegion()));
             if (verification.referenceRegion() != null) evidence.put("matchedReferenceRegion", region(verification.referenceRegion()));
-            evidence.put("model", fusion == null ? "deterministic-fusion-v1" : "logistic-fusion-v1");
+            evidence.put("model", fusion == null ? "deterministic-fusion-v1" : fusion.version());
             results.add(new Result(candidate.feature().entry(), relation, score, evidence));
         }
         // Only one candidate may claim EXACT. A dense periodic motif can produce a second
@@ -159,7 +246,7 @@ public final class PatternRecognitionService {
         return row;
     }
 
-    private static Map<String, Object> basePayload(CatalogService.Entry entry) {
+    private static Map<String, Object> basePayload(CatalogEntry entry) {
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("id", entry.getId());
         row.put("name", entry.getName());
@@ -500,9 +587,14 @@ public final class PatternRecognitionService {
             && (v.coverage() >= 0.125 || v.queryCoverage() >= 0.125);
     }
 
-    private static boolean localExact(OrbLite.Verification v, int support) {
-        return support >= 8 && exactGeometry(v)
-            && (v.inliers() >= 8 || support >= 12);
+    /**
+     * EXACT and "local" are the same predicate: every EXACT result has exactGeometry and
+     * at least 8 local-support votes. Whether the card prints the partial-view note is a
+     * separate coverage/area check in RecognitionCardRenderer, so an EXACT that slipped
+     * through with only 6-7 inliers can no longer lose its partial hint.
+     */
+    static boolean localExact(OrbLite.Verification v, int support) {
+        return support >= 8 && exactGeometry(v);
     }
 
     /** Two separate grid axes must be covered before EXACT, not a single tiny corner match. */
@@ -514,27 +606,63 @@ public final class PatternRecognitionService {
     /* Index construction and image preparation                            */
     /* ------------------------------------------------------------------ */
 
-    private static List<Feature> features(List<CatalogService.Entry> assets, Function<String, InputStream> loader) {
-        List<Feature> cached = features;
-        if (cached != null) return cached;
+    private static List<Feature> features(List<CatalogEntry> assets, Function<String, InputStream> loader) {
+        String version = catalogVersion(assets);
+        IndexState cached = indexState;
+        if (cached.features() != null && version.equals(cached.version())) return cached.features();
         synchronized (PatternRecognitionService.class) {
-            if (features != null) return features;
+            IndexState current = indexState;
+            if (current.features() != null && version.equals(current.version())) return current.features();
             List<Feature> rows = new ArrayList<>();
-            for (CatalogService.Entry entry : assets) {
+            List<String> failures = new ArrayList<>();
+            for (CatalogEntry entry : assets) {
                 try (InputStream stream = loader.apply(entry.getImage())) {
-                    if (stream == null) continue;
+                    if (stream == null) {
+                        failures.add(entry.getId() + ":missing-image");
+                        continue;
+                    }
                     BufferedImage source = ImageIO.read(stream);
-                    if (source == null) continue;
+                    if (source == null) {
+                        failures.add(entry.getId() + ":decode-failed");
+                        continue;
+                    }
                     Prepared prep = prepare(source);
-                    if (prep == null) continue;
+                    if (prep == null) {
+                        failures.add(entry.getId() + ":prepare-failed");
+                        continue;
+                    }
                     BufferedImage small = resize(prep.rgb(), COARSE_EDGE, COARSE_EDGE);
                     rows.add(new Feature(entry, dHash(source), coarseVariants(small), prep.keypoints(), prep.width(), prep.height()));
-                } catch (Exception ignored) {
-                    // A missing thumbnail must not break recognition of the remaining catalog.
+                } catch (Exception error) {
+                    // Do not swallow degradation: keep the rest of the index, but record and log
+                    // exactly which asset failed and why so /api/health and recognition responses
+                    // can distinguish a missing optional file from an actual decoder error.
+                    failures.add(entry.getId() + ":" + error.getClass().getSimpleName());
                 }
             }
-            features = List.copyOf(rows);
-            return features;
+            IndexState next = new IndexState(List.copyOf(rows), version, assets.size(), List.copyOf(failures));
+            indexState = next;
+            for (String failure : failures) LOG.warning("Recognition index skipped " + failure);
+            return next.features();
+        }
+    }
+
+    private static String catalogVersion(List<CatalogEntry> assets) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            StringBuilder text = new StringBuilder();
+            for (CatalogEntry entry : assets) {
+                text.append(entry.getId()).append('|').append(entry.getAsset()).append('|')
+                    .append(entry.getName()).append('|').append(entry.getCategory()).append('|')
+                    .append(entry.getProject()).append('|').append(entry.getDescription()).append('|')
+                    .append(entry.getImage()).append('|').append(entry.getReferenceImage()).append('|')
+                    .append(entry.getDisplayImage()).append('|').append(entry.getLicense()).append('|')
+                    .append(entry.getSourceIds()).append('|').append(entry.getSourceType()).append('|')
+                    .append(entry.getSampleType()).append('|').append(entry.getDnaJson()).append('\n');
+            }
+            return HexFormat.of().formatHex(digest.digest(text.toString().getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception error) {
+            return "assets-" + assets.size();
         }
     }
 
@@ -584,24 +712,64 @@ public final class PatternRecognitionService {
         synchronized (PatternRecognitionService.class) {
             if (modelLoaded) return model;
             try (InputStream stream = loader.apply("assets/data/recognition-model.json")) {
-                if (stream != null) {
+                if (stream == null) {
+                    model = null;
+                    modelState = "missing-fallback";
+                    modelIssue = "file-not-found";
+                } else {
                     JsonObject root = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+                    JsonElement versionElement = root.get("version");
+                    if (versionElement == null || !versionElement.isJsonPrimitive()
+                        || !versionElement.getAsString().matches("[A-Za-z0-9._-]{1,60}")) {
+                        throw new IllegalArgumentException("model-version");
+                    }
+                    String version = versionElement.getAsString();
+                    JsonArray featureArray = root.getAsJsonArray("features");
                     JsonArray array = root.getAsJsonArray("weights");
+                    if (featureArray == null || array == null || featureArray.size() != 10
+                        || array.size() != featureArray.size()) {
+                        throw new IllegalArgumentException("model-feature-count");
+                    }
                     double[] weights = new double[array.size()];
-                    for (int i = 0; i < weights.length; i++) weights[i] = array.get(i).getAsDouble();
+                    for (int i = 0; i < weights.length; i++) {
+                        weights[i] = array.get(i).getAsDouble();
+                        if (!Double.isFinite(weights[i])) throw new IllegalArgumentException("model-weight-nan");
+                    }
+                    double bias = root.get("bias").getAsDouble();
+                    double exactThreshold = root.get("exactThreshold").getAsDouble();
+                    double similarThreshold = root.get("similarThreshold").getAsDouble();
+                    int minInliers = root.get("minInliers").getAsInt();
+                    double minInlierRatio = root.get("minInlierRatio").getAsDouble();
+                    double minCoverage = root.get("minCoverage").getAsDouble();
+                    if (!Double.isFinite(bias) || !Double.isFinite(exactThreshold) || !Double.isFinite(similarThreshold)
+                        || !(similarThreshold > 0 && similarThreshold < exactThreshold && exactThreshold <= 1)
+                        || minInliers < 1 || minInliers > 64
+                        || !(minInlierRatio > 0 && minInlierRatio <= 1)
+                        || !(minCoverage > 0 && minCoverage <= 1)) {
+                        throw new IllegalArgumentException("model-threshold");
+                    }
                     model = new FusionModel(
+                        version,
                         weights,
-                        root.get("bias").getAsDouble(),
-                        root.get("exactThreshold").getAsDouble(),
-                        root.get("similarThreshold").getAsDouble(),
-                        root.get("minInliers").getAsInt(),
-                        root.get("minInlierRatio").getAsDouble(),
-                        root.get("minCoverage").getAsDouble()
+                        bias,
+                        exactThreshold,
+                        similarThreshold,
+                        minInliers,
+                        minInlierRatio,
+                        minCoverage
                     );
+                    modelState = "loaded";
+                    modelIssue = "";
                 }
-            } catch (Exception ignored) {
-                // Missing/invalid learned weights fall back to the deterministic fusion.
+            } catch (Exception error) {
+                // Missing/invalid learned weights fall back to the deterministic fusion, but
+                // the failure is recorded (invalid JSON/IO is different from an absent file).
                 model = null;
+                modelState = "invalid-fallback";
+                modelIssue = error.getClass().getSimpleName();
+            }
+            if (!"loaded".equals(modelState)) {
+                LOG.warning("Recognition fusion model fallback: state=" + modelState + " issue=" + modelIssue);
             }
             modelLoaded = true;
             return model;

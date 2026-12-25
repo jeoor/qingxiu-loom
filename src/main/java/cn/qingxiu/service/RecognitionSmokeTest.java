@@ -1,5 +1,7 @@
 package cn.qingxiu.service;
 
+import cn.qingxiu.domain.CatalogEntry;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -39,7 +41,7 @@ public final class RecognitionSmokeTest {
             Files.newInputStream(web.resolve("assets/data/media-manifest.json")),
             Files.newInputStream(web.resolve("assets/data/patterns.json")),
             Files.newInputStream(web.resolve("assets/data/source-plates.json")));
-        List<CatalogService.Entry> entries = catalog.getAssets();
+        List<CatalogEntry> entries = catalog.getAssets();
         Map<String, File> gallery = loadGallery(web);
         var loader = (java.util.function.Function<String, InputStream>) path -> {
             try { return Files.newInputStream(web.resolve(path)); }
@@ -109,7 +111,7 @@ public final class RecognitionSmokeTest {
     }
 
     private static List<PatternRecognitionService.Result> recognize(
-        List<CatalogService.Entry> entries, BufferedImage image,
+        List<CatalogEntry> entries, BufferedImage image,
         java.util.function.Function<String, InputStream> loader) {
         return PatternRecognitionService.recognize(entries, image, loader);
     }

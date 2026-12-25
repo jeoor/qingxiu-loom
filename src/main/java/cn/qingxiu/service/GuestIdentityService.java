@@ -1,36 +1,23 @@
 package cn.qingxiu.service;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.Locale;
 
 /**
- * A device-scoped guest code derived server-side from network address + OS platform.
+ * A device-scoped guest code derived server-side from a trusted client address + OS platform.
  * No browser cookie is used, so two browsers on the same device share the same guest identity.
  * Users behind the same NAT and matching OS will collide; that is the deliberate trade-off for
- * cross-browser consistency without a hardware identifier.
+ * cross-browser consistency without a hardware identifier. The address must come from
+ * {@link ClientIpPolicy} (via the web request adapter), never straight from a client header.
  */
 public final class GuestIdentityService {
     private GuestIdentityService() { }
 
-    public static String deviceHash(HttpServletRequest request) {
-        String ip = clientIp(request);
-        String platform = platform(request.getHeader("User-Agent"));
-        return hash("v1|" + ip + "|" + platform);
-    }
-
-    private static String clientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            String first = forwarded.split(",")[0].strip();
-            if (!first.isBlank() && first.length() <= 64) return first;
-        }
-        String real = request.getHeader("X-Real-IP");
-        if (real != null && !real.isBlank() && real.length() <= 64) return real.strip();
-        return String.valueOf(request.getRemoteAddr());
+    public static String deviceHash(String clientIp, String userAgent) {
+        String platform = platform(userAgent);
+        return hash("v1|" + (clientIp == null ? "" : clientIp) + "|" + platform);
     }
 
     private static String platform(String raw) {

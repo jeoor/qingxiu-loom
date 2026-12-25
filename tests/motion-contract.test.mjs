@@ -18,7 +18,8 @@ test('pages enter and leave with short transform/opacity moves, never blanking t
   assert.match(motion, /body:not\(\[data-page="studio"\]\):not\(\[data-page="works"\]\):not\(\[data-page="recognize"\]\) main\{[\s\S]*animation:page-enter/);
   assert.match(motion, /html\.page-leaving main\{[\s\S]*opacity:\.86;[\s\S]*transform:translate3d\(0,-6px,0\) scale\(\.996\)/);
   assert.match(motion, /transition:opacity 150ms var\(--motion-ease-out\),transform 150ms var\(--motion-ease-out\)/);
-  assert.match(site, /setTimeout\(\(\) => location\.assign\(url\.href\), 150\)/, 'leave transition must stay short');
+  assert.match(site, /leaveTimer = window\.setTimeout\(\(\) => \{ leaveTimer = 0; location\.assign\(url\.href\); \}, 150\)/,
+    'leave transition must stay short and keep a cancellable timer handle');
   assert.match(site, /event\.persisted[\s\S]*page-reenter/, 'bfcache returns replay the enter move');
   assert.match(site, /link\.dataset\.noTransition/, 'links can opt out');
   assert.match(site, /url\.pathname\.startsWith\('\/assets\/'\)/, 'asset links are not intercepted');

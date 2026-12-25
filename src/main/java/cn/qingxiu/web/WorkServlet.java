@@ -124,7 +124,7 @@ public final class WorkServlet extends HttpServlet {
                 long versionId = input.has("versionId") ? Long.parseLong(input.get("versionId").getAsString()) : -1;
                 int expected = input.has("expectedRevision") ? input.get("expectedRevision").getAsInt() : -1;
                 if (versionId <= 0 || expected < 1) { send(res, 400, error("BAD_INPUT", "版本或 revision 参数无效")); return; }
-                send(res, 200, WorkService.restore(userId, workId, versionId, expected));
+                send(res, 200, WorkService.restore(userId, workId, versionId, expected, assets()));
                 return;
             }
             if (path.matches("/[A-Za-z0-9-]{8,80}/publish")) {

@@ -79,7 +79,7 @@
 
 ```text
 浏览器（JSP SSR + 原生 ES Modules + Canvas / 3D / ECharts）
-  → Nginx（HTTPS、静态资源；可选自有 CDN 重写，生产）
+  → Nginx（HTTPS、静态资源，生产）
   → SecurityFilter（会话/CSRF/安全头/CSP）→ CapacityFilter → PresenceFilter
   → Servlet 控制器（Page / Api / Work / Community / Profile / Agent ...）
   → Service（资料、工坊、账户、社区、AI 会话、在线人数、计划）
@@ -215,9 +215,9 @@ ai-service/                 Node/Pi Agent 服务（server.mjs、package.json、U
 database/                   001–019 SQL、migrate.sh/.ps1、README
 deploy/                     环境检查、Unix/Windows 部署、remote-install、systemd 模板、README
 docs/                       技术栈/方法/算法、架构、API、数据库、AI、设计、部署、来源
-scripts/                    依赖/编译、检查、截图、素材导入与（可选）CDN 映射脚本
+scripts/                    依赖/编译、检查、截图、素材导入与隔离测试脚本
 tests/                      editor-contract、work-store、http_smoke 等
-.github/workflows/ci.yml    CI：编译 + JS 语法/契约 + AI 服务检查 + 文档检查（advisory）
+.github/workflows/ci.yml    CI：编译 + JS 语法/契约 + CSS/文档检查 + Java 契约测试 + 识别离线门禁 + AI 服务检查
 ```
 
 ## 测试与质量
@@ -231,7 +231,7 @@ python3 -S scripts/check_project.py
 python3 -S tests/http_smoke.py       # 本地服务启动后
 ```
 
-- **项目检查**：`python3 -S scripts/check_project.py` 通过；Java/JSP 11109 行、JS 6994、CSS 4023（server/JS 61.37%，含 CSS 50.21%）。新增的 Java 行是识别评测/烟测与局部匹配外接框、结果卡提示等实际能力，不为占比复制空壳。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
+- **项目检查**：`python3 -S scripts/check_project.py` 通过；Java/JSP 12264 行、JS 7011、CSS 4024（server/JS 63.63%，含 CSS 52.64%）。新增的 Java 行是领域/仓储边界、识别评测/烟测与结果卡提示等实际能力，不为占比复制空壳。测试入口：`node --test tests/*.test.mjs`、`python -S scripts/run_java_tests.py`、`pwsh -File scripts/run_db_tests.ps1`（隔离 MySQL）；真实浏览器 `node scripts/browser-verify.mjs`。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
 - 真实 DeepSeek + 真实浏览器的写操作、评论删除、选项按钮等验证结论摘要见 [TASKS.md](TASKS.md)；详细生产环境配置与操作日志不入库。
 - 未验证/边界：**识别算法本身**是自研“全局 + 局部”双通道特征 + 轻量逻辑回归（已有同源增强、局部裁剪和论文原始照片评测，但仍无独立手机实拍集、无强透视单应、无匹配框；局部裁剪 center38 Top-1 86% 仍是短板）；看图与 AI 复核直接复用全局 `deepseek-flash` 的 vision（不另设独立多模态模型/密钥），当前只传 384px JPEG 缩略图，识图页复核会把它与候选图拼成对照图，历史消息的旧图片不会重新送入模型；AI 模型偶发 `AGENT_NO_ANSWER`；选项只服务当前作答；部分 3D/图片行为需真实浏览器验收。
 

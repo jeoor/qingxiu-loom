@@ -1,0 +1,50 @@
+{
+  "uploaded": true,
+  "result": {
+    "got": true,
+    "verdict": "EXACT",
+    "title": "层瓣花卉局部",
+    "caution": [
+      "局部特征匹配：画面只包含纹样的一部分，结果按可见区域与图库比对。"
+    ],
+    "bodyHasLocal": true,
+    "imgs": [
+      {
+        "src": "/assets/images/derivatives/minhe-layered-flower__gpt-v1.png",
+        "complete": true,
+        "w": 1254,
+        "h": 1254
+      },
+      {
+        "src": "/assets/images/plates/ahp36-fig09.jpg",
+        "complete": true,
+        "w": 886,
+        "h": 1200
+      }
+    ],
+    "gridCols": "537.188px 726.812px",
+    "desktopVisible": "flex",
+    "footerVisible": "flex",
+    "footerRect": {
+      "top": 1275,
+      "bottom": 1417
+    },
+    "docH": 1417,
+    "innerH": 900,
+    "aiLoading": false,
+    "aiText": "本设备的 AI 试用已用完，登录后可以继续。\n\n重新复核 登录后继续",
+    "bad": [
+      "429 http://localhost:9000/api/agent/runs"
+    ],
+    "errors": [
+      "LOG:Failed to load resource: the server responded with a status of 429 ()"
+    ]
+  },
+  "aiReq": [
+    {
+      "status": 429,
+      "url": "http://localhost:9000/api/agent/runs"
+    }
+  ]
+}
+AI_STATE {"loading":false,"text":"本设备的 AI 试用已用完，登录后可以继续。\n\n重新复核 登录后继续"}

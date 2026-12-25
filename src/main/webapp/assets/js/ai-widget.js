@@ -84,17 +84,18 @@ function buildClarifyBox(suggestions, used = false) {
 function loadState() {
   try {
     const raw = sessionStorage.getItem(KEY);
-    if (!raw) return {minimized: true, open: false, conversationId: null, messages: [], guideClosed: false};
+    if (!raw) return {minimized: true, open: false, conversationId: null, messages: [], guideClosed: false, guideSeen: false};
     const value = JSON.parse(raw);
     return {
       minimized: true,
       open: false,
       conversationId: value.conversationId ? String(value.conversationId) : null,
       messages: Array.isArray(value.messages) ? value.messages.slice(-MAX_MESSAGES) : [],
-      guideClosed: Boolean(value.guideClosed)
+      guideClosed: Boolean(value.guideClosed),
+      guideSeen: Boolean(value.guideSeen)
     };
   } catch {
-    return {minimized: true, open: false, conversationId: null, messages: [], guideClosed: false};
+    return {minimized: true, open: false, conversationId: null, messages: [], guideClosed: false, guideSeen: false};
   }
 }
 
@@ -196,10 +197,12 @@ export function mountAiWidget() {
   const save = () => saveState(state);
   const scrollThread = () => { thread.scrollTop = thread.scrollHeight; };
   const hideGuide = () => { guide.hidden = true; clearTimeout(guideTimer); };
-  const showGuide = (resetTimer = true) => {
-    const visible = !isMobile() && state.minimized && !state.open && !state.guideClosed;
+  const showGuide = (auto = false, resetTimer = true) => {
+    const autoAllowed = auto && page.page === 'home' && !state.guideSeen && window.scrollY < 24;
+    const visible = !isMobile() && state.minimized && !state.open && !state.guideClosed && (!auto || autoAllowed);
     guide.hidden = !visible;
     if (!visible) { clearTimeout(guideTimer); return; }
+    if (auto) { state.guideSeen = true; save(); }
     guideTextNode.textContent = guideText(page.page, page.path);
     guide.classList.remove('is-faded');
     if (resetTimer) {
@@ -219,7 +222,8 @@ export function mountAiWidget() {
       threadCollapse.hidden = !state.open;
       threadCollapse.setAttribute('aria-expanded', String(state.open));
     }
-    showGuide();
+    // Auto-show only once on the quiet home hero; data pages and footers stay clear.
+    showGuide(true);
   };
   const renderWelcome = () => {
     thread.innerHTML = welcome;
@@ -583,7 +587,8 @@ const setStatus = (text) => {
   threadCollapse.onclick = closeThread;
   guide.onclick = event => { if (event.target !== guideClose) openFull(); };
   guideClose.onclick = event => { event.stopPropagation(); state.guideClosed = true; save(); hideGuide(); };
-  orb.addEventListener('mouseenter', () => { if (state.minimized && !state.guideClosed) showGuide(); });
+  orb.addEventListener('mouseenter', () => { if (state.minimized && !state.guideClosed) showGuide(false); });
+  orb.addEventListener('focus', () => { if (state.minimized && !state.guideClosed) showGuide(false); });
   orb.addEventListener('mouseleave', () => {
     if (state.minimized && !state.guideClosed && !guide.hidden) {
       clearTimeout(guideTimer);
@@ -625,6 +630,7 @@ const setStatus = (text) => {
     const y = window.scrollY;
     const delta = y - lastScrollY;
     lastScrollY = y;
+    if (!guide.hidden && (y > 40 || delta > 0)) hideGuide();
     if (!isMobile()) { root.classList.remove('is-scroll-hidden'); return; }
     if (!canHide()) { root.classList.remove('is-scroll-hidden'); clearTimeout(restoreTimer); return; }
     if (delta > 0) {
@@ -644,7 +650,7 @@ const setStatus = (text) => {
   }, {passive: true});
   window.matchMedia(MOBILE).addEventListener?.('change', () => {
     root.classList.remove('is-scroll-hidden');
-    showGuide();
+    showGuide(true);
   });
 
   const continueConversation = detail => {

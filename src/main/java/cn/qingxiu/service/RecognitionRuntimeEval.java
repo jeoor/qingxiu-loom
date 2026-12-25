@@ -1,5 +1,7 @@
 package cn.qingxiu.service;
 
+import cn.qingxiu.domain.CatalogEntry;
+
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -44,7 +46,7 @@ public final class RecognitionRuntimeEval {
             Files.newInputStream(web.resolve("assets/data/media-manifest.json")),
             Files.newInputStream(web.resolve("assets/data/patterns.json")),
             Files.newInputStream(web.resolve("assets/data/source-plates.json")));
-        List<CatalogService.Entry> entries = catalog.getAssets();
+        List<CatalogEntry> entries = catalog.getAssets();
         var loader = (java.util.function.Function<String, InputStream>) path -> {
             try { return Files.newInputStream(web.resolve(path)); }
             catch (IOException error) { throw new RuntimeException(error); }
@@ -82,6 +84,15 @@ public final class RecognitionRuntimeEval {
         System.out.println("byVariant " + byVariant(rows));
         System.out.println("latency " + latency(timings));
         System.out.println("wrote " + out);
+        if (java.util.Arrays.asList(args).contains("--assert")) {
+            Map<String, Object> totals = summary(rows);
+            double top1 = ((Number) totals.get("top1")).doubleValue();
+            double exact = ((Number) totals.get("exactHit")).doubleValue();
+            int wrong = ((Number) totals.get("wrongExact")).intValue();
+            boolean ok = rows.size() >= 100 && top1 >= 0.96 && exact >= 0.96 && wrong == 0;
+            System.out.println("assert " + (ok ? "PASS" : "FAIL") + " top1=" + top1 + " exact=" + exact + " wrongExact=" + wrong);
+            if (!ok) System.exit(1);
+        }
     }
 
     private static List<Asset> loadGallery(Path web) throws IOException {

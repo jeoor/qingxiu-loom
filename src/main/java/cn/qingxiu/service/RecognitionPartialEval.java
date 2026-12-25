@@ -1,5 +1,7 @@
 package cn.qingxiu.service;
 
+import cn.qingxiu.domain.CatalogEntry;
+
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -49,7 +51,7 @@ public final class RecognitionPartialEval {
             Files.newInputStream(web.resolve("assets/data/media-manifest.json")),
             Files.newInputStream(web.resolve("assets/data/patterns.json")),
             Files.newInputStream(web.resolve("assets/data/source-plates.json")));
-        List<CatalogService.Entry> entries = catalog.getAssets();
+        List<CatalogEntry> entries = catalog.getAssets();
         var loader = (java.util.function.Function<String, InputStream>) path -> {
             try { return Files.newInputStream(web.resolve(path)); }
             catch (IOException error) { throw new RuntimeException(error); }
@@ -104,7 +106,10 @@ public final class RecognitionPartialEval {
         report.put("negatives", negativeSummary(negatives));
         report.put("positiveRows", positives);
         report.put("negativeRows", negatives);
-        String label = args.length > 0 ? args[0].replaceAll("[^a-zA-Z0-9_-]", "") : "current";
+        String label = "current";
+        for (String arg : args) {
+            if (!arg.startsWith("--")) { label = arg.replaceAll("[^a-zA-Z0-9_-]", ""); break; }
+        }
         Path out = root.resolve(".runtime/recognition-partial-" + label + ".json");
         Files.createDirectories(out.getParent());
         Files.writeString(out, new GsonBuilder().setPrettyPrinting().create().toJson(report) + "\n", StandardCharsets.UTF_8);
@@ -112,6 +117,19 @@ public final class RecognitionPartialEval {
         System.out.println("byKind " + byKind(positives));
         System.out.println("negatives " + negativeSummary(negatives));
         System.out.println("wrote " + out);
+        if (java.util.Arrays.asList(args).contains("--assert")) {
+            Map<String, Object> positivesSummary = summary(positives, measured == 0 ? 0 : totalMs / 1_000_000.0 / measured);
+            Map<String, Object> negativeTotals = negativeSummary(negatives);
+            double top1 = ((Number) positivesSummary.get("top1")).doubleValue();
+            double exact = ((Number) positivesSummary.get("exactHit")).doubleValue();
+            int wrong = ((Number) positivesSummary.get("wrongExact")).intValue();
+            int negativeExact = ((Number) negativeTotals.get("anyExact")).intValue();
+            boolean ok = positives.size() >= 200 && top1 >= 0.93 && exact >= 0.87 && wrong == 0
+                && negatives.size() >= 60 && negativeExact == 0;
+            System.out.println("assert " + (ok ? "PASS" : "FAIL") + " top1=" + top1 + " exact=" + exact
+                + " wrongExact=" + wrong + " negativeExact=" + negativeExact);
+            if (!ok) System.exit(1);
+        }
     }
 
     private static List<Asset> loadGallery(Path web) throws IOException {
