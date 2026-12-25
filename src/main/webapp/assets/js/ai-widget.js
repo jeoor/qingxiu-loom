@@ -192,6 +192,8 @@ export function mountAiWidget() {
   let runId = null, stream = null, pollTimer = null, activeText = '';
   let busy = false, ready = false, leaving = false;
   let guideTimer = null, restoreTimer = null, scrollRaf = false, typing = false;
+  let suppressFocusGuide = false;
+  let collapsing = false;
   let lastScrollY = window.scrollY, downward = 0;
 
   animateChildren(thread);
@@ -209,6 +211,39 @@ export function mountAiWidget() {
       onComplete: () => root.classList.remove('is-morphing'),
       onInterrupt: () => root.classList.remove('is-morphing')
     });
+  };
+
+  const capsuleTarget = () => {
+    if (!canFlip) return null;
+    const minimized = root.dataset.minimized;
+    const panelHidden = panel.hidden;
+    root.dataset.minimized = 'true';
+    panel.hidden = true;
+    const rect = orb.getBoundingClientRect();
+    const state = window.Flip.getState(orb);
+    root.dataset.minimized = minimized;
+    panel.hidden = panelHidden;
+    return {
+      state,
+      rect: {left: rect.left, top: rect.top, width: rect.width, height: rect.height}
+    };
+  };
+
+  const finishCollapse = () => {
+    state.minimized = true;
+    state.open = false;
+    save();
+    if (window.gsap) {
+      window.gsap.set(panel, {clearProps: 'all'});
+      window.gsap.set(orb, {clearProps: 'all'});
+    }
+    applyLayout();
+    hideGuide();
+    suppressFocusGuide = true;
+    orb.focus();
+    window.setTimeout(() => { suppressFocusGuide = false; }, 0);
+    collapsing = false;
+    root.classList.remove('is-morphing');
   };
 
   contextLabel.textContent = page.label;
@@ -584,6 +619,7 @@ const setStatus = (text) => {
   }
 
   const openFull = () => {
+    if (collapsing) return;
     const surfaceState = canFlip && state.minimized ? window.Flip.getState(orb) : null;
     state.minimized = false;
     state.open = true;
@@ -593,17 +629,32 @@ const setStatus = (text) => {
     if (surfaceState) morphSurface(surfaceState, panel);
     window.setTimeout(() => { input.focus(); resizeInput(); }, 180);
   };
-  let suppressFocusGuide = false;
   const closeFull = () => {
-    const surfaceState = canFlip && !state.minimized ? window.Flip.getState(panel) : null;
-    state.minimized = true;
-    state.open = false;
-    save(); applyLayout();
-    if (surfaceState) morphSurface(surfaceState, orb);
+    if (state.minimized || collapsing) return;
     hideGuide();
-    suppressFocusGuide = true;
-    orb.focus();
-    window.setTimeout(() => { suppressFocusGuide = false; }, 0);
+    const target = canFlip ? capsuleTarget() : null;
+    if (!target) { finishCollapse(); return; }
+    collapsing = true;
+    root.classList.add('is-morphing');
+    orb.style.position = 'fixed';
+    orb.style.left = target.rect.left + 'px';
+    orb.style.top = target.rect.top + 'px';
+    orb.style.width = target.rect.width + 'px';
+    orb.style.height = target.rect.height + 'px';
+    orb.style.display = 'flex';
+    orb.style.opacity = '0';
+    window.Flip.fit(panel, target.state, {
+      duration: .42,
+      ease: 'power3.inOut',
+      scale: true,
+      onComplete: finishCollapse
+    });
+    window.gsap.to(panel, {
+      opacity: 0, duration: .16, delay: .22, ease: 'power1.out'
+    });
+    window.gsap.to(orb, {
+      opacity: 1, duration: .18, delay: .22, ease: 'power2.out'
+    });
   };
   const closeThread = () => {
     if (!state.open) return;

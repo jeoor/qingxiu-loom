@@ -129,10 +129,9 @@ if(location.hash.startsWith('#/')){
   }catch(error){toast(error.message||'页面增强暂不可用，已保留页面与资料内容');}
   try{await initSiteCommands();}catch{/* site-command runtime is an enhancement; never block the page */}
   if(document.getElementById('ai-widget')){
-    try{const {mountAiWidget}=await import('./ai-widget.js?v=20261225b');mountAiWidget();}catch{/* widget is an enhancement */}
+    try{const {mountAiWidget}=await import('./ai-widget.js?v=20261225c');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }
-
 
 
 
