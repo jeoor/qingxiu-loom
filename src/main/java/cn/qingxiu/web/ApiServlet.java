@@ -28,6 +28,8 @@ import java.awt.image.BufferedImage;
 /** Initial demo endpoints. Full transactional work APIs are specified in docs/api.md. */
 public final class ApiServlet extends HttpServlet {
     private final Gson gson = new Gson();
+    private volatile String imageHostOrigin;
+    private volatile Map<String, String> imageHostMap;
     private static final int MAX_IMAGE_EDGE = 2048;
     private static final long MAX_IMAGE_PIXELS = 4_194_304L;
     private static final Semaphore RECOGNITION_SLOTS = new Semaphore(4, true);
@@ -46,6 +48,41 @@ public final class ApiServlet extends HttpServlet {
 
     private Connection connection() throws SQLException {
         return Db.connection();
+    }
+
+    private String rewriteImageHost(String html, String base) {
+        if (imageHostOrigin == null) {
+            synchronized (this) {
+                if (imageHostOrigin == null) {
+                    String origin = AppConfig.get("ASSET_CDN_ORIGIN", "").strip();
+                    if (!origin.matches("https://[A-Za-z0-9.-]+(?::\\d{1,5})?")) origin = "";
+                    Map<String, String> map = new LinkedHashMap<>();
+                    if (!origin.isEmpty()) {
+                        try (InputStream input = getServletContext().getResourceAsStream("/assets/data/imagebed-map.json")) {
+                            if (input != null) {
+                                JsonObject root = JsonParser.parseReader(new java.io.InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
+                                for (Map.Entry<String, JsonElement> item : root.entrySet()) {
+                                    JsonElement value = item.getValue();
+                                    if (!value.isJsonObject() || !value.getAsJsonObject().has("url")) continue;
+                                    String url = value.getAsJsonObject().get("url").getAsString();
+                                    if (url.startsWith(origin + "/")) map.put(item.getKey(), url);
+                                }
+                            }
+                        } catch (RuntimeException | IOException ignored) {
+                            map.clear();
+                        }
+                    }
+                    imageHostMap = Map.copyOf(map);
+                    imageHostOrigin = origin;
+                }
+            }
+        }
+        if (imageHostOrigin.isEmpty() || imageHostMap.isEmpty()) return html;
+        String result = html;
+        for (Map.Entry<String, String> item : imageHostMap.entrySet()) {
+            result = result.replace(base + item.getKey(), item.getValue());
+        }
+        return result;
     }
 
     private void send(HttpServletResponse res, int status, Object body) throws IOException {
@@ -219,9 +256,10 @@ public final class ApiServlet extends HttpServlet {
                 body.put("fastPath", fastPath);
                 body.put("recognitionDegraded", recognition.get("degraded"));
                 body.put("recognition", recognition);
-                body.put("cardHtml", RecognitionCardRenderer.render(top.entry(), top.relation(),
+                String cardHtml = RecognitionCardRenderer.render(top.entry(), top.relation(),
                     Math.max(0, Math.min(100, (int) Math.round(top.score() * 100))), results, req.getContextPath() + "/",
-                    top.evidence()));
+                    top.evidence());
+                body.put("cardHtml", rewriteImageHost(cardHtml, req.getContextPath() + "/"));
                 send(res, 200, body);
                 return;
             } catch (RuntimeException error) {
