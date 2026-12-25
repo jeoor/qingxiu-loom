@@ -22,7 +22,7 @@ test('Java accepts, forwards and encrypts the compressed image with the run', ()
   assert.ok(agent.includes('readNBytes(300_001)') && agent.includes('bytes.length > 300_000'), 'run body limit must allow a thumbnail');
   assert.ok(agent.includes('BAD_IMAGE') && agent.includes('data:image/(jpeg|png|webp);base64'), 'must validate the image data URL');
   assert.ok(agent.includes('run.image = image') && agent.includes('payload.addProperty("image", run.image)'), 'must forward image to Node');
-  assert.ok(agent.includes('AiConversationService.append(conversationId, "USER", question, image)'), 'must persist user message image');
+  assert.ok(agent.includes('AiConversationService.append(run.conversationId, "USER", question, image)'), 'must persist user message image after queue admission');
   assert.ok(agent.includes('message.image()') && agent.includes('row.addProperty("image"'), 'history messages must return image');
   assert.ok(conversation.includes('record Message(long id, String role, String content, String image, String createdAt)'), 'Message must carry image');
   assert.ok(conversation.includes('SELECT id,role,content,image,created_at FROM ai_message'), 'queries must load image');

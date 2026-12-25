@@ -367,12 +367,9 @@ public final class AgentServlet extends HttpServlet {
             } catch (NumberFormatException failure) { send(res, 400, error("BAD_CONVERSATION")); return; }
             catch (AiConversationService.AiException failure) { sendAiError(res, failure); return; }
         } else if (authId != null) {
-            try {
-                conversationId = AiConversationService.create(authId, conversationTitle).id();
-                history = new JsonObject();
-                history.addProperty("summary", "");
-                history.add("messages", new JsonArray());
-            } catch (AiConversationService.AiException failure) { sendAiError(res, failure); return; }
+            history = new JsonObject();
+            history.addProperty("summary", "");
+            history.add("messages", new JsonArray());
         }
         String sessionId = req.getSession().getId();
         long active = RUNS.values().stream().filter(run -> run.sessionId.equals(sessionId) && (run.status.equals("QUEUED") || run.status.equals("RUNNING"))).count();
@@ -394,14 +391,16 @@ public final class AgentServlet extends HttpServlet {
         run.userId = authId;
         run.conversationId = conversationId;
         run.history = history;
-        if (conversationId != null) {
-            try { AiConversationService.append(conversationId, "USER", question, image); }
-            catch (AiConversationService.AiException failure) { sendAiError(res, failure); return; }
-        }
         RUNS.put(run.id, run);
         // Assign the cancellable handle before the task can start so a concurrent cancel
         // cannot miss it and leave a model call running.
-        FutureTask<Void> task = new FutureTask<>(() -> { execute(run); return null; });
+        CountDownLatch gate = new CountDownLatch(1);
+        FutureTask<Void> task = new FutureTask<>(() -> {
+            try { gate.await(); }
+            catch (InterruptedException error) { Thread.currentThread().interrupt(); return null; }
+            execute(run);
+            return null;
+        });
         synchronized (run) {
             if (run.finished || run.cancelRequested) {
                 RUNS.remove(run.id, run);
@@ -418,6 +417,32 @@ public final class AgentServlet extends HttpServlet {
             send(res, 429, error("AGENT_BUSY"));
             return;
         }
+        // Do not mutate conversations before the run is actually admitted to the bounded
+        // queue. A 429 must not leave an orphan USER message (or a new empty conversation).
+        try {
+            synchronized (run) {
+                if (!run.finished && !run.cancelRequested && authId != null) {
+                    if (run.conversationId == null) {
+                        run.conversationId = AiConversationService.create(authId, conversationTitle).id();
+                    }
+                    AiConversationService.append(run.conversationId, "USER", question, image);
+                }
+            }
+        } catch (AiConversationService.AiException failure) {
+            synchronized (run) {
+                run.cancelRequested = true;
+                run.finished = true;
+                run.status = "FAILED";
+                run.error = "AGENT_FAILED";
+            }
+            RUN_EXECUTOR.cancel(task, true);
+            RUNS.remove(run.id, run);
+            if (guest) GuestTrialService.release(guestHash);
+            gate.countDown();
+            sendAiError(res, failure);
+            return;
+        }
+        gate.countDown();
         if (task.isCancelled()) RUN_EXECUTOR.remove(task);
         JsonObject view = new JsonObject();
         view.addProperty("runId", run.id);

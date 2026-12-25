@@ -231,7 +231,7 @@ python3 -S scripts/check_project.py
 python3 -S tests/http_smoke.py       # 本地服务启动后
 ```
 
-- **项目检查**：`python3 -S scripts/check_project.py` 通过；Java/JSP 12264 行、JS 7011、CSS 4024（server/JS 63.63%，含 CSS 52.64%）。新增的 Java 行是领域/仓储边界、识别评测/烟测与结果卡提示等实际能力，不为占比复制空壳。测试入口：`node --test tests/*.test.mjs`、`python -S scripts/run_java_tests.py`、`pwsh -File scripts/run_db_tests.ps1`（隔离 MySQL）；真实浏览器 `node scripts/browser-verify.mjs`。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
+- **项目检查**：`python3 -S scripts/check_project.py` 通过；Java/JSP 12356 行、JS 7015、CSS 4024（server/JS 63.79%，含 CSS 52.81%）。新增的 Java 行是领域/仓储边界、识别评测/烟测与结果卡提示等实际能力，不为占比复制空壳。测试入口：`node --test tests/*.test.mjs`、`python -S scripts/run_java_tests.py`、`pwsh -File scripts/run_db_tests.ps1`（隔离 MySQL）；真实浏览器 `node scripts/browser-verify.mjs`。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
 - 真实 DeepSeek + 真实浏览器的写操作、评论删除、选项按钮等验证结论摘要见 [TASKS.md](TASKS.md)；详细生产环境配置与操作日志不入库。
 - 未验证/边界：**识别算法本身**是自研“全局 + 局部”双通道特征 + 轻量逻辑回归（已有同源增强、局部裁剪和论文原始照片评测，但仍无独立手机实拍集、无强透视单应、无匹配框；局部裁剪 center38 Top-1 86% 仍是短板）；看图与 AI 复核直接复用全局 `deepseek-flash` 的 vision（不另设独立多模态模型/密钥），当前只传 384px JPEG 缩略图，识图页复核会把它与候选图拼成对照图，历史消息的旧图片不会重新送入模型；AI 模型偶发 `AGENT_NO_ANSWER`；选项只服务当前作答；部分 3D/图片行为需真实浏览器验收。
 

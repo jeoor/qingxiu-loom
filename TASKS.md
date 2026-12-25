@@ -42,7 +42,7 @@
 - 镜头缩放修复：查看 W3C Media Capture and Streams 约束语义（Context7 `/websites/w3_tr_mediacapture-streams`）确认 `ideal` 仅尽量满足；原方形 1600×1600 请求会让 Android 相机裁剪/数码变焦，且中心方形裁切预览更显“大”。现仅请求 `facingMode ideal` 的原生全视场，取景框按 `videoWidth/videoHeight` 等比适配（1280×720 → 335×188），拍照截取完整视频帧；资源升 `?v=20261222d`。模拟 1280×720 流实测完整帧识别 EXACT。
 - 视觉能力统一：不另设独立多模态视觉模型/第二套密钥；带图提问与识图页 AI 视觉复核都走现有全局 `deepseek-flash`（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，`/api/agent/runs` → `ai-service`），图片只以 384px 缩略图/用户图+候选图拼图的形式随请求发送。
 - 论文原始照片评测（`RecognitionPaperEval.java`，2026-12-24 复评）：16 个真实取样的论文区域裁切 Top-1/Top-3/EXACT 均 16/16，错误 EXACT 0；29 张整图版 Top-1/EXACT 为 11/29、10/29（整页≠单纹样），错误 EXACT 0；30 张未收录论文图版负样本 0 EXACT、23/30 UNKNOWN、7/30 SIMILAR。是真实照片补充证据，但与 gallery 同源，不等于全新独立实拍。
-- 检查（2026-12-25 修复后）：`scripts/check_project.py` 通过；Java/JSP 12264 行、JS 7011、CSS 4024（server/JS 63.63%，含 CSS 52.64%）。
+- 检查（2026-12-25 修复后）：`scripts/check_project.py` 通过；Java/JSP 12356 行、JS 7015、CSS 4024（server/JS 63.79%，含 CSS 52.81%）。
 
 ## 架构审查修复批次（2026-12-25）
 
@@ -91,7 +91,7 @@
 4. 更低误接受的 SIMILAR 校准或前端匹配区域可视化（API 已返回内点外接框）。
 5. 可选的部署者自有 CDN 说明（仓库默认全部本地资源，不提供任何个人图床地址）。
 6. F2 后续：把 `AuthService`/`AccountDeletionService`/`CommunityService`/`NotificationService`/`SiteCommandService`/`AiConversationService` 的剩余 JDBC 分批移入对应 Repository（保持现有事务/归属与真实 MySQL 测试）；不得以空壳类凑数。
-7. 纹样识别算法审查（2026-12-25，仅静态审查、未改代码）：P0 为解码前未校验尺寸、5ms 目标与当前约 97ms（不含解码）链路不匹配、识别接口未单独限流；P1 为模型过期且 EXACT 可绕开模型分、几何不看颜色、描述子重复扫描、预热竞态与无热刷新入口。详见 [审查记录](docs/architecture/review/2026-12-25-recognition-algorithm-review.md)。
+7. 纹样识别算法审查（2026-12-25）：P0-1 已在 `ApiServlet` 改为先用 `ImageReader` 校验头部尺寸与总像素再解码（2048px / 4,194,304 像素上限）；P0-3 已加识别接口独立 4 并发许可、500ms 等待、429 `RECOGNIZE_BUSY`；P0-2 的 5ms 固定角度快速通道未实现（当前仍是拍照/局部检索链路，本地热身后约 68–76ms，不含解码）；P1（模型重训/颜色门槛/匹配缓存/热刷新）仍待评估。详见 [审查记录](docs/architecture/review/2026-12-25-recognition-algorithm-review.md)。
 
 ## 公开仓库清理与部署验证（2026-12-22）
 

@@ -152,7 +152,13 @@ public final class WorkRepository {
                 deleted = ps.executeUpdate();
             }
             if (deleted == 0) break;
-            if (depth == 999) throw new SQLException("RESTORE version chain is too deep");
+        }
+        try (PreparedStatement remaining = con.prepareStatement(
+            "SELECT 1 FROM work_version WHERE work_id=? AND kind='RESTORE' LIMIT 1")) {
+            remaining.setLong(1, workId);
+            try (ResultSet rs = remaining.executeQuery()) {
+                if (rs.next()) throw new SQLException("RESTORE version chain is too deep");
+            }
         }
         try (PreparedStatement ps = con.prepareStatement("DELETE FROM work_version WHERE work_id=?")) {
             ps.setLong(1, workId); ps.executeUpdate();

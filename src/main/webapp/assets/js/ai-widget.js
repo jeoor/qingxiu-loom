@@ -568,11 +568,15 @@ const setStatus = (text) => {
     applyLayout();
     window.setTimeout(() => { input.focus(); resizeInput(); }, 180);
   };
+  let suppressFocusGuide = false;
   const closeFull = () => {
     state.minimized = true;
     state.open = false;
     save(); applyLayout();
+    hideGuide();
+    suppressFocusGuide = true;
     orb.focus();
+    window.setTimeout(() => { suppressFocusGuide = false; }, 0);
   };
   const closeThread = () => {
     if (!state.open) return;
@@ -588,7 +592,7 @@ const setStatus = (text) => {
   guide.onclick = event => { if (event.target !== guideClose) openFull(); };
   guideClose.onclick = event => { event.stopPropagation(); state.guideClosed = true; save(); hideGuide(); };
   orb.addEventListener('mouseenter', () => { if (state.minimized && !state.guideClosed) showGuide(false); });
-  orb.addEventListener('focus', () => { if (state.minimized && !state.guideClosed) showGuide(false); });
+  orb.addEventListener('focus', () => { if (!suppressFocusGuide && state.minimized && !state.guideClosed) showGuide(false); });
   orb.addEventListener('mouseleave', () => {
     if (state.minimized && !state.guideClosed && !guide.hidden) {
       clearTimeout(guideTimer);

@@ -52,8 +52,8 @@ async function ensureChrome() {
 }
 
 class Cdp {
-  constructor(url) {
-    this.url = url; this.seq = 0; this.pending = new Map(); this.events = new Map();
+  constructor(url, targetId) {
+    this.url = url; this.targetId = targetId; this.seq = 0; this.pending = new Map(); this.events = new Map();
     this.consoleErrors = []; this.networkFailures = []; this.badResponses = []; this.requests = new Map();
   }
   async connect() {
@@ -107,10 +107,16 @@ class Cdp {
 }
 
 async function connectPage() {
-  const targets = await getJson(`${endpoint}/json`);
-  const target = targets.find(item => item.type === 'page');
+  let targets = await getJson(`${endpoint}/json`);
+  let target = targets.find(item => item.type === 'page');
+  if (!target) {
+    await fetch(`${endpoint}/json/new?about:blank`, {method: 'PUT'});
+    await sleep(300);
+    targets = await getJson(`${endpoint}/json`);
+    target = targets.find(item => item.type === 'page');
+  }
   if (!target) throw new Error('No page target');
-  const cdp = new Cdp(target.webSocketDebuggerUrl);
+  const cdp = new Cdp(target.webSocketDebuggerUrl, target.id);
   await cdp.connect();
   for (const domain of ['Page', 'Runtime', 'Log', 'Network', 'DOM']) await cdp.cmd(`${domain}.enable`);
   await cdp.cmd('Network.setCacheDisabled', {cacheDisabled: true});
@@ -192,6 +198,7 @@ async function main() {
     await navigate(cdp, `${base}/`);
     await evaluate(cdp, 'sessionStorage.clear()');
     await navigate(cdp, `${base}/`);
+    await evaluate(cdp, `window.__qingxiuPageshow = []; window.addEventListener('pageshow', event => window.__qingxiuPageshow.push(event.persisted));`);
     const startPath = await evaluate(cdp, 'location.pathname');
     await clickSelector(cdp, '#site-nav a[data-nav="catalog"]');
     await waitFor(cdp, "location.pathname === '/catalog'", 8000, 'catalog navigation');
@@ -205,10 +212,13 @@ async function main() {
     const afterBackPath = await evaluate(cdp, 'location.pathname');
     await sleep(1400);
     const afterBackSettled = await evaluate(cdp, 'location.pathname');
-    report.scenarios.f1Back = {startPath, catalogPath, historyLength, afterBackPath, afterBackSettled};
+    const pageshowPersisted = await evaluate(cdp, `Array.isArray(window.__qingxiuPageshow) ? window.__qingxiuPageshow.slice() : null`);
+    report.scenarios.f1Back = {startPath, catalogPath, historyLength, afterBackPath, afterBackSettled, pageshowPersisted};
     check('F1 desktop link navigation reaches /catalog', catalogPath === '/catalog');
     check('F1 browser back stays on / after 900ms', afterBackPath === '/', afterBackPath);
     check('F1 no BFCache bounce after 2.3s', afterBackSettled === '/', afterBackSettled);
+    check('F1 back path exercised BFCache restore', Array.isArray(pageshowPersisted) && pageshowPersisted.includes(true),
+      JSON.stringify(pageshowPersisted));
     check('F1 console/network clean on back path', cdp.consoleErrors.length === 0 && cdp.networkFailures.length === 0,
       JSON.stringify({errors: cdp.consoleErrors, network: cdp.networkFailures}));
     const homeShot = await screenshot(cdp, 'fix-1440-home-after-back.png');
@@ -242,8 +252,15 @@ async function main() {
     await clickSelector(cdp, '#ai-widget-orb');
     await sleep(300);
     // close the opened panel again and hover the orb to show the contextual guide on demand.
+    await cdp.cmd('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 10, y: 10});
+    await sleep(100);
     await evaluate(cdp, "document.getElementById('ai-widget-minimize')?.click()");
     await sleep(250);
+    const afterMinimize = await evaluate(cdp, `(() => {
+      document.getElementById('ai-widget-orb')?.blur();
+      return {guideHidden: document.getElementById('ai-widget-guide').hidden};
+    })()`);
+    check('F18 guide stays hidden after minimize until hover/focus', afterMinimize.guideHidden === true, JSON.stringify(afterMinimize));
     const orbCenter = await evaluate(cdp, `(() => {const r=document.getElementById('ai-widget-orb').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})()`);
     await cdp.cmd('Input.dispatchMouseEvent', {type: 'mouseMoved', x: orbCenter.x, y: orbCenter.y});
     await sleep(350);
@@ -449,7 +466,7 @@ async function main() {
     console.log(`\nchecks=${checks.length} failures=${report.failed} -> ${jsonOut}`);
   } finally {
     cdp.close();
-    try { await fetch(`${endpoint}/json/close`); } catch { /* optional */ }
+    try { if (cdp.targetId) await fetch(`${endpoint}/json/close/${encodeURIComponent(cdp.targetId)}`); } catch { /* optional */ }
   }
 }
 

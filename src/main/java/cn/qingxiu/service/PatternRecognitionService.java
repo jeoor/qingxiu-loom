@@ -122,15 +122,24 @@ public final class PatternRecognitionService {
         List<Feature> current = state.features();
         boolean warmed = current != null;
         int indexed = warmed ? current.size() : 0;
-        FusionModel currentModel = model;
+        FusionModel currentModel;
+        String modelStateNow;
+        String modelIssueNow;
+        synchronized (PatternRecognitionService.class) {
+            currentModel = model;
+            modelStateNow = modelState;
+            modelIssueNow = modelIssue;
+        }
         String modelName = currentModel != null ? currentModel.version() : "deterministic-fusion-v1";
         String engine = engineFor(currentModel);
         List<String> warnings = new ArrayList<>();
-        if ("missing-fallback".equals(modelState)) warnings.add("recognition-model-missing: deterministic fallback");
-        if ("invalid-fallback".equals(modelState)) warnings.add("recognition-model-invalid(" + modelIssue + "): deterministic fallback");
+        if (!modelLoaded || "not-loaded".equals(modelStateNow)) warnings.add("recognition-model-not-loaded");
+        if ("missing-fallback".equals(modelStateNow)) warnings.add("recognition-model-missing: deterministic fallback");
+        if ("invalid-fallback".equals(modelStateNow)) warnings.add("recognition-model-invalid(" + modelIssueNow + "): deterministic fallback");
         if (!warmed) warnings.add("index-not-warmed");
-        boolean degraded = !warmed || !state.failures().isEmpty() || modelState.endsWith("fallback");
-        return new Diagnostics(engine, modelName, modelState, state.version(), indexed, state.total(), warmed,
+        boolean degraded = !warmed || !state.failures().isEmpty() || !modelLoaded
+            || "not-loaded".equals(modelStateNow) || modelStateNow.endsWith("fallback");
+        return new Diagnostics(engine, modelName, modelStateNow, state.version(), indexed, state.total(), warmed,
             degraded, List.copyOf(state.failures()), List.copyOf(warnings));
     }
 
@@ -657,6 +666,10 @@ public final class PatternRecognitionService {
                     .append(entry.getProject()).append('|').append(entry.getDescription()).append('|')
                     .append(entry.getImage()).append('|').append(entry.getReferenceImage()).append('|')
                     .append(entry.getDisplayImage()).append('|').append(entry.getLicense()).append('|')
+                    .append(entry.getRegion()).append('|').append(entry.getAttribution()).append('|')
+                    .append(entry.getOriginFigure()).append('|').append(entry.getOriginPage()).append('|')
+                    .append(entry.getRedrawNote()).append('|').append(entry.isEditable()).append('|')
+                    .append(entry.getPixelWidth()).append('x').append(entry.getPixelHeight()).append('|')
                     .append(entry.getSourceIds()).append('|').append(entry.getSourceType()).append('|')
                     .append(entry.getSampleType()).append('|').append(entry.getDnaJson()).append('\n');
             }

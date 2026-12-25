@@ -16,12 +16,19 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.*;
 import java.util.*;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import java.awt.image.BufferedImage;
 
 /** Initial demo endpoints. Full transactional work APIs are specified in docs/api.md. */
 public final class ApiServlet extends HttpServlet {
     private final Gson gson = new Gson();
+    private static final int MAX_IMAGE_EDGE = 2048;
+    private static final long MAX_IMAGE_PIXELS = 4_194_304L;
+    private static final Semaphore RECOGNITION_SLOTS = new Semaphore(4, true);
 
     @Override public void init() throws ServletException {
         Thread warmup = new Thread(() -> {
@@ -42,6 +49,32 @@ public final class ApiServlet extends HttpServlet {
     private void send(HttpServletResponse res, int status, Object body) throws IOException {
         res.setStatus(status); res.setContentType("application/json;charset=UTF-8");
         res.getWriter().write(gson.toJson(body));
+    }
+
+    /** Read image dimensions from the header before allocating pixels; rejects bombs and malformed data. */
+    private static BufferedImage readBoundedImage(byte[] imageBytes) {
+        try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(imageBytes))) {
+            if (input == null) throw new IllegalArgumentException("image stream unavailable");
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+            if (!readers.hasNext()) throw new IllegalArgumentException("unsupported image format");
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(input, true, true);
+                int width = reader.getWidth(0);
+                int height = reader.getHeight(0);
+                if (width < 8 || height < 8 || width > MAX_IMAGE_EDGE || height > MAX_IMAGE_EDGE
+                    || (long) width * height > MAX_IMAGE_PIXELS) {
+                    throw new IllegalArgumentException("image dimensions out of range");
+                }
+                BufferedImage image = reader.read(0);
+                if (image == null) throw new IllegalArgumentException("image decode failed");
+                return image;
+            } finally {
+                reader.dispose();
+            }
+        } catch (java.io.IOException error) {
+            throw new IllegalArgumentException("image decode failed", error);
+        }
     }
 
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
@@ -108,6 +141,27 @@ public final class ApiServlet extends HttpServlet {
     }
 
     private void recognize(HttpServletRequest req, HttpServletResponse res) throws IOException {
+        boolean acquired;
+        try {
+            acquired = RECOGNITION_SLOTS.tryAcquire(500, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            send(res, 503, Map.of("error", "图案识别暂不可用", "code", "RECOGNIZE_UNAVAILABLE"));
+            return;
+        }
+        if (!acquired) {
+            res.setHeader("Retry-After", "1");
+            send(res, 429, Map.of("error", "识别请求较多，请稍后重试。", "code", "RECOGNIZE_BUSY"));
+            return;
+        }
+        try {
+            recognizeInternal(req, res);
+        } finally {
+            RECOGNITION_SLOTS.release();
+        }
+    }
+
+    private void recognizeInternal(HttpServletRequest req, HttpServletResponse res) throws IOException {
         byte[] bytes = req.getInputStream().readNBytes(220 * 1024 + 1);
         if (bytes.length > 220 * 1024) { send(res, 413, Map.of("error", "请求过大")); return; }
         JsonObject input;
@@ -123,11 +177,7 @@ public final class ApiServlet extends HttpServlet {
                 String encoded = thumb.startsWith("data:") && thumb.contains(",") ? thumb.substring(thumb.indexOf(',') + 1) : thumb;
                 byte[] imageBytes = Base64.getDecoder().decode(encoded);
                 if (imageBytes.length > 180 * 1024) { send(res, 413, Map.of("error", "识别缩略图过大", "code", "IMAGE_TOO_LARGE")); return; }
-                BufferedImage image = ImageIO.read(new ByteArrayInputStream(imageBytes));
-                if (image == null || image.getWidth() < 8 || image.getHeight() < 8 || image.getWidth() > 2048 || image.getHeight() > 2048) {
-                    send(res, 400, Map.of("error", "识别缩略图无法读取", "code", "BAD_IMAGE"));
-                    return;
-                }
+                BufferedImage image = readBoundedImage(imageBytes);
                 var catalog = ApplicationData.catalog(getServletContext());
                 var assets = catalog.getAssets();
                 var results = PatternRecognitionService.recognize(assets, image, path -> getServletContext().getResourceAsStream("/" + path));
