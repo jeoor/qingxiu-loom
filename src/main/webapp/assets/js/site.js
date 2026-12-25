@@ -116,7 +116,7 @@ if(location.hash.startsWith('#/')){
     if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261222a');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261225a');mountStudioAi();}}
     if(page==='insights'){const {mountInsights}=await import('./insights.js?v=20261220c');await mountInsights();}
     if(page==='pattern'){const {mountPattern}=await import('./pattern.js?v=20261220b');await mountPattern();}
-    if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261225a');await mountAssistant();}
+    if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261225b');await mountAssistant();}
     if(page==='account'){const {mountAccount}=await import('./account.js?v=20261220c');mountAccount();}
     if(page==='catalog'){const {mountQuickView}=await import('./quick-view.js?v=20261220b');mountQuickView();}
     if(page==='recognize'){const {mountRecognize}=await import('./recognize.js?v=20261222e');await mountRecognize();}
@@ -130,7 +130,6 @@ if(location.hash.startsWith('#/')){
     try{const {mountAiWidget}=await import('./ai-widget.js?v=20261225a');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }
-
 
 
 

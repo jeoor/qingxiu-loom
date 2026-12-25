@@ -273,7 +273,7 @@ export async function mountAssistant() {
     clearState(list);
     list.innerHTML = '';
     if (!historyItems.length) {
-      list.innerHTML = '<p class="assistant-history-empty">还没有保存的对话。直接问一句，登录后的对话会自动归档在这里。</p>';
+      list.innerHTML = '<p class="assistant-history-empty">还没有保存的对话。</p>';
       return;
     }
     let groupName = '';
@@ -624,7 +624,7 @@ export async function mountAssistant() {
     status.textContent = ready ? '' : 'AI 尚未配置';
   }
   if (!session.authenticated) {
-    list.innerHTML = '<p class="assistant-history-empty">登录后查看历史会话。未登录也可以直接试用一次，对话不会保存。</p>';
+    list.innerHTML = '<p class="assistant-history-empty">登录后查看历史会话。</p>';
     showWelcome();
   } else {
     const items = await refreshHistory();
