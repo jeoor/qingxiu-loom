@@ -621,7 +621,7 @@ export async function mountAssistant() {
   ready = !!session.agentEnabled;
   if (status) {
     status.className = ready ? 'agent-status ready' : 'agent-status off';
-    status.textContent = ready ? `在线 · ${session.agentModel || 'DeepSeek'}` : 'AI 尚未配置';
+    status.textContent = ready ? '' : 'AI 尚未配置';
   }
   if (!session.authenticated) {
     list.innerHTML = '<p class="assistant-history-empty">登录后查看历史会话。未登录也可以直接试用一次，对话不会保存。</p>';

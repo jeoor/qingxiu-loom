@@ -42,7 +42,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.3 18-4.2-7.5L3 9.3 21 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
-      <div class="ai-widget-meta"><span id="ai-widget-status" class="is-loading">正在连接…</span><small>Enter 发送 · Shift + Enter 换行</small></div>
+      <div class="ai-widget-meta"><span id="ai-widget-status" role="status" aria-live="polite"></span></div>
     </form>
   </section>
   <button class="ai-widget-capsule" id="ai-widget-orb" type="button" aria-label="打开青绣 AI 助手" title="打开青绣 AI 助手" aria-expanded="false">

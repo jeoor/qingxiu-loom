@@ -2326,3 +2326,5 @@ body[data-page="catalog"] .pattern-grid .pattern-card:first-child .image-version
     flex-basis:100%;margin-left:0;text-align:right;font-size:12px
   }
 }
+
+#agent-status:empty,#studio-ai-status:empty{display:none}

@@ -279,8 +279,10 @@ export function mountAiWidget() {
     });
   };
 const setStatus = (text) => {
-  status.textContent = text || '';
-  status.classList.toggle('is-loading', /^正在/.test(text || ''));
+  const value = text || '';
+  status.textContent = value;
+  status.classList.toggle('is-loading', /^正在/.test(value));
+  if (status.parentElement) status.parentElement.style.display = value ? '' : 'none';
 };
   const saveMessages = () => { state.messages = state.messages.slice(-MAX_MESSAGES); save(); };
   const setBusy = (value) => {
@@ -676,10 +678,10 @@ const setStatus = (text) => {
   renderThread();
   applyLayout();
   resizeInput();
-  setStatus('正在连接…');
+  setStatus('');
   connect().then(() => {
     ready = !!session.agentEnabled;
-    setStatus(ready ? '在线 · 可直接提问' : 'AI 暂未配置');
+    setStatus(ready ? '' : 'AI 暂未配置');
     setBusy(false);
   }).catch(() => {
     ready = false; setStatus('AI 状态暂不可用'); setBusy(false);

@@ -121,7 +121,7 @@ export function mountStudioAi() {
   const ready = !!session.agentEnabled;
   open.onclick = () => {
     context.textContent = currentContext();
-    setStatus(ready ? '写下你的问题，AI 会结合当前画布给建议。' : 'AI 暂未配置。');
+    setStatus(ready ? '' : 'AI 暂未配置。');
     ask.disabled = !ready;
     question.disabled = !ready;
     dialog.show();

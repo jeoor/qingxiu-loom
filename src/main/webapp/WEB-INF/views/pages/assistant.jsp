@@ -3,7 +3,7 @@
 <div class="wrap page assistant-page">
   <div class="assistant-intro">
     <div><span class="eyebrow">AI 工作台</span><h1>直接对话，让线索留成档案。</h1><p>在这里直接向青绣 AI 提问或上传纹样图片；会话按时间归档，标题由 AI 根据对话内容自动生成。</p></div>
-    <span id="agent-status" class="agent-status is-loading">正在准备…</span>
+    <span id="agent-status" class="agent-status" role="status" aria-live="polite"></span>
   </div>
 
   <div class="assistant-archive">
@@ -45,7 +45,6 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20.5 13.5-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-2.8-2.8l7.8-7.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <input type="file" id="assistant-chat-file" accept="image/jpeg,image/png,image/webp" hidden>
-            <small>Enter 发送 · Shift + Enter 换行</small>
           </div>
           <button class="btn primary" type="submit" id="assistant-chat-send">发送</button>
         </div>
