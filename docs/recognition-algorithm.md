@@ -475,3 +475,23 @@ matchMode = local  ⇔ S_L≥8 ∧ G_exact   （与 EXACT 的几何/局部支持
 ```
 
 参考关键点、粗描述子和融合模型只在启动/预热时构建；每个请求只准备查询图、扫描索引并验证候选。当前实现不在请求中写数据库、写磁盘或调用外部视觉服务。
+
+## 12. 固定角度图标快速通道（icon）
+
+`PatternRecognitionService.fastRecognize` 提供独立的固定角度快速通道，现有拍照/局部检索链路保持不变；`/api/recognize` 的 `mode` 为 `auto`（默认）或 `icon` 时先尝试该通道，不确定则回退完整链路，`photo` 强制完整链路。快速通道只使用原方向参考变体，不构造 ORB 关键点、不扫描局部描述子、不执行 RANSAC。
+
+```text
+S_p  = 1 - Hamming(pHash_query, pHash_ref) / 63
+S_dh = 1 - Hamming(dHash_query, dHash_ref) / 64
+S_c  = 颜色直方图交集（4×4×4 Lab）
+S_e  = 12-bin 方向直方图循环余弦相似度
+
+P_fast = 0.35·S_p + 0.25·S_dh + 0.25·S_c + 0.15·S_e
+
+快速返回 EXACT 的条件：
+  P_fast ≥ 0.88
+  P_fast - secondBest ≥ 0.08
+  S_p ≥ 0.82, S_dh ≥ 0.65, S_c ≥ 0.85
+```
+
+不满足条件返回 `null`，由调用方回退完整链路；因此颜色不同但形状相似的图标不会仅凭灰度/哈希得到快速 EXACT。`evidence` 标记 `fastPath=true`、`matchMode:"icon"`、`model:"fast-icon-v1"`，顶层 `engine` 为 `icon-fast-v1`。本机开发机热身后纯快速特征匹配（不含 HTTP 和图片解码）约 **1.15ms**；这是快速通道指标，不代表完整 photo 链路（仍约 68–76ms，不含解码）。

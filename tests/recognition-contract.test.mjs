@@ -32,6 +32,8 @@ test('global + local recognition: two recall channels, multi-scale ORB-lite, RAN
   assert.ok(service.includes('private static List<Candidate> recall('), 'must have explicit recall stage');
   assert.ok(service.includes('for (Candidate candidate : candidates)') && service.includes('OrbLite.verify('), 'only recalled candidates run ORB/RANSAC');
   assert.ok(service.includes('exactGeometry(') && service.includes('bestExact') && service.includes('exactQuality('), 'must gate EXACT with geometry/local support and keep a single EXACT');
+  assert.ok(service.includes('fastRecognize(') && service.includes('FAST_SCORE_MIN') && service.includes('fast-icon-v1'), 'must provide a strict fixed-angle icon fast path');
+  assert.ok(api.includes('fastRecognize(') && api.includes('BAD_MODE') && api.includes('icon-fast-v1'), 'API must expose mode and actual fast engine');
   assert.ok(orb.includes('PYRAMID_SCALES = {1.0, 0.75, 0.56, 0.42, 0.31}'), 'ORB must use a five-scale pyramid for partial/zoomed photos');
   assert.ok(orb.includes('MAX_KEYPOINTS = 500') && orb.includes('queryCoverage') && orb.includes('meanDistance'), 'must index denser keypoints and expose both query/reference coverage');
   assert.ok(orb.includes('FAST_THRESHOLD') && orb.includes('PAIR_X1') && orb.includes('hamming('), 'must use FAST keypoints and rotated BRIEF descriptors');
@@ -92,6 +94,7 @@ test('partial-view evaluation and local retrieval evidence are documented and re
     'engine label must be derived from the actually loaded model');
   assert.ok(api.includes('PatternRecognitionService.diagnosticsPayload()') && api.includes('recognition.get("engine")'),
     'API engine label must describe the actual two-channel path');
+  assert.ok(algorithm.includes('固定角度图标快速通道') && algorithm.includes('P_fast'), 'algorithm doc must document the fast icon channel');
 });
 
 test('layered-flower display label is corrected without cheating applied migrations', () => {

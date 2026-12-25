@@ -24,7 +24,7 @@
   - 完整帧 held-out（`RecognitionRuntimeEval`，100 queries）：Top-1 **98%**、Top-3 **98%**、正确 EXACT **98%**、错误 EXACT **0**；本地热身后 mean 97.1ms / p50 93.4ms / p95 158.4ms；
   - 局部裁剪（`RecognitionPartialEval`，200 queries：center52/center38/tilted55/small55）：Top-1 **95%**、Top-3 **95%**、正确 EXACT **89%**、错误 EXACT **0**；分项 center52 98%/94%、center38 86%/68%、tilted55 98%/96%、small55 98%/98%（Top-1/正确 EXACT）；
   - 局部负样本：30 张未收录论文图版 × 2 种裁剪 = 60 条，任何 EXACT **0/60**（14/60 SIMILAR、46/60 全 UNKNOWN）；
-  - 核心校验：`RecognitionSmokeTest` 10 项检查全部通过（完整帧/center52/center38/tilted55/small55、局部标记与外接框、空白纸面、未收录图版负样本）；本地真实浏览器上传 center52 局部图得到 EXACT 与局部提示；
+  - 核心校验：`RecognitionSmokeTest` 12 项检查全部通过（完整帧/固定角度快速通道/部分裁剪回退/center52/center38/tilted55/small55、局部标记与外接框、空白纸面、未收录图版负样本）；本地真实浏览器上传 center52 局部图得到 EXACT 与局部提示；
   - Context7 `/opencv/opencv` 文档核对（恢复后查询）：确认 ORB 默认 500 特征/1.2×/8 层、用 Harris 角点响应挑选 FAST 候选、二值描述子 Hamming、cross-check 与 ratio test 的关系、`estimateAffinePartial2D` 的 2 点/4 DOF/RANSAC 语义；据此将 RANSAC 改为至少 360、最多 800 次、置信度 0.995 自适应停止，并把关键点排序改为 5×5 Harris 响应（局部 Top-1 90%→95%、EXACT 85%→89%、`center38` Top-1 66%→86%）。七尺度、始终互近邻等试验经同数据评测未采用，详情见 [识别算法 §9](docs/recognition-algorithm.md#9-context7-文档核对与对照实验2026-12-24)；
   - 性能—效果优化：位掩码 FAST-9 环检测、积分图 O(1) Harris 查询、自适应 RANSAC；完整帧 mean 125.2ms→97.1ms（p95 185.5ms→158.4ms，约 -22%），局部 200 queries 平均 137.0ms→107.9ms，局部/完整帧指标与零错误 EXACT 不回退。归一化 320/352px、Top6 候选、cell 级 Harris 等探索因效果或错误 EXACT 回退未采用；参数与设计见 [识别算法 §10](docs/recognition-algorithm.md#10-性能与参数设计2026-12-24)；
   - 历史（2026-12-21，三尺度整图）Top-1 94%、Top-3 96%、True-in-Top-8 97%、EXACT 召回 86%、负候选误接受 0/703 仅作对照。
@@ -42,7 +42,7 @@
 - 镜头缩放修复：查看 W3C Media Capture and Streams 约束语义（Context7 `/websites/w3_tr_mediacapture-streams`）确认 `ideal` 仅尽量满足；原方形 1600×1600 请求会让 Android 相机裁剪/数码变焦，且中心方形裁切预览更显“大”。现仅请求 `facingMode ideal` 的原生全视场，取景框按 `videoWidth/videoHeight` 等比适配（1280×720 → 335×188），拍照截取完整视频帧；资源升 `?v=20261222d`。模拟 1280×720 流实测完整帧识别 EXACT。
 - 视觉能力统一：不另设独立多模态视觉模型/第二套密钥；带图提问与识图页 AI 视觉复核都走现有全局 `deepseek-flash`（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，`/api/agent/runs` → `ai-service`），图片只以 384px 缩略图/用户图+候选图拼图的形式随请求发送。
 - 论文原始照片评测（`RecognitionPaperEval.java`，2026-12-24 复评）：16 个真实取样的论文区域裁切 Top-1/Top-3/EXACT 均 16/16，错误 EXACT 0；29 张整图版 Top-1/EXACT 为 11/29、10/29（整页≠单纹样），错误 EXACT 0；30 张未收录论文图版负样本 0 EXACT、23/30 UNKNOWN、7/30 SIMILAR。是真实照片补充证据，但与 gallery 同源，不等于全新独立实拍。
-- 检查（2026-12-25 修复后）：`scripts/check_project.py` 通过；Java/JSP 12356 行、JS 7015、CSS 4024（server/JS 63.79%，含 CSS 52.81%）。
+- 检查（2026-12-25 修复后）：`scripts/check_project.py` 通过；Java/JSP 12450 行、JS 7015、CSS 4024（server/JS 63.96%，含 CSS 53.00%）。
 
 ## 架构审查修复批次（2026-12-25）
 
@@ -90,8 +90,8 @@
 3. 用真实强透视样本评估是否需要仿射/单应。
 4. 更低误接受的 SIMILAR 校准或前端匹配区域可视化（API 已返回内点外接框）。
 5. 可选的部署者自有 CDN 说明（仓库默认全部本地资源，不提供任何个人图床地址）。
-6. F2 后续：把 `AuthService`/`AccountDeletionService`/`CommunityService`/`NotificationService`/`SiteCommandService`/`AiConversationService` 的剩余 JDBC 分批移入对应 Repository（保持现有事务/归属与真实 MySQL 测试）；不得以空壳类凑数。
-7. 纹样识别算法审查（2026-12-25）：P0-1 已在 `ApiServlet` 改为先用 `ImageReader` 校验头部尺寸与总像素再解码（2048px / 4,194,304 像素上限）；P0-3 已加识别接口独立 4 并发许可、500ms 等待、429 `RECOGNIZE_BUSY`；P0-2 的 5ms 固定角度快速通道未实现（当前仍是拍照/局部检索链路，本地热身后约 68–76ms，不含解码）；P1（模型重训/颜色门槛/匹配缓存/热刷新）仍待评估。详见 [审查记录](docs/architecture/review/2026-12-25-recognition-algorithm-review.md)。
+6. F2 后续：`AccountDeletionService` 的 SQL 已移入 `AccountRepository`（保留单事务）；继续把 `AuthService`、`WorkService` 写事务、`CommunityService`、`NotificationService`、`SiteCommandService`、`AiConversationService`、`ProfileService`、`AdminService` 的剩余 JDBC 分批迁入对应 Repository（保持事务/归属与真实 MySQL 测试）；不得以空壳类凑数。
+7. 纹样识别算法审查（2026-12-25）：P0-1 已改为先用 `ImageReader` 校验头部尺寸与总像素再解码（2048px / 4,194,304 像素上限）；P0-3 已加识别接口独立 4 并发许可、500ms 等待、429 `RECOGNIZE_BUSY`；P0-2 已新增固定角度 `icon` 快速通道（`mode=auto|icon|photo`，pHash/dHash/4×4×4 颜色/方向硬门槛，纯特征查询本机约 1.15ms，部分裁剪自动回退完整链路）；拍照/局部 photo 链路仍约 68–76ms，不含解码；P1（模型重训/颜色门槛/匹配缓存/热刷新）仍待评估。详见 [审查记录](docs/architecture/review/2026-12-25-recognition-algorithm-review.md)。
 
 ## 公开仓库清理与部署验证（2026-12-22）
 

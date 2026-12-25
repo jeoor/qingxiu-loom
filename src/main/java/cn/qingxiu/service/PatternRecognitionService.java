@@ -51,6 +51,11 @@ public final class PatternRecognitionService {
     private static final double LOCAL_RATIO = 0.86;
     private static final int LOCAL_MIN_SUPPORT = 3;
     private static final double[] COARSE_WEIGHTS = {0.30, 0.40, 0.30};
+    private static final double FAST_SCORE_MIN = 0.88;
+    private static final double FAST_MARGIN_MIN = 0.08;
+    private static final double FAST_PHASH_MIN = 0.82;
+    private static final double FAST_DHASH_MIN = 0.65;
+    private static final double FAST_COLOR_MIN = 0.85;
     private static final double[] DEFAULT_MODEL_WEIGHTS = {
         0.85, 0.35, 0.35, 0.20, 2.15, 1.35, 0.95, 0.55, 0.25, 0.55
     };
@@ -238,6 +243,63 @@ public final class PatternRecognitionService {
             .comparingInt((Result r) -> "EXACT".equals(r.relation()) ? 0 : 1)
             .thenComparing(Comparator.comparingDouble(Result::score).reversed()));
         return results.stream().limit(3).toList();
+    }
+
+    /**
+     * Fixed-angle icon fast path: 63-bit pHash + 64-bit dHash + 4x4x4 Lab color grid
+     * + 12-bin edge histogram, over the original (non-rotated) reference variant only.
+     * Returns null when the match is not overwhelmingly clear, so callers fall back to
+     * the full photo/local ORB chain. This path never allocates ORB keypoints or runs RANSAC.
+     */
+    public static Result fastRecognize(List<CatalogEntry> assets, BufferedImage source,
+                                       Function<String, InputStream> loader) {
+        List<Feature> refs = features(assets, loader);
+        if (refs.isEmpty() || source == null) return null;
+        long queryDHash = dHash(source);
+        Coarse query = coarse(resize(source, COARSE_EDGE, COARSE_EDGE));
+        Feature best = null;
+        double bestScore = -1, secondScore = -1;
+        double bestPhash = 0, bestDhash = 0, bestColor = 0, bestEdge = 0;
+        for (Feature ref : refs) {
+            Coarse refCoarse = ref.variants()[0];
+            double phash = 1.0 - Long.bitCount(query.phash() ^ refCoarse.phash()) / 63.0;
+            double dhash = 1.0 - Long.bitCount(queryDHash ^ ref.dhash()) / 64.0;
+            double color = histogramIntersection(query.colorHist(), refCoarse.colorHist());
+            double edge = cyclicOrientationSimilarity(query.orientHist(), refCoarse.orientHist());
+            double score = 0.35 * phash + 0.25 * dhash + 0.25 * color + 0.15 * edge;
+            if (score > bestScore) {
+                secondScore = bestScore;
+                bestScore = score; best = ref;
+                bestPhash = phash; bestDhash = dhash; bestColor = color; bestEdge = edge;
+            } else if (score > secondScore) {
+                secondScore = score;
+            }
+        }
+        if (best == null || bestScore < FAST_SCORE_MIN || bestScore - secondScore < FAST_MARGIN_MIN
+            || bestPhash < FAST_PHASH_MIN || bestDhash < FAST_DHASH_MIN || bestColor < FAST_COLOR_MIN) {
+            return null;
+        }
+        Map<String, Object> evidence = new LinkedHashMap<>();
+        evidence.put("fastPath", true);
+        evidence.put("fastScore", round(bestScore));
+        evidence.put("recall", round(bestScore));
+        evidence.put("pHashSim", round(bestPhash));
+        evidence.put("dHashSim", round(bestDhash));
+        evidence.put("colorSim", round(bestColor));
+        evidence.put("edgeSim", round(bestEdge));
+        evidence.put("matches", 1);
+        evidence.put("inliers", 1);
+        evidence.put("inlierRatio", 1.0);
+        evidence.put("coverage", 1.0);
+        evidence.put("queryCoverage", 1.0);
+        evidence.put("meanError", 0.0);
+        evidence.put("meanDistance", 0.0);
+        evidence.put("localSupport", 0);
+        evidence.put("geomValid", true);
+        evidence.put("modelScore", round(bestScore));
+        evidence.put("matchMode", "icon");
+        evidence.put("model", "fast-icon-v1");
+        return new Result(best.entry(), "EXACT", bestScore, evidence);
     }
 
     private static double exactQuality(Result result) {

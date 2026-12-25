@@ -55,10 +55,18 @@ public final class RecognitionSmokeTest {
         check("full-frame recognizes " + TARGET, top(full).equals(TARGET) && "EXACT".equals(relation(full)),
             detail(full));
 
+        PatternRecognitionService.Result fast = PatternRecognitionService.fastRecognize(entries, source, loader);
+        check("fixed-angle fast path recognizes " + TARGET,
+            fast != null && TARGET.equals(fast.entry().getId()) && "EXACT".equals(fast.relation())
+                && Boolean.TRUE.equals(fast.evidence().get("fastPath")),
+            fast == null ? "null" : fast.entry().getId() + "/" + fast.relation());
+
         BufferedImage crop52 = query(source, 0.52, true, 0);
         List<PatternRecognitionService.Result> local = recognize(entries, crop52, loader);
         check("center52 partial crop returns EXACT", top(local).equals(TARGET) && "EXACT".equals(relation(local)),
             detail(local));
+        check("fixed-angle fast path declines partial crop",
+            PatternRecognitionService.fastRecognize(entries, crop52, loader) == null, "partial crop must fall back");
         if (!local.isEmpty()) {
             Map<String, Object> evidence = local.get(0).evidence();
             check("partial EXACT is marked local", "local".equals(evidence.get("matchMode")), String.valueOf(evidence.get("matchMode")));

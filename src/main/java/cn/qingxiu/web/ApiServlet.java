@@ -13,11 +13,13 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.*;
 import java.util.*;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
@@ -172,6 +174,18 @@ public final class ApiServlet extends HttpServlet {
             return;
         }
         String thumb = input.has("thumb") && input.get("thumb").isJsonPrimitive() ? input.get("thumb").getAsString() : "";
+        String mode = "auto";
+        if (input.has("mode")) {
+            if (!input.get("mode").isJsonPrimitive()) {
+                send(res, 400, Map.of("error", "识别模式无效", "code", "BAD_MODE"));
+                return;
+            }
+            mode = input.get("mode").getAsString();
+            if (!Set.of("auto", "icon", "photo").contains(mode)) {
+                send(res, 400, Map.of("error", "识别模式无效", "code", "BAD_MODE"));
+                return;
+            }
+        }
         if (!thumb.isBlank()) {
             try {
                 String encoded = thumb.startsWith("data:") && thumb.contains(",") ? thumb.substring(thumb.indexOf(',') + 1) : thumb;
@@ -180,7 +194,11 @@ public final class ApiServlet extends HttpServlet {
                 BufferedImage image = readBoundedImage(imageBytes);
                 var catalog = ApplicationData.catalog(getServletContext());
                 var assets = catalog.getAssets();
-                var results = PatternRecognitionService.recognize(assets, image, path -> getServletContext().getResourceAsStream("/" + path));
+                Function<String, InputStream> loader = path -> getServletContext().getResourceAsStream("/" + path);
+                PatternRecognitionService.Result fast = "photo".equals(mode) ? null
+                    : PatternRecognitionService.fastRecognize(assets, image, loader);
+                var results = fast == null ? PatternRecognitionService.recognize(assets, image, loader) : List.of(fast);
+                boolean fastPath = fast != null;
                 Map<String, Object> recognition = PatternRecognitionService.diagnosticsPayload();
                 if (results.isEmpty()) {
                     Map<String, Object> empty = new LinkedHashMap<>();
@@ -197,7 +215,8 @@ public final class ApiServlet extends HttpServlet {
                 Map<String, Object> body = new LinkedHashMap<>();
                 body.put("matches", results.stream().map(PatternRecognitionService::payload).toList());
                 body.put("relation", top.relation());
-                body.put("engine", recognition.get("engine"));
+                body.put("engine", fastPath ? "icon-fast-v1" : recognition.get("engine"));
+                body.put("fastPath", fastPath);
                 body.put("recognitionDegraded", recognition.get("degraded"));
                 body.put("recognition", recognition);
                 body.put("cardHtml", RecognitionCardRenderer.render(top.entry(), top.relation(),

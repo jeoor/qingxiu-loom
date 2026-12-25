@@ -13,6 +13,7 @@ const page = read('src/main/java/cn/qingxiu/web/PageServlet.java');
 const agent = read('src/main/java/cn/qingxiu/web/AgentServlet.java');
 const work = read('src/main/java/cn/qingxiu/service/WorkService.java');
 const account = read('src/main/java/cn/qingxiu/service/AccountDeletionService.java');
+const accountRepo = read('src/main/java/cn/qingxiu/repository/AccountRepository.java');
 const auth = read('src/main/java/cn/qingxiu/service/AuthService.java');
 const authServlet = read('src/main/java/cn/qingxiu/web/AuthServlet.java');
 const guestIdentity = read('src/main/java/cn/qingxiu/service/GuestIdentityService.java');
@@ -55,7 +56,8 @@ test('F5/F8/F9 work restore/delete/list paths use shared validation and reposito
   assert.match(work, /历史版本包含已移出当前目录的素材/, 'restore must explain archived assets');
   assert.match(work, /WorkRepository\.list\(con, userId, 100\)/, 'list must use the batch repository');
   assert.match(work, /WorkRepository\.deleteWorkDependents\(con, workId\)/, 'delete must use FK-safe helper');
-  assert.match(account, /WorkRepository\.deleteWorkDependents\(con, workId\)/, 'account deletion must use FK-safe helper');
+  assert.match(account, /AccountRepository\.deleteAccountData\(con, userId\)/, 'account deletion must delegate to repository');
+  assert.match(accountRepo, /WorkRepository\.deleteWorkDependents\(con, workId\)/, 'account repository must use FK-safe helper');
   assert.doesNotMatch(account, /DELETE FROM work_version WHERE work_id=\?/, 'account deletion must not delete versions directly');
 });
 
