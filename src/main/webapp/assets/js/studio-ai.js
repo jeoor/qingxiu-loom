@@ -104,7 +104,22 @@ export function mountStudioAi() {
   const open = document.getElementById('studio-ai-open');
   const dialog = document.getElementById('studio-ai-dialog');
   if (!open || !dialog) return;
+  const orb = document.getElementById('studio-ai-orb');
   const panel = new SheetOverlay(dialog, {initialFocus: '#studio-ai-question'});
+  const syncOrb = () => {
+    if (!orb) return;
+    const expanded = panel.isOpen;
+    orb.setAttribute('aria-expanded', String(expanded));
+    orb.setAttribute('aria-label', expanded ? '收起 AI 协作' : '打开 AI 协作');
+    orb.title = expanded ? '收起 AI 协作' : '打开 AI 协作';
+  };
+  panel.options.onOpen = syncOrb;
+  panel.options.onClose = syncOrb;
+  orb?.addEventListener('click', event => {
+    event.preventDefault();
+    if (panel.isOpen) panel.close('orb');
+    else panel.open(orb);
+  });
   window.qingxiuStudioAi = {
     isOpen: () => panel.isOpen,
     open: () => panel.open(open),

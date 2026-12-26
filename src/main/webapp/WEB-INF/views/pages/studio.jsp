@@ -75,3 +75,6 @@
     </div>
   </div>
 </dialog>
+<button class="studio-ai-orb" id="studio-ai-orb" type="button" aria-controls="studio-ai-dialog" aria-expanded="false" aria-label="打开 AI 协作" title="打开 AI 协作">
+  <img src="${base}assets/images/brand/qingxiu-mark.png" alt="" width="28" height="28">
+</button>

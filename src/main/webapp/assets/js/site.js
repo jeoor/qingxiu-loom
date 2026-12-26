@@ -115,7 +115,7 @@ if(location.hash.startsWith('#/')){
   if(location.hash==='#sources')document.querySelector('[data-dialog-open="sources-dialog"]')?.click();
   try{
     const page=document.body.dataset.page;
-    if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261226c');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261226e');mountStudioAi();}}
+    if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261226c');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261226f');mountStudioAi();}}
     if(page==='insights'){const {mountInsights}=await import('./insights.js?v=20261220c');await mountInsights();}
     if(page==='pattern'){const {mountPattern}=await import('./pattern.js?v=20261220b');await mountPattern();}
     if(page==='catalog'){const {mountCatalogTransitions}=await import('./page-transitions.js?v=20261225a');mountCatalogTransitions();}

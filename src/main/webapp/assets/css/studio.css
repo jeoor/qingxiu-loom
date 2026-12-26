@@ -226,3 +226,36 @@ body[data-page="studio"] .studio-ai-dialog{
     margin:0;
   }
 }
+
+body[data-page="studio"] #studio-ai-open{display:none}
+body[data-page="studio"] .studio-mobile-dock [data-studio-ai]{visibility:hidden;pointer-events:none}
+body[data-page="studio"] .studio-ai-orb{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  z-index:95;
+  display:grid;
+  place-items:center;
+  width:54px;
+  height:54px;
+  padding:0;
+  border-radius:50%;
+  background:linear-gradient(135deg,rgba(21,37,49,.97),rgba(32,56,71,.96));
+  border:1px solid rgba(212,175,110,.65);
+  box-shadow:0 12px 30px rgba(4,14,23,.28),inset 0 1px 0 rgba(255,255,255,.08);
+  color:#f6eddc;
+  cursor:pointer;
+  touch-action:manipulation;
+  transition:transform .2s cubic-bezier(.23,1,.32,1),border-color .2s ease,box-shadow .2s ease;
+}
+body[data-page="studio"] .studio-ai-orb:hover{border-color:rgba(212,175,110,.95);box-shadow:0 16px 36px rgba(4,14,23,.36),inset 0 1px 0 rgba(255,255,255,.12)}
+body[data-page="studio"] .studio-ai-orb:active{transform:scale(.95)}
+body[data-page="studio"] .studio-ai-orb img{width:28px;height:28px;object-fit:contain;pointer-events:none}
+@media(max-width:800px){
+  body[data-page="studio"] .studio-ai-orb{
+    right:16px;
+    bottom:calc(10px + env(safe-area-inset-bottom));
+    width:52px;
+    height:52px;
+  }
+}
