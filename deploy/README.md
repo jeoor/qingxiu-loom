@@ -56,6 +56,28 @@ Copy-Item deploy\deploy.env.example deploy\deploy.env
 - **已有数据库首次接入**（没有 `schema_migrations` 表，例如当前线上库）：先备份并确认结构已是最新，再临时设置 `QINGXIU_DB_BASELINE=1` 跑一次（只登记不执行 SQL），完成后改回 `0`。详见 [database/README.md §5](../database/README.md#5-已有数据库--生产库的-baseline-策略)。
 - 预演/构建也支持分步：`--build-only`（只在本地产出包）、`--skip-build`（复用本地上一个包）、`--package FILE`（用指定包）。
 
+### 1.3 Windows 原生部署（部署包）
+
+发布包同时提供 Linux 与 Windows 安装入口；`tar.gz` 与 `windows.zip` 内容相同。Windows 不要求 WSL，也不依赖 systemd：
+
+前提：Windows 10/11 或 Server 2016+、管理员 PowerShell 5.1+、JDK 17+、Tomcat 10.1（建议注册为 Windows 服务）、MySQL 8.0.16+、Node.js 22.19+（使用 AI 时）。环境文件模板在 `deploy/env/windows-*.env.example`，安装器会校验 `REPLACE_WITH_*` 占位值。
+
+```powershell
+Expand-Archive .\qingxiu-loom-<version>-windows.zip -DestinationPath .\qingxiu
+cd .\qingxiu
+Copy-Item .\deploy\env\windows-app.env.example .\deploy\env\windows-app.env
+Copy-Item .\deploy\env\windows-ai.env.example  .\deploy\env\windows-ai.env
+Copy-Item .\deploy\env\windows-db.env.example  .\deploy\env\windows-db.env
+# 编辑三份 env 文件后：
+Set-ExecutionPolicy -Scope Process Bypass
+.\install.ps1 -TomcatHome C:\tomcat `
+  -AppEnvFile .\deploy\env\windows-app.env `
+  -AiEnvFile .\deploy\env\windows-ai.env `
+  -DbEnvFile .\deploy\env\windows-db.env
+```
+
+`install.ps1 -DryRun` 只做环境预检；支持 `-SkipDb`（DEMO）、`-SkipAi`、`-Baseline`、`-NoRestart`、`-SkipHealthCheck`、`-HttpPort`、`-AiPort`。安装器会备份旧 WAR/配置到 `<AppHome>\backups\pre-<UTC时间>\`，使用机器级环境变量（Tomcat 服务从机器环境继承配置），注册 `QingxiuAI` 开机计划任务，并做 `/api/health` 与 AI `/health` 检查。数据库迁移不自动回滚；不修改 Windows 防火墙与 TLS，Tomcat 回环绑定/Nginx/IIS 方案由部署者按 [`docs/deployment.md`](../docs/deployment.md) 配置。
+
 ## 2. 脚本清单
 
 | 脚本 | 运行位置 | 作用 |
@@ -63,6 +85,8 @@ Copy-Item deploy\deploy.env.example deploy\deploy.env
 | `deploy/deploy.sh` / `deploy.ps1` | 本地客户端 | 构建 WAR + 打包（WAR、AI 入口、SQL、远程脚本）→ 上传 → 通过 SSH 调 `remote-install.sh`；支持 dry-run/build-only/skip-build/skip-db/rollback |
 | `deploy/remote-install.sh` | 服务器（root） | 备份当前 WAR/server.mjs/数据库 → 可选迁移 → 安装 WAR + `server.mjs` → 重启服务 → 健康检查 → 静态资源同步 → 失败自动回滚文件 |
 | `deploy/remote-rollback.sh` | 服务器（root） | 从 `pre-*` 备份目录恢复 WAR + `server.mjs`，重启并校验健康；**不自动恢复数据库** |
+| `install.ps1`（包根目录，源 `deploy/install.ps1`） | Windows 服务器（管理员） | 原生 Windows 安装：校验环境、迁移 DB、安装 WAR/AI、机器级环境变量、计划任务、健康检查与文件回滚 |
+| `deploy/windows/run-ai.ps1` / `stop-ai.ps1` | Windows | 读取 `config\ai.env` 启动/停止 Node AI 服务；安装器注册为 `QingxiuAI` 计划任务 |
 | `start.sh` / `stop.sh` / `status.sh` | 本地 Unix / Git Bash | Unix 版本地启动、停止、状态；只管理自己记录的进程，不误杀 `start.ps1` 启动的实例 |
 | `ai-service/start.sh` | 本地 Unix | 启动/复用 AI 服务（读取 `config/local.properties`，校验 Node 版本与依赖） |
 | `database/migrate.sh` / `migrate.ps1` | 本地/服务器 | 顺序应用 SQL；记录 `schema_migrations`；支持 dry-run、baseline、`--through`、建库、备份、校验和检测 |
@@ -109,7 +133,7 @@ Copy-Item deploy\deploy.env.example deploy\deploy.env
 `deploy.sh` / `deploy.ps1`：
 
 1. 用 `scripts/bootstrap.py` 下载锁定依赖并编译 Java 17，然后按现有 bootstrap/WAR 结构打包：`src/main/webapp` + `target/classes` → `WEB-INF/classes` + `.tools/lib/*.jar` → `WEB-INF/lib`；
-2. 生成发布包 `.runtime/deploy/releases/qingxiu-<UTC时间>-<git短哈希>.tar.gz`（同目录 `.sha256`），内含 `app/qingxiu.war`、`ai-service/`、`database/`（全部 SQL + `migrate.sh`）、`deploy/`（安装/回滚脚本与环境/systemd/Nginx 模板）、根目录 `install.sh`、`README.md`、`VERSION`、`SHA256SUMS`；不打包 `docs/` 与 `database/README.md`；保留最近 `QINGXIU_LOCAL_KEEP` 个包；
+2. 生成 `.runtime/deploy/releases/qingxiu-<UTC时间>-<git短哈希>.tar.gz` 和同内容 `.zip`（各自 `.sha256`），内含 `app/qingxiu.war`、`ai-service/`、`database/`（全部 SQL + `migrate.sh` + `migrate.ps1`）、`deploy/`（Linux 安装/回滚脚本，以及 `env/`、`systemd/`、`nginx/`、`windows/` 模板）、根目录 `install.sh` / `install.ps1`、`README.md`、`VERSION`、`SHA256SUMS`；不打包 `docs/` 与 `database/README.md`；保留最近 `QINGXIU_LOCAL_KEEP` 个包（同时清理 tar/zip）；
 3. 生成仅含 `QINGXIU_*` 配置的临时远端 env（600，本地用后即删），通过 `scp` 上传包、安装脚本与 env 到 `DEPLOY_REMOTE_STAGING/<release>/`；
 4. 通过 `ssh` 执行 `sudo -n bash remote-install.sh --package ... --env remote.env [--skip-db]`；成功后清理远端暂存，失败时保留（env 文件总会删除）。
 
@@ -122,6 +146,16 @@ Copy-Item deploy\deploy.env.example deploy\deploy.env
 5. `systemctl restart qingxiu` → 等待 `/api/health`（若返回 `MYSQL_UNAVAILABLE` 视为失败；`QINGXIU_REQUIRE_MYSQL=1` 时还要求 `storage=MYSQL`）→ 若配置了 `QINGXIU_SYNC_ASSETS_CMD`（你自己的本地静态目录同步）则执行 → `systemctl restart qingxiu-ai` → 等待 `/health`；
 6. 任一步失败（重启、健康检查、静态同步）：自动把备份的 WAR 与 `server.mjs` 恢复、重启并再次校验，然后以非零退出。**数据库不会自动回滚**，备份路径会打印出来；
 7. `--no-restart` 可只安装与迁移；`--skip-ai` 不碰 AI 服务；`--skip-sync` 不跑静态同步；`--dry-run` 只预演。
+
+`install.ps1`（Windows 服务器）按顺序执行：
+
+1. 校验管理员权限、WAR、JDK 17+、Tomcat 10.1、Node/npm、env 文件、占位值和数据库凭据；
+2. 未 `-SkipDb` 时调用 `database/migrate.ps1` 建库/迁移（`-Baseline` 只登记）；迁移前备份到 `<AppHome>\backups\db`；
+3. 复制并保护 `config\app.env` / `ai.env` / `db.env`，把 Java 应用键写入机器环境变量；`PORT` 与 `HTTP_MAX_*` 不写入（外部 Tomcat 由 `server.xml` 控制）；
+4. 安装 AI 文件、`npm ci --omit=dev`，注册开机计划任务 `QingxiuAI`；
+5. 备份并替换 `webapps\ROOT.war`，重启 Tomcat（没有服务时退回 `startup.bat`）；
+6. 检查 `/api/health` 与 AI `/health`；`-SkipHealthCheck` / `-NoRestart` 可分别跳过检查或停止启动服务；
+7. 失败时尝试恢复旧 WAR、配置、AI 入口与机器环境变量；**数据库迁移不自动回滚**。
 
 ## 5. 回滚
 

@@ -52,4 +52,4 @@
 | AI 工具回环 | `AgentToolServlet`、`docs/ai-architecture.md` |
 | 全站 AI 悬浮框 | `src/main/webapp/assets/js/ai-widget.js`、`assets/css/ai-widget.css` |
 | 数据库迁移 | `database/001_schema.sql` 及后续增量；`database/migrate.sh` / `.ps1` |
-| 部署脚本 | `deploy/`、`deploy/README.md`、`start.sh` / `start.ps1` |
+| 部署脚本 | `deploy/`、`deploy/README.md`、`start.sh` / `start.ps1`、发布包 `install.sh` / `install.ps1` |

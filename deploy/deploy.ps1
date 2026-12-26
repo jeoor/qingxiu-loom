@@ -193,13 +193,18 @@ function Find-Python {
 
 function Prune-LocalReleases([string]$Dir, [int]$Keep) {
   if ($Keep -lt 1) { $Keep = 1 }
-  $files = Get-ChildItem -LiteralPath $Dir -Filter 'qingxiu-*.tar.gz' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending
+  $files = Get-ChildItem -LiteralPath $Dir -Filter 'qingxiu-*.tar.gz' -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match '^qingxiu-\d{8}-\d{6}(-[0-9a-f]+)?\.tar\.gz$' } |
+    Sort-Object LastWriteTime -Descending
   $n = 0
   foreach ($f in $files) {
     $n++
     if ($n -gt $Keep) {
       Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
       Remove-Item -LiteralPath ($f.FullName + '.sha256') -Force -ErrorAction SilentlyContinue
+      $zip = $f.FullName -replace '\.tar\.gz$', '.zip'
+      Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
+      Remove-Item -LiteralPath ($zip + '.sha256') -Force -ErrorAction SilentlyContinue
       Write-Log "Pruned old local release: $($f.Name)"
     }
   }
@@ -269,14 +274,17 @@ function Build-Release {
     Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $buildDir 'database') -Force
   }
   Copy-Item -LiteralPath (Join-Path $Root 'database\migrate.sh') -Destination (Join-Path $buildDir 'database\migrate.sh') -Force
+  Copy-Item -LiteralPath (Join-Path $Root 'database\migrate.ps1') -Destination (Join-Path $buildDir 'database\migrate.ps1') -Force
   foreach ($name in @('remote-install.sh', 'remote-rollback.sh')) {
     Copy-Item -LiteralPath (Join-Path $Root "deploy\$name") -Destination (Join-Path $buildDir 'deploy') -Force
   }
   $installSh = Join-Path $Root 'deploy\install.sh'
   if (Test-Path -LiteralPath $installSh) { Copy-Item -LiteralPath $installSh -Destination (Join-Path $buildDir 'install.sh') -Force }
+  $installPs1 = Join-Path $Root 'deploy\install.ps1'
+  if (Test-Path -LiteralPath $installPs1) { Copy-Item -LiteralPath $installPs1 -Destination (Join-Path $buildDir 'install.ps1') -Force }
   $pkgReadme = Join-Path $Root 'deploy\package-README.md'
   if (Test-Path -LiteralPath $pkgReadme) { Copy-Item -LiteralPath $pkgReadme -Destination (Join-Path $buildDir 'README.md') -Force }
-  foreach ($dir in @('env', 'systemd', 'nginx')) {
+  foreach ($dir in @('env', 'systemd', 'nginx', 'windows')) {
     $src = Join-Path $Root "deploy\$dir"
     if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $buildDir "deploy\$dir") -Recurse -Force }
   }
@@ -286,7 +294,10 @@ function Build-Release {
   $sums = @(
     ("{0}  {1}" -f (Get-Sha256 $warFile), 'app/qingxiu.war'),
     ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'ai-service\src\server.mjs')), 'ai-service/src/server.mjs'),
-    ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'database\migrate.sh')), 'database/migrate.sh')
+    ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'database\migrate.sh')), 'database/migrate.sh'),
+    ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'database\migrate.ps1')), 'database/migrate.ps1'),
+    ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'install.sh')), 'install.sh'),
+    ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'install.ps1')), 'install.ps1')
   ) -join "`n"
   [System.IO.File]::WriteAllText((Join-Path $buildDir 'SHA256SUMS'), $sums + "`n", (New-Object System.Text.UTF8Encoding($false)))
 
@@ -297,13 +308,21 @@ function Build-Release {
   $sum = Get-Sha256 $script:PackagePath
   $shaName = Split-Path -Leaf $script:PackagePath
   [System.IO.File]::WriteAllText($script:PackagePath + '.sha256', "$sum  $shaName`n", (New-Object System.Text.UTF8Encoding($false)))
+  $zipPath = $script:PackagePath -replace '\.tar\.gz$', '.zip'
+  & $py -S (Join-Path $Root 'scripts\make_release_zip.py') $buildDir $zipPath
+  if ($LASTEXITCODE -ne 0) { Fail "Python zip packaging failed for $zipPath" }
+  if (-not (Test-Path -LiteralPath $zipPath) -or (Get-Item -LiteralPath $zipPath).Length -eq 0) { Fail "ZIP was not created: $zipPath" }
+  $zipSum = Get-Sha256 $zipPath
+  [System.IO.File]::WriteAllText($zipPath + '.sha256', "$zipSum  $(Split-Path -Leaf $zipPath)`n", (New-Object System.Text.UTF8Encoding($false)))
   Remove-Item -LiteralPath $buildDir -Recurse -Force
   $keep = 5
   $keepText = Get-Cfg 'QINGXIU_LOCAL_KEEP' '5'
   if ($keepText -match '^[0-9]+$') { $keep = [int]$keepText }
   Prune-LocalReleases $releasesDir $keep
   Write-Log "Release package: $($script:PackagePath)"
-  Write-Log "SHA-256:         $sum"
+  Write-Log "Windows package: $zipPath"
+  Write-Log "SHA-256 (tar):   $sum"
+  Write-Log "SHA-256 (zip):   $zipSum"
 }
 
 function Select-Package {

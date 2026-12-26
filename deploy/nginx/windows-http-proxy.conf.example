@@ -1,0 +1,30 @@
+# Optional Windows Nginx reverse-proxy server block (HTTP).
+# Add this block inside the http { ... } section of nginx.conf, then reload Nginx.
+# For HTTPS, create a separate server with your certificate paths; do not commit
+# private keys. Windows Tomcat should listen on 127.0.0.1 only (see docs/deployment.md).
+# The app's /assets/ is already bundled in the WAR; only add a local static alias if
+# you maintain your own copy and have a sync process.
+server {
+    listen       80;
+    server_name  your-domain.example.com;
+
+    client_max_body_size 6m;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        # Overwrite, never append, client-supplied forwarding headers. The app trusts them
+        # only when the TCP peer is in TRUSTED_PROXIES (loopback by default).
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+}
