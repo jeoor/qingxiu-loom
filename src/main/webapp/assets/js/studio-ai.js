@@ -112,6 +112,7 @@ export function mountStudioAi() {
   };
   const form = document.getElementById('studio-ai-form');
   const question = document.getElementById('studio-ai-question');
+  question.addEventListener('focusin', () => dialog.classList.add('is-typing'));
   const ask = document.getElementById('studio-ai-ask');
   const cancel = document.getElementById('studio-ai-cancel');
   const status = document.getElementById('studio-ai-status');
@@ -392,6 +393,7 @@ export function mountStudioAi() {
   };
 
   dialog.addEventListener('close', () => {
+    dialog.classList.remove('is-typing');
     if (!document.querySelector('dialog[open]')) document.body.classList.remove('dialog-open');
     if (runId) {
       api(`agent/runs/${encodeURIComponent(runId)}/cancel`, { method: 'POST' }).catch(() => {});
