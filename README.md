@@ -17,10 +17,26 @@
   <img src="docs/assets/screenshots/home-1440.png" alt="首页：一针一线，皆有来处" width="88%">
 </p>
 <p align="center">
-  <img src="docs/assets/screenshots/catalog-1440.png" alt="纹样图鉴：叶角剪布与图版对照" width="44%">
-  <img src="docs/assets/screenshots/community-1440.png" alt="共创展厅：错落悬挂与作品卡" width="44%">
+  <img src="docs/assets/screenshots/catalog-1440.png" alt="纹样图鉴：原件与 AI 展示复绘对照" width="44%">
+  <img src="docs/assets/screenshots/community-1440.png" alt="共创展厅：公开作品与共创展示" width="44%">
 </p>
-<p align="center"><sub>界面截图来自 2026-12-20 本地真实数据（桌面 1440×900）；更多设计说明见 <a href="docs/design.md">docs/design.md</a>。</sub></p>
+<p align="center">
+  <img src="docs/assets/screenshots/studio-1440.png" alt="数字共创工坊：可编辑画布与图案属性" width="44%">
+  <img src="docs/assets/screenshots/studio-3d-1440.png" alt="工坊 3D 纸帽成品预览" width="44%">
+</p>
+<p align="center">
+  <img src="docs/assets/screenshots/insights-1440.png" alt="数据洞察：资料构成与原图素材类别" width="44%">
+  <img src="docs/assets/screenshots/assistant-1440.png" alt="AI 工作台：会话档案与提问" width="44%">
+</p>
+<p align="center">
+  <img src="docs/assets/screenshots/recognize-1440.png" alt="纹样识图：上传照片识别纹样" width="88%">
+</p>
+<p align="center">
+  <img src="docs/assets/screenshots/home-390.png" alt="手机首页" width="30%">
+  <img src="docs/assets/screenshots/catalog-390.png" alt="手机纹样图鉴" width="30%">
+  <img src="docs/assets/screenshots/studio-390.png" alt="手机工坊 3D 预览" width="30%">
+</p>
+<p align="center"><sub>界面截图来自 2026-12-26 真实数据（桌面 1440×900 / 手机 390×844）；更多设计说明见 <a href="docs/design.md">docs/design.md</a>。</sub></p>
 
 ---
 
