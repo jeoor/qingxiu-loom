@@ -232,6 +232,7 @@ scripts/                    依赖下载与编译入口（bootstrap.py）
 - [docs/design.md](docs/design.md) · [docs/recognition-algorithm.md](docs/recognition-algorithm.md) · [docs/heritage-sources.md](docs/heritage-sources.md)
 - [training/recognition/README.md](training/recognition/README.md)：本地 51 类 tiny CNN 的训练数据、权重与接入
 - [deploy/README.md](deploy/README.md) · [docs/deployment.md](docs/deployment.md) · [database/README.md](database/README.md)
+- [docs/capacity.md](docs/capacity.md)：当前 Tomcat/API/识别/AI/数据库并发上限与“最大访问量”口径
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [LICENSE](LICENSE)
 
 ## 贡献与安全

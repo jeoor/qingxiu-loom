@@ -1,0 +1,27 @@
+# 容量与并发上限
+
+最后核对：2026-12-26
+
+本项目没有对外承诺一个固定的“最大访问量”数字。访问量取决于页面类型、静态/动态比例、AI 调用比例、硬件和网络；下面列出当前代码与线上配置中的**硬上限**和过载行为，不能把其中任何一个数字当成已压测的“最大日访问量”。
+
+## 当前上限
+
+| 层 | 当前值 | 超出后的行为 | 配置/来源 |
+| --- | --- | --- | --- |
+| 线上 Tomcat HTTP 线程 | `maxThreads=50`、`acceptCount=100`、`maxConnections=1000` | 无空闲线程时进入 accept 队列，队列满后连接被拒绝/超时 | 线上 `conf/server.xml`（2026-12-26 核对） |
+| 嵌入式 Tomcat（本地） | `HTTP_MAX_THREADS=64`、`HTTP_MAX_CONNECTIONS=256`、`HTTP_ACCEPT_COUNT=64` | 同上 | `docs/deployment.md` 环境变量表 |
+| 同步 API 并发 | `API_MAX_CONCURRENT=48`（可配置 4–128） | 第 49 个并发 API 请求返回 `503 SERVER_BUSY`，`Retry-After: 2`；`/api/health` 不占名额 | `CapacityFilter`，作用于 `/api/*` |
+| 纹样识别 | 4 个并发许可，等待 500ms | 500ms 内拿不到许可返回 `429 RECOGNIZE_BUSY` | `ApiServlet` |
+| AI 运行 | Java 同时 2 个（等待队列 64）；ai-service Node 同时 2 个；同一 Session 同时 1 个 | 超出返回 `429 AGENT_BUSY` | `AgentServlet`、`ai-service/src/server.mjs` |
+| AI 运行状态 | 内存最多 100 条，TTL 10 分钟；单次 4 个模型回合、6 次工具调用、55s（Node）/75s（Java） | 到期/淘汰/超时进入明确终态 | `AgentServlet`、ai-service |
+| AI 提交频控 | 当前只限制同时运行数；**10 分钟内 5 次提交的限流尚未实现** | — | 见 `docs/ai-architecture.md` |
+| 数据库连接池 | HikariCP 最大 10 个连接（最小空闲 2，连接超时 10s） | 申请连接超时后请求失败/503（取决于错误处理） | `Db.java` |
+| 在线人数记录 | 最多跟踪 5000 个浏览器 Session，2 分钟窗口、45 秒心跳 | Map 满时淘汰最旧记录；这是统计上限，不是访问限制 | `PresenceService` |
+| 静态资源 | 由 Nginx/Tomcat 提供；线上 Nginx 当前未见 `limit_req`/`limit_conn` 规则 | 受 Tomcat 静态回源或 Nginx 连接数限制 | 线上 Nginx 配置（2026-12-26 核对） |
+
+## 口径说明
+
+- 页面 HTML、SSR、API 都要占用 Tomcat 请求线程；图片/CSS/JS 由 Nginx 或 Tomcat 静态路径提供，静态资源请求不经过 `CapacityFilter`。
+- 识别和 AI 的许可数是**同时执行数**，不是每日次数；AI 另受单 Session 同时 1 个运行限制。
+- “最大访问量”应按目标硬件用真实场景压测后给出；当前没有生产压测报告，因此文档只给出上述并发与过载上限。
+- 线上 Tomcat 参数若在 `server.xml` 中调整，以服务器实际配置为准；仓库代码默认值不覆盖外部 Tomcat 的 Connector 配置。

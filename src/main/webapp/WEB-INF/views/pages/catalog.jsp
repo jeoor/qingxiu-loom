@@ -2,7 +2,6 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <div class="wrap page">
   <div class="page-heading"><div><h1><span class="hand-mark" data-rough="circle">纹样图鉴</span></h1><p>看见原图，也看见它的来处。</p></div><button class="source-note" data-dialog-open="sources-dialog">资料来源 ↗</button></div>
-  <p class="catalog-summary"><a class="text-link" href="${base}embroidery-review">查看刺绣原图与提取图对照 ↗</a></p>
   <form action="${base}catalog" method="get" class="catalog-toolbar" role="search">
     <div class="catalog-switch" role="group" aria-label="资料类型"><a class="${catalogType eq 'assets' ? 'selected' : ''}" href="${base}catalog?type=assets">创作素材 <span>${catalog.assetCount}</span></a><a class="${catalogType eq 'plates' ? 'selected' : ''}" href="${base}catalog?type=plates">原始图版 <span>${catalog.plateCount}</span></a><a class="${catalogType eq 'documents' ? 'selected' : ''}" href="${base}catalog?type=documents">文献图样 <span>${catalog.documentCount}</span></a></div>
     <input type="hidden" name="type" value="${catalogType}">

@@ -10,7 +10,7 @@
 4. [设计规范](design.md)：品牌、视觉、组件、响应式与交互。
 5. [技术栈与算法](tech-stack.md)：技术选型、关键算法与边界。
 6. [API 契约](api.md)、[数据库设计](database.md)、[AI 架构](ai-architecture.md)。
-7. [部署与发布](deployment.md)、[部署脚本说明](../deploy/README.md)、[数据库迁移说明](../database/README.md)。
+7. [部署与发布](deployment.md)、[容量与并发上限](capacity.md)、[部署脚本说明](../deploy/README.md)、[数据库迁移说明](../database/README.md)。
 8. [来源清单](heritage-sources.md)、[识别算法](recognition-algorithm.md)。
 
 ## 文档清单
@@ -28,6 +28,7 @@
 | [ai-architecture.md](ai-architecture.md) | Agent 工具契约、计划协议与权限边界 |
 | [heritage-sources.md](heritage-sources.md) | 文化资料依据与素材真实性边界 |
 | [deployment.md](deployment.md) | 本地与生产部署、备份与回滚 |
+| [capacity.md](capacity.md) | 当前并发上限、过载行为与“最大访问量”口径 |
 | [recognition-algorithm.md](recognition-algorithm.md) | 识别算法链路与边界 |
 | [../training/recognition/README.md](../training/recognition/README.md) | 轻量纹样 CNN 的训练、权重与接入 |
 | [../deploy/README.md](../deploy/README.md) | 部署脚本与模板 |
