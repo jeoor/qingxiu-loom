@@ -26,7 +26,7 @@ export async function mountEditorPage(page){
     const isStudio=page==='studio';
     // Start independent work early so the loading stage can move to the canvas sooner.
     const workbench=isStudio?api('workbench'):null;
-    const studioModule=isStudio?import('./studio.js?v=20261226b'):null;
+    const studioModule=isStudio?import('./studio.js?v=20261226c'):null;
     if(isStudio)canvasLoadingText('正在加载素材…');
     await loadMediaManifest();
     if(isStudio)canvasLoadingText('正在读取草稿…');
@@ -199,4 +199,3 @@ async function renderWorks(){
     }catch(error){setBusy(button,false);toast(error.message||'保存失败，请稍后重试');}
   };
 }
-

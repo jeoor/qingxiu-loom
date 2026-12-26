@@ -1,6 +1,6 @@
 import {api} from './api.js?v=20261220a';
 import {setBusy} from './ui-state.js?v=20261220b';
-import {DialogOverlay} from './overlay-panel.js?v=20261226b';
+import {DialogOverlay} from './overlay-panel.js?v=20261226c';
 
 const messages={
   USERNAME_TAKEN:'这个用户名已被使用，请换一个。',

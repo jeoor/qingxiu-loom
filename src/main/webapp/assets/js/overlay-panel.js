@@ -39,14 +39,6 @@ export class OverlayPanel {
       }
       if (this.options.closeOnBackdrop && event.target === this.element) this.close('backdrop');
     };
-    // pointerdown closes before the soft keyboard collapses and shifts the
-    // visual viewport under the finger; a delayed click can otherwise miss.
-    this._onPointerDown = event => {
-      if (this.options.closeOnButton && event.target.closest(CLOSE_SELECTOR)) {
-        event.preventDefault();
-        this._requestClose('button');
-      }
-    };
     this._onCancel = event => {
       if (!this.options.closeOnEscape) return;
       event.preventDefault();
@@ -73,7 +65,6 @@ export class OverlayPanel {
     if (this._bound) return;
     this._bound = true;
     this.element.addEventListener('click', this._onClick);
-    this.element.addEventListener('pointerdown', this._onPointerDown);
     this.element.addEventListener('cancel', this._onCancel);
     this.element.addEventListener('close', this._onNativeClose);
     this.element.addEventListener('focusout', this._onFocusOut);
@@ -149,7 +140,6 @@ export class OverlayPanel {
   }
 
   _finalizeClose() {
-    if (!this._opened) return;
     this._opened = false;
     this._unlisten();
     this._unlock();
@@ -159,6 +149,7 @@ export class OverlayPanel {
       cancelAnimationFrame(this._frame);
       this._frame = 0;
     }
+    this.element.removeAttribute('open');
     this.element.classList.remove('is-open', 'is-keyboard-open', 'is-viewport-compact');
     const reason = this._reason;
     this._reason = '';
@@ -189,11 +180,12 @@ export class OverlayPanel {
   }
 
   close(reason = 'api') {
-    if (!this._opened) return;
     this._reason = reason;
     this.options.onBeforeClose?.(reason);
     this.hide();
-    if (!this.element.open) this._finalizeClose();
+    this.element.removeAttribute('open');
+    this.element.classList.remove('is-open');
+    this._finalizeClose();
   }
 
   show() { }
@@ -204,7 +196,6 @@ export class OverlayPanel {
     this.close('destroy');
     this._unlisten();
     this.element.removeEventListener('click', this._onClick);
-    this.element.removeEventListener('pointerdown', this._onPointerDown);
     this.element.removeEventListener('cancel', this._onCancel);
     this.element.removeEventListener('close', this._onNativeClose);
     this.element.removeEventListener('focusout', this._onFocusOut);
@@ -223,6 +214,7 @@ export class DialogOverlay extends OverlayPanel {
 
   hide() {
     if (this.element.open) this.element.close();
+    this.element.removeAttribute('open');
   }
 }
 
@@ -237,5 +229,6 @@ export class SheetOverlay extends OverlayPanel {
 
   hide() {
     if (this.element.open) this.element.close();
+    this.element.removeAttribute('open');
   }
 }

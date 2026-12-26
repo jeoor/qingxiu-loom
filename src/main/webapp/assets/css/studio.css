@@ -206,4 +206,16 @@ body[data-page="studio"] .studio-ai-dialog{
     height:36px;
     font-size:24px;
   }
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel:has(#studio-ai-question:focus) .detail-header{
+    min-height:44px;
+    padding:4px 10px;
+    align-items:center;
+    justify-content:flex-end;
+  }
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel:has(#studio-ai-question:focus) .detail-header>div{display:none}
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel:has(#studio-ai-question:focus) .dialog-close{
+    width:36px;
+    height:36px;
+    font-size:24px;
+  }
 }

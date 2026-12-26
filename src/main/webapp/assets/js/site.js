@@ -4,7 +4,7 @@ import {initMotion} from './motion.js?v=20261220e';
 import {initImageLoading} from './image-loader.js?v=20261220b';
 import {initScrollMotion} from './scroll-motion.js?v=20261220a';
 import {initHandNotes} from './hand-notes.js?v=20261220a';
-import {DialogOverlay} from './overlay-panel.js?v=20261226b';
+import {DialogOverlay} from './overlay-panel.js?v=20261226c';
 initHandNotes();
 const presenceTick = async () => {
   try {
@@ -115,7 +115,7 @@ if(location.hash.startsWith('#/')){
   if(location.hash==='#sources')document.querySelector('[data-dialog-open="sources-dialog"]')?.click();
   try{
     const page=document.body.dataset.page;
-    if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261226b');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261226b');mountStudioAi();}}
+    if(page==='studio'||page==='works'){await connect();const {mountEditorPage}=await import('./editor-page.js?v=20261226c');await mountEditorPage(page);if(page==='studio'){const {mountStudioAi}=await import('./studio-ai.js?v=20261226c');mountStudioAi();}}
     if(page==='insights'){const {mountInsights}=await import('./insights.js?v=20261220c');await mountInsights();}
     if(page==='pattern'){const {mountPattern}=await import('./pattern.js?v=20261220b');await mountPattern();}
     if(page==='catalog'){const {mountCatalogTransitions}=await import('./page-transitions.js?v=20261225a');mountCatalogTransitions();}
@@ -124,7 +124,7 @@ if(location.hash.startsWith('#/')){
     if(page==='account'){const {mountAccount}=await import('./account.js?v=20261220c');mountAccount();}
     if(page==='catalog'){const {mountQuickView}=await import('./quick-view.js?v=20261220b');mountQuickView();}
     if(page==='recognize'){const {mountRecognize}=await import('./recognize.js?v=20261222e');await mountRecognize();}
-    if(page==='community'){const {mountCommunity}=await import('./community.js?v=20261226b');await mountCommunity();}
+    if(page==='community'){const {mountCommunity}=await import('./community.js?v=20261226c');await mountCommunity();}
     if(page==='admin'){const {mountAdmin}=await import('./admin.js?v=20261220c');mountAdmin();}
     if(document.querySelector('[data-notification-open]')){const {mountNotifications}=await import('./notifications.js?v=20261220b');mountNotifications();}
     if(document.querySelector('.pswp-gallery')){const {initDetailZoom}=await import('./detail-zoom.js?v=20261220a');initDetailZoom();}
@@ -134,4 +134,3 @@ if(location.hash.startsWith('#/')){
     try{const {mountAiWidget}=await import('./ai-widget.js?v=20261225c');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }
-

@@ -1,4 +1,4 @@
-import {DialogOverlay} from './overlay-panel.js?v=20261226b';
+import {DialogOverlay} from './overlay-panel.js?v=20261226c';
 let dialog,panel,dispose=()=>{},version=0;
 function ensureDialog(){
   if(dialog)return dialog;

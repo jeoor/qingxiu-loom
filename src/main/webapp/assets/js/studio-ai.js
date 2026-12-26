@@ -1,6 +1,6 @@
 import {api,escapeHtml as e,session,toast} from './api.js?v=20261220a';
 import {handleAgentPlan} from './site-commands.js?v=20261220b';
-import {SheetOverlay} from './overlay-panel.js?v=20261226b';
+import {SheetOverlay} from './overlay-panel.js?v=20261226c';
 
 const errorText = code => ({
   AGENT_NOT_CONFIGURED: 'AI 暂未配置，请稍后再试。',
@@ -105,6 +105,11 @@ export function mountStudioAi() {
   const dialog = document.getElementById('studio-ai-dialog');
   if (!open || !dialog) return;
   const panel = new SheetOverlay(dialog, {initialFocus: '#studio-ai-question'});
+  window.qingxiuStudioAi = {
+    isOpen: () => panel.isOpen,
+    open: () => panel.open(open),
+    close: () => panel.close('toggle'),
+  };
   const form = document.getElementById('studio-ai-form');
   const question = document.getElementById('studio-ai-question');
   const ask = document.getElementById('studio-ai-ask');

@@ -2,7 +2,7 @@ import {api,base,download,escapeHtml as e,session,toast} from './api.js?v=202612
 import {loadMediaManifest,composeCanvas,composeExportCanvas,withSourceReferences,attributionText,isStudioAsset} from './raster-assets.js?v=20261220c';
 import {registerPageActions} from './site-commands.js?v=20261220b';
 import {setLoading,setError,clearState,setBusy} from './ui-state.js?v=20261220b';
-import {DialogOverlay} from './overlay-panel.js?v=20261226b';
+import {DialogOverlay} from './overlay-panel.js?v=20261226c';
 
 export async function mountCommunity(){
   const manifestPromise=loadMediaManifest().catch(()=>null);

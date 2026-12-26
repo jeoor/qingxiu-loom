@@ -4,9 +4,9 @@ import {base,escapeHtml as e,toast} from './api.js?v=20261220a';
 import {setBusy,createStitchLoader} from './ui-state.js?v=20261220c';
 import {ensureComposition,makeMotifObject,galleryUrl,validateComposition,canvasSettings,isStudioAsset,loadMotifImage} from './raster-assets.js?v=20261220c';
 import {createPatternEditor} from './pattern-editor.js?v=20261220a';
-import {openArrangement} from './arrangement-dialog.js?v=20261226b';
+import {openArrangement} from './arrangement-dialog.js?v=20261226c';
 import {proposeArrangement} from './arrangement.js?v=20261220a';
-import {closeDetails} from './dialogs.js?v=20261226b';
+import {closeDetails} from './dialogs.js?v=20261226c';
 
 export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,onExportJson}){
   const first=patterns.find(p=>p.id===getDesign().patternId);
@@ -400,7 +400,11 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
     document.querySelectorAll('[data-studio-sheet]').forEach(button => button.onclick = () => open(button.dataset.studioSheet));
     document.querySelectorAll('[data-sheet-close]').forEach(button => button.onclick = close);
     backdrop?.addEventListener('click', close);
-    document.querySelectorAll('[data-studio-ai]').forEach(button => button.onclick = () => document.getElementById('studio-ai-open')?.click());
+    document.querySelectorAll('[data-studio-ai]').forEach(button => button.onclick = () => {
+      const api = window.qingxiuStudioAi;
+      if (api) { api.isOpen() ? api.close() : api.open(); return; }
+      document.getElementById('studio-ai-open')?.click();
+    });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && body.dataset.studioSheet) close(); });
   }
   setupMobileSheets();
