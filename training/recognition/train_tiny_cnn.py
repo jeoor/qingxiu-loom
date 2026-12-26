@@ -714,10 +714,10 @@ def evaluate(model: TinyCnn, images: list[Image.Image], labels: list[int],
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--per-class", type=int, default=96, help="training views per class")
-    parser.add_argument("--val-per-class", type=int, default=16)
-    parser.add_argument("--test-per-class", type=int, default=24)
-    parser.add_argument("--epochs", type=int, default=22)
+    parser.add_argument("--per-class", type=int, default=160, help="training views per known class")
+    parser.add_argument("--val-per-class", type=int, default=24)
+    parser.add_argument("--test-per-class", type=int, default=32)
+    parser.add_argument("--epochs", type=int, default=40)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--threads", type=int, default=2)
     parser.add_argument("--seed", type=int, default=SEED)
@@ -727,9 +727,9 @@ def main() -> None:
     parser.add_argument("--preview-only", action="store_true", help="write --preview and exit without training")
     parser.add_argument("--preview-classes", type=int, default=6)
     parser.add_argument("--preview-samples", type=int, default=5)
-    parser.add_argument("--unknown-samples", type=int, default=1600, help="negative/unknown training views")
-    parser.add_argument("--unknown-val", type=int, default=300, help="unknown validation views")
-    parser.add_argument("--unknown-test", type=int, default=500, help="unknown test views")
+    parser.add_argument("--unknown-samples", type=int, default=2400, help="negative/unknown training views")
+    parser.add_argument("--unknown-val", type=int, default=500, help="unknown validation views")
+    parser.add_argument("--unknown-test", type=int, default=800, help="unknown test views")
     args = parser.parse_args()
     if args.preview_only and args.preview is None:
         args.preview = ROOT / ".runtime/recognition-training/preview-augment.png"

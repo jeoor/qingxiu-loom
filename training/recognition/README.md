@@ -37,6 +37,14 @@ uv pip install --python .runtime/recognition-training/.venv/Scripts/python.exe `
 
 运行时会在终端显示 `[1/5]` 到 `[5/5]` 阶段；数据生成会按类别显示当前类名、已生成张数和 ETA；训练会按每轮、每个 batch 刷新进度条、loss、耗时、ETA 和当前最佳验证准确率；验证/测试也会显示 batch 进度和 Top-1/Top-3。首次 `import torch` 可能较慢；如果长时间停在“正在导入 numpy / torch / Pillow”，先确认环境中的 `python -c "import torch; print(torch.__version__)"` 能正常返回。
 
+默认训练量已提高：已知每类 160 张、unknown 训练 2400 张、已知测试 32 张/类、unknown 测试 800 张、40 轮。相比之前 96 张/类、22 轮，训练大约会从约 1.5 分钟增加到数分钟（取决于 CPU）；这是为了提高已知类稳定性和 unknown 拒识质量。先快速试跑可以显式回到小配置：
+
+```powershell
+.runtime/recognition-training/.venv/Scripts/python.exe -u training/recognition/train_tiny_cnn.py `
+  --per-class 96 --val-per-class 16 --test-per-class 24 `
+  --unknown-samples 1600 --unknown-val 300 --unknown-test 500 --epochs 22
+```
+
 先只看增强图、不开始训练：
 
 ```powershell
