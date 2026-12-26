@@ -73,7 +73,8 @@ public final class PatternRecognitionService {
 
     record Coarse(long phash, float[] colorHist, float[] orientHist) { }
     private record Feature(CatalogEntry entry, long dhash, Coarse[] variants, List<OrbLite.Keypoint> keypoints, int width, int height) { }
-    private record Candidate(Feature feature, double recall, double phash, double color, double edge, double retrieval, int localSupport) { }
+    private record Candidate(Feature feature, double recall, double phash, double color, double edge, double retrieval,
+                             int localSupport, double localDensity) { }
     record Prepared(BufferedImage rgb, float[] gray, int width, int height, Coarse coarse, List<OrbLite.Keypoint> keypoints) { }
     private record FusionModel(String version, double[] weights, double bias, double exactThreshold,
                                double similarThreshold, int minInliers, double minInlierRatio, double minCoverage) {
@@ -219,6 +220,7 @@ public final class PatternRecognitionService {
             evidence.put("queryCoverage", round(verification.queryCoverage()));
             evidence.put("meanDistance", round(verification.meanDistance()));
             evidence.put("localSupport", candidate.localSupport());
+            evidence.put("localDensity", round(candidate.localDensity()));
             evidence.put("geomValid", verification.valid());
             evidence.put("modelScore", round(score));
             evidence.put("matchMode", localExact(verification, candidate.localSupport()) ? "local" : "global");
@@ -388,10 +390,12 @@ public final class PatternRecognitionService {
                 // pHash is brittle when the frame contains only part of a motif; rank candidates
                 // by color + orientation instead, while keeping the old recall feature for the
                 // trained fusion model and the global contribution.
-                bestRetrieval = Math.max(bestRetrieval, 0.40 * parts[2] + 0.30 * parts[3]);
+                // Photo/screen colour cast is expected; orientation is the more stable global cue.
+                bestRetrieval = Math.max(bestRetrieval, 0.30 * parts[2] + 0.40 * parts[3]);
             }
             int support = localSupport(query.keypoints(), ref.keypoints());
-            all.add(new Candidate(ref, bestScore, bestPhash, bestColor, bestEdge, bestRetrieval, support));
+            double density = support / (double) Math.max(3, ref.keypoints().size());
+            all.add(new Candidate(ref, bestScore, bestPhash, bestColor, bestEdge, bestRetrieval, support, density));
         }
         all.sort(Comparator.comparingDouble(Candidate::retrieval).reversed());
         LinkedHashMap<String, Candidate> selected = new LinkedHashMap<>();
@@ -400,11 +404,12 @@ public final class PatternRecognitionService {
             selected.put(candidate.feature().entry().getId(), candidate);
         }
         List<Candidate> local = new ArrayList<>(all);
-        local.sort(Comparator.comparingInt(Candidate::localSupport).reversed()
+        local.sort(Comparator.comparingDouble(Candidate::localDensity).reversed()
             .thenComparing(Comparator.comparingDouble(Candidate::retrieval).reversed()));
         int added = 0;
         for (Candidate candidate : local) {
-            if (candidate.localSupport() < LOCAL_MIN_SUPPORT || added >= LOCAL_TOP_K) break;
+            if (added >= LOCAL_TOP_K) break;
+            if (candidate.localSupport() < LOCAL_MIN_SUPPORT) continue;
             if (selected.putIfAbsent(candidate.feature().entry().getId(), candidate) == null) added++;
         }
         return new ArrayList<>(selected.values());

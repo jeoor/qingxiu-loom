@@ -237,12 +237,22 @@ public final class ApiServlet extends HttpServlet {
                 PatternRecognitionService.CnnDecision cnn = fast == null
                     ? PatternRecognitionService.cnnRecognize(assets, image, loader) : null;
                 boolean cnnRejected = cnn != null && cnn.rejected();
+                // A known CNN label is only a candidate: run the geometric chain as well
+                // and prefer it when it finds a match. CNN remains the fallback for
+                // photos the ORB index cannot retrieve.
+                List<PatternRecognitionService.Result> geometry = fast == null
+                    && cnn != null && cnn.result() != null && !"icon".equals(mode)
+                    ? PatternRecognitionService.recognize(assets, image, loader) : null;
                 var results = fast != null ? List.of(fast)
                     : cnnRejected ? List.<PatternRecognitionService.Result>of()
+                    : geometry != null && !geometry.isEmpty() ? geometry
                     : cnn != null && cnn.result() != null ? List.of(cnn.result())
+                    : geometry != null ? geometry
                     : PatternRecognitionService.recognize(assets, image, loader);
                 boolean fastPath = fast != null;
-                boolean cnnPath = cnn != null && cnn.result() != null;
+                boolean cnnPath = fast == null && !cnnRejected
+                    && cnn != null && cnn.result() != null
+                    && (geometry == null || geometry.isEmpty());
                 Map<String, Object> recognition = PatternRecognitionService.diagnosticsPayload();
                 if (results.isEmpty()) {
                     Map<String, Object> empty = new LinkedHashMap<>();
