@@ -658,6 +658,7 @@ const setStatus = (text) => {
   };
   const closeThread = () => {
     if (!state.open) return;
+    if (isMobile()) { closeFull(); return; }
     state.open = false;
     save(); applyLayout();
     if (!isMobile()) input.focus();

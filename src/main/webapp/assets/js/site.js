@@ -3,7 +3,7 @@ import {initSiteCommands} from './site-commands.js?v=20261220b';
 import {initMotion} from './motion.js?v=20261220e';
 import {initImageLoading} from './image-loader.js?v=20261220b';
 import {initScrollMotion} from './scroll-motion.js?v=20261220a';
-import {initHandNotes} from './hand-notes.js?v=20261220a';
+import {initHandNotes} from './hand-notes.js?v=20261226a';
 import {DialogOverlay} from './overlay-panel.js?v=20261226c';
 initHandNotes();
 const presenceTick = async () => {
@@ -131,6 +131,6 @@ if(location.hash.startsWith('#/')){
   }catch(error){toast(error.message||'页面增强暂不可用，已保留页面与资料内容');}
   try{await initSiteCommands();}catch{/* site-command runtime is an enhancement; never block the page */}
   if(document.getElementById('ai-widget')){
-    try{const {mountAiWidget}=await import('./ai-widget.js?v=20261225c');mountAiWidget();}catch{/* widget is an enhancement */}
+  try{const {mountAiWidget}=await import('./ai-widget.js?v=20261226a');mountAiWidget();}catch{/* widget is an enhancement */}
   }
 }

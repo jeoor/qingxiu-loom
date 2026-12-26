@@ -144,6 +144,7 @@ body.dialog-open .ai-guide{display:none}
   .ai-widget:not([data-open="true"]) .ai-widget-panel::before,.ai-widget:not([data-open="true"]) .ai-widget-panel::after{display:none}
   .ai-widget:not([data-open="true"]) .ai-widget-panel{border-radius:16px 16px 16px 3px}
   .ai-widget:not([data-open="true"]) .ai-widget-form{padding:4px 5px}
+  #ai-widget-collapse-thread{display:none!important}
   .ai-widget[data-open="true"] .ai-widget-panel{height:65dvh}
   .ai-widget.is-scroll-hidden:not([data-open="true"]):not(.is-typing):not([data-minimized="true"]){transform:translateY(calc(100% + 34px));opacity:0;pointer-events:none}
   .ai-widget-head-actions button{width:44px;height:44px;min-width:44px}

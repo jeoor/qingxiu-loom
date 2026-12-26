@@ -13,7 +13,7 @@ export function initHandNotes() {
       color: COLOR,
       strokeWidth: type === 'circle' ? 1.8 : 2.2,
       padding: type === 'circle' ? 8 : 3,
-      multiline: true,
+      multiline: false,
       animationDuration: 700
     });
     annotation.show();

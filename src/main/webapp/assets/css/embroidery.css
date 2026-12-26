@@ -402,6 +402,7 @@ body[data-page="home"] .collection .pattern-card:first-child .pattern-picture:be
   body[data-page="home"] .collection .pattern-card:first-child .pattern-picture:before{left:10px;top:10px}
 }
 .hand-mark{display:inline-block;position:relative}
+.hero-copy h1,.page-heading h1,.pattern-heading h1{position:relative}
 .hand-mark svg{pointer-events:none}
 /* Cloth controls and stitched seams: theme reaches the working surfaces. */
 body{

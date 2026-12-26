@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
-<div class="ai-widget" id="ai-widget" data-minimized="false" data-open="false">
+<div class="ai-widget" id="ai-widget" data-minimized="true" data-open="false">
   <div class="ai-guide" id="ai-widget-guide" hidden>
     <span id="ai-widget-guide-text"></span>
     <button type="button" id="ai-widget-guide-close" aria-label="关闭提示" title="关闭提示">×</button>
