@@ -4,9 +4,9 @@ import {base,escapeHtml as e,toast} from './api.js?v=20261220a';
 import {setBusy,createStitchLoader} from './ui-state.js?v=20261220c';
 import {ensureComposition,makeMotifObject,galleryUrl,validateComposition,canvasSettings,isStudioAsset,loadMotifImage} from './raster-assets.js?v=20261220c';
 import {createPatternEditor} from './pattern-editor.js?v=20261220a';
-import {openArrangement} from './arrangement-dialog.js?v=20261220b';
+import {openArrangement} from './arrangement-dialog.js?v=20261226b';
 import {proposeArrangement} from './arrangement.js?v=20261220a';
-import {closeDetails} from './dialogs.js';
+import {closeDetails} from './dialogs.js?v=20261226b';
 
 export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,onExportJson}){
   const first=patterns.find(p=>p.id===getDesign().patternId);

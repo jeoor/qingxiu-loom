@@ -5,7 +5,7 @@
 <html lang="zh-CN" data-type="software" data-radius="sharp">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <title><c:out value="${pageTitle}"/> · 青绣知作</title>
   <meta name="description" content="有来源的青绣图样资料与可控数字共创。查阅原件，理解纹样，再开始自己的设计。">
   <meta name="qingxiu-asset-cdn" content="<c:out value='${assetCdnOrigin}'/>">
@@ -18,10 +18,10 @@
   <link rel="stylesheet" href="${base}assets/css/tokens.css?v=20261220a">
 <link rel="stylesheet" href="${base}assets/css/app.css?v=20261220a">
   <c:if test="${page eq 'studio' or page eq 'works'}">
-    <link rel="stylesheet" href="${base}assets/css/studio.css?v=20261220a">
+    <link rel="stylesheet" href="${base}assets/css/studio.css?v=20261226b">
   </c:if>
   <c:if test="${page eq 'studio'}"><link rel="stylesheet" href="${base}assets/css/hat-pattern.css?v=20261220b"></c:if>
-  <link rel="stylesheet" href="${base}assets/css/dialogs.css?v=20261220a">
+  <link rel="stylesheet" href="${base}assets/css/dialogs.css?v=20261226b">
   <link rel="stylesheet" href="${base}assets/css/product.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/source-archive.css?v=20261220a">
   <link rel="stylesheet" href="${base}assets/css/motion.css?v=20261225a">
@@ -58,14 +58,10 @@
   <c:if test="${page eq 'home' or page eq 'catalog' or page eq 'about' or page eq 'pattern'}">
     <script src="${base}assets/vendor/rough-notation/rough-notation.iife.js?v=0.5.1"></script>
   </c:if>
-  <script type="module" src="${base}assets/js/auth-dialog.js?v=20261220b"></script>
-<script type="module" src="${base}assets/js/site.js?v=20261225e"></script>
+  <script type="module" src="${base}assets/js/auth-dialog.js?v=20261226b"></script>
+<script type="module" src="${base}assets/js/site.js?v=20261226b"></script>
 </body>
 </html>
-
-
-
-
 
 
 

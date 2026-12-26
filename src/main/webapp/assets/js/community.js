@@ -2,10 +2,12 @@ import {api,base,download,escapeHtml as e,session,toast} from './api.js?v=202612
 import {loadMediaManifest,composeCanvas,composeExportCanvas,withSourceReferences,attributionText,isStudioAsset} from './raster-assets.js?v=20261220c';
 import {registerPageActions} from './site-commands.js?v=20261220b';
 import {setLoading,setError,clearState,setBusy} from './ui-state.js?v=20261220b';
+import {DialogOverlay} from './overlay-panel.js?v=20261226b';
 
 export async function mountCommunity(){
   const manifestPromise=loadMediaManifest().catch(()=>null);
   const dialog=document.getElementById('community-comments-dialog');
+  const panel=dialog?new DialogOverlay(dialog,{initialFocus:'#community-comment-body'}):null;
   const list=document.getElementById('community-comments-list');
   const form=document.getElementById('community-comment-form');
   const body=document.getElementById('community-comment-body');
@@ -101,8 +103,7 @@ export async function mountCommunity(){
     const ownerLabel=document.getElementById('community-comments-owner');
     if(ownerLabel) ownerLabel.innerHTML=commentsOwner?`讨论区 · 作品作者 <strong>${e(commentsOwner)}</strong>${card?.dataset.communityAuthorRole==='ADMIN'?'<span class="role-badge admin">管理员</span>':''}`:'';
     if(list) setLoading(list,{compact:true,title:'正在读取评论…'});
-    if(dialog) dialog.showModal();
-    document.body.classList.add('dialog-open');
+    panel?.open();
     await loadComments(workId,targetCommentId);
   }
 

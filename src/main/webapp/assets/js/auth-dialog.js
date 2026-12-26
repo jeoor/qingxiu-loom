@@ -1,5 +1,6 @@
 import {api} from './api.js?v=20261220a';
 import {setBusy} from './ui-state.js?v=20261220b';
+import {DialogOverlay} from './overlay-panel.js?v=20261226b';
 
 const messages={
   USERNAME_TAKEN:'这个用户名已被使用，请换一个。',
@@ -27,6 +28,7 @@ export function mountAuthDialog(){
   const page=document.body.dataset.page||'';
   const dialog=document.getElementById('account-dialog');
   if(!dialog)return;
+  const panel=new DialogOverlay(dialog,{initialFocus:'#account-username'});
   let authMode='login';
 
   document.addEventListener('click',event=>{
@@ -48,13 +50,11 @@ export function mountAuthDialog(){
         if(password)password.autocomplete='current-password';
         const result=document.getElementById('account-result');if(result){result.textContent='';result.classList.remove('is-error');}
       }
-      if(!dialog.open)dialog.showModal();
-      document.body.classList.add('dialog-open');
+      panel.open(trigger);
       requestAnimationFrame(()=>username?.focus());
       return;
     }
-    if(!dialog.open)dialog.showModal();
-    document.body.classList.add('dialog-open');
+    panel.open(trigger);
     requestAnimationFrame(()=>dialog.querySelector('#account-username')?.focus());
   });
 
