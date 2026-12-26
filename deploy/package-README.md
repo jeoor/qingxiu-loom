@@ -57,6 +57,50 @@ bash status.sh
 
 可选参数：`--port 8080`、`--heap-mb 512`、`--no-browser`、`--foreground`、`--no-ai`。
 
+### 最短复刻（Windows + MySQL）
+
+要求：MySQL 8.0.16+ 已安装并运行，`mysql` 和 `mysqldump` 在 PATH 中，知道 MySQL 的 root 密码。本机课程演示可以直接使用 root；正式环境建议改用独立应用账号。
+
+```powershell
+Expand-Archive -LiteralPath .\qingxiu-loom-<version>-deploy.zip -DestinationPath .\qingxiu
+cd .\qingxiu
+Copy-Item .\config\local.properties.example .\config\local.properties
+```
+
+编辑 `config\local.properties`：
+
+```properties
+DB_URL=jdbc:mysql://127.0.0.1:3306/qingxiu_dna?connectionTimeZone=UTC&characterEncoding=UTF-8
+DB_USER=root
+DB_PASSWORD=你的MySQL root密码
+AVATAR_DIR=avatars
+```
+
+执行 SQL 文件：
+
+```powershell
+$env:MYSQL_PWD='你的MySQL root密码'
+.\database\migrate.ps1 -CreateDatabase -Database qingxiu_dna -User root
+Remove-Item Env:MYSQL_PWD
+```
+
+`database/migrate.ps1` 会按顺序执行 `database/NNN_*.sql` 并写入 `schema_migrations`；`002_demo_seed.sql` 是单独的手动演示种子。启动：
+
+```powershell
+.\start.ps1 -Port 18080
+```
+
+Linux 等价流程：
+
+```bash
+unzip -q qingxiu-loom-<version>-deploy.zip -d qingxiu
+cd qingxiu
+cp config/local.properties.example config/local.properties
+# 编辑 config/local.properties
+MYSQL_PWD='你的MySQL root密码' ./database/migrate.sh --create-database --database qingxiu_dna --user root
+bash start.sh --port 18080
+```
+
 ### 本机配置
 
 默认不配置数据库，按 DEMO 运行（公开页面读静态数据，登录作品保存到浏览器本地）。需要数据库或 AI 时：

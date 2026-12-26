@@ -202,9 +202,11 @@ AI 服务只监听回环、不持有 MySQL 凭据；Java 就绪后 `start.ps1`/`
 | Windows 本地开发 | `.\start.ps1` / `.\stop.ps1` / `.\status.ps1` |
 | 从 Unix 客户端发布 Linux 服务器 | `cp deploy/deploy.env.example deploy/deploy.env` → 编辑 → `./deploy/deploy.sh`（`--dry-run` / `--build-only` / `--skip-build` / `--skip-db` / `--rollback`） |
 | 从 Windows 客户端发布 Linux 服务器 | `Copy-Item deploy\deploy.env.example deploy\deploy.env` → 编辑 → `.\deploy\deploy.ps1`（`-DryRun` / `-BuildOnly` / `-SkipBuild` / `-SkipDb` / `-Rollback`） |
-| 发布包本机启动（Linux/Windows） | 解压 `qingxiu-loom-*-deploy.tar.gz` → `bash start.sh` 或 `.\start.ps1`；首次解压 WAR，无需 Maven/Python/外部 Tomcat；AI 需 Node 并 `npm ci` |
+| 发布包本机启动（Linux/Windows） | 解压 `qingxiu-loom-*-deploy.zip` → `bash start.sh` 或 `.\start.ps1`；首次解压 WAR，无需 Maven/Python/外部 Tomcat；AI 需 Node 并 `npm ci` |
 | 服务器端 | `deploy/remote-install.sh`：备份旧库/WAR/server → 可选迁移 → 安装 → 同步静态 → 重启 systemd → 健康检查/失败回滚；模板 `deploy/systemd/*.service` |
 | 从已有库接入 | `database/migrate.sh --baseline --yes`（先确认 schema 一致）；之后 `deploy.sh` 不再重复执行已记录迁移 |
+
+完整本机 MySQL 复刻（发布包解压、`config/local.properties`、`database/migrate.ps1` 执行 SQL、启动）见 [docs/deployment.md §4.4.1](docs/deployment.md#441-最短本机复刻mysql) 和发布包内 `README.md` 的「最短复刻」章节。
 
 部署脚本不硬编码主机、IP、账号或密钥；`deploy/deploy.env` 被 Git 忽略。生产建议：Nginx 终止 HTTPS → 外部 Tomcat（ROOT 上下文）→ MySQL；AI 服务独立 systemd 只监听回环。**部署前备份，生产完整写路径请用临时账号验收后清理。**
 

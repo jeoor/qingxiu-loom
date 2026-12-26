@@ -61,18 +61,27 @@ Copy-Item deploy\deploy.env.example deploy\deploy.env
 发布包内含预构建 WAR 和 `runtime/lib` 内嵌 Tomcat，本机启动不需要 Maven、Python、外部 Tomcat 或源码编译；没有 Windows 服务器安装器。
 
 ```bash
-tar -xzf qingxiu-loom-<version>-deploy.tar.gz -C qingxiu
+unzip -q qingxiu-loom-<version>-deploy.zip -d qingxiu
 cd qingxiu
 bash start.sh          # Linux
 ```
 
 ```powershell
-tar -xzf qingxiu-loom-<version>-deploy.tar.gz -C qingxiu
+Expand-Archive -LiteralPath .\qingxiu-loom-<version>-deploy.zip -DestinationPath .\qingxiu
 cd .\qingxiu
 powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1   # Windows
 ```
 
 首次启动按 WAR 哈希解压到 `runtime/app`，使用包内嵌入式 Tomcat，默认只监听 `127.0.0.1:8080`。默认 DEMO；复制 `config/local.properties.example` 为 `config/local.properties` 后可配置 MySQL/AI。AI 需要 Node.js 22.19+、`ai-service/node_modules` 和 `AGENT_ENABLED=true`。停止/状态用 `stop.sh`/`status.sh` 或 `stop.ps1`/`status.ps1`。本机启动不注册 systemd/Windows 服务；和 Linux 服务器部署不要同时占用同一端口。Windows 8080 被占用或保留时用 `.\start.ps1 -Port 18080`。
+
+完整本机复刻（MySQL）：
+
+1. 安装并启动 MySQL 8.0.16+，确认 `mysql`、`mysqldump` 在 PATH。
+2. 解压后复制 `config/local.properties.example` 为 `config/local.properties`，填写 `DB_URL`；本机演示可用 `DB_USER=root` 和 MySQL root 密码。
+3. 执行迁移：`.\database\migrate.ps1 -CreateDatabase -Database qingxiu_dna -User root`（Linux：`./database/migrate.sh --create-database --database qingxiu_dna --user root`）；密码通过 `MYSQL_PWD` 传入。迁移脚本执行 `database/NNN_*.sql`，`002_demo_seed.sql` 为手动种子。
+4. 重新运行 `start` 脚本；健康检查 `storage=MYSQL` 即完成。
+
+发布包内 `README.md` 的「最短复刻」章节给出同样的复制命令；生产建议使用独立应用账号和迁移账号。
 
 ## 2. 脚本清单
 

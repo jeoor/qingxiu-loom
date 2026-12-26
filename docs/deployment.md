@@ -169,23 +169,40 @@ curl -fsS http://127.0.0.1:8080/api/health
 
 ### 4.4 发布包本机启动（Linux/Windows）
 
-发布包（`qingxiu-loom-<version>-deploy.tar.gz`）除了 Linux 服务器安装入口外，还带本机启动脚本。它使用包内 `app/qingxiu.war` 和 `runtime/lib` 的内嵌 Tomcat，不需要 Maven、Python、外部 Tomcat 或源码编译；**没有 Windows 服务器安装器**。
+发布包（`qingxiu-loom-<version>-deploy.zip`）除了 Linux 服务器安装入口外，还带本机启动脚本。它使用包内 `app/qingxiu.war` 和 `runtime/lib` 的内嵌 Tomcat，不需要 Maven、Python、外部 Tomcat 或源码编译；**没有 Windows 服务器安装器**。
 
 ```bash
 # Linux（JDK 17+，curl 或 wget）
-tar -xzf qingxiu-loom-<version>-deploy.tar.gz -C qingxiu
+unzip -q qingxiu-loom-<version>-deploy.zip -d qingxiu
 cd qingxiu
 bash start.sh
 ```
 
 ```powershell
 # Windows（PowerShell 5.1+、JDK 17+）
-tar -xzf qingxiu-loom-<version>-deploy.tar.gz -C qingxiu
+Expand-Archive -LiteralPath .\qingxiu-loom-<version>-deploy.zip -DestinationPath .\qingxiu
 cd .\qingxiu
 powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
 首次启动按 WAR 哈希解压到 `runtime/app`，绑定 `127.0.0.1:8080`；8080 被占用或被 Windows 保留时使用 `-Port 18080` / `--port 18080`。默认 DEMO；复制 `config/local.properties.example` 为 `config/local.properties` 后配置数据库/AI。AI 需要 Node 22.19+、`ai-service/node_modules`（`npm ci`）和 `AGENT_ENABLED=true`；否则只启动 Java。停止/状态分别用 `stop.*` / `status.*`。本机启动不注册 systemd/Windows 服务，和 Linux 服务器部署不要同时占用同一端口。
+
+#### 4.4.1 最短本机复刻（MySQL）
+
+`start.ps1` / `start.sh` 不创建数据库账号，也不自动执行迁移。数据库完整复刻按下面四步：
+
+1. 安装并启动 MySQL 8.0.16+，确认 `mysql`、`mysqldump` 在 PATH 中。
+2. 解压发布包，复制 `config/local.properties.example` 为 `config/local.properties`，填写 `DB_URL`；本机课程演示可以让 `DB_USER=root`、`DB_PASSWORD` 为 MySQL root 密码。
+3. 执行 SQL 迁移：
+   ```powershell
+   $env:MYSQL_PWD='你的MySQL root密码'
+   .\database\migrate.ps1 -CreateDatabase -Database qingxiu_dna -User root
+   Remove-Item Env:MYSQL_PWD
+   ```
+   `migrate.ps1` 会执行 `database/NNN_*.sql` 并记录到 `schema_migrations`；`002_demo_seed.sql` 是手动演示种子。Linux 使用 `MYSQL_PWD='...' ./database/migrate.sh --create-database --database qingxiu_dna --user root`。
+4. 运行 `.\start.ps1 -Port 18080`（Linux：`bash start.sh --port 18080`），健康检查应返回 `storage=MYSQL`。
+
+正式环境不要长期让应用使用 root；用独立应用账号并仅授予业务库 DML，迁移账号单独保留 DDL 权限。数据库账号和迁移细节见 [database/README.md](../database/README.md)。
 
 ## 5. Linux 生产部署
 
