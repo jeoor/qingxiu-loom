@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="${base}assets/css/tokens.css?v=20261220a">
 <link rel="stylesheet" href="${base}assets/css/app.css?v=20261220a">
   <c:if test="${page eq 'studio' or page eq 'works'}">
-    <link rel="stylesheet" href="${base}assets/css/studio.css?v=20261226q">
+    <link rel="stylesheet" href="${base}assets/css/studio.css?v=20261226r">
   </c:if>
   <c:if test="${page eq 'studio'}"><link rel="stylesheet" href="${base}assets/css/hat-pattern.css?v=20261220b"></c:if>
   <link rel="stylesheet" href="${base}assets/css/dialogs.css?v=20261226b">
@@ -59,10 +59,9 @@
     <script src="${base}assets/vendor/rough-notation/rough-notation.iife.js?v=0.5.1"></script>
   </c:if>
   <script type="module" src="${base}assets/js/auth-dialog.js?v=20261226c"></script>
-<script type="module" src="${base}assets/js/site.js?v=20261226l"></script>
+<script type="module" src="${base}assets/js/site.js?v=20261226m"></script>
 </body>
 </html>
-
 
 
 

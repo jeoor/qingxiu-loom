@@ -279,3 +279,10 @@ body[data-page="studio"] .studio-ai-orb img{width:28px;height:28px;object-fit:co
   body[data-page="studio"] .canvas-toolbar>.preview-tabs{grid-column:2}
   body[data-page="studio"] .canvas-toolbar>div:first-child{grid-column:1;justify-self:start}
 }
+@media(max-width:700px){
+  body[data-page="studio"] #canvas-hint:empty{display:none}
+  body[data-page="studio"] .studio-page .canvas-toolbar .tool-btn{font-size:14px!important}
+  body[data-page="studio"] .studio-page .preview-tabs button{font-size:14px!important}
+  body[data-page="studio"] .studio-page .canvas-status{font-size:13px}
+  body[data-page="studio"] .studio-page .canvas-status .text-link{font-size:14px!important}
+}

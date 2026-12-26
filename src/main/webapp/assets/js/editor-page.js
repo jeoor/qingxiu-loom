@@ -26,7 +26,7 @@ export async function mountEditorPage(page){
     const isStudio=page==='studio';
     // Start independent work early so the loading stage can move to the canvas sooner.
     const workbench=isStudio?api('workbench'):null;
- const studioModule=isStudio?import('./studio.js?v=20261226g'):null;
+ const studioModule=isStudio?import('./studio.js?v=20261226h'):null;
     if(isStudio)canvasLoadingText('正在加载素材…');
     await loadMediaManifest();
     if(isStudio)canvasLoadingText('正在读取草稿…');
