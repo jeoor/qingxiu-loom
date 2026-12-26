@@ -55,7 +55,7 @@
 | --- | --- |
 | 数字展厅 / 图鉴 | 服务端渲染首页、纹样图鉴、纹样档案与原图版；只展示同时具备原件与当前可用展示复绘的 50 枚活动素材（16 枚保留原图局部对照 + 34 枚 AI 提取重绘；5 组缺陷图隔离） |
 | 纹样 DNA | 六维（类别、元素、色彩、构图、寓意、地域）与逐字段来源；来源/视觉观察/推测分栏记录与审核状态 |
-| 纹样识别 | 独立 `/recognize` 页：桌面端是纯附件上传/拖拽，手机端是全屏取景相机（右上 `×` 关闭、相册键选文件、快门拍照并上传；实时摄像头不可用时回退系统相机）；浏览器只发 384px JPEG 缩略图（原图不上传/不落盘）；服务端为**全局 + 局部双通道**：Lab 颜色/梯度方向描述子与全库 ORB-lite 局部描述子投票各自取候选后合并，再做五尺度 ORB-lite + RANSAC 相似变换、10 维逻辑回归融合与几何/局部支持门槛（`EXACT / SIMILAR / UNKNOWN` + 证据，每条查询最多一个 EXACT），画面只含部分花纹也能识别；结果同时给出纹样小记、六维 DNA、来源图版/摄影署名/许可，并由 AI 使用自身视觉能力对照“用户缩略图 + 候选纹样”拼图复核算法结果（支持 / 存疑 / 不支持 / 无法判断）后再写鉴赏；旧 16 位 hash 兼容回退；详见 [识别算法](docs/recognition-algorithm.md) |
+| 纹样识别 | 独立 `/recognize` 页：桌面端是纯附件上传/拖拽，手机端是全屏取景相机（右上 `×` 关闭、相册键选文件、快门拍照并上传；实时摄像头不可用时回退系统相机）；浏览器只发 384px JPEG 缩略图（原图不上传/不落盘）；服务端为**全局 + 局部双通道**：Lab 颜色/梯度方向描述子与全库 ORB-lite 局部描述子投票各自取候选后合并，再做五尺度 ORB-lite + RANSAC 相似变换、10 维逻辑回归融合与几何/局部支持门槛（`EXACT / SIMILAR / UNKNOWN` + 证据，每条查询最多一个 EXACT），画面只含部分花纹也能识别；另有本地训练的 **51 类 tiny CNN**（50 素材 + `__unknown__` 拒识，64×64，权重 `recognition-cnn.json` 随仓库/WAR 发布，纯 Java 推理）：快速通道未命中时参与候选，`__unknown__` 直接无匹配，已知类仍优先采用几何结果；结果同时给出纹样小记、六维 DNA、来源图版/摄影署名/许可，并由 AI 使用自身视觉能力对照“用户缩略图 + 候选纹样”拼图复核算法结果（支持 / 存疑 / 不支持 / 无法判断）后再写鉴赏；旧 16 位 hash 兼容回退；详见 [识别算法](docs/recognition-algorithm.md) |
 | 数字共创工坊 | 独立画布与图案对象、移动/缩放/旋转/镜像、图层、撤销重做、草稿恢复、版本保存与恢复、PNG 导出；**3D 预览即当前创作的桶形纸帽**；顶部“打印纸模”直接生成 `3 页 A4` 并打开打印（无单独预览弹层；只含花纹/裁切线和梯形涂胶搭边，无文字）；布局提案经审查后确认应用 |
 | 作品与版本 | MySQL 保存、作品同步、`revision` 冲突保护、历史快照与恢复、发布/撤回、删除二次确认；游客本地空间与账户作品隔离 |
 | 共创展厅 | 公开作品、点赞、评论/引用回复、评论删除自己的评论；软删除占位保留回复；通知直达评论；新作品/评论/回复/点赞四类提醒偏好 |
@@ -83,7 +83,7 @@
 - **人类在环**：对象不明确/拟稿 → “需要你确认”选项，按钮直显草稿/候选全文；公开与不可恢复动作 → 确认弹层；作品/评论删除 → 红色警告 + “我已知晓：删除后无法恢复”复选框；注销/改密/退出/管理员/审核不开放给 AI。
 - **权限与安全**：模型只选择动作/填参，不生成任意 URL/DOM/JS/SQL/Shell；Java 校验 owner/公开性/版本/父评论/评论归属；业务 API 再校验登录、CSRF、revision；工作区/账户/评论/通知权限都在服务端。
 - **版本化作品**：`design_json` 是真相，`expectedRevision` 乐观并发，事务内版本快照 + 工作副本更新；历史恢复新增恢复快照，不删旧历史。
-- **纹样识别（2026-12-24 局部特征改造）**：浏览器只发 384px JPEG 缩略图（原图不上传）；服务端全局（Lab 颜色 + 梯度方向，8 个旋转/镜像变体）与局部（全库 ORB-lite 描述子投票）双通道召回后取并集，再经五尺度 ORB-lite（FAST 候选 + 5×5 Harris 角点响应排序）+ 自适应 RANSAC 相似变换（360–800 次、置信度 0.995）、10 维逻辑回归融合与几何/局部支持门槛判定（`EXACT/SIMILAR/UNKNOWN` + 证据，每条查询最多一个 EXACT）；画面只含部分花纹、或花纹只占画面一小块时也能命中候选；旧 16 位 hash 走 legacy 回退。看图理解与复核**直接复用全局 DeepSeek**（`DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL=deepseek-flash`，同一 Agent 服务，不另设多模态模型或第二套密钥）：同一缩略图随 `/api/agent/runs` 作为图像输入，让模型把视觉观察与算法结果对照后回答，识图页则用“用户图 + 候选图”对照复核。当前评测：完整帧 held-out（100 queries）Top-1/正确 EXACT 均 98%；局部裁剪（200 queries：center52/center38/tilted55/small55）Top-1 95%、EXACT 89%、错误 EXACT 0、局部负样本 EXACT 0/60；详见 [算法](docs/recognition-algorithm.md)。
+- **纹样识别（2026-12-24 局部特征改造；2026-12-25 tiny CNN）**：浏览器只发 384px JPEG 缩略图（原图不上传）；服务端全局（Lab 颜色 + 梯度方向，8 个旋转/镜像变体）与局部（全库 ORB-lite 描述子投票）双通道召回后取并集，再经五尺度 ORB-lite（FAST 候选 + 5×5 Harris 角点响应排序）+ 自适应 RANSAC 相似变换（360–800 次、置信度 0.995）、10 维逻辑回归融合与几何/局部支持门槛判定（`EXACT/SIMILAR/UNKNOWN` + 证据，每条查询最多一个 EXACT）；画面只含部分花纹、或花纹只占画面一小块时也能命中候选；快速通道未命中时，可选 tiny CNN（51 类含 `__unknown__`，权重随 WAR 发布）补充候选，`__unknown__` 直接无匹配、已知类仍优先几何结果；旧 16 位 hash 走 legacy 回退。看图理解与复核**直接复用全局 DeepSeek**（`DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL=deepseek-flash`，同一 Agent 服务，不另设多模态模型或第二套密钥）：同一缩略图随 `/api/agent/runs` 作为图像输入，让模型把视觉观察与算法结果对照后回答，识图页则用“用户图 + 候选图”对照复核。当前评测：完整帧 held-out（100 queries）Top-1/正确 EXACT 均 98%；局部裁剪（200 queries：center52/center38/tilted55/small55）Top-1 95%、EXACT 89%、错误 EXACT 0、局部负样本 EXACT 0/60；CNN 权重内嵌同源增强测试已知 Top-1 96.5%、unknownTest 93.9%（不是手机实拍）；详见 [算法](docs/recognition-algorithm.md)。
 - **评论线程**：`parent_id/root_id/depth`（≤12）；软删除保留有活后代的“已删除”占位；计数只算未删除；删除只允许本人（登录用户/当前游客设备）。
 - **通知与在线**：偏好过滤四类通知；`NEW_WORK` 仅真实从非 PUBLIC 变 PUBLIC 时触发；在线人数为有界内存窗口（45s 心跳/2 分钟），不是累计访问量。
 - **AI 会话加密**：登录用户消息 AES-GCM（`CHAT_ENCRYPTION_KEY`）；内部工具 HMAC-SHA256 + 时间戳 ±60s；密码 BCrypt cost 12。
@@ -221,7 +221,7 @@ scripts/                    依赖下载与编译入口（bootstrap.py）
 
 ## 边界
 
-- **识别算法**是自研“全局 + 局部”双通道特征 + 轻量逻辑回归；已有同源增强、局部裁剪和论文原始照片评测，但仍无独立手机实拍集、无强透视单应、无匹配框；局部裁剪 center38 Top-1 86% 仍是短板。
+- **识别算法**是自研“全局 + 局部”双通道特征 + 轻量逻辑回归，另有可选的 51 类 tiny CNN（含 `__unknown__` 拒识，权重随 WAR）；已有同源增强、局部裁剪和论文原始照片评测，但仍无独立手机实拍集、无强透视单应、无匹配框；局部裁剪 center38 Top-1 86% 仍是短板。
 - 看图与 AI 复核直接复用全局 `deepseek-flash` 的 vision（不另设独立多模态模型/密钥），只传 384px JPEG 缩略图；AI 模型偶发 `AGENT_NO_ANSWER`；部分 3D/图片行为需真实浏览器验收。
 
 ## 文档地图
@@ -230,6 +230,7 @@ scripts/                    依赖下载与编译入口（bootstrap.py）
 - [docs/tech-stack.md](docs/tech-stack.md)：**技术栈、方法与算法总览**（含已实现/设计边界）
 - [docs/architecture.md](docs/architecture.md) · [docs/ai-architecture.md](docs/ai-architecture.md)（§15 计划协议、§16 AI 核心架构）· [docs/api.md](docs/api.md) · [docs/database.md](docs/database.md)
 - [docs/design.md](docs/design.md) · [docs/recognition-algorithm.md](docs/recognition-algorithm.md) · [docs/heritage-sources.md](docs/heritage-sources.md)
+- [training/recognition/README.md](training/recognition/README.md)：本地 51 类 tiny CNN 的训练数据、权重与接入
 - [deploy/README.md](deploy/README.md) · [docs/deployment.md](docs/deployment.md) · [database/README.md](database/README.md)
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [LICENSE](LICENSE)
 

@@ -58,15 +58,16 @@
 - 内部工具：`X-Agent-Run` + `X-Agent-Signature`（HMAC-SHA256，时间戳 ±60 秒防重放）；只接受回环请求。
 - 游客身份：`GuestIdentityService.deviceHash` 基于请求特征生成设备 hash；游客评论/点赞/试用隔离；游客评论删除按设备 hash 归属。
 
-### 3.3 纹样识别：全局 + 局部双通道 + 轻量融合（2026-12-24 局部改造）
+### 3.3 纹样识别：全局 + 局部双通道 + 轻量融合（2026-12-24 局部改造；2026-12-25 tiny CNN）
 
 - **输入与隐私**：浏览器把图片缩略为最长边 384px 的 JPEG（`#F7F5EF` 纸色底合成）发送到 `/api/recognize`；原图不上传、不用于训练；旧客户端只发 16 位 dHash 时走 legacy 回退（汉明 ≤14，Top 3）。带图提问时同一缩略图再作为 `image` 随 `/api/agent/runs` 发送，Java 校验后转发给 Node，作为图像输入交给 `deepseek-flash`（模型目录 `input:["text","image"]`）并存入登录用户历史（`ai_message.image`，加密，迁移 021）。
 - **候选双通道**：① 全局通道：63-bit DCT pHash + 4×4×4 CIELAB 颜色直方图 + 12 维梯度方向直方图（8 个旋转/镜像粗变体），按 0.40·color + 0.30·edge 取 Top-8（pHash 保留为融合特征）；② 局部通道：查询 ORB-lite 描述子逐个扫描 50 枚素材的全部参考关键点，Hamming ≤70 且 ratio 0.86、每参考关键点最多一票，按票数取 Top-8（至少 3 票）。两通道按素材去重合并后再验证，使局部裁剪/小目标也能命中候选。
 - **几何验证（纯 Java `OrbLite`）**：统一 384px 归一化（小图允许放大到统一尺度，不创造细节）；五尺度金字塔 1.0/0.75/0.56/0.42/0.31、每层最多 100 个关键点、总数最多 500；位掩码 FAST-9 候选 + 积分图加速的 5×5 Harris 角点响应排序、强度质心方向、旋转 256-bit BRIEF；Hamming + Lowe ratio 0.78，ratio 候选少时互近邻回退；两点 RANSAC 相似变换（至少 360、最多 800 次采样，置信度 0.995 自适应停止，尺度 0.20–5.0）+ 最小二乘精化；输出 matches/inliers/inlierRatio/coverage/queryCoverage/meanError/meanDistance。
+- **可选 tiny CNN**：`training/recognition/train_tiny_cnn.py` 训练 50 素材 + `__unknown__` 共 51 类，64×64 输入、约 8.4 万参数；权重 `assets/data/recognition-cnn.json` 随仓库/WAR 发布（`enabled:true`，`minProb=0.35`、`minMargin=0.1`），由 `RecognitionCnn.java` 纯 Java 推理，无 PyTorch/ONNX/GPU 运行时依赖。同源增强测试已知 Top-1 96.5%、unknownTest 93.9%，不是独立手机实拍；`__unknown__` 直接拒识，已知类候选仍优先采用几何链结果，模型不可用/低置信度时回退。
 - **轻量模型**：10 维特征 → 逻辑回归（`assets/data/recognition-model.json`，2026-12-21 训练、2026-12-24 未重训）；无模型时回退确定性权重；服务器只有 10 次乘加 + sigmoid。
 - **判定**：通用几何门槛 + `strongGeometry`/`exactGeometry`（双向覆盖）+ 局部票数门槛；`EXACT` 要求 `exactGeometry`、`localSupport≥8` 且（`score≥0.90` 或 `localSupport≥12` 或 `inliers≥8`）；每条查询最多一个 EXACT，多个候选通过时按 `inliers + 0.15·localSupport + 4·score` 选最强，其余降 SIMILAR；返回证据，不返回未校准“准确率”。
 - **评测（2026-12-24）**：完整帧 held-out 100 queries Top-1/正确 EXACT 98%、错误 EXACT 0；局部裁剪 200 queries（center52/center38/tilted55/small55）Top-1 95%、EXACT 89%、错误 EXACT 0，局部负样本 EXACT 0/60；论文真实照片 16/16 区域裁切、整页 11/29（EXACT 10/29）、30 个负样本 0 EXACT；本地热身后 mean 97.1ms / p95 158.4ms。
-- **未实现/限制**：无 BoofCV/OpenCV、无深度 embedding、无完整透视单应、无 `matchedRegion` 框、无独立手机实拍集；center38 Top-1 86% 与低分辨率真实取样仍是短板；SIMILAR 只作形态参考。
+- **未实现/限制**：无 BoofCV/OpenCV、无通用深度 embedding（tiny CNN 仅做 51 类分类/拒识）、无完整透视单应、无 `matchedRegion` 框、无独立手机实拍集；center38 Top-1 86% 与低分辨率真实取样仍是短板；SIMILAR 只作形态参考。
 
 ### 3.4 AI Agent 方法与协议（已实现）
 
@@ -110,7 +111,7 @@ scripts/        依赖下载与编译入口
 
 ## 5. 边界
 
-- 已知边界：**识别算法本身**是全局+局部双通道自研特征 + 10 维逻辑回归（见 §3.3）；视觉理解不另设多模态模型，直接复用全局 `deepseek-flash` 的 vision（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，同一 Agent 服务）对照缩略图、候选图与算法结果（384px 缩略图；识图页发用户图+候选图拼图；历史旧图不重送模型）；AI 模型偶发 `AGENT_NO_ANSWER`；选项按钮只服务当前作答、历史回放不保留；three.js/PhotoSwipe 按需加载；生产完整写路径需在临时账号验收后清理。
+- 已知边界：**识别算法本身**是全局+局部双通道自研特征 + 10 维逻辑回归，另有可选 51 类 tiny CNN（含 `__unknown__` 拒识，权重随 WAR；见 §3.3）；视觉理解不另设多模态模型，直接复用全局 `deepseek-flash` 的 vision（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，同一 Agent 服务）对照缩略图、候选图与算法结果（384px 缩略图；识图页发用户图+候选图拼图；历史旧图不重送模型）；AI 模型偶发 `AGENT_NO_ANSWER`；选项按钮只服务当前作答、历史回放不保留；three.js/PhotoSwipe 按需加载；生产完整写路径需在临时账号验收后清理。
 
 ## 6. 相关文档
 

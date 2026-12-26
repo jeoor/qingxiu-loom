@@ -69,12 +69,13 @@ uv pip install --python .runtime/recognition-training/.venv/Scripts/python.exe `
 
 ## 接入
 
-`RecognitionCnn.java` 会自动读取上面的模型文件。文件不存在、损坏或 `enabled` 为 false 时，服务继续使用原来的 ORB/RANSAC 路径。模型可用时，识别链路为：
+`RecognitionCnn.java` 会自动读取上面的模型文件。当前仓库中的 `src/main/webapp/assets/data/recognition-cnn.json` 已随 WAR 发布（`version:"tiny-cnn-v2"`、`enabled:true`、`minProb=0.35`、`minMargin=0.1`）；文件不存在、损坏或 `enabled` 为 false 时，服务继续使用原来的 ORB/RANSAC 路径。实际 `/api/recognize` 链路为：
 
-1. 固定角度快速通道；
-2. 轻量 CNN 高置信度候选；
-3. 原 ORB-lite + RANSAC + 逻辑回归兜底。
+1. `auto`/`icon` 先尝试固定角度快速通道，命中时直接返回；
+2. 快速通道未命中时运行轻量 CNN；CNN 明确判为 `__unknown__` 时直接返回无匹配，不再让旧 ORB 兜底给出低置信度候选；
+3. CNN 命中已知类时仍按请求模式进入几何验证（`icon` 模式跳过几何链）；几何结果优先，只有几何链为空时才把 CNN 候选作为 `SIMILAR` 返回；
+4. CNN 无结果、已知类置信度不足或模型不可用时，继续原 ORB-lite + RANSAC + 逻辑回归链路。
 
-CNN 明确判为 `__unknown__` 时会直接返回无匹配，不再让旧 ORB 兜底给出低置信度候选；只有模型不可用或已知类置信度不足时才走 ORB。
+当前权重内嵌的同源增强测试指标为已知 50 类 Top-1 96.5%、unknownTest Top-1 93.9%；这不是独立手机实拍准确率，评测边界见 [识别算法](../../docs/recognition-algorithm.md)。
 
 训练完成后重新构建/重启本地服务再验证。模型只用于“相似候选”，不替代原件、来源和民族/地域判断。

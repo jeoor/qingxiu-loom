@@ -29,6 +29,7 @@
 | [heritage-sources.md](heritage-sources.md) | 文化资料依据与素材真实性边界 |
 | [deployment.md](deployment.md) | 本地与生产部署、备份与回滚 |
 | [recognition-algorithm.md](recognition-algorithm.md) | 识别算法链路与边界 |
+| [../training/recognition/README.md](../training/recognition/README.md) | 轻量纹样 CNN 的训练、权重与接入 |
 | [../deploy/README.md](../deploy/README.md) | 部署脚本与模板 |
 | [../database/README.md](../database/README.md) | SQL 迁移说明 |
 

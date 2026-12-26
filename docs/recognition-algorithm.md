@@ -1,9 +1,9 @@
 # 纹样识别算法设计
 
 > 状态：**已实现全局 + 局部双通道识别（2026-12-24）**。候选来自“整图颜色/方向描述子 Top-8”与“全库 ORB-lite 描述子局部投票 Top-8”的并集；局部查询不再要求整枚花纹都在画面内。ORB-lite 升级为五尺度、最多 500 个关键点；EXACT 增加局部支持与双向覆盖门槛，且每条查询最多只有一个 EXACT。历史 2026-12-21 P0 数据在三尺度整图基线上得出，只作对照。
-> 实际链路是“候选召回 + ORB-lite/RANSAC + 轻量逻辑回归 + 几何/局部支持门槛”，不是深度视觉模型；结果只作为图鉴比对线索，不能单独认定原件、民族、地域或寓意。
+> 主链路是“候选召回 + ORB-lite/RANSAC + 轻量逻辑回归 + 几何/局部支持门槛”；2026-12-25 起增加可选的 tiny CNN 分支（§4.1）。结果只作为图鉴比对线索，不能单独认定原件、民族、地域或寓意。
 > 素材范围以 [来源清单](heritage-sources.md) 为准；当前索引使用 50 枚已核验素材（`media-manifest.json` 的 gallery）。
-> 2026-12-25 起另有一条**可选**的 tiny CNN 分支：训练脚本在 `training/recognition/`，输入 64×64，使用 50 个素材的 gallery/cutout/已审核展示重绘三类视图加 1 个 `__unknown__` 拒识类（图库外图版、纹样拼贴难负样本、随机纹理/背景、纯色块与随机噪声），增强包含 90° 方向与任意角度，以及布料/桌面背景、真实透视、软阴影与侧光、运动/失焦模糊、噪声、手指遮挡和 JPEG 压缩等手机拍照近似；权重由 [RecognitionCnn.java](../src/main/java/cn/qingxiu/service/RecognitionCnn.java) 纯 Java 推理。仓库不提交训练权重；`recognition-cnn.json` 缺失、损坏或 `enabled=false` 时仍按原链路回退。Java 遇到 `__unknown__` 会直接返回无匹配，不再让 ORB 兜底；已知类置信度不足时仍回退 ORB。该分支输出的关系是 `SIMILAR`，不是几何证明的 `EXACT`。
+> 2026-12-25 起另有一条**可选**的 tiny CNN 分支：训练脚本在 `training/recognition/`，输入 64×64，使用 50 个素材的 gallery/cutout/已审核展示重绘三类视图加 1 个 `__unknown__` 拒识类（图库外图版、纹样拼贴难负样本、随机纹理/背景、纯色块与随机噪声），增强包含 90° 方向与任意角度，以及布料/桌面背景、真实透视、软阴影与侧光、运动/失焦模糊、噪声、手指遮挡和 JPEG 压缩等手机拍照近似；权重位于 `src/main/webapp/assets/data/recognition-cnn.json`（已随仓库与 WAR 发布，`enabled=true`，version `tiny-cnn-v2`），由 [RecognitionCnn.java](../src/main/java/cn/qingxiu/service/RecognitionCnn.java) 纯 Java 推理。权重内嵌的同源增强测试指标为已知 50 类 Top-1 96.5%、unknownTest Top-1 93.9%（不是独立手机实拍）。模型缺失、损坏或 `enabled=false` 时按原链路回退；`__unknown__` 直接无匹配；已知类候选仍按 `ApiServlet` 的链路进入几何验证并优先采用几何结果（`icon` 模式跳过几何链）。该分支输出的关系是 `SIMILAR`，不是几何证明的 `EXACT`。
 
 ## 1. 目标与边界
 
@@ -66,11 +66,19 @@
 - 索引在服务端启动时后台预热（`ApiServlet.init` 的 `recognition-warmup` 线程），首个请求通常不再承担完整索引构建。
 - 识别本身不写数据库、不落盘、不用于训练；识别结果作为 AI 文本线索，带图提问时缩略图另按 AI 视觉对照链路处理（见 [Agent 架构](ai-architecture.md)）。
 
-## 4. 轻量模型：做什么、不做什么
+## 4. 轻量模型：tiny CNN 与逻辑回归融合
 
-- 不是 50 类分类 CNN；样本只有 50 枚，训练大模型不现实且容易过拟合。
+### 4.1 可选 tiny CNN（2026-12-25）
+
+- 这是 50 个已知素材 + `__unknown__` 的 **51 类分类/拒识模型**，输入 64×64，约 8.4 万参数；训练脚本在 `training/recognition/train_tiny_cnn.py`，训练说明见 [training/recognition/README.md](../training/recognition/README.md)。
+- 权重 `src/main/webapp/assets/data/recognition-cnn.json` 已随仓库与 WAR 发布（`version:"tiny-cnn-v2"`、`enabled:true`、阈值 `minProb=0.35`、`minMargin=0.1`）。运行时由 `RecognitionCnn.java` 纯 Java 推理，不需要 PyTorch、ONNX 或 GPU；文件缺失、损坏或关闭时回退原 ORB 链路。
+- 训练使用 gallery/cutout/已审核展示重绘三类视图，叠加旋转、裁剪、透视、布料/桌面背景、光影、模糊、噪声、手指遮挡与 JPEG 压缩等合成增强；`__unknown__` 由留出的图库外图版、拼贴、随机纹理/背景、纯色块和噪声组成。权重内嵌的验证/测试指标是**同源增强**指标（已知 50 类 test Top-1 96.5%，unknownTest Top-1 93.9%），不是独立手机实拍准确率。
+- `/api/recognize` 的顺序：`auto`/`icon` 先尝试固定角度 `icon-fast-v1`；未命中时运行 CNN；CNN 判 `__unknown__` 直接返回无匹配；CNN 命中已知类时仍按模式进入/跳过几何链（`icon` 跳过），几何有结果优先，几何为空才把 CNN 候选作为 `SIMILAR` 返回；CNN 无结果、低置信度或模型不可用时继续原几何链路。CNN 不产生 `EXACT`。
+
+### 4.2 逻辑回归融合（几何链内）
+
 - 训练的是**候选对融合/拒识逻辑回归**：输入 10 维证据特征，输出“同一素材”的概率。输入特征包括 recall、pHash、颜色、方向、inliers、inlierRatio、coverage、重投影质量、matches、geomValid。
-- 现有权重文件仍是 2026-12-21 训练的 `logistic-fusion-v1`（1604 训练对 / 800 测试对），本轮没有重训。局部通道、五尺度关键点和更严格的几何门槛在运行时叠加；阈值仍由 `recognition-model.json` 给出（`exactThreshold=0.90`、`similarThreshold=0.20`）。
+- 现有逻辑回归权重文件仍是 2026-12-21 训练的 `logistic-fusion-v1`（1604 训练对 / 800 测试对），本轮没有重训。局部通道、五尺度关键点和更严格的几何门槛在运行时叠加；阈值仍由 `recognition-model.json` 给出（`exactThreshold=0.90`、`similarThreshold=0.20`）。
 - 离线训练器 `RecognitionTrainer` 对每枚素材做 6 个确定性增强（JPEG、裁切、缩放、旋转 ±8–14°/90°、亮度），前 4 个训练、后 2 个测试；训练和评测都使用当时运行时的 Top-8 候选。该记录与权重作为历史基线，不冒充 2026-12-24 之后的新模型。
 - 在线推理：10 次乘加 + sigmoid；无 GPU、无 ONNX、无外部推理服务。
 

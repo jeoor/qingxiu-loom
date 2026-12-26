@@ -70,7 +70,7 @@ Pi 的现行官方仓库为 [earendil-works/pi](https://github.com/earendil-work
 
 先评估已有 API 在真实任务上的能力与缺口：图像输入、类别/元素识别、结构化输出、工具调用、拒识、延迟和成本。DeepSeek 文本解释与视觉识别可以使用不同提供者，由工具层统一。
 
-只有能力缺口明确、拥有合格标注数据、按原作品分组的独立评测集能证明增益时，才考虑用 MobileNetV3-Small 等成熟轻量骨干做辅助分类/特征检索；文化寓意不能仅靠分类网络推断。训练依赖由 uv 隔离管理；部署可评估 ONNX Runtime Java，均属于待实施选择。
+当前已有一条可选的 64×64 tiny CNN 分支（50 素材 + `__unknown__`，权重 `assets/data/recognition-cnn.json`，纯 Java 推理），只用于候选/拒识，不产生 `EXACT`。更重的 MobileNetV3-Small 等成熟骨干或 ONNX Runtime Java 仍只在能力缺口明确、拥有合格标注数据、按原作品分组的独立评测集能证明增益时才评估；文化寓意不能仅靠分类网络推断。训练依赖由 uv 隔离管理。
 
 参考：[TorchVision MobileNetV3-Small](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v3_small.html)、[迁移学习教程](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html)、[ONNX Runtime Java](https://onnxruntime.ai/docs/get-started/with-java.html)。
 

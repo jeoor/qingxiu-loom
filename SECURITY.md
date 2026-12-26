@@ -26,5 +26,5 @@
 
 ## 已知非目标
 
-- 纹样识别是自研两阶段算法（多描述子召回 + ORB-lite/相似 RANSAC + 轻量逻辑回归）；视觉理解不另设独立多模态模型，直接复用全局 DeepSeek（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL=deepseek-flash`，走现有 Agent 服务）做带图提问与识图页 AI 视觉复核；AI 结果不能替代馆藏来源或文化断代依据。
+- 纹样识别是自研两阶段算法（多描述子召回 + ORB-lite/相似 RANSAC + 轻量逻辑回归），另有本地训练的 51 类 tiny CNN（含 `__unknown__` 拒识，权重随 WAR 发布，纯 Java 推理）；视觉理解不另设独立多模态模型，直接复用全局 DeepSeek（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL=deepseek-flash`，走现有 Agent 服务）做带图提问与识图页 AI 视觉复核；AI 结果不能替代馆藏来源或文化断代依据。
 更多实现边界见 [docs/ai-architecture.md](docs/ai-architecture.md)、[docs/architecture.md](docs/architecture.md)、[docs/heritage-sources.md](docs/heritage-sources.md)。
