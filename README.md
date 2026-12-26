@@ -9,7 +9,7 @@
 [![MySQL](https://img.shields.io/badge/MySQL-8.0.16%2B-172b3a)](database/README.md)
 [![Node](https://img.shields.io/badge/Node-22.19%2B-172b3a)](ai-service/package.json)
 
-**在线体验**：由部署者自行配置访问地址 · **源码**：<https://github.com/jeoor/qingxiu-loom> · **文档索引**：[docs/README.md](docs/README.md) · **部署**：[deploy/README.md](deploy/README.md)
+**在线体验**：<https://qxzz.kayro.cn> · **源码**：<https://github.com/jeoor/qingxiu-loom> · **文档索引**：[docs/README.md](docs/README.md) · **部署**：[deploy/README.md](deploy/README.md)
 
 > **English summary**: Qingxiu Loom is a Java 17 / Tomcat / MySQL digital museum and co-creation studio for Qinghai folk embroidery. It connects verified heritage sources, six-dimensional motif DNA, an editable layered canvas with version history, a public gallery with comments/likes/notifications, and an AI agent that can read curated data, ask the user with clickable options, and execute allow-listed page actions only after validation and human confirmation.
 
@@ -61,7 +61,7 @@
 | 共创展厅 | 公开作品、点赞、评论/引用回复、评论删除自己的评论；软删除占位保留回复；通知直达评论；新作品/评论/回复/点赞四类提醒偏好 |
 | 账户与安全 | 注册/登录/登出、BCrypt cost 12（旧 PBKDF2 机会式升级）、会话/CSRF、头像上传、消息提醒、账户安全；密码/会话规则在服务端执行 |
 | AI 协作 | 只读资料/作品/评论工具、受控 `propose_design_edit`、**23 个站点动作**（含工坊清空、环绕/行列排布、导出 JSON、纸模直接打印等）；作品管理、评论/回复/删除、点赞、提醒设置；需要确认的动作走确认框；选项按钮直显候选/草稿；SSE 流式回答、超时/忙/无答案降级 |
-| AI 三个入口 | 全站自适应 AI 入口（主页/通用页为织纹胶囊，按页面换“问纹样 / 识图 / 问作品 / 读数据”等文案；评论区弹窗内变为“✦ AI 回复”按钮并展开纸色拟稿卡，只填入评论框不自动发表）、`/assistant` AI 工作台、工坊 AI 面板；`/assistant` 与 `/studio` 不重复挂载全站入口；共享 `site-commands.js` 确认/claim/result 运行时；图片上传/粘贴先做局部+全局纹样识别，**同时把 384px JPEG 缩略图作为图像输入交给 `deepseek-flash`（支持 vision）**，让模型把视觉观察与算法结果对照后回答；对话气泡显示图片，登录用户历史加密保存缩略图（原图不上传、不训练） |
+| AI 三个入口 | 全站自适应 AI 入口（主页/通用页为织纹胶囊，按页面换“问纹样 / 识图 / 问作品 / 读数据”等文案；评论区弹窗内变为“✦ AI 回复”按钮并展开纸色拟稿卡，只填入评论框不自动发表）、`/assistant` AI 工作台、工坊 AI 面板；`/assistant`、`/studio`、`/recognize` 不重复挂载全站入口；共享 `site-commands.js` 确认/claim/result 运行时；图片上传/粘贴先做局部+全局纹样识别，**同时把 384px JPEG 缩略图作为图像输入交给 `deepseek-flash`（支持 vision）**，让模型把视觉观察与算法结果对照后回答；对话气泡显示图片，登录用户历史加密保存缩略图（原图不上传、不训练） |
 | 管理 | 站长后台、审核、用户与内容维护；**用户角色下拉支持 USER/ADMIN 修改**（不能改自己、至少保留一名启用管理员、事务锁与令牌吊销）；权限在服务端校验 |
 | 数据洞察 | 目录/色彩/分类/来源等聚合与 ECharts；在线人数为最近 2 分钟浏览器 Session 窗口计数 |
 

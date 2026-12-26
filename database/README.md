@@ -194,7 +194,7 @@ MySQL DDL 会隐式提交，无法把单个 SQL 文件放进事务。`migrate` �
 | `005_extra_patterns.sql` | `ERROR 1452` 外键失败（硬编码 `project_id=1/source_id=1`，空库无项目） | 动态解析 `minhe-pillow-flower` 的项目/来源，回退首个项目/来源；无项目时 4 条 `INSERT ... SELECT` 安全跳过；4 枚图案由 `017` 补齐 | 已有策划库解析到原项目/来源（生产为 1/1），行为不变 |
 | `017_all_creation_assets.sql` | `ERROR 1048 Column 'project_id' cannot be null`（空库无 `minhe-pillow-flower`） | 头部自包含解析/创建 AHP 36 来源、`QH`/`QH-MH-FIELD` 地域与「民和土族传统刺绣」项目；主体 50 枚插入不变 | 已有 `minhe-pillow-flower` 的库直接复用，不新增重复行；幂等 |
 
-**验证证据**（隔离本地库，测试后已清理；详细日志见 `.runtime/deploy-verify/`，该目录不入库）：
+**验证证据**（隔离本地库，测试后已清理；详细日志为本地产物，不随仓库发布）：
 
 - 空库按 17 个受管文件顺序执行全部成功；结果 27 张表、50 枚 `APPROVED` 素材、50 条 DNA、`current_dna_id` 50、1 个来源/1 个项目/2 个地域、`schema_migrations` 17 行、无演示素材；
 - 空库上重复执行 `004`/`005`/`017` 均成功且行数不变（幂等）；

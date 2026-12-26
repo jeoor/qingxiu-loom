@@ -418,7 +418,7 @@ AI 工坊的目标不是单次问答，而是受限的“观察 → 检索 → �
 
 ## 14. 全站悬浮 AI、页面内直聊与导航 Action（2026-12-15）
 
-公共悬浮聊天入口是全站片段 `fragments/ai-widget.jsp`，由 `assets/js/ai-widget.js` 以原生 ES Module 挂载。`/assistant` 是页面内直聊工作台，由 `assets/js/assistant.js` 直接提交运行、接收 SSE 并显示历史，不再经过悬浮框；该页不渲染全站悬浮球，避免两套聊天入口。两者共用同一 Agent API、会话存储和工具边界。
+公共悬浮聊天入口是全站片段 `fragments/ai-widget.jsp`，由 `assets/js/ai-widget.js` 以原生 ES Module 挂载到除 `/assistant`、`/studio`、`/recognize` 外的页面。`/assistant` 是页面内直聊工作台，由 `assets/js/assistant.js` 直接提交运行、接收 SSE 并显示历史，不再经过悬浮框；该页不渲染全站悬浮球，避免两套聊天入口。两者共用同一 Agent API、会话存储和工具边界。
 
 ### 14.1 运行链路
 
@@ -433,9 +433,9 @@ ai-widget（全站）
 
 > 2026-12-19 起，页面命令统一走 `result.plan`；旧 `result.action` 只作兼容字段且当前恒为 null。详见 §15。
 
-- 桌面默认印章球，移动默认单行胶囊；输入聚焦、展开对话时禁止自动隐藏。滚动监听用 `requestAnimationFrame`，不新增后端请求。
+- 桌面默认右下角印章球，移动默认收起为右下角胶囊；点击展开完整对话，移动端最小化直接回到胶囊。输入聚焦、展开对话时禁止自动隐藏。滚动监听用 `requestAnimationFrame`，不新增后端请求。
 - 悬浮框和 `/assistant` 直聊都支持上传图片；共享模块 `assets/js/chat-image.js` 在浏览器用 `<canvas>` 把图片压缩到最长边 800px（显示/预览）并生成最长边 384px 的 JPEG 缩略图（识别/模型用），再调用 `POST /api/recognize` 比对站内图鉴。发送时缩略图作为 `image` 随 `/api/agent/runs` 发送，Java 校验后转发给 Node；Node 通过 `PromptOptions.images` 把图像输入交给 `deepseek-flash`（模型目录声明 `input:["text","image"]`），并明确要求模型先观察图片、再与算法识别结果对照：一致可确认；不一致或算法 UNKNOWN/SIMILAR 时要说明视觉差异。原图仍不上传；EXACT 只表示强几何对应，不得据此认定原件/民族/地域/寓意。
-- **自适应 AI 入口**：全站 AI 入口默认是左下/右下织纹胶囊（`ai-widget-capsule`，默认 minimized，按 `pageInfo` 切换上下文文案）；点击展开面板，最小化回到胶囊。任何 `dialog[open]`（`body.dialog-open`）时全局胶囊淡出、不拦截点击；共创展厅评论表单内提供 `#community-ai-reply`（“✦ AI 回复”）与 `#community-ai-draft` 纸色拟稿卡，点击调用 `/api/agent/runs`（`page=community`，作品标题/作者/回复目标写入问题），轮询结果后渲染草稿，提供“换个角度 / 重试 / 插入评论框”；**只写入 `#community-comment-body`，不自动提交**，关闭弹窗时清理并恢复全局胶囊。`cleanAiDraftText` 去除模型追加的字数/免责声明等元说明；该草稿流不进入全局 AI 会话历史。
+- **自适应 AI 入口**：全站 AI 入口默认是右下角织纹胶囊（`ai-widget-capsule`，默认 minimized，按 `pageInfo` 切换上下文文案）；点击展开面板，最小化回到胶囊。任何 `dialog[open]`（`body.dialog-open`）时全局胶囊淡出、不拦截点击；共创展厅评论表单内提供 `#community-ai-reply`（“✦ AI 回复”）与 `#community-ai-draft` 纸色拟稿卡，点击调用 `/api/agent/runs`（`page=community`，作品标题/作者/回复目标写入问题），轮询结果后渲染草稿，提供“换个角度 / 重试 / 插入评论框”；**只写入 `#community-comment-body`，不自动提交**，关闭弹窗时清理并恢复全局胶囊。`cleanAiDraftText` 去除模型追加的字数/免责声明等元说明；该草稿流不进入全局 AI 会话历史。
 - 有登录会话时，`conversationId` 用于把多轮消息写入 `ai_conversation` / 消息表；未登录只保存在当前浏览器。
 - `/assistant` 页面内直聊通过 `GET /api/agent/conversations` 和 `GET /api/agent/conversations/{id}` 读取当前用户历史；可直接新对话、发送问题、上传/粘贴/拖放图片、显示流式回答和失败提示。当前页面与侧栏标题会在 AI 标题生成后自动刷新。发送后附件条清空；登录用户的历史消息会加密保存提问文本、识别线索与 384px 缩略图（`ai_message.image`，迁移 021），再次打开会话时在气泡中显示图片；游客只在当前浏览器会话显示。历史旧图不会重新送入模型，只有本轮附带图像作为视觉输入。
 - 会话标题默认先写来源页对应的初始标题，之后由 Java `AiConversationService.maybeAutoTitle` 异步生成 AI 标题：Node 的 `/v1/title` 使用 DeepSeek，输入前 8 条消息，输出清洗并限制长度；Java 仅替换默认标题集合中的标题，失败保留默认标题并对同一会话冷却 30 秒。无新增数据库迁移。
@@ -558,7 +558,7 @@ Java 返回/持久化的 canonical plan：
   - 到达页面后 `initSiteCommands()` 在页面模块挂载完成后校验 route/path，再 claim、必要时弹原生 `<dialog>` 确认、逐条执行、上报结果；取消、失败、缺失处理器、过期、重复和越权都给出可读提示，不静默成功。
   - 确认弹窗只使用 `textContent` 展示 reason、目标页、动作清单和 proposal 摘要/设计动作；不解析模型生成 HTML。`studio.apply_proposal` 即使服务端标记异常也按确认策略兜底；确认前不修改画布。
   - 页面动作处理器：`catalog.open_quick_view`、`pattern.open_reference`、`community.set_filter`、`assistant.new_chat`、`insights.focus_chart`、`studio.apply_proposal/switch_view/undo/redo/save_design/export_png`、`works.publish/unpublish/delete/restore_version`、`community.comment/delete_comment/set_like`、`account.open_settings/set_notification`；均复用现有 API/页面函数/桥接，不引入任意选择器执行，也不在 handler 中弹原生 confirm。写操作成功后刷新当前作品列表、展厅评论/点赞计数或设置 UI；失败抛错由运行时上报 FAILED。
-- 三个 AI 入口（悬浮框、`/assistant`、工坊面板）在结果带 plan 时优先走 `handleAgentPlan`，不再各自导航；工坊面板有 plan 时隐藏旧“应用提案”本地按钮，避免重复应用。入口去重（2026-12-20）：`/assistant` 与 `/studio` 不再挂载全站悬浮框/引导气泡；工坊用自带“AI 协作”面板与移动 dock AI，避免同页出现两套 AI 对话与提示（同一套回答/选项/计划协议不变）。
+- 三个 AI 入口（悬浮框、`/assistant`、工坊面板）在结果带 plan 时优先走 `handleAgentPlan`，不再各自导航；工坊面板有 plan 时隐藏旧“应用提案”本地按钮，避免重复应用。入口去重（2026-12-20）：`/assistant`、`/studio`、`/recognize` 不再挂载全站悬浮框/引导气泡；工坊使用自带 AI 悬浮球与面板，识图页由页内 AI 复核处理，避免同页出现两套 AI 对话与提示（同一套回答/选项/计划协议不变）。
 - 确认弹层对 `works.delete` 与 `community.delete_comment` 显示红色警告与“我已知晓：删除后无法恢复”复选框，未勾选时确认按钮禁用；评论删除后正文不再展示，有回复时保留“已删除”占位；评论正文、发布简介、作品标题等都以 `textContent` 呈现（不解析 HTML），评论正文完整展示（超长仅视觉截断，handler 收到完整文本）。作品标题从当前页 `data-work-id`/`data-work-title`/`data-community-title` 解析，找不到回退“作品 #ID”。
 
 ### 15.6 创作提示词与可诊断性
@@ -570,8 +570,8 @@ Java 返回/持久化的 canonical plan：
 
 ### 15.7 验证与已知限制
 
-- 本地已做：Java 计划 API 331 项 + 并发 12 项（task-1）；真实浏览器 AI 场景与运行时 16 项（`.runtime/site-e2e/`）；真实 DeepSeek 自由创作（取消/确认、工坊面板）在 task-8 修订后复测通过；2026-12-20 写操作扩展：后端隔离测试 208 PASS、Node 工具/假 provider 82+33 PASS、运行时 mock 38 PASS、旧运行时 16/16 PASS，真实 DeepSeek + 浏览器验证发布/撤回/删除/恢复版本、评论、点赞、账户设置 9 个命令（证据 `.runtime/site-write-e2e/` 与 `.runtime/site-e2e/evidence/write-real-*.json`）；50 枚素材和 5 组缺陷图隔离回归通过。
-- 2026-12-20 统一加载/AI 去重后回归：真实浏览器 runtime 16/16 PASS（含跨页 quick view、同页筛选/参考图/焦点图表、工坊提案确认/取消、保存确认、撤销/重做/3D、错误中止、缺失处理器、过期、归属不符、重复 claim、in-flight 防重、非法路径与畸形计划）；工坊改用自身 AI 面板后测试不再要求全站悬浮框；同时修复了 manifest 图标相对路径 404 与本地克隆误用历史图床的问题（历史图床映射已在 2026-12-22 移除，当前 CSP 只允许同源本地资源）。
+- 本地已做：Java 计划 API 331 项 + 并发 12 项（task-1）；真实浏览器 AI 场景与运行时 16 项；真实 DeepSeek 自由创作（取消/确认、工坊面板）在 task-8 修订后复测通过；2026-12-20 写操作扩展：后端隔离测试 208 PASS、Node 工具/假 provider 82+33 PASS、运行时 mock 38 PASS、旧运行时 16/16 PASS，真实 DeepSeek + 浏览器验证发布/撤回/删除/恢复版本、评论、点赞、账户设置 9 个命令；50 枚素材和 5 组缺陷图隔离回归通过。以上验证报告与测试脚本为本地产物，不随公开仓库发布。
+- 2026-12-20 统一加载/AI 去重后回归：真实浏览器 runtime 16/16 PASS（含跨页 quick view、同页筛选/参考图/焦点图表、工坊提案确认/取消、保存确认、撤销/重做/3D、错误中止、缺失处理器、过期、归属不符、重复 claim、in-flight 防重、非法路径与畸形计划）；工坊改用自身 AI 面板后测试不再要求全站悬浮框；同时修复了 manifest 图标相对路径 404 与本地克隆误用历史图床的问题（生产未配置 `ASSET_CDN_ORIGIN`，当前图片来源为同源本地资源；可选自有图床开关仍保留）。
 - 已知限制：账户注销、修改密码、退出登录、管理员/审核操作仍需用户到页面手动处理；评论删除已支持用户端手动与登录用户 AI 删除（游客可手动删自己的游客评论，不能通过 AI 删除）；`catalog.p`、`community.work` 仅做白名单，越界页可能 404 或回退第 1 页；真实 DeepSeek 在短时间密集调用时可能返回空结果（`AGENT_NO_ANSWER`），属于模型服务波动，客户端会显示错误；AI 生成提案与公开写操作仍需确认，删除必须额外勾选不可恢复；发布/撤回/删除/恢复/评论的对象在创建计划时校验归属/公开性，执行时仍由业务 API 校验 revision/登录/CSRF；`works.*` 只操作已同步账户的作品，本地草稿不可操作。
 
 ### 14.2 导航 Action（历史；已由站点命令计划替代）
@@ -688,7 +688,7 @@ flowchart LR
 - **运行态**：`toolTrace`（工具名/状态/摘要，不泄露正文/密钥）、`answer`、`plan`、`suggestions`、`turnLimitReached/turns`、`AGENT_NO_ANSWER` 失败原因。
 - **动作态**：`ai_site_command_plan` 行（owner/session hash/route/actions/reason/status/claim/result）、确认弹层、toast/回执；重复 claim、过期、越权、handler 缺失均显式失败。
 - **验收**：Java 隔离测试 + Node 工具/假 provider + 页面 mock/真实 DOM + 旧运行时回归 + 真实 DeepSeek/真实浏览器 E2E + 生产只读/临时账号冒烟；重要写操作在本地临时账号全链路验证后清理。
-- **当前证据索引**：`.runtime/site-write-e2e/REPORT.md`（写操作 9 命令）；`.runtime/comment-delete-e2e/REPORT.md`（评论删除 + 选项按钮）；`.runtime/clarify-test/REPORT.md`（三入口 195 项）；`.runtime/comment-delete-test/REPORT.md`（Java 119 项）；`.runtime/site-e2e/`（旧运行时与 AI 场景）。
+- **历史验收记录**：本轮开发期间做过 Java 隔离测试、Node 工具/假 provider 测试、页面 mock、真实 DeepSeek/真实浏览器 E2E 与生产只读/临时账号冒烟；报告、截图与测试脚本均为本地产物，不随公开仓库发布。
 
 ### 16.8 边界与路线
 
