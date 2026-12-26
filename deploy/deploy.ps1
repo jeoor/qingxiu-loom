@@ -269,10 +269,16 @@ function Build-Release {
     Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $buildDir 'database') -Force
   }
   Copy-Item -LiteralPath (Join-Path $Root 'database\migrate.sh') -Destination (Join-Path $buildDir 'database\migrate.sh') -Force
-  $dbReadme = Join-Path $Root 'database\README.md'
-  if (Test-Path -LiteralPath $dbReadme) { Copy-Item -LiteralPath $dbReadme -Destination (Join-Path $buildDir 'database\README.md') -Force }
   foreach ($name in @('remote-install.sh', 'remote-rollback.sh')) {
     Copy-Item -LiteralPath (Join-Path $Root "deploy\$name") -Destination (Join-Path $buildDir 'deploy') -Force
+  }
+  $installSh = Join-Path $Root 'deploy\install.sh'
+  if (Test-Path -LiteralPath $installSh) { Copy-Item -LiteralPath $installSh -Destination (Join-Path $buildDir 'install.sh') -Force }
+  $pkgReadme = Join-Path $Root 'deploy\package-README.md'
+  if (Test-Path -LiteralPath $pkgReadme) { Copy-Item -LiteralPath $pkgReadme -Destination (Join-Path $buildDir 'README.md') -Force }
+  foreach ($dir in @('env', 'systemd', 'nginx')) {
+    $src = Join-Path $Root "deploy\$dir"
+    if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $buildDir "deploy\$dir") -Recurse -Force }
   }
 
   $versionText = "release=$($script:ReleaseId)`nbuilt_at=$([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))`ngit_commit=$(if ($rev) { $rev } else { 'unknown' })`n"

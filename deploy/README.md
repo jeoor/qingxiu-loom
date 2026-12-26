@@ -109,7 +109,7 @@ Copy-Item deploy\deploy.env.example deploy\deploy.env
 `deploy.sh` / `deploy.ps1`：
 
 1. 用 `scripts/bootstrap.py` 下载锁定依赖并编译 Java 17，然后按现有 bootstrap/WAR 结构打包：`src/main/webapp` + `target/classes` → `WEB-INF/classes` + `.tools/lib/*.jar` → `WEB-INF/lib`；
-2. 生成发布包 `.runtime/deploy/releases/qingxiu-<UTC时间>-<git短哈希>.tar.gz`（同目录 `.sha256`），内含 `app/qingxiu.war`、`ai-service/`、`database/`（全部 SQL + `migrate.sh`）、`deploy/`（安装/回滚脚本）、`VERSION`、`SHA256SUMS`；保留最近 `QINGXIU_LOCAL_KEEP` 个包；
+2. 生成发布包 `.runtime/deploy/releases/qingxiu-<UTC时间>-<git短哈希>.tar.gz`（同目录 `.sha256`），内含 `app/qingxiu.war`、`ai-service/`、`database/`（全部 SQL + `migrate.sh`）、`deploy/`（安装/回滚脚本与环境/systemd/Nginx 模板）、根目录 `install.sh`、`README.md`、`VERSION`、`SHA256SUMS`；不打包 `docs/` 与 `database/README.md`；保留最近 `QINGXIU_LOCAL_KEEP` 个包；
 3. 生成仅含 `QINGXIU_*` 配置的临时远端 env（600，本地用后即删），通过 `scp` 上传包、安装脚本与 env 到 `DEPLOY_REMOTE_STAGING/<release>/`；
 4. 通过 `ssh` 执行 `sudo -n bash remote-install.sh --package ... --env remote.env [--skip-db]`；成功后清理远端暂存，失败时保留（env 文件总会删除）。
 

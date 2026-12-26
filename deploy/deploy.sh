@@ -269,10 +269,15 @@ build_release() {
   [ -f "$ROOT/ai-service/package-lock.json" ] && cp "$ROOT/ai-service/package-lock.json" "$build_dir/ai-service/package-lock.json"
   for f in "$ROOT"/database/*.sql; do cp "$f" "$build_dir/database/" || fail "cannot copy $f"; done
   cp "$ROOT/database/migrate.sh" "$build_dir/database/migrate.sh" || fail "cannot copy database/migrate.sh"
-  [ -f "$ROOT/database/README.md" ] && cp "$ROOT/database/README.md" "$build_dir/database/README.md"
   cp "$ROOT/deploy/remote-install.sh" "$build_dir/deploy/remote-install.sh" || fail "cannot copy remote-install.sh"
   cp "$ROOT/deploy/remote-rollback.sh" "$build_dir/deploy/remote-rollback.sh" || fail "cannot copy remote-rollback.sh"
-  chmod 755 "$build_dir/database/migrate.sh" "$build_dir/deploy/remote-install.sh" "$build_dir/deploy/remote-rollback.sh" 2>/dev/null || true
+  cp "$ROOT/deploy/install.sh" "$build_dir/install.sh" || fail "cannot copy install.sh"
+  cp "$ROOT/deploy/package-README.md" "$build_dir/README.md" || fail "cannot copy package README"
+  mkdir -p "$build_dir/deploy/env" "$build_dir/deploy/systemd" "$build_dir/deploy/nginx" || fail "cannot create deploy template directories"
+  cp "$ROOT"/deploy/env/*.example "$build_dir/deploy/env/" || fail "cannot copy env templates"
+  cp "$ROOT"/deploy/systemd/*.service "$build_dir/deploy/systemd/" || fail "cannot copy systemd templates"
+  cp "$ROOT"/deploy/nginx/*.example "$build_dir/deploy/nginx/" || fail "cannot copy nginx template"
+  chmod 755 "$build_dir/database/migrate.sh" "$build_dir/install.sh" "$build_dir/deploy/remote-install.sh" "$build_dir/deploy/remote-rollback.sh" 2>/dev/null || true
 
   {
     printf 'release=%s\n' "$RELEASE_ID"
