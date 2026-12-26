@@ -244,7 +244,7 @@ cp deploy/deploy.env.example deploy/deploy.env
 ./deploy/deploy.sh              # 构建 + 上传 + 备份 + 建库/迁移 + 安装 + 健康检查
 ```
 
-- 首次部署前建议在服务器先配置并启动一次 MySQL 和 systemd 服务；`remote-install` 在库不存在时会自动创建 `qingxiu_dna` 并执行 17 个受管迁移（含 50 枚素材）。
+- 首次部署前建议在服务器先配置并启动一次 MySQL 和 systemd 服务；`remote-install` 在库不存在时会自动创建 `qingxiu_dna` 并执行 19 个受管迁移（含 50 枚素材）。
 - 部署完成后验证：
 
   ```text
@@ -277,7 +277,7 @@ cp deploy/deploy.env.example deploy/deploy.env
 
 完整说明、文件清单、账号授权、baseline 策略与故障恢复见 [database/README.md](../database/README.md)，这里只列部署相关的要点：
 
-- 受管迁移（`migrate.sh`/`migrate.ps1` 自动按序执行并记入 `schema_migrations`）：`001`、`003`、`004`、`005`、`007`–`019`，共 17 个；`002_demo_seed.sql` 是手工、隔离的 SIMULATED 演示种子，**永不自动执行**，不要导入项目库/生产库。
+- 受管迁移（`migrate.sh`/`migrate.ps1` 自动按序执行并记入 `schema_migrations`）：`001`、`003`、`004`、`005`、`007`–`021`，共 19 个；`002_demo_seed.sql` 是手工、隔离的 SIMULATED 演示种子，**永不自动执行**，不要导入项目库/生产库。
 - 全新库：`migrate --create-database` 或 `remote-install`（`QINGXIU_DB_CREATE=1` 默认）→ 27 张表（26 业务表 + `schema_migrations`）、50 枚素材及 DNA、1 来源/1 项目/2 地域。
 - 已有库首次接入（无 `schema_migrations`）：先备份并确认结构状态，`--baseline --yes`（或 `QINGXIU_DB_BASELINE=1`；只到某文件时加 `--through`）登记而不执行 SQL；随后 `--dry-run` 应全部 `SKIP`。**不要对空库/结构未到位的库 baseline。**
 - 校验和：SHA-256（去 CR 归一化），已登记文件被改动时默认拒绝继续；审阅后可用 `--allow-checksum-mismatch` 接受并更新记录。后续变更请新增编号文件（`020_*.sql` 起），不要改已投产迁移。

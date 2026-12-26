@@ -52,7 +52,7 @@ Copy-Item deploy\deploy.env.example deploy\deploy.env
 ```
 
 - **数据库迁移凭据**：`deploy.env` 里的 `QINGXIU_DB_USER` / `QINGXIU_DB_PASSWORD`（只留本地、不上传仓库），或在服务器放 `/etc/qingxiu/db-migrate.env`（600 权限，模板 `deploy/env/db-migrate.env.example`）；也可以加 `--skip-db` / `-SkipDb` 只发布 WAR 与 AI 入口。
-- **全新服务器**：保持 `QINGXIU_DB_CREATE=1`，`remote-install` 会自动建库并完成 17 个迁移（含 50 枚素材），无需手工导入 SQL。
+- **全新服务器**：保持 `QINGXIU_DB_CREATE=1`，`remote-install` 会自动建库并完成 19 个受管迁移（`001`–`021`，缺 `006`；含 50 枚素材），无需手工导入 SQL。
 - **已有数据库首次接入**（没有 `schema_migrations` 表，例如当前线上库）：先备份并确认结构已是最新，再临时设置 `QINGXIU_DB_BASELINE=1` 跑一次（只登记不执行 SQL），完成后改回 `0`。详见 [database/README.md §5](../database/README.md#5-已有数据库--生产库的-baseline-策略)。
 - 预演/构建也支持分步：`--build-only`（只在本地产出包）、`--skip-build`（复用本地上一个包）、`--package FILE`（用指定包）。
 

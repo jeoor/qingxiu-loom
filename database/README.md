@@ -53,7 +53,7 @@ FLUSH PRIVILEGES;
 
 ## 3. 全新数据库初始化
 
-推荐直接用迁移工具（自动建库、执行 17 个受管迁移并记录 `schema_migrations`）：
+推荐直接用迁移工具（自动建库、执行 19 个受管迁移并记录 `schema_migrations`）：
 
 ```bash
 # Unix / macOS / Git Bash（在仓库根目录执行）
@@ -75,7 +75,7 @@ $env:MYSQL_PWD='<admin-password>'
 
 - 业务表 26 张 + 元数据表 `schema_migrations` 共 **27 张表**；
 - `pattern` 50 行（`APPROVED`）、`pattern_dna` 50 行，`current_dna_id` 全部回填；`data_source` 1 行、`heritage_project` 1 行、`region` 2 行（青海 + 青海·民和）；
-- `schema_migrations` 17 行；**`002_demo_seed.sql` 未执行**，库中没有 `peony/lotus/...` 演示素材；
+- `schema_migrations` 19 行；**`002_demo_seed.sql` 未执行**，库中没有 `peony/lotus/...` 演示素材；
 - 若只需要 DEMO 演示数据（不用于项目库）：在**仅执行过 `001_schema.sql` 的全新空库**中手工执行 `mysql ... < database/002_demo_seed.sql`；不要在已执行 `migrate` 的库或生产库上执行 `002`（会与策划来源/项目/ID 冲突并混入 SIMULATED 数据）。
 
 也可以手工按编号执行 SQL（不推荐，会失去 `schema_migrations` 追踪）：
@@ -140,7 +140,7 @@ CREATE TABLE schema_migrations (
    # 若线上只到 017：加 --through 017_all_creation_assets.sql，再用普通迁移应用 018/019
    ```
 
-4. **验证**：`--dry-run` 应显示全部 `[SKIP]`；`schema_migrations` 行数正确（当前为 17）；业务数据行数不变。
+4. **验证**：`--dry-run` 应显示全部 `[SKIP]`；`schema_migrations` 行数正确（当前为 19）；业务数据行数不变。
 5. **后续升级**：新增 `020_*.sql` 后直接运行普通迁移（`migrate.sh` 或 `deploy.sh`）。
 
 > `--baseline` 只登记不校验真实结构；用错会把未执行的结构误标为已完成。仅当确认库结构与这些文件一致时使用。通过 `deploy/deploy.sh` 首次对接既有库时，可在 `deploy.env` 设置 `QINGXIU_DB_BASELINE=1`（`remote-install` 会传 `--baseline --yes`），完成后再改回 `0`。全新库保持 `QINGXIU_DB_CREATE=1`、`QINGXIU_DB_BASELINE=0`。
@@ -184,7 +184,7 @@ MySQL DDL 会隐式提交，无法把单个 SQL 文件放进事务。`migrate` �
 2. 若数据库已部分变更：从备份恢复（推荐），或人工补齐剩余 DDL 后确认无重复数据；
 3. 不建议直接修改已应用迁移来“绕过”；确需修复历史文件时，应记录变更并在审阅后使用 `--allow-checksum-mismatch` 或重新基线。
 
-## 7. 2026-12-20 兼容修复与验证记录
+## 7. 2026-12-20 兼容修复与验证记录（当时受管迁移 17 个，现为 19 个）
 
 为让开源全新部署可按 `001` → `019` 一次通过，对三个**既有迁移**做了最小兼容修复（不改变业务语义、不改表/字段定义）：
 
@@ -196,7 +196,7 @@ MySQL DDL 会隐式提交，无法把单个 SQL 文件放进事务。`migrate` �
 
 **验证证据**（隔离本地库，测试后已清理；详细日志为本地产物，不随仓库发布）：
 
-- 空库按 17 个受管文件顺序执行全部成功；结果 27 张表、50 枚 `APPROVED` 素材、50 条 DNA、`current_dna_id` 50、1 个来源/1 个项目/2 个地域、`schema_migrations` 17 行、无演示素材；
+- 空库按当时 17 个受管文件顺序执行全部成功；结果 27 张表、50 枚 `APPROVED` 素材、50 条 DNA、`current_dna_id` 50、1 个来源/1 个项目/2 个地域、`schema_migrations` 17 行、无演示素材；
 - 空库上重复执行 `004`/`005`/`017` 均成功且行数不变（幂等）；
 - 用本地既有库克隆（模拟生产：已有 50 枚、1 来源、1 项目）执行 `004`/`005`/`017`：图案行哈希与来源/项目/地域计数完全不变；
 - 演示路径兼容：`001` + `002` 后执行 `005`（`project_id/source_id` 解析为 1/1）与 `017`（补齐其余）成功，共 56 枚（6 枚 SIMULATED + 50 枚 REAL）；

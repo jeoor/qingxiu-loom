@@ -157,7 +157,7 @@ $env:MYSQL_PWD = '***'
 .\database\migrate.ps1 -Database qingxiu_dna -User root -CreateDatabase -BackupDir .runtime\backups
 ```
 
-迁移器按 `001→019` 顺序应用并记录到 `schema_migrations`（记录 SHA-256 校验和，检测漂移）；**002 手工种子被有意排除**。全新库顺序初始化已修复 004/005/017 的兼容问题；细节、各文件用途、baseline/回滚策略见 [database/README.md](database/README.md)。数据库口令不要写进命令行/日志；用 `MYSQL_PWD`、`--defaults-file` 或交互提示。
+迁移器按 `001→021` 顺序应用并记录到 `schema_migrations`（记录 SHA-256 校验和，检测漂移）；**002 手工种子被有意排除**。全新库顺序初始化已修复 004/005/017 的兼容问题；细节、各文件用途、baseline/回滚策略见 [database/README.md](database/README.md)。数据库口令不要写进命令行/日志；用 `MYSQL_PWD`、`--defaults-file` 或交互提示。
 
 ### 配置
 
@@ -213,7 +213,7 @@ AI 服务只监听回环、不持有 MySQL 凭据；Java 就绪后 `start.ps1`/`
 src/main/java/cn/qingxiu/   Java：web（Servlet/Filter）/ service（业务、计划、事务、AI 会话）
 src/main/webapp/            JSP 页面与片段、CSS、ES Modules、本地 vendor、图片/数据
 ai-service/                 Node/Pi Agent 服务（server.mjs、package.json、Unix/Windows 启动、smoke）
-database/                   001–019 SQL、migrate.sh/.ps1、README
+database/                   001–021 SQL（缺 006）、migrate.sh/.ps1、README
 deploy/                     Unix/Windows 部署、remote-install、systemd 模板、README
 docs/                       技术栈/方法/算法、架构、API、数据库、AI、设计、部署、来源
 scripts/                    依赖下载与编译入口（bootstrap.py）
