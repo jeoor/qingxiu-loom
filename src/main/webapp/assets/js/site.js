@@ -123,7 +123,7 @@ if(location.hash.startsWith('#/')){
     if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261225d');await mountAssistant();}
     if(page==='account'){const {mountAccount}=await import('./account.js?v=20261220c');mountAccount();}
     if(page==='catalog'){const {mountQuickView}=await import('./quick-view.js?v=20261220b');mountQuickView();}
-    if(page==='recognize'){const {mountRecognize}=await import('./recognize.js?v=20261222e');await mountRecognize();}
+  if(page==='recognize'){const {mountRecognize}=await import('./recognize.js?v=20261226b');await mountRecognize();}
     if(page==='community'){const {mountCommunity}=await import('./community.js?v=20261226c');await mountCommunity();}
     if(page==='admin'){const {mountAdmin}=await import('./admin.js?v=20261220c');mountAdmin();}
     if(document.querySelector('[data-notification-open]')){const {mountNotifications}=await import('./notifications.js?v=20261220b');mountNotifications();}

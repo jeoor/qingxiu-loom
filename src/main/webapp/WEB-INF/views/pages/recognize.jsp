@@ -34,7 +34,7 @@
   </section>
 
   <section class="recognize-mobile" id="recognize-mobile" aria-label="手机纹样识图相机">
-    <div class="recognize-camera" id="recognize-camera">
+    <div class="recognize-camera is-camera-loading" id="recognize-camera">
       <header class="recognize-camera-top">
         <span class="recognize-camera-brand">青绣知作 <em>识图</em></span>
         <div class="recognize-camera-tools">
@@ -44,6 +44,11 @@
           </button>
         </div>
       </header>
+
+      <div class="recognize-camera-loading" role="status" aria-live="polite">
+        <span class="recognize-loader" aria-hidden="true"></span>
+        <span>正在开启相机…</span>
+      </div>
 
       <div class="recognize-viewfinder" id="recognize-viewfinder">
         <video id="recognize-video" playsinline muted autoplay hidden></video>

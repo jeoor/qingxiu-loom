@@ -111,9 +111,11 @@ export async function mountRecognize() {
     const safeTop = Math.max(0, topRect.bottom - shellRect.top + 12);
     const safeBottom = Math.min(height, barRect.top - shellRect.top - 12);
     const available = Math.max(120, safeBottom - safeTop);
-    const aspect = state.cameraAspect > 0 ? state.cameraAspect : 1;
     const maxWidth = Math.min(Math.floor(width * .86), 430);
     const maxHeight = Math.max(1, Math.floor(available * .92));
+    const aspect = viewfinder.classList.contains('is-live') && state.cameraAspect > 0
+      ? state.cameraAspect
+      : Math.max(0.1, maxWidth / maxHeight);
     let viewWidth, viewHeight;
     if (aspect >= maxWidth / maxHeight) {
       viewWidth = maxWidth;
@@ -148,6 +150,7 @@ export async function mountRecognize() {
   }
 
   function setCameraFallback(message = '相机未开启') {
+    mobileCamera.classList.remove('is-camera-loading');
     placeholder.hidden = false;
     placeholderText.hidden = false;
     placeholderText.textContent = message;
@@ -250,6 +253,7 @@ export async function mountRecognize() {
     if (!isMobile() || state.current || state.busy || mobileResult.hidden === false) return false;
     if (state.cameraPromise) return state.cameraPromise;
     const attempt = ++state.cameraAttempt;
+    mobileCamera.classList.add('is-camera-loading');
     releaseStream();
     viewfinder.classList.remove('is-live', 'has-preview');
     mobilePreview.hidden = true;
@@ -313,6 +317,8 @@ export async function mountRecognize() {
         if (attempt !== state.cameraAttempt) { releaseStream(); return false; }
         state.cameraAspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 1;
         await applyTrackPreferences(stream.getVideoTracks()[0]);
+        layoutCamera();
+        mobileCamera.classList.remove('is-camera-loading');
         scheduleLayout();
         state.cameraReady = true;
         setCameraHint('');
