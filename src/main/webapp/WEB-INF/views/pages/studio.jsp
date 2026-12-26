@@ -52,7 +52,7 @@
 </dialog>
 <dialog id="studio-ai-dialog" class="detail-dialog studio-ai-dialog" aria-labelledby="studio-ai-title">
   <div class="detail-shell">
-    <header class="detail-header"><div><span>AI 协作</span><h2 id="studio-ai-title">一起把这幅绣样想清楚</h2></div><button class="dialog-close" data-dialog-close aria-label="关闭 AI 协作">×</button></header>
+    <header class="detail-header"><div><span>AI 协作</span><h2 id="studio-ai-title">一起把这幅绣样想清楚</h2></div><button class="dialog-close" data-dialog-close aria-label="关闭 AI 协作">×</button><button class="studio-sheet-close studio-ai-close" type="button" data-ai-sheet-close>收起</button></header>
     <div class="detail-body">
       <p id="studio-ai-context" class="field-help"></p>
       <div class="studio-ai-chips" aria-label="快捷问题">

@@ -219,4 +219,10 @@ body[data-page="studio"] .studio-ai-dialog{
     font-size:24px;
   }
   body[data-page="studio"] .studio-ai-dialog.overlay-panel #studio-ai-result:empty{display:none}
+  body[data-page="studio"] .studio-ai-dialog .dialog-close{display:none}
+  body[data-page="studio"] .studio-ai-dialog .studio-ai-close{
+    display:block;
+    position:static;
+    margin:0;
+  }
 }

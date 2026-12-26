@@ -110,6 +110,11 @@ export function mountStudioAi() {
     open: () => panel.open(open),
     close: () => panel.close('toggle'),
   };
+  dialog.querySelector('[data-ai-sheet-close]')?.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    panel.close('button');
+  });
   const form = document.getElementById('studio-ai-form');
   const question = document.getElementById('studio-ai-question');
   question.addEventListener('focusin', () => dialog.classList.add('is-typing'));
