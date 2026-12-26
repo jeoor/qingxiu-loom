@@ -113,6 +113,36 @@ port_in_use() {
   return 0
 }
 
+ensure_mysql() {
+  local db_url port service i
+  db_url="$(cfg_get DB_URL)"
+  if [ -z "$db_url" ]; then
+    warn "DB_URL is empty: running in DEMO mode. Account and database features are unavailable; copy config/local.properties.example to config/local.properties and configure MySQL."
+    return
+  fi
+  case "$db_url" in
+    jdbc:mysql://127.0.0.1*|jdbc:mysql://localhost*) ;;
+    *) return ;;
+  esac
+  port="$(printf '%s' "$db_url" | sed -n 's#.*:\([0-9][0-9]*\)/.*#\1#p')"
+  [ -n "$port" ] || port=3306
+  if port_in_use "$port"; then return; fi
+  if command -v systemctl >/dev/null 2>&1; then
+    for service in mysql mysqld mariadb; do
+      if systemctl list-unit-files --type=service --no-legend 2>/dev/null | grep -q "^${service}\.service"; then
+        systemctl start "$service" 2>/dev/null || sudo -n systemctl start "$service" 2>/dev/null || true
+        i=0
+        while [ "$i" -lt 60 ]; do
+          port_in_use "$port" && return
+          sleep 0.5
+          i=$((i + 1))
+        done
+      fi
+    done
+  fi
+  warn "MySQL is not listening on 127.0.0.1:$port; account features may be unavailable."
+}
+
 fetch_url() {
   if command -v curl >/dev/null 2>&1; then
     curl -fsS --max-time 2 "$1" 2>/dev/null
@@ -158,6 +188,8 @@ if port_in_use "$PORT"; then
   err "Port $PORT is already in use. Try ./start.sh --port 18080 or close the program using it."
   exit 1
 fi
+
+ensure_mysql
 
 # --- extract the WAR once per content hash ---
 APP_DIR="$ROOT/runtime/app"

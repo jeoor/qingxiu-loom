@@ -24,7 +24,7 @@
 要求：Windows 10/11 或 Server 2016+、JDK 17+（`java`、`jar`）、PowerShell 5.1+；AI 另需 Node.js 22.19+ 与 npm。
 
 ```powershell
-tar -xzf qingxiu-loom-<version>-deploy.tar.gz -C qingxiu
+Expand-Archive -LiteralPath .\qingxiu-loom-<version>-deploy.zip -DestinationPath .\qingxiu
 cd .\qingxiu
 powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 ```
@@ -43,7 +43,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 要求：bash、JDK 17+（`java`、`jar`）、`curl` 或 `wget`；AI 另需 Node.js 22.19+ 与 npm。
 
 ```bash
-tar -xzf qingxiu-loom-<version>-deploy.tar.gz -C qingxiu
+unzip -q qingxiu-loom-<version>-deploy.zip -d qingxiu
 cd qingxiu
 bash start.sh
 ```
@@ -64,6 +64,8 @@ bash status.sh
 ```bash
 cp config/local.properties.example config/local.properties
 ```
+
+账号、作品、社区等数据功能需要 MySQL。启动脚本在 `DB_URL` 指向本机 MySQL 时会尝试启动已安装的 Windows 服务 / systemd 服务，但**不会创建数据库账号、不会自动设置密码，也不会自动执行迁移**。当前包没有 `config/local.properties` 或 `DB_URL` 为空时按 DEMO 运行，页面上的“账户数据库暂不可用”是预期提示，不是启动失败。
 
 编辑 `config/local.properties`，按需填写 `DB_URL` / `DB_USER` / `DB_PASSWORD`；本机数据库迁移可使用：
 
@@ -105,7 +107,7 @@ cd ..
 
 ```bash
 mkdir -p qingxiu
-tar -xzf qingxiu-loom-<version>-deploy.tar.gz -C qingxiu
+unzip -q qingxiu-loom-<version>-deploy.zip -d qingxiu
 cd qingxiu
 sudo bash install.sh
 ```

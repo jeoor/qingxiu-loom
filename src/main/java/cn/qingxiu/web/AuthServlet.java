@@ -128,8 +128,13 @@ public final class AuthServlet extends HttpServlet {
 
     private void register(HttpServletRequest req, HttpServletResponse res, JsonObject input) throws IOException {
         try {
+            String password = string(input, "password");
+            if (!password.equals(string(input, "confirmPassword"))) {
+                send(res, 400, error("PASSWORD_MISMATCH", "两次输入的密码不一致"));
+                return;
+            }
             AuthService.User user = AuthService.register(
-                string(input, "username"), string(input, "displayName"), string(input, "password"));
+                string(input, "username"), string(input, "displayName"), password);
             establish(req, res, user);
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("authenticated", true);

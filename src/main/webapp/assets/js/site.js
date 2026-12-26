@@ -121,7 +121,7 @@ if(location.hash.startsWith('#/')){
     if(page==='catalog'){const {mountCatalogTransitions}=await import('./page-transitions.js?v=20261225a');mountCatalogTransitions();}
     if(page==='pattern'){const {mountPatternTransitions}=await import('./page-transitions.js?v=20261225a');mountPatternTransitions();}
     if(page==='assistant'){const {mountAssistant}=await import('./assistant.js?v=20261225d');await mountAssistant();}
-    if(page==='account'){const {mountAccount}=await import('./account.js?v=20261220c');mountAccount();}
+    if(page==='account'){const {mountAccount}=await import('./account.js?v=20261226d');mountAccount();}
     if(page==='catalog'){const {mountQuickView}=await import('./quick-view.js?v=20261220b');mountQuickView();}
   if(page==='recognize'){const {mountRecognize}=await import('./recognize.js?v=20261226b');await mountRecognize();}
     if(page==='community'){const {mountCommunity}=await import('./community.js?v=20261226c');await mountCommunity();}

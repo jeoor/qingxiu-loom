@@ -58,11 +58,10 @@
   <c:if test="${page eq 'home' or page eq 'catalog' or page eq 'about' or page eq 'pattern'}">
     <script src="${base}assets/vendor/rough-notation/rough-notation.iife.js?v=0.5.1"></script>
   </c:if>
-  <script type="module" src="${base}assets/js/auth-dialog.js?v=20261226c"></script>
-<script type="module" src="${base}assets/js/site.js?v=20261226p"></script>
+  <script type="module" src="${base}assets/js/auth-dialog.js?v=20261226d"></script>
+<script type="module" src="${base}assets/js/site.js?v=20261226q"></script>
 </body>
 </html>
-
 
 
 

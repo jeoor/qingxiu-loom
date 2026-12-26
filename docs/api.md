@@ -125,7 +125,7 @@ AI 运行结果包含 `answer`、`claims`、`unknowns`、`patterns`、`suggestio
 
 | 方法与路径 | 行为 |
 | --- | --- |
-| `POST /api/auth/register` | `{username,displayName,password}`；用户名 3–64 位、密码 8–128 位；201 并建立 Session；重复用户名 409；数据库故障 503 |
+| `POST /api/auth/register` | `{username,displayName,password,confirmPassword}`；用户名 3–64 位、密码 8–128 位，两次密码必须一致；201 并建立 Session；密码不一致 400 `PASSWORD_MISMATCH`；重复用户名 409；数据库故障 503 |
 | `POST /api/auth/login` | 用户名 + 密码；成功 200 并重建 Session；失败统一 401 `INVALID_CREDENTIALS`；连续失败 429 |
 | `POST /api/auth/logout` | 失效当前 Session；200 |
 | `GET /api/auth/me` | 返回 `{authenticated,user?}`；不返回密码哈希 |

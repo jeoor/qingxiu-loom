@@ -17,6 +17,44 @@ try {
     $war = Join-Path $root 'app/qingxiu.war'
     $runtimeLib = Join-Path $root 'runtime/lib'
     $stateFile = Join-Path $root '.runtime/app.json'
+    $configPath = Join-Path $root 'config/local.properties'
+    $localConfig = @{}
+    if (Test-Path -LiteralPath $configPath) {
+        Get-Content -LiteralPath $configPath | ForEach-Object {
+            if ($_ -match '^([A-Z0-9_]+)=(.*)$') { $localConfig[$matches[1]] = $matches[2].Trim() }
+        }
+    }
+    function Get-LocalSetting([string]$Name) {
+        $fromEnv = [Environment]::GetEnvironmentVariable($Name)
+        if ($fromEnv) { return $fromEnv }
+        if ($localConfig.ContainsKey($Name)) { return [string]$localConfig[$Name] }
+        return ''
+    }
+    function Ensure-MySql {
+        $dbUrl = Get-LocalSetting 'DB_URL'
+        if (-not $dbUrl) {
+            Write-Warning 'DB_URL is empty: running in DEMO mode. Account and database features are unavailable; copy config/local.properties.example to config/local.properties and configure MySQL.'
+            return
+        }
+        if ($dbUrl -notmatch '^jdbc:mysql://(127\.0\.0\.1|localhost)(?::(\d+))?') { return }
+        $mysqlPort = if ($matches[2]) { [int]$matches[2] } else { 3306 }
+        if (Get-NetTCPConnection -LocalPort $mysqlPort -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1) { return }
+        $service = Get-Service -Name 'MySQL*', 'MariaDB*' -ErrorAction SilentlyContinue | Where-Object { $_.Status -ne 'Running' } | Select-Object -First 1
+        if ($service) {
+            try {
+                Start-Service -Name $service.Name
+                $service.WaitForStatus('Running', [TimeSpan]::FromSeconds(30))
+                Write-Output "Started MySQL service: $($service.Name)"
+            } catch {
+                Write-Warning "Could not start MySQL service $($service.Name): $($_.Exception.Message)"
+            }
+        }
+        for ($attempt = 0; $attempt -lt 60; $attempt++) {
+            if (Get-NetTCPConnection -LocalPort $mysqlPort -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1) { return }
+            Start-Sleep -Milliseconds 500
+        }
+        Write-Warning "MySQL is not listening on 127.0.0.1:$mysqlPort; account features may be unavailable."
+    }
     if (-not (Test-Path -LiteralPath $war)) { throw "Packaged WAR not found: $war" }
     if (-not (Test-Path -LiteralPath $runtimeLib)) { throw "Runtime libraries not found: $runtimeLib" }
     if (-not (Get-Command java -ErrorAction SilentlyContinue)) { throw 'Missing dependency: java (install JDK 17+).' }
@@ -74,6 +112,7 @@ try {
     $classPath = 'runtime/app/WEB-INF/classes;runtime/app/WEB-INF/lib/*;runtime/lib/*'
     $env:QINGXIU_WEBAPP = $appDir
     $env:PORT = "$Port"
+    Ensure-MySql
 
     $nativeArgs = @()
     $oldPreference = $ErrorActionPreference
@@ -116,20 +155,13 @@ try {
 
     Write-Output "Qingxiu DNA is ready: $url"
     if (-not $NoAI) {
-        $configPath = Join-Path $root 'config/local.properties'
-        if (Test-Path -LiteralPath $configPath) {
-            $config = @{}
-            Get-Content -LiteralPath $configPath | ForEach-Object {
-                if ($_ -match '^([A-Z0-9_]+)=(.*)$') { $config[$matches[1]] = $matches[2].Trim() }
-            }
-            if ($config['AGENT_ENABLED'] -eq 'true') {
-                if (-not $config['DEEPSEEK_API_KEY'] -or -not $config['AGENT_INTERNAL_TOKEN']) {
-                    Write-Warning 'AGENT_ENABLED=true but DEEPSEEK_API_KEY or AGENT_INTERNAL_TOKEN is empty.'
-                } elseif (-not (Test-Path -LiteralPath (Join-Path $root 'ai-service/node_modules'))) {
-                    Write-Warning 'AI is enabled but ai-service/node_modules is missing. Run: cd ai-service; npm ci'
-                } else {
-                    try { & (Join-Path $root 'ai-service/start.ps1') } catch { Write-Warning "AI service did not start: $($_.Exception.Message)" }
-                }
+        if ((Get-LocalSetting 'AGENT_ENABLED') -eq 'true') {
+            if (-not (Get-LocalSetting 'DEEPSEEK_API_KEY') -or -not (Get-LocalSetting 'AGENT_INTERNAL_TOKEN')) {
+                Write-Warning 'AGENT_ENABLED=true but DEEPSEEK_API_KEY or AGENT_INTERNAL_TOKEN is empty.'
+            } elseif (-not (Test-Path -LiteralPath (Join-Path $root 'ai-service/node_modules'))) {
+                Write-Warning 'AI is enabled but ai-service/node_modules is missing. Run: cd ai-service; npm ci'
+            } else {
+                try { & (Join-Path $root 'ai-service/start.ps1') } catch { Write-Warning "AI service did not start: $($_.Exception.Message)" }
             }
         }
     }

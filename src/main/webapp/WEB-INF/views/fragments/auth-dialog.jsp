@@ -10,6 +10,8 @@
         <input id="account-username" type="text" maxlength="64" required autocomplete="username" placeholder="3–64 位字母、数字或邮箱">
         <label for="account-password">密码</label>
         <div class="password-input"><input id="account-password" type="password" minlength="8" maxlength="128" required autocomplete="current-password"><button type="button" id="toggle-password" aria-label="显示密码" aria-pressed="false">显示</button></div>
+        <div id="account-confirm-field" hidden><label for="account-confirm-password">确认密码</label>
+        <input id="account-confirm-password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="再次输入密码"></div>
         <div class="account-actions"><button class="btn primary" type="submit" id="account-submit" data-action="login">登录</button></div>
         <button class="auth-mode-switch" type="button" id="account-mode-switch">没有账号？点击注册</button>
         <p class="auth-privacy">继续即表示你已阅读 <a href="${base}privacy">《隐私说明》</a>。</p>
