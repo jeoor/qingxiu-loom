@@ -2,7 +2,7 @@
 
 版本：2026-12-15  
 适用范围：`src/main/webapp` 下的 JSP 页面、原生 CSS、原生 ES Modules、Canvas 工坊与 AI 协作界面。  
-事实来源：当前实现与 [TASKS.md](../TASKS.md)。本文是视觉、组件、响应式与交互的唯一设计入口；`docs/style-system.md` 仅保留 token 速查和验收项。素材数量与审核状态以 TASKS 为准，不在本文重复复制。
+事实来源：当前实现。本文是视觉、组件、响应式与交互的唯一设计入口；`docs/style-system.md` 仅保留 token 速查和验收项。
 
 ## 1. 设计定位
 
@@ -198,7 +198,7 @@ CSS 变量实际定义在 `assets/css/app.css` 的 `:root`，品牌 Logo 的色�
   - 原图保留为证据，重绘只标“AI 辅助展示复绘”
   - 不提供原图下载入口
   - 图注、许可、来源、提取范围必须可查
-- 当前站点仅发布符合“原图 + 当前重绘且通过确认”的素材；数量以 TASKS 为准
+- 当前站点仅发布符合“原图 + 当前重绘且通过确认”的素材
 
 ### 6.3 共创展厅
 
@@ -375,7 +375,6 @@ CSS 变量实际定义在 `assets/css/app.css` 的 `:root`，品牌 Logo 的色�
 - 重绘只标“AI 辅助展示复绘”；它不是新原件，不替代原图。当前工坊花纹只使用已确认的 AI 提取重绘版本，原始抠图和旧展示复绘保留作来源对照与内部档案
 - 围腰、头饰等必须先核对原文/图注，再填来源依据；未核对不作地域、族属、寓意确定性结论
 - 不显示虚构统计、虚构评论、虚构会话和历史
-- 当前最终活动素材数量、审核状态、站点发布状态以 [TASKS.md](../TASKS.md) 为准
 
 ## 11. 文件与执行入口
 
@@ -392,7 +391,6 @@ CSS 变量实际定义在 `assets/css/app.css` 的 `:root`，品牌 Logo 的色�
 | 工坊交互 | `assets/js/studio.js`、`pattern-editor.js`、`studio-ai.js` |
 | AI 服务 | `ai-service/src/server.mjs` |
 | 品牌资产 | `assets/images/brand/`、`assets/images/favicon-*`、`assets/site.webmanifest` |
-| 任务/未完成项 | `TASKS.md` |
 
 ## 12. 禁止项
 
@@ -433,7 +431,7 @@ CSS 变量实际定义在 `assets/css/app.css` 的 `:root`，品牌 Logo 的色�
 - **顶部进度条**：从渐变光带改为单条纯色绣线金，只做 `translateX` 位移，无重绘、无发光。
 - **滚动与悬停**：保留 `IntersectionObserver` 的分段揭示（仅首屏外，避免先显示再隐藏）；卡片悬停 `translateY(-3px)`、图片 `scale(1.03)`，只过渡 `transform`；按钮悬停 `translateY(-1px)`、按下 `scale(.975)`；移动菜单用 `translateY(-8px)+scale(.985)` 入场；弹窗沿用 `dialog-in/out` 的 8–10px 位移与 0.99 缩放。
 - **图像与骨架**：图片加载从“渐变扫光 + 16px 模糊”改为**纯色纸面 + opacity/scale 短淡入**；骨架屏的 `ui-shimmer` 渐变改为纯色 + 轻呼吸（仅 opacity）。减少 `background-position`、`filter: blur` 等重绘/滤镜开销，只保留合成层友好属性。
-- **性能约束**：动效仅使用 `transform`/`opacity`；`will-change` 只在离场态短暂声明；时长 150–520ms，首屏内容不被长动画拖住；无滚动事件监听、无逐帧读取布局；识图页结果卡一次性 `rise-in`；`tests/motion-contract.test.mjs` 守护关键规则与“无模糊/无渐变扫光/无路由渐变”约束。
+- **性能约束**：动效仅使用 `transform`/`opacity`；`will-change` 只在离场态短暂声明；时长 150–520ms，首屏内容不被长动画拖住；无滚动事件监听、无逐帧读取布局；识图页结果卡一次性 `rise-in`。
 
 ### 13.2 独立纹样识图页（2026-12-22）
 
@@ -456,4 +454,4 @@ CSS 变量实际定义在 `assets/css/app.css` 的 `:root`，品牌 Logo 的色�
 
 - 识图页 / 整站样式脚本从同一查询版本改为 `?v=20261222c`（`recognize.css/js`、`site.js`、`motion.css`、`embroidery.css`、`polish.css`、`ui-state.css`）；此前多次样式/脚本更新未改 query，手机浏览器可能沿用旧缓存，导致“改了但页面还是旧布局”。部署后新 HTML 引用新版本，刷新即可拿到动态布局代码。
 - 全站页面使用流式布局（`clamp()`、`minmax()`、flex/grid、容器查询）而不是固定像素坐标；移动端断点与安全区用 `env(safe-area-inset-*)`；相机是唯一需要同时计算视口高度与上下控件位置的场景，由 `layoutCamera()` 运行时求解。
-- **验证**：桌面 1440/1024 与手机 390×844 真浏览器；测试覆盖桌面空态、附件上传 EXACT、SIMILAR、无匹配、手机相机占位、模拟实时流（canvas `captureStream`）快门识别、结果卡与关闭返回；`tests/recognize-page-contract.test.mjs` 守护路由/桌面附件/手机三键/来源与 AI 契约。真实手机硬件相机权限与弱网仍需真机复核。
+- **验证**：桌面 1440/1024 与手机 390×844 真浏览器；测试覆盖桌面空态、附件上传 EXACT、SIMILAR、无匹配、手机相机占位、模拟实时流（canvas `captureStream`）快门识别、结果卡与关闭返回。真实手机硬件相机权限与弱网仍需真机复核。

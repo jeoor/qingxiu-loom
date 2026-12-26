@@ -2,7 +2,7 @@
 
 > 状态：**已实现全局 + 局部双通道识别（2026-12-24）**。候选来自“整图颜色/方向描述子 Top-8”与“全库 ORB-lite 描述子局部投票 Top-8”的并集；局部查询不再要求整枚花纹都在画面内。ORB-lite 升级为五尺度、最多 500 个关键点；EXACT 增加局部支持与双向覆盖门槛，且每条查询最多只有一个 EXACT。历史 2026-12-21 P0 数据在三尺度整图基线上得出，只作对照。
 > 实际链路是“候选召回 + ORB-lite/RANSAC + 轻量逻辑回归 + 几何/局部支持门槛”，不是深度视觉模型；结果只作为图鉴比对线索，不能单独认定原件、民族、地域或寓意。
-> 素材范围以 [TASKS.md](../TASKS.md) 与 [来源清单](heritage-sources.md) 为准；当前索引使用 50 枚已核验素材（`media-manifest.json` 的 gallery）。
+> 素材范围以 [来源清单](heritage-sources.md) 为准；当前索引使用 50 枚已核验素材（`media-manifest.json` 的 gallery）。
 > 2026-12-25 起另有一条**可选**的 tiny CNN 分支：训练脚本在 `training/recognition/`，输入 64×64，使用 50 个素材的 gallery/cutout/已审核展示重绘三类视图加 1 个 `__unknown__` 拒识类（图库外图版、纹样拼贴难负样本、随机纹理/背景、纯色块与随机噪声），增强包含 90° 方向与任意角度，以及布料/桌面背景、真实透视、软阴影与侧光、运动/失焦模糊、噪声、手指遮挡和 JPEG 压缩等手机拍照近似；权重由 [RecognitionCnn.java](../src/main/java/cn/qingxiu/service/RecognitionCnn.java) 纯 Java 推理。仓库不提交训练权重；`recognition-cnn.json` 缺失、损坏或 `enabled=false` 时仍按原链路回退。Java 遇到 `__unknown__` 会直接返回无匹配，不再让 ORB 兜底；已知类置信度不足时仍回退 ORB。该分支输出的关系是 `SIMILAR`，不是几何证明的 `EXACT`。
 
 ## 1. 目标与边界
@@ -71,7 +71,7 @@
 - 不是 50 类分类 CNN；样本只有 50 枚，训练大模型不现实且容易过拟合。
 - 训练的是**候选对融合/拒识逻辑回归**：输入 10 维证据特征，输出“同一素材”的概率。输入特征包括 recall、pHash、颜色、方向、inliers、inlierRatio、coverage、重投影质量、matches、geomValid。
 - 现有权重文件仍是 2026-12-21 训练的 `logistic-fusion-v1`（1604 训练对 / 800 测试对），本轮没有重训。局部通道、五尺度关键点和更严格的几何门槛在运行时叠加；阈值仍由 `recognition-model.json` 给出（`exactThreshold=0.90`、`similarThreshold=0.20`）。
-- 离线训练器 `RecognitionTrainer` 对每枚素材做 6 个确定性增强（JPEG、裁切、缩放、旋转 ±8–14°/90°、亮度），前 4 个训练、后 2 个测试；训练和评测都使用当时运行时的 Top-8 候选。该记录与权重留档在 [识别评测记录](recognition-evaluation.md)，作为历史基线，不冒充 2026-12-24 之后的新模型。
+- 离线训练器 `RecognitionTrainer` 对每枚素材做 6 个确定性增强（JPEG、裁切、缩放、旋转 ±8–14°/90°、亮度），前 4 个训练、后 2 个测试；训练和评测都使用当时运行时的 Top-8 候选。该记录与权重作为历史基线，不冒充 2026-12-24 之后的新模型。
 - 在线推理：10 次乘加 + sigmoid；无 GPU、无 ONNX、无外部推理服务。
 
 ## 5. 判定与输出
@@ -85,11 +85,11 @@
 
 ## 6. 评测摘要（2026-12-24）
 
-详见 [识别评测记录](recognition-evaluation.md)。当前有三组评测，均不是独立手机实拍集：
+当前有三组评测，均不是独立手机实拍集：
 
-- **完整帧 held-out（`RecognitionRuntimeEval`，100 queries；50 gallery 各 2 个增强：缩放/裁切/压暗与 90° 旋转）**：Top-1 **98%**、Top-3 **98%**、正确 EXACT **98%**、错误 EXACT **0**；本地热身后 mean 97.1ms、p50 93.4ms、p95 158.4ms（测试机 JDK/Tomcat 同机，不能外推服务器性能）。
-- **局部裁剪（`RecognitionPartialEval`，200 queries；50 gallery × {center52、center38、tilted55、small55}）**：Top-1 **95%**、Top-3 **95%**、EXACT **89%**、错误 EXACT **0**；30 张未收录论文图版的 60 个局部裁剪负样本中任何 EXACT **0/60**。其中 center52 98%/94%、center38 86%/68%、tilted55 98%/96%、small55 98%/98%（Top-1/正确 EXACT）。center38 仍是最难场景。
-- **论文真实照片（`RecognitionPaperEval.java`）**：16 个真实取样区域裁切 Top-1/Top-3/EXACT 均 **16/16**、错误 EXACT 0；29 张整页图版 Top-1 **11/29**、正确 EXACT **10/29**、错误 EXACT 0；30 张未收录图版负样本任何 EXACT **0/30**（7/30 仅 SIMILAR、23/30 全 UNKNOWN）。
+- **完整帧 held-out（100 queries；50 gallery 各 2 个增强：缩放/裁切/压暗与 90° 旋转）**：Top-1 **98%**、Top-3 **98%**、正确 EXACT **98%**、错误 EXACT **0**；本地热身后 mean 97.1ms、p50 93.4ms、p95 158.4ms（测试机 JDK/Tomcat 同机，不能外推服务器性能）。
+- **局部裁剪（200 queries；50 gallery × {center52、center38、tilted55、small55}）**：Top-1 **95%**、Top-3 **95%**、EXACT **89%**、错误 EXACT **0**；30 张未收录论文图版的 60 个局部裁剪负样本中任何 EXACT **0/60**。其中 center52 98%/94%、center38 86%/68%、tilted55 98%/96%、small55 98%/98%（Top-1/正确 EXACT）。center38 仍是最难场景。
+- **论文真实照片**：16 个真实取样区域裁切 Top-1/Top-3/EXACT 均 **16/16**、错误 EXACT 0；29 张整页图版 Top-1 **11/29**、正确 EXACT **10/29**、错误 EXACT 0；30 张未收录图版负样本任何 EXACT **0/30**（7/30 仅 SIMILAR、23/30 全 UNKNOWN）。
 
 之前的 2026-12-21 三尺度整图基线（Top-1 94%、EXACT 召回 86%、负候选误接受 0/703）保留在评测记录中作历史对照；本轮改动后不应再把它当作当前指标。
 
@@ -106,7 +106,7 @@
 
 ## 8. 外部算法对照与历史 P0 数据（2026-12-21）
 
-经 Context7 核对 OpenCV 的 ORB/2-NN ratio test/RANSAC 教程与 scikit-learn 指标定义（链接见 [评测记录](recognition-evaluation.md)）：
+经 Context7 核对 OpenCV 的 ORB/2-NN ratio test/RANSAC 教程与 scikit-learn 指标定义：
 
 - 遵循 ORB 类特征 + 最近/次近邻 ratio test + RANSAC inlier 统计的标准思路；
 - 当前使用 **2 点相似变换**；P0 实测显示 3 点仿射/4 点单应会引入误接受，因此暂不升级，强透视仍不支持；
@@ -124,7 +124,7 @@
 1. **保留 2 点相似 RANSAC**。3 点仿射把 EXACT 召回从 86% 提到 87%，但引入 2 个假 EXACT（精确率 97.75%，误接受 0.28%）；4 点单应更差（精确率 79.05%，误接受 3.13%）；相似/仿射 MSAC 评分也没有收益。
 2. **不采用 NCC 兜底原型**。64×64 梯度幅值 8 变体 NCC 原型 Top-1 仅 31%，真值 NCC 中位数 0.15、最佳负候选 0.216，正负不可分。
 3. **当时落地的改进是融合器重训**：训练/评测改为真实运行时全部 Top-8 候选（1604 训练对 / 800 测试对），在零误接受约束下选出 `exactThreshold=0.90`、`similarThreshold=0.20`。
-4. 所有候选仅采用文档中的数学定义，不引入 OpenCV/ONNX/GPU；P0 对照代码在 `RecognitionP0.java`，完整数据见 [评测记录](recognition-evaluation.md) 历史章节。
+4. 所有候选仅采用文档中的数学定义，不引入 OpenCV/ONNX/GPU；P0 对照代码在 `RecognitionP0.java`，。
 
 ## 9. Context7 文档核对与对照实验（2026-12-24）
 

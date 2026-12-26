@@ -1,6 +1,6 @@
 # 项目架构设计
 
-版本：v2，2026-12-03；当前实现补充：2026-12-15。本文定义架构与实现边界；实际完成度见 [实施状态](../TASKS.md)。用户补充约束：Java/JSP 必须占主体，视觉 Demo 的前端临时实现不能直接作为最终架构交付。
+版本：v2，2026-12-03；当前实现补充：2026-12-15。本文定义架构与实现边界。用户补充约束：Java/JSP 必须占主体，视觉 Demo 的前端临时实现不能直接作为最终架构交付。
 
 ## 1. 产品边界与验收主线
 
@@ -137,8 +137,7 @@ flowchart TB
 │  └─ 002_demo_seed.sql         # 明确标注的演示内容
 ├─ docs/
 │  ├─ architecture.md / database.md / api.md
-│  ├─ design.md / ../TASKS.md
-│  └─ concepts/home-v1.png      # 生成式视觉参考，非成品 UI
+│  └─ design.md
 ├─ scripts/bootstrap.py        # 从 POM 准备依赖并编译
 ├─ src/main/java/cn/qingxiu/
 │  ├─ Bootstrap.java
@@ -165,8 +164,6 @@ flowchart TB
 │     └─ views/                 # 请求不能直接访问的 JSP 业务视图
 │        ├─ pages/              # home / catalog / pattern / plate / studio / works / insights / assistant / account
 │        └─ fragments/          # navigation / footer / sources / plate-grid / document-cards
-├─ src/test/                    # 领域、事务、归属、API 测试
-├─ tests/e2e/                   # 浏览器主线与响应式
 ├─ .tools/                      # 本项目依赖缓存，忽略提交
 ├─ .runtime/                    # Tomcat 临时数据 / 隔离验证，忽略提交
 └─ target/                      # classes / WAR，忽略提交
@@ -301,13 +298,7 @@ sequenceDiagram
 - HTML 由 `SecurityFilter` 设置 `Cache-Control: no-store, no-cache, must-revalidate`，避免浏览器持有旧 JSP 壳。
 - 静态资源使用 `?v=` 版本化；样式入口统一先加载 `assets/css/tokens.css`。
 - `site.js` 只做分页面动态模块加载，页面模块不复制整页 HTML 模板；模块路径必须带版本。
-- `scripts/check_project.py` 现在检查：
-  - JSP 中 `${base}...css/js` 引用的文件是否存在；
-  - `assets/js/*.js` 的静态/动态 ES import 是否存在；
-  - JS 语法、文档链接、JSON/XML；
-  - Java/JSP 规模门槛。
-
-这不能替代浏览器验收，但可以在发布前直接拦住“路径写错/漏打包/旧版本”这类最常见的坏页面。
+- 发布前核对 JSP 中 `${base}...css/js` 引用、JS 静态/动态 import、资源版本参数与 WAR 打包结果；构建通过仍不能替代浏览器验收。
 
 ### 11.3 CSS 与组件
 
@@ -330,7 +321,7 @@ sequenceDiagram
 3. AI 对话：新对话、历史载入、上下文不重复、失败不持久化错误答案；
 4. 账户设置：昵称、底色、密码修改；旧记住令牌失效；
 5. 桌面/手机：输入、下拉、按钮左右留白，无横向溢出；
-6. `python -S scripts/check_project.py` + `python -S scripts/bootstrap.py`。
+6. `python -S scripts/bootstrap.py`。
 
 
 ## 缓存分层与 immutable 边界

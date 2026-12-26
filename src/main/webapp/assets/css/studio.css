@@ -15,7 +15,7 @@
   body[data-page="studio"] .material-panel,
   body[data-page="studio"] .properties-panel{display:none}
   body[data-page="studio"] .studio-mobile-dock{
-    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
     position:fixed;left:0;right:0;bottom:0;z-index:60;
     padding:6px 8px calc(6px + env(safe-area-inset-bottom));
     background:rgba(23,43,58,.98);border-top:1px solid rgba(201,168,111,.45);
@@ -75,16 +75,25 @@
   body[data-page="studio"][data-studio-sheet] .properties-panel,
   body[data-page="studio"][data-studio-sheet] .material-panel{z-index:45}
 }
-/* AI collaboration is a side panel, not a canvas-blocking modal. */
-.studio-ai-dialog{
-  position:fixed;left:auto;right:18px;top:calc(var(--header) + 16px);bottom:auto;
-  width:min(360px,calc(100vw - 24px));max-width:360px;max-height:calc(100vh - var(--header) - 30px);
-  margin:0;padding:0;overflow:auto;z-index:80;
+/* AI collaboration floats above the orb; it is never a blocking modal. */
+body[data-page="studio"] .studio-ai-dialog{
+  position:fixed;left:auto;right:18px;top:auto;bottom:calc(18px + 54px + 12px);
+  width:min(380px,calc(100vw - 36px));max-width:380px;max-height:min(70vh,calc(100dvh - 130px));
+  margin:0;padding:0;overflow:auto;z-index:94;
 }
+body[data-page="studio"] .studio-ai-dialog[hidden]{display:none!important}
 .studio-ai-dialog .detail-shell{max-height:none}
 .studio-ai-dialog .detail-header{padding:var(--surface-pad)}
 .studio-ai-dialog .detail-body{padding:var(--dialog-pad);max-height:none}
 .studio-ai-dialog .detail-header h2{font-size:24px}
+body[data-page="studio"] .studio-ai-dialog #studio-ai-result:empty{display:none}
+body[data-page="studio"] .studio-ai-dialog #studio-ai-status:empty{display:none}
+body[data-page="studio"] .studio-ai-dialog .dialog-close{display:none}
+body[data-page="studio"] .studio-ai-dialog .studio-ai-close{
+  display:block;position:static;margin:0;flex:0 0 auto;
+  padding:8px 14px;background:var(--ink);color:var(--paper);font-size:11px;line-height:1.4;
+  border-radius:2px 10px 2px 8px;
+}
 .studio-ai-dialog .studio-ai-chips{gap:6px}
 .studio-ai-dialog .studio-ai-chips button{font-size:10px;padding:6px 9px}
 .studio-ai-dialog .studio-ai-proposal{margin-top:var(--surface-pad);padding:var(--surface-pad);border:1px dashed rgba(177,131,79,.45);background:rgba(177,131,79,.06)}
@@ -106,21 +115,17 @@
 .studio-ai-offer-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .studio-ai-offer-actions .btn{min-height:38px;font-size:11px;padding:7px 11px}
 .studio-ai-offer-actions .text-link{font-size:10px}
-.studio-ai-process{position:fixed;right:18px;bottom:18px;z-index:90;width:232px;max-height:190px}
+.studio-ai-process{position:fixed;right:18px;bottom:84px;z-index:93;width:232px;max-height:190px}
 @media(max-width:800px){
-  .studio-ai-dialog{right:8px;left:8px;top:auto;bottom:calc(62px + env(safe-area-inset-bottom));width:auto;max-width:none;max-height:50vh}
   .studio-ai-dialog .detail-body{padding:var(--ui-space-4)}
   .studio-ai-offer{align-items:flex-start;flex-direction:column;gap:8px}
   .studio-ai-offer-actions{width:100%}
   .studio-ai-offer-actions .btn{flex:1}
-  .studio-ai-process{right:8px;bottom:calc(62px + env(safe-area-inset-bottom));width:210px}
-}
-body[data-page="studio"] .studio-ai-dialog{
-  width:360px!important;max-width:360px!important;
-  right:18px;left:auto;top:calc(var(--header) + 16px);bottom:auto;
-}
-@media(max-width:800px){
-  body[data-page="studio"] .studio-ai-dialog{width:auto!important;max-width:none!important;left:8px;right:8px;top:auto;bottom:calc(62px + env(safe-area-inset-bottom));max-height:50vh}
+  .studio-ai-process{right:8px;bottom:calc(136px + env(safe-area-inset-bottom));width:210px}
+  body[data-page="studio"] .studio-ai-dialog{
+    left:8px;right:8px;top:auto;bottom:calc(136px + env(safe-area-inset-bottom));
+    width:auto;max-width:none!important;max-height:min(60vh,calc(var(--overlay-vvh,100dvh) - 150px));
+  }
 }
 /* Dedicated canvas sheet, not a second scroll position of the layers panel. */
 .studio-canvas-sheet{display:none}
@@ -173,15 +178,15 @@ body[data-page="studio"] .studio-ai-dialog{
     display:flex;
     flex-direction:column;
     overflow:hidden;
-    max-height:min(50vh,calc(var(--overlay-vvh,100dvh) - 62px - env(safe-area-inset-bottom) - 8px));
-    bottom:calc(62px + env(safe-area-inset-bottom));
+    max-height:min(60vh,calc(var(--overlay-vvh,100dvh) - 150px));
+    bottom:calc(136px + env(safe-area-inset-bottom));
   }
   body[data-page="studio"] .studio-ai-dialog.overlay-panel .detail-shell{
     display:flex;
     flex-direction:column;
     flex:1 1 auto;
     min-height:0;
-    max-height:min(50vh,calc(var(--overlay-vvh,100dvh) - 62px - env(safe-area-inset-bottom) - 8px));
+    max-height:min(60vh,calc(var(--overlay-vvh,100dvh) - 150px));
     overflow:hidden;
   }
   body[data-page="studio"] .studio-ai-dialog.overlay-panel .detail-header{flex-shrink:0}
@@ -192,43 +197,37 @@ body[data-page="studio"] .studio-ai-dialog{
     overscroll-behavior:contain;
   }
   body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-keyboard-open .detail-header,
-  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-viewport-compact .detail-header{
-    min-height:44px;
-    padding:4px 10px;
-    align-items:center;
-    justify-content:flex-end;
-  }
-  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-keyboard-open .detail-header>div,
-  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-viewport-compact .detail-header>div{display:none}
-  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-keyboard-open .dialog-close,
-  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-viewport-compact .dialog-close{
-    width:36px;
-    height:36px;
-    font-size:24px;
-  }
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-viewport-compact .detail-header,
   body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-typing .detail-header{
-    min-height:44px;
-    padding:4px 10px;
+    min-height:56px;
+    padding:10px 12px;
     align-items:center;
-    justify-content:flex-end;
+    justify-content:space-between;
+    gap:10px;
   }
-  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-typing .detail-header>div{display:none}
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel .detail-header>div{min-width:0}
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-keyboard-open .detail-header>div>span,
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-viewport-compact .detail-header>div>span,
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-typing .detail-header>div>span{display:none}
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-keyboard-open .detail-header h2,
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-viewport-compact .detail-header h2,
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-typing .detail-header h2{
+    margin-top:0;
+    font-size:17px;
+    line-height:1.4;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-keyboard-open .dialog-close,
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-viewport-compact .dialog-close,
   body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-typing .dialog-close{
     width:36px;
     height:36px;
     font-size:24px;
   }
-  body[data-page="studio"] .studio-ai-dialog.overlay-panel #studio-ai-result:empty{display:none}
-  body[data-page="studio"] .studio-ai-dialog .dialog-close{display:none}
-  body[data-page="studio"] .studio-ai-dialog .studio-ai-close{
-    display:block;
-    position:static;
-    margin:0;
-  }
 }
 
-body[data-page="studio"] #studio-ai-open{display:none}
-body[data-page="studio"] .studio-mobile-dock [data-studio-ai]{visibility:hidden;pointer-events:none}
 body[data-page="studio"] .studio-ai-orb{
   position:fixed;
   right:18px;
@@ -254,8 +253,23 @@ body[data-page="studio"] .studio-ai-orb img{width:28px;height:28px;object-fit:co
 @media(max-width:800px){
   body[data-page="studio"] .studio-ai-orb{
     right:16px;
-    bottom:calc(10px + env(safe-area-inset-bottom));
+    bottom:calc(74px + env(safe-area-inset-bottom));
     width:52px;
     height:52px;
   }
+}
+@media(max-width:700px){
+  body[data-page="studio"] .studio-page.studio-v2{display:flex;flex-direction:column}
+  body[data-page="studio"] .studio-layout,
+  body[data-page="studio"] .canvas-panel{display:contents}
+  body[data-page="studio"] .canvas-toolbar{order:2;flex:0 0 auto;border:1px solid var(--line);border-bottom:0}
+  body[data-page="studio"] .canvas-status{order:3;flex:0 0 auto;border:1px solid var(--line);border-top:0;margin-bottom:12px}
+  body[data-page="studio"] .canvas-ground{
+    order:1;flex:0 0 auto;
+    border:1px solid var(--line);
+    margin:0 0 12px;
+  }
+  body[data-page="studio"] .studio-top{order:4}
+  body[data-page="studio"] #studio-archive-notice{order:5}
+  body[data-page="studio"] #studio-ai-offer{order:6}
 }

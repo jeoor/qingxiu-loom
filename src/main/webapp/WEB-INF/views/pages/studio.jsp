@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <div class="studio-page studio-v2">
-  <div class="studio-top"><a class="studio-back" href="${base}works" aria-label="返回我的作品">←</a><div><h1>数字共创工坊</h1><label class="design-name"><span>作品名称</span><input id="work-title" value="我的青绣创作" maxlength="60" aria-label="作品名称"></label><span id="draft-state">草稿</span></div><div class="studio-actions"><button class="text-link studio-clear" type="button" data-clear-design>清空</button><button class="text-link" id="studio-print-open">打印纸模</button><button class="text-link" id="studio-ai-open">AI 协作</button><button class="text-link" id="save-copy">另存副本</button><button class="btn secondary" id="export-design">导出作品</button><button class="btn primary" id="save-design">保存版本</button></div></div>
+  <div class="studio-top"><a class="studio-back" href="${base}works" aria-label="返回我的作品">←</a><div><h1>数字共创工坊</h1><label class="design-name"><span>作品名称</span><input id="work-title" value="我的青绣创作" maxlength="60" aria-label="作品名称"></label><span id="draft-state">草稿</span></div><div class="studio-actions"><button class="text-link studio-clear" type="button" data-clear-design>清空</button><button class="text-link" id="studio-print-open">打印纸模</button><button class="text-link" id="save-copy">另存副本</button><button class="btn secondary" id="export-design">导出作品</button><button class="btn primary" id="save-design">保存版本</button></div></div>
 <div class="studio-layout">
     <aside class="material-panel" data-studio-panel="materials"><button class="studio-sheet-close" type="button" data-sheet-close>收起</button><div class="panel-title">图案素材<span>${catalog.workbenchAssetCount} 枚 AI 提取重绘</span></div><div class="material-list">
       <c:forEach items="${catalog.workbenchAssets}" var="entry"><button class="material" draggable="true" data-add-asset="${entry.asset}" aria-label="添加<c:out value='${entry.name}'/> AI 提取重绘"><span><img src="${base}${entry.displayImage}" alt="<c:out value='${entry.name}'/> AI 提取重绘" loading="lazy" decoding="async"></span><strong><c:out value="${entry.name}"/></strong><small><c:out value="${entry.category}"/> · AI 重绘</small></button></c:forEach>
@@ -39,7 +39,6 @@
   <button type="button" data-studio-sheet="layers"><span>图层</span><small>图层排布</small></button>
   <button type="button" data-clear-design><span>清空</span><small>可撤销</small></button>
   <button type="button" data-studio-print><span>打印</span><small>纸模</small></button>
-  <button type="button" data-studio-ai><span>AI</span><small>协作</small></button>
 </nav>
 <dialog id="clear-design-dialog" class="detail-dialog clear-design-dialog" aria-labelledby="clear-design-title">
   <div class="detail-shell">
@@ -50,9 +49,9 @@
     </div>
   </div>
 </dialog>
-<dialog id="studio-ai-dialog" class="detail-dialog studio-ai-dialog" aria-labelledby="studio-ai-title">
+<section id="studio-ai-dialog" class="detail-dialog studio-ai-dialog" role="dialog" aria-modal="false" aria-labelledby="studio-ai-title" hidden>
   <div class="detail-shell">
-    <header class="detail-header"><div><span>AI 协作</span><h2 id="studio-ai-title">一起把这幅绣样想清楚</h2></div><button class="dialog-close" data-dialog-close aria-label="关闭 AI 协作">×</button><button class="studio-sheet-close studio-ai-close" type="button" data-ai-sheet-close>收起</button></header>
+    <header class="detail-header"><div><span>AI 协作</span><h2 id="studio-ai-title">一起把这幅绣样想清楚</h2></div><button class="dialog-close" data-dialog-close aria-label="关闭 AI 协作">×</button><button class="studio-sheet-close studio-ai-close" type="button" data-dialog-close>收起</button></header>
     <div class="detail-body">
       <p id="studio-ai-context" class="field-help"></p>
       <div class="studio-ai-chips" aria-label="快捷问题">
@@ -74,7 +73,7 @@
       </aside>
     </div>
   </div>
-</dialog>
+</section>
 <button class="studio-ai-orb" id="studio-ai-orb" type="button" aria-controls="studio-ai-dialog" aria-expanded="false" aria-label="打开 AI 协作" title="打开 AI 协作">
   <img src="${base}assets/images/brand/qingxiu-mark.png" alt="" width="28" height="28">
 </button>

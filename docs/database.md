@@ -1,6 +1,6 @@
 # MySQL 数据库设计
 
-可执行结构：[001_schema.sql](../database/001_schema.sql)。演示种子：[002_demo_seed.sql](../database/002_demo_seed.sql)。目标 MySQL 8.0.16+，推荐 8.4；InnoDB / utf8mb4；时间写入 UTC。当前 DAO 接入状态见 [实施计划](../TASKS.md)。
+可执行结构：[001_schema.sql](../database/001_schema.sql)。演示种子：[002_demo_seed.sql](../database/002_demo_seed.sql)。目标 MySQL 8.0.16+，推荐 8.4；InnoDB / utf8mb4；时间写入 UTC。
 
 ## 实体关系
 
@@ -151,4 +151,4 @@ DNA JSON 是版本化原始结构；`dna_tag` 是同一版本的查询投影。�
 - 本迁移对 `notification` 的 `ALTER` 与 `CREATE TABLE IF NOT EXISTS` 可重复执行；本地 `qingxiu_dna` 已执行，生产需发布时应用。
 ## 数据库架构审计
 
-核心实体关系、3NF/关联表取舍、审计字段、索引命中路径、并发一致性与迁移例外见 [数据库架构与演进说明](database-design.md)。
+

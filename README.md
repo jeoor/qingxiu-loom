@@ -4,13 +4,12 @@
 > 从可核验的原件与来源出发，读纹样、做构图、保存版本、进入公共展厅，并让 AI 在受控资料与受控动作范围内真正“操作网页”。
 
 [![License](https://img.shields.io/badge/license-MIT-b1834f)](LICENSE)
-[![CI](https://github.com/jeoor/qingxiu-loom/actions/workflows/ci.yml/badge.svg)](https://github.com/jeoor/qingxiu-loom/actions/workflows/ci.yml)
 [![Java](https://img.shields.io/badge/Java-17-172b3a)](pom.xml)
 [![Tomcat](https://img.shields.io/badge/Tomcat-10.1-172b3a)](pom.xml)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0.16%2B-172b3a)](database/README.md)
 [![Node](https://img.shields.io/badge/Node-22.19%2B-172b3a)](ai-service/package.json)
 
-**在线体验**：由部署者自行配置访问地址 · **源码**：<https://github.com/jeoor/qingxiu-loom> · **文档索引**：[docs/README.md](docs/README.md) · **部署**：[deploy/README.md](deploy/README.md) · **状态与待办**：[TASKS.md](TASKS.md)
+**在线体验**：由部署者自行配置访问地址 · **源码**：<https://github.com/jeoor/qingxiu-loom> · **文档索引**：[docs/README.md](docs/README.md) · **部署**：[deploy/README.md](deploy/README.md)
 
 > **English summary**: Qingxiu Loom is a Java 17 / Tomcat / MySQL digital museum and co-creation studio for Qinghai folk embroidery. It connects verified heritage sources, six-dimensional motif DNA, an editable layered canvas with version history, a public gallery with comments/likes/notifications, and an AI agent that can read curated data, ask the user with clickable options, and execute allow-listed page actions only after validation and human confirmation.
 
@@ -32,7 +31,7 @@
 - **把“停下来问”做成产品能力**：对象不明确或需要选拟稿时，AI 结束本轮并给出可点击选项；按钮直接显示**完整草稿/候选内容**，点击后以自包含 prompt 续聊，不依赖历史、刷新或入口。
 - **可恢复的创作**：作品以版本化 `design_json` 为真相；`revision` 乐观并发、事务内快照、历史恢复新增快照；画布对象即时编辑、撤销/重做、按需 3D、ECharts 数据洞察。
 - **加载、空、失败状态是一套系统**：`ui-state.css` + `ui-state.js` 统一 `.ui-loading` / spinner / 骨架 / 按钮 busy / 错误重试；首屏内容不再晚隐藏，路由用顶部绣线进度线；图片、画布、评论、作品、账户、AI、图表、通知与 400/403/404/500 全部纳入（见 [设计规范 §7.5](docs/design.md)）。
-- **可部署、可验证**：Java 17 + Tomcat 10.1 + MySQL 8；独立 Node/Pi Agent 服务；本地 Windows/Unix 启动、远程部署脚本、环境检查、SQL 迁移、备份回滚与 CI 都随仓库提供。
+- **可部署**：Java 17 + Tomcat 10.1 + MySQL 8；独立 Node/Pi Agent 服务；本地 Windows/Unix 启动、远程部署脚本、SQL 迁移与备份回滚都随仓库提供。
 
 ## 功能地图
 
@@ -40,7 +39,7 @@
 | --- | --- |
 | 数字展厅 / 图鉴 | 服务端渲染首页、纹样图鉴、纹样档案与原图版；只展示同时具备原件与当前可用展示复绘的 50 枚活动素材（16 枚保留原图局部对照 + 34 枚 AI 提取重绘；5 组缺陷图隔离） |
 | 纹样 DNA | 六维（类别、元素、色彩、构图、寓意、地域）与逐字段来源；来源/视觉观察/推测分栏记录与审核状态 |
-| 纹样识别 | 独立 `/recognize` 页：桌面端是纯附件上传/拖拽，手机端是全屏取景相机（右上 `×` 关闭、相册键选文件、快门拍照并上传；实时摄像头不可用时回退系统相机）；浏览器只发 384px JPEG 缩略图（原图不上传/不落盘）；服务端为**全局 + 局部双通道**：Lab 颜色/梯度方向描述子与全库 ORB-lite 局部描述子投票各自取候选后合并，再做五尺度 ORB-lite + RANSAC 相似变换、10 维逻辑回归融合与几何/局部支持门槛（`EXACT / SIMILAR / UNKNOWN` + 证据，每条查询最多一个 EXACT），画面只含部分花纹也能识别；结果同时给出纹样小记、六维 DNA、来源图版/摄影署名/许可，并由 AI 使用自身视觉能力对照“用户缩略图 + 候选纹样”拼图复核算法结果（支持 / 存疑 / 不支持 / 无法判断）后再写鉴赏；旧 16 位 hash 兼容回退；详见 [识别算法](docs/recognition-algorithm.md) 与 [评测记录](docs/recognition-evaluation.md) |
+| 纹样识别 | 独立 `/recognize` 页：桌面端是纯附件上传/拖拽，手机端是全屏取景相机（右上 `×` 关闭、相册键选文件、快门拍照并上传；实时摄像头不可用时回退系统相机）；浏览器只发 384px JPEG 缩略图（原图不上传/不落盘）；服务端为**全局 + 局部双通道**：Lab 颜色/梯度方向描述子与全库 ORB-lite 局部描述子投票各自取候选后合并，再做五尺度 ORB-lite + RANSAC 相似变换、10 维逻辑回归融合与几何/局部支持门槛（`EXACT / SIMILAR / UNKNOWN` + 证据，每条查询最多一个 EXACT），画面只含部分花纹也能识别；结果同时给出纹样小记、六维 DNA、来源图版/摄影署名/许可，并由 AI 使用自身视觉能力对照“用户缩略图 + 候选纹样”拼图复核算法结果（支持 / 存疑 / 不支持 / 无法判断）后再写鉴赏；旧 16 位 hash 兼容回退；详见 [识别算法](docs/recognition-algorithm.md) |
 | 数字共创工坊 | 独立画布与图案对象、移动/缩放/旋转/镜像、图层、撤销重做、草稿恢复、版本保存与恢复、PNG 导出；**3D 预览即当前创作的桶形纸帽**；顶部“打印纸模”直接生成 `3 页 A4` 并打开打印（无单独预览弹层；只含花纹/裁切线和梯形涂胶搭边，无文字）；布局提案经审查后确认应用 |
 | 作品与版本 | MySQL 保存、作品同步、`revision` 冲突保护、历史快照与恢复、发布/撤回、删除二次确认；游客本地空间与账户作品隔离 |
 | 共创展厅 | 公开作品、点赞、评论/引用回复、评论删除自己的评论；软删除占位保留回复；通知直达评论；新作品/评论/回复/点赞四类提醒偏好 |
@@ -57,8 +56,8 @@
 | 后端主体 | **Java 17**、**Tomcat 10.1.63**、Jakarta Servlet 6 / JSP 3.1 / JSTL 3.0、JDBC、**MySQL 8.0.16+**、HikariCP 5.1.0、Gson 2.13.2、jBCrypt 0.4 |
 | 前端 | JSP 服务端渲染 + 原生 ES Modules/Fetch；本地 vendor：Fabric、Three.js + OrbitControls、ECharts、GSAP/ScrollTrigger、Lenis、PhotoSwipe、Rough Notation、Lucide |
 | AI Agent | 独立 **Node.js ≥22.19** 服务，Pi 1.8.0 / TypeBox 1.3.27，DeepSeek 默认 `deepseek-flash`；SSE；HMAC-SHA256 内部工具鉴权 |
-| 构建/校验 | `scripts/bootstrap.py`（读 POM 下载锁定依赖并编译，无需 Maven）、Node test、`scripts/check_project.py`、`scripts/screenshot.mjs` |
-| 部署 | Unix/Windows 本地启动；远程部署脚本 + systemd + Nginx/HTTPS；环境检查、SQL 迁移、备份回滚（见 [deploy/README.md](deploy/README.md)、[docs/deployment.md](docs/deployment.md)） |
+| 构建 | `scripts/bootstrap.py`（读 POM 下载锁定依赖并编译，无需 Maven） |
+| 部署 | Unix/Windows 本地启动；远程部署脚本 + systemd + Nginx/HTTPS；SQL 迁移、备份回滚（见 [deploy/README.md](deploy/README.md)、[docs/deployment.md](docs/deployment.md)） |
 
 更完整的版本、选择理由与边界见 [docs/tech-stack.md](docs/tech-stack.md) 与 [docs/architecture.md](docs/architecture.md)。本项目**不是 Spring Boot**：Filter 负责会话/CSRF/容量/在线人数，Servlet 是控制器，Service 用同一 JDBC 连接手动事务。
 
@@ -68,7 +67,7 @@
 - **人类在环**：对象不明确/拟稿 → “需要你确认”选项，按钮直显草稿/候选全文；公开与不可恢复动作 → 确认弹层；作品/评论删除 → 红色警告 + “我已知晓：删除后无法恢复”复选框；注销/改密/退出/管理员/审核不开放给 AI。
 - **权限与安全**：模型只选择动作/填参，不生成任意 URL/DOM/JS/SQL/Shell；Java 校验 owner/公开性/版本/父评论/评论归属；业务 API 再校验登录、CSRF、revision；工作区/账户/评论/通知权限都在服务端。
 - **版本化作品**：`design_json` 是真相，`expectedRevision` 乐观并发，事务内版本快照 + 工作副本更新；历史恢复新增恢复快照，不删旧历史。
-- **纹样识别（2026-12-24 局部特征改造）**：浏览器只发 384px JPEG 缩略图（原图不上传）；服务端全局（Lab 颜色 + 梯度方向，8 个旋转/镜像变体）与局部（全库 ORB-lite 描述子投票）双通道召回后取并集，再经五尺度 ORB-lite（FAST 候选 + 5×5 Harris 角点响应排序）+ 自适应 RANSAC 相似变换（360–800 次、置信度 0.995）、10 维逻辑回归融合与几何/局部支持门槛判定（`EXACT/SIMILAR/UNKNOWN` + 证据，每条查询最多一个 EXACT）；画面只含部分花纹、或花纹只占画面一小块时也能命中候选；旧 16 位 hash 走 legacy 回退。看图理解与复核**直接复用全局 DeepSeek**（`DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL=deepseek-flash`，同一 Agent 服务，不另设多模态模型或第二套密钥）：同一缩略图随 `/api/agent/runs` 作为图像输入，让模型把视觉观察与算法结果对照后回答，识图页则用“用户图 + 候选图”对照复核。当前评测：完整帧 held-out（100 queries）Top-1/正确 EXACT 均 98%；局部裁剪（200 queries：center52/center38/tilted55/small55）Top-1 95%、EXACT 89%、错误 EXACT 0、局部负样本 EXACT 0/60；详见 [算法](docs/recognition-algorithm.md) 与 [评测](docs/recognition-evaluation.md)。
+- **纹样识别（2026-12-24 局部特征改造）**：浏览器只发 384px JPEG 缩略图（原图不上传）；服务端全局（Lab 颜色 + 梯度方向，8 个旋转/镜像变体）与局部（全库 ORB-lite 描述子投票）双通道召回后取并集，再经五尺度 ORB-lite（FAST 候选 + 5×5 Harris 角点响应排序）+ 自适应 RANSAC 相似变换（360–800 次、置信度 0.995）、10 维逻辑回归融合与几何/局部支持门槛判定（`EXACT/SIMILAR/UNKNOWN` + 证据，每条查询最多一个 EXACT）；画面只含部分花纹、或花纹只占画面一小块时也能命中候选；旧 16 位 hash 走 legacy 回退。看图理解与复核**直接复用全局 DeepSeek**（`DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL=deepseek-flash`，同一 Agent 服务，不另设多模态模型或第二套密钥）：同一缩略图随 `/api/agent/runs` 作为图像输入，让模型把视觉观察与算法结果对照后回答，识图页则用“用户图 + 候选图”对照复核。当前评测：完整帧 held-out（100 queries）Top-1/正确 EXACT 均 98%；局部裁剪（200 queries：center52/center38/tilted55/small55）Top-1 95%、EXACT 89%、错误 EXACT 0、局部负样本 EXACT 0/60；详见 [算法](docs/recognition-algorithm.md)。
 - **评论线程**：`parent_id/root_id/depth`（≤12）；软删除保留有活后代的“已删除”占位；计数只算未删除；删除只允许本人（登录用户/当前游客设备）。
 - **通知与在线**：偏好过滤四类通知；`NEW_WORK` 仅真实从非 PUBLIC 变 PUBLIC 时触发；在线人数为有界内存窗口（45s 心跳/2 分钟），不是累计访问量。
 - **AI 会话加密**：登录用户消息 AES-GCM（`CHAT_ENCRYPTION_KEY`）；内部工具 HMAC-SHA256 + 时间戳 ±60s；密码 BCrypt cost 12。
@@ -101,20 +100,6 @@ AI 核心架构、HITL 选项协议、权限矩阵与扩展指南见 [docs/ai-ar
 - **Node.js 22.19+**（仅 AI 服务；`ai-service/package.json` 要求）；首次需 `npm ci`
 - **MySQL 8.0.16+**（完整数据/生产；未配置数据库时明确进入 DEMO/本地模式，不静默伪装成功）
 - 生产/远程部署：Linux + systemd + Nginx + `ssh`/`scp`；本地脚本 Windows 用 PowerShell 7，Unix 用 bash 3.2+
-
-先跑环境检查（只读、不安装东西）：
-
-```powershell
-# Windows
-.\deploy\check-env.ps1
-# 或：.\deploy\check-env.ps1 -Deploy        （检查部署客户端）
-```
-
-```bash
-# Unix / macOS / Linux
-bash deploy/check-env.sh --local
-# 或：bash deploy/check-env.sh --deploy
-```
 
 ### Windows 本地
 
@@ -197,8 +182,8 @@ AI 服务只监听回环、不持有 MySQL 凭据；Java 就绪后 `start.ps1`/`
 
 | 场景 | 入口 |
 | --- | --- |
-| Unix 本地开发 | `./start.sh` / `./stop.sh` / `./status.sh`；`bash deploy/check-env.sh --local` |
-| Windows 本地开发 | `.\start.ps1` / `.\stop.ps1` / `.\status.ps1`；`.\deploy\check-env.ps1` |
+| Unix 本地开发 | `./start.sh` / `./stop.sh` / `./status.sh` |
+| Windows 本地开发 | `.\start.ps1` / `.\stop.ps1` / `.\status.ps1` |
 | 从 Unix 客户端发布 Linux 服务器 | `cp deploy/deploy.env.example deploy/deploy.env` → 编辑 → `./deploy/deploy.sh`（`--dry-run` / `--build-only` / `--skip-build` / `--skip-db` / `--rollback`） |
 | 从 Windows 客户端发布 Linux 服务器 | `Copy-Item deploy\deploy.env.example deploy\deploy.env` → 编辑 → `.\deploy\deploy.ps1`（`-DryRun` / `-BuildOnly` / `-SkipBuild` / `-SkipDb` / `-Rollback`） |
 | 服务器端 | `deploy/remote-install.sh`：备份旧库/WAR/server → 可选迁移 → 安装 → 同步静态 → 重启 systemd → 健康检查/失败回滚；模板 `deploy/systemd/*.service` |
@@ -213,40 +198,28 @@ src/main/java/cn/qingxiu/   Java：web（Servlet/Filter）/ service（业务、�
 src/main/webapp/            JSP 页面与片段、CSS、ES Modules、本地 vendor、图片/数据
 ai-service/                 Node/Pi Agent 服务（server.mjs、package.json、Unix/Windows 启动、smoke）
 database/                   001–019 SQL、migrate.sh/.ps1、README
-deploy/                     环境检查、Unix/Windows 部署、remote-install、systemd 模板、README
+deploy/                     Unix/Windows 部署、remote-install、systemd 模板、README
 docs/                       技术栈/方法/算法、架构、API、数据库、AI、设计、部署、来源
-scripts/                    依赖/编译、检查、截图、素材导入与隔离测试脚本
-tests/                      editor-contract、work-store、http_smoke 等
-.github/workflows/ci.yml    CI：编译 + JS 语法/契约 + CSS/文档检查 + Java 契约测试 + 识别离线门禁 + AI 服务检查
+scripts/                    依赖下载与编译入口（bootstrap.py）
 ```
 
-## 测试与质量
+## 边界
 
-```bash
-python3 -S scripts/bootstrap.py
-find src/main/webapp/assets/js -name '*.js' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
-node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs tests/recognition-contract.test.mjs tests/ai-image-vision-contract.test.mjs tests/adaptive-ai-trigger-contract.test.mjs tests/recognize-page-contract.test.mjs tests/motion-contract.test.mjs
-(cd ai-service && npm ci && npm run check)
-python3 -S scripts/check_project.py
-python3 -S tests/http_smoke.py       # 本地服务启动后
-```
-
-- **项目检查**：`python3 -S scripts/check_project.py` 通过；Java/JSP 13059 行、JS 7054、CSS 4024（server/JS 64.93%，含 CSS 54.10%）。新增的 Java 行是领域/仓储边界、识别评测/烟测与结果卡提示等实际能力，不为占比复制空壳。测试入口：`node --test tests/*.test.mjs`、`python -S scripts/run_java_tests.py`、`pwsh -File scripts/run_db_tests.ps1`（隔离 MySQL）；真实浏览器 `node scripts/browser-verify.mjs`。GitHub Linguist 本来就把 JSP 归入 Java（所以不会单独显示 JSP）；此前语言条里的 HTML 13.8% 来自两份生成的 `embroidery-review` HTML，现已把对照页改为 JSP 服务端页面并移除 `output/` 重复生成物，仓库不再跟踪 `.html` 文件。
-- 真实 DeepSeek + 真实浏览器的写操作、评论删除、选项按钮等验证结论摘要见 [TASKS.md](TASKS.md)；详细生产环境配置与操作日志不入库。
-- 未验证/边界：**识别算法本身**是自研“全局 + 局部”双通道特征 + 轻量逻辑回归（已有同源增强、局部裁剪和论文原始照片评测，但仍无独立手机实拍集、无强透视单应、无匹配框；局部裁剪 center38 Top-1 86% 仍是短板）；看图与 AI 复核直接复用全局 `deepseek-flash` 的 vision（不另设独立多模态模型/密钥），当前只传 384px JPEG 缩略图，识图页复核会把它与候选图拼成对照图，历史消息的旧图片不会重新送入模型；AI 模型偶发 `AGENT_NO_ANSWER`；选项只服务当前作答；部分 3D/图片行为需真实浏览器验收。
+- **识别算法**是自研“全局 + 局部”双通道特征 + 轻量逻辑回归；已有同源增强、局部裁剪和论文原始照片评测，但仍无独立手机实拍集、无强透视单应、无匹配框；局部裁剪 center38 Top-1 86% 仍是短板。
+- 看图与 AI 复核直接复用全局 `deepseek-flash` 的 vision（不另设独立多模态模型/密钥），只传 384px JPEG 缩略图；AI 模型偶发 `AGENT_NO_ANSWER`；部分 3D/图片行为需真实浏览器验收。
 
 ## 文档地图
 
 - [docs/README.md](docs/README.md)：阅读顺序、文档所有权与维护规则
 - [docs/tech-stack.md](docs/tech-stack.md)：**技术栈、方法与算法总览**（含已实现/设计边界）
 - [docs/architecture.md](docs/architecture.md) · [docs/ai-architecture.md](docs/ai-architecture.md)（§15 计划协议、§16 AI 核心架构）· [docs/api.md](docs/api.md) · [docs/database.md](docs/database.md)
-- [docs/design.md](docs/design.md) · [docs/recognition-algorithm.md](docs/recognition-algorithm.md) · [docs/agent-loop.md](docs/agent-loop.md) · [docs/heritage-sources.md](docs/heritage-sources.md)
+- [docs/design.md](docs/design.md) · [docs/recognition-algorithm.md](docs/recognition-algorithm.md) · [docs/heritage-sources.md](docs/heritage-sources.md)
 - [deploy/README.md](deploy/README.md) · [docs/deployment.md](docs/deployment.md) · [database/README.md](database/README.md)
-- [TASKS.md](TASKS.md)（开发交付记录）· [AGENTS.md](AGENTS.md)（代理协作边界）· [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [LICENSE](LICENSE)
+- [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [LICENSE](LICENSE)
 
 ## 贡献与安全
 
-欢迎 issue / PR：先读 [CONTRIBUTING.md](CONTRIBUTING.md)。改 AI 动作、权限、数据事务、来源口径或部署脚本时，请同时更新对应所有者文档与测试。安全漏洞请不要公开贴密钥或利用细节，按 [SECURITY.md](SECURITY.md) 私密报告。
+欢迎 issue / PR：先读 [CONTRIBUTING.md](CONTRIBUTING.md)。改 AI 动作、权限、数据事务、来源口径或部署脚本时，请同时更新对应文档。安全漏洞请不要公开贴密钥或利用细节，按 [SECURITY.md](SECURITY.md) 私密报告。
 
 ## 许可
 

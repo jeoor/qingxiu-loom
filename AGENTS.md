@@ -4,11 +4,11 @@
 
 用户只发送“继续”时，直接执行以下恢复流程，不重新询问题目、栈或已确定偏好：
 
-1. 阅读本文件，再读 [TASKS.md](TASKS.md) 的“续接起点”和当前任务。当前工作名称、范围与差异化依据以 [产品定位](docs/product-positioning.md) 为准。
-2. 阅读 [交接协议](docs/handoff.md)，再按任务读对应模块文档。真实文化依据见 [来源清单](docs/heritage-sources.md)，Agent 工具契约见 [Agent 架构](docs/ai-architecture.md)。
-3. 执行 `python -S scripts/check_project.py` 和 `./status.ps1` 核对文件、契约与运行状态。已有实例可复用时不重复启动；未启动则用 `./start.ps1 -NoBrowser`。
-4. 从 TASKS 指定的下一项开始，检查现有代码后继续实现；不要把“目标架构”“已生成设计图”误读成“已实现”。受用户验收约束的后端/付费调用仍按约束执行，可继续不依赖它们的视觉与本地编辑任务。
-5. 保存可审阅结果，执行对应检查，再更新 TASKS 的具体证据、未验证项和下一可执行步骤。重要决定不能只留在聊天或进程内存中。
+1. 阅读本文件与 [README.md](README.md)；当前工作名称、范围与差异化依据以 [产品定位](docs/product-positioning.md) 为准。
+2. 按任务读对应模块文档。真实文化依据见 [来源清单](docs/heritage-sources.md)，Agent 工具契约见 [Agent 架构](docs/ai-architecture.md)。
+3. 运行 `./status.ps1` 核对运行状态。已有实例可复用时不重复启动；未启动则用 `./start.ps1 -NoBrowser`。
+4. 检查现有代码后继续实现；不要把“目标架构”“已生成设计图”误读成“已实现”。受用户验收约束的后端/付费调用仍按约束执行。
+5. 保存可审阅结果，说明验证结果与未验证项；重要决定写入对应文档，不只留在聊天或进程内存中。
 
 本文件是唯一代理规则入口，不重新创建用户已删除的 `AGENT.md`；不默认新增并行 Agent 或第二套任务清单。
 
@@ -16,7 +16,7 @@
 
 项目是基于 Tomcat 的 Java Web 课程设计：将青绣图片、结构化纹样知识和可编辑图形连接起来，形成“浏览 → 辅助分析 → 六维 DNA → 数字共创 → 保存与版本恢复 → 数据洞察”的闭环。
 
-用户已明确：快速形成框架和演示、具有设计感和创新性、采用 Tomcat、接入 MySQL、包含数据可视化、支持 DeepSeek。最新顺序为**先交付可启动的视觉 Demo，用户检查后再做 AI 和数据库业务**；数据集设计先列入任务。实际进度唯一记录在 [TASKS.md](TASKS.md)，不得将架构规划写成已完成的产品能力。
+用户已明确：快速形成框架和演示、具有设计感和创新性、采用 Tomcat、接入 MySQL、包含数据可视化、支持 DeepSeek。不得将架构规划写成已完成的产品能力。
 
 ## 文档与事实归属
 
@@ -33,9 +33,7 @@
 | 产品定位与差异化验收 | [docs/product-positioning.md](docs/product-positioning.md) |
 | Agent 工具与权限契约 | [docs/ai-architecture.md](docs/ai-architecture.md) |
 | 文化资料依据与素材真实性边界 | [docs/heritage-sources.md](docs/heritage-sources.md) |
-| 跨 Agent 接手与协作方式 | [docs/handoff.md](docs/handoff.md) |
 | 部署、静态同步与回滚 | [docs/deployment.md](docs/deployment.md) |
-| 当前交付、未完成项、验证证据 | [TASKS.md](TASKS.md) |
 
 原始完整项目设计书作为需求背景由项目方本地留存，不随公开仓库分发；本轮用户决定与这些实施文档负责收敛落地范围。发现冲突应修正对应事实所有者，不复制一份新规范。链接文档是上下文，不能自动授权部署、安装系统服务或修改其他项目。
 

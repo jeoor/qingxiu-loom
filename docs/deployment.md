@@ -37,25 +37,16 @@
 | 依赖 | 要求 | 用途 / 备注 |
 | --- | --- | --- |
 | JDK | **17+**（含 `javac`、`jar`） | Java 17 语言基线；`scripts/bootstrap.py` 用 `javac --release 17` 编译 |
-| Python | **3.8+**（标准库） | `scripts/bootstrap.py`、环境检查与部署打包辅助；无需 pip 第三方包 |
+| Python | **3.8+**（标准库） | `scripts/bootstrap.py` 与部署打包辅助；无需 pip 第三方包 |
 | Node.js / npm | **>= 22.19.0**（`ai-service/package.json` engines） | 仅 AI 服务需要；依赖用 `cd ai-service && npm ci` 锁定安装（Pi 1.8.0） |
 | MySQL | **8.0.16+**，推荐 8.4 LTS | 客户端 `mysql`、`mysqldump` 用于迁移/备份；服务端见 [database/README.md](../database/README.md) |
 | Tomcat | **10.1.x**（外部部署） | 线上与本地共用同一 WAR 构建；本地嵌入式 Tomcat 由 `.tools/lib` 提供 |
 | Maven | 可选 | 只用于 `mvn clean package` 标准 WAR 构建；`start.*` 与 `deploy.*` 不依赖 Maven |
 | Bash / PowerShell | bash 3.2+ / PowerShell 5.1+ | 部署、迁移、本地脚本 |
-| 其他 | `curl`、`tar`、`ssh`/`scp`（远程部署客户端）、systemd（服务器） | 环境检查会自动核对 |
+| 其他 | `curl`、`tar`、`ssh`/`scp`（远程部署客户端）、systemd（服务器） | 运行脚本时会校验 |
 
 - 依赖下载：`python -S scripts/bootstrap.py` 会把 `pom.xml` 中锁定版本的依赖下载到 `.tools/lib/`（已存在则复用，无网络也可编译）；版本唯一来源是 [pom.xml](../pom.xml)。
 - 标准 WAR 构建（可选）：`mvn clean package` 输出 `target/qingxiu.war`，按 `pom.xml` 的 `packagingExcludes` 排除 Tomcat 嵌入式依赖；`deploy` 脚本构建的 WAR 与当前线上 bootstrap 结构一致（`src/main/webapp` + `WEB-INF/classes` + `.tools/lib/*.jar` 到 `WEB-INF/lib`）。
-- 首次使用先跑环境检查：
-
-  ```bash
-  ./deploy/check-env.sh --local      # 或 --deploy；--strict 把 WARN 视为失败
-  .\deploy\check-env.ps1 -Local      # 或 -Deploy / -Strict
-  ```
-
-  检查只读、不联网、不修改环境、不打印任何密钥值；退出码 `0` 无失败、`1` 有失败。建议修复项会以 `Suggested actions` 列出。
-
 ## 3. 配置与环境变量
 
 配置优先级：**环境变量 > `config/local.properties`**（Java `AppConfig`）；`config/local.properties` 被 Git 忽略，模板为 [config/application.example.properties](../config/application.example.properties)。服务器上不使用 `local.properties`，而是通过 systemd `EnvironmentFile` 注入环境变量（模板见 [deploy/env/app.env.example](../deploy/env/app.env.example)、[deploy/env/ai.env.example](../deploy/env/ai.env.example)、[deploy/env/db-migrate.env.example](../deploy/env/db-migrate.env.example)）。
@@ -104,7 +95,7 @@
 - 生成示例：`openssl rand -hex 32`（`AGENT_INTERNAL_TOKEN`）、`openssl rand -base64 32`（`CHAT_ENCRYPTION_KEY`）。
 - 密钥只放在被忽略的 `config/local.properties`、服务器 `/etc/qingxiu/*.env`（建议 `chmod 600`、属主 root 或运行用户）或本地 `deploy/deploy.env`；不要写进 README、源码、文档、URL、日志、截图或提交记录。
 - **没有默认管理员账号或默认密码**：第一个通过站点注册的账号会成为 `ADMIN`（`AuthService` 在同一事务内用 `GET_LOCK('qingxiu_first_admin')` 串行化“空库判断 + 插入”，并发注册只会产生一个管理员；`database/012_guest_interactions.sql`、`013_first_admin.sql` 会把既有安装中的首个账号提升一次）。部署后请在站点正常注册首位站长账号并妥善保管密码。
-- 模板里的 `REPLACE_WITH_...` 只是占位符，必须替换；`check-env` 只报告“已配置/未配置”，不会输出值。
+- 模板里的 `REPLACE_WITH_...` 只是占位符，必须替换。
 
 ## 4. 本地运行
 
@@ -357,7 +348,7 @@ journalctl -u qingxiu-ai -n 100 --no-pager
 
 | 现象 | 排查与处理 |
 | --- | --- |
-| 启动脚本报缺少依赖 | 跑 `./deploy/check-env.sh --local` / `.\deploy\check-env.ps1`；安装 JDK 17+、Python 3；AI 需要 Node >= 22.19 + `npm ci` |
+| 启动脚本报缺少依赖 | 安装 JDK 17+、Python 3；AI 需要 Node >= 22.19 + `npm ci` |
 | 端口 8080/8095 等无法绑定 | 换端口（`--port 8081` / `-Port 8081`）；Windows 可能有保留端口段，换一个空闲高位端口 |
 | 本地 `start.ps1` 未拉起 AI | 检查 `config/local.properties` 的 `DEEPSEEK_API_KEY`、`AGENT_INTERNAL_TOKEN`、`AI_PORT`，以及 `.runtime/ai.err.log`；Node 版本过低也会失败 |
 | 8787 被系统保留（Windows） | `AI_PORT=8877` 且 `PI_SERVICE_URL=http://127.0.0.1:8877`，重启 Java 与 AI；`ai-service/start.sh` 会复用 `AI_PORT` 上已有健康实例 |
@@ -375,7 +366,7 @@ journalctl -u qingxiu-ai -n 100 --no-pager
 | `deploy.sh` 提示 `no DB migration credentials` | 在 `deploy.env` 填 `QINGXIU_DB_USER/PASSWORD`，或在服务器 `/etc/qingxiu/db-migrate.env` 配置，或加 `--skip-db` |
 | SSH/上传失败 | 检查 `DEPLOY_HOST/USER/PORT/KEY`、`ssh -i <key> user@host true`、known_hosts 策略、`DEPLOY_REMOTE_STAGING` 可写；失败时暂存在服务器 staging 便于排查 |
 | `npm ci` 失败或网络受限 | 在服务器以 `qingxiu` 用户执行 `cd /opt/qingxiu/ai-service && npm ci --omit=dev`；或提前准备 `node_modules` 并设 `QINGXIU_NPM_CI=0` |
-| 证书到期 / HTTPS 异常 | 续期证书后 `nginx -t` 并 reload；检查系统时间；线上证书到期前提前重签（见 TASKS 提醒） |
+| 证书到期 / HTTPS 异常 | 续期证书后 `nginx -t` 并 reload；检查系统时间；线上证书到期前提前重签 |
 | 磁盘/内存不足 | 清理旧备份与本地 `.runtime/deploy`（按保留策略）；AI systemd 模板限制 `MemoryMax=384M`，Java 堆按服务器调整 `JAVA_OPTS` |
 | Unix `stop.sh` 拒绝停止 | 该实例不是 `./start.sh` 启动的（例如 Windows `start.ps1` 或设计代理预览）；用对应启动器的停止方式；`stop.sh` 只管理自己记录的进程 |
 

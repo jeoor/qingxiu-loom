@@ -122,5 +122,5 @@ case "$ai_body" in
     fi
     ;;
 esac
-printf 'Resume: AGENTS.md -> TASKS.md -> docs/handoff.md\n'
+printf 'Docs: README.md -> docs/README.md\n'
 exit 0

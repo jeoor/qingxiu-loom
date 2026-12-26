@@ -116,6 +116,7 @@ export function createStudioHatPreview(host, onUnavailable){
   let disposed = false, ticket = 0, raf = 0;
   let renderer = null, scene = null, camera = null, controls = null;
   let bodyTexture = null, topTexture = null, stage = null, resizeObserver = null;
+  const coarse = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
 
   const wrapper = document.createElement('div');
   wrapper.className = 'studio-hat-preview';
@@ -140,7 +141,7 @@ export function createStudioHatPreview(host, onUnavailable){
   }
   const tip = document.createElement('span');
   tip.className = 'studio-hat-tip';
-  tip.textContent = '拖动旋转 · 滚轮缩放';
+  tip.textContent = coarse ? '单指旋转 · 双指缩放' : '拖动旋转 · 滚轮缩放';
   toolbar.append(tip);
   wrapper.append(stage, toolbar);
   host.replaceChildren(wrapper);
@@ -195,17 +196,16 @@ export function createStudioHatPreview(host, onUnavailable){
     camera = new THREE.PerspectiveCamera(34, 1, .1, 200);
     camera.position.set(0, 8, 38);
     controls = new OrbitControls(camera, renderer.domElement);
-    const coarse = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
     controls.enablePan = false;
     controls.enableDamping = false;
-    controls.enabled = !coarse;
+    controls.enabled = true;
     controls.minDistance = 20;
     controls.maxDistance = 62;
     controls.minPolarAngle = .18;
     controls.maxPolarAngle = Math.PI - .18;
     controls.target.set(0, 0, 0);
     controls.update();
-    renderer.domElement.style.touchAction = coarse ? 'pan-y' : 'none';
+    renderer.domElement.style.touchAction = 'none';
 
     scene.add(new THREE.HemisphereLight(0xfff7e6, 0x5a6d68, 2.2));
     const key = new THREE.DirectionalLight(0xffedcf, 2.7);

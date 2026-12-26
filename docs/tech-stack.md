@@ -19,8 +19,8 @@
 | 前端库（本地 vendor） | Fabric、Three.js + OrbitControls、Apache ECharts、GSAP/ScrollTrigger、Lenis、PhotoSwipe、Rough Notation、Lucide 图标 | 见 `src/main/webapp/assets/vendor/` 与各自 LICENSE | 画布编辑、按需 3D、图表、滚动/动效、灯箱、标注 |
 | AI Agent 运行时 | Node.js + Pi SDK + TypeBox | Node ≥22.19；Pi 1.8.0；typebox 1.3.27 | 独立 `ai-service`：模型适配、工具调用、预算/轮次、SSE |
 | 模型 | DeepSeek | 默认 `deepseek-flash`，可配置 `DEEPSEEK_MODEL`/`DEEPSEEK_BASE_URL` | 文本理解/解释、工具选择、结构化回答与站点计划 |
-| 构建/校验 | Python 标准库脚本、Node test | Python 3、Node 22.19+ | `bootstrap.py`、`check_project.py`、`tests/*`、截图 CLI |
-| 部署 | systemd、Nginx、HTTPS、SSH/SCP、Tomcat | 脚本见 `deploy/`、[部署文档](deployment.md) | Unix 服务器 + Windows/Unix 客户端；环境检查、构建、上传、备份、迁移、回滚 |
+| 构建 | Python 标准库脚本 | Python 3 | `bootstrap.py`（读 POM 下载锁定依赖并编译） |
+| 部署 | systemd、Nginx、HTTPS、SSH/SCP、Tomcat | 脚本见 `deploy/`、[部署文档](deployment.md) | Unix 服务器 + Windows/Unix 客户端；构建、上传、备份、迁移、回滚 |
 
 **明确没有使用**：Spring/Spring Boot、ORM、Redis、消息队列、向量数据库、前端构建框架；当前规模不需要这些，Servlets + Service + JDBC 更便于课程讲解与验收。
 
@@ -65,7 +65,7 @@
 - **几何验证（纯 Java `OrbLite`）**：统一 384px 归一化（小图允许放大到统一尺度，不创造细节）；五尺度金字塔 1.0/0.75/0.56/0.42/0.31、每层最多 100 个关键点、总数最多 500；位掩码 FAST-9 候选 + 积分图加速的 5×5 Harris 角点响应排序、强度质心方向、旋转 256-bit BRIEF；Hamming + Lowe ratio 0.78，ratio 候选少时互近邻回退；两点 RANSAC 相似变换（至少 360、最多 800 次采样，置信度 0.995 自适应停止，尺度 0.20–5.0）+ 最小二乘精化；输出 matches/inliers/inlierRatio/coverage/queryCoverage/meanError/meanDistance。
 - **轻量模型**：10 维特征 → 逻辑回归（`assets/data/recognition-model.json`，2026-12-21 训练、2026-12-24 未重训）；无模型时回退确定性权重；服务器只有 10 次乘加 + sigmoid。
 - **判定**：通用几何门槛 + `strongGeometry`/`exactGeometry`（双向覆盖）+ 局部票数门槛；`EXACT` 要求 `exactGeometry`、`localSupport≥8` 且（`score≥0.90` 或 `localSupport≥12` 或 `inliers≥8`）；每条查询最多一个 EXACT，多个候选通过时按 `inliers + 0.15·localSupport + 4·score` 选最强，其余降 SIMILAR；返回证据，不返回未校准“准确率”。
-- **评测（2026-12-24）**：完整帧 held-out 100 queries Top-1/正确 EXACT 98%、错误 EXACT 0；局部裁剪 200 queries（center52/center38/tilted55/small55）Top-1 95%、EXACT 89%、错误 EXACT 0，局部负样本 EXACT 0/60；论文真实照片 16/16 区域裁切、整页 11/29（EXACT 10/29）、30 个负样本 0 EXACT；本地热身后 mean 97.1ms / p95 158.4ms。详见 [评测记录](recognition-evaluation.md)。
+- **评测（2026-12-24）**：完整帧 held-out 100 queries Top-1/正确 EXACT 98%、错误 EXACT 0；局部裁剪 200 queries（center52/center38/tilted55/small55）Top-1 95%、EXACT 89%、错误 EXACT 0，局部负样本 EXACT 0/60；论文真实照片 16/16 区域裁切、整页 11/29（EXACT 10/29）、30 个负样本 0 EXACT；本地热身后 mean 97.1ms / p95 158.4ms。
 - **未实现/限制**：无 BoofCV/OpenCV、无深度 embedding、无完整透视单应、无 `matchedRegion` 框、无独立手机实拍集；center38 Top-1 86% 与低分辨率真实取样仍是短板；SIMILAR 只作形态参考。
 
 ### 3.4 AI Agent 方法与协议（已实现）
@@ -88,7 +88,7 @@
 ### 3.6 素材来源与审核
 
 - 活动素材必须逐张对应可核验原件、可靠来源与图像许可；`REAL/SIMULATED/AI_GENERATED` 与 `DRAFT/PENDING/APPROVED/REJECTED` 分离；AI 提取重绘不是新的传统原件，不可回写为传统原样。
-- 当前 50 枚活动素材：16 枚保留原图局部对照 + 34 枚来源图版提取的 AI 提取重绘；5 组有视觉缺陷的图隔离；不重新发起生图队列（除非明确需求）。详见 [来源清单](heritage-sources.md)、[活动素材范围](active-asset-scope-20261211.md)。
+- 当前 50 枚活动素材：16 枚保留原图局部对照 + 34 枚来源图版提取的 AI 提取重绘；5 组有视觉缺陷的图隔离。详见 [来源清单](heritage-sources.md)。
 - 仓库使用**本地 `/assets/...` 资源**（随 WAR 发布）；可选设置 `ASSET_CDN_ORIGIN`，由 `imagebed-map.json` + Nginx `sub_filter` 使用自有 HTTPS 图床，CSP 仅放行该 origin；画布/识别读取同源副本避免跨域像素问题；不提供原图下载。
 
 ## 4. 目录结构
@@ -103,21 +103,16 @@ src/main/webapp/
   assets/css/ui-state.css + assets/js/ui-state.js  统一加载/错误/按钮 busy 与路由进度
 ai-service/     Node/Pi Agent 服务（server.mjs、package.json、启动/冒烟）
 database/       SQL 基线、增量迁移、迁移脚本与说明
-deploy/         环境检查、Unix/Windows 部署、systemd 模板
+deploy/         Unix/Windows 部署、systemd 模板
 docs/           架构、API、数据库、AI、设计、部署与来源文档
-scripts/        依赖/编译、检查、截图、素材导入与隔离测试脚本
-tests/          纯前端契约与 HTTP 冒烟测试
+scripts/        依赖下载与编译入口
 ```
 
-## 5. 测试与质量
+## 5. 边界
 
-- 纯前端/契约：`node --test tests/editor-contract.test.mjs tests/work-store.test.mjs tests/site-command-contract.test.mjs tests/studio-papercraft-contract.test.mjs tests/studio-ai-clear-contract.test.mjs tests/studio-ai-full-contract.test.mjs tests/admin-role-contract.test.mjs tests/recognition-contract.test.mjs tests/ai-image-vision-contract.test.mjs tests/adaptive-ai-trigger-contract.test.mjs tests/recognize-page-contract.test.mjs tests/motion-contract.test.mjs`（分别校验站点命令 10 路由/23 动作与确认/鉴权/宿主/API 接线，工坊纸模 600×130 mm 几何/3 页 A4/无文字纸面/梯形搭边/3D 纸帽与直接打印接线，AI 提案 CLEAR_CANVAS 清空，工坊 AI 覆盖清空/排布/导出 JSON/纸模打印，站长修改角色接口与页面安全约束，全局+局部双通道识别/缩略图/轻量模型与评测文档，独立识图页的桌面附件/手机相机/来源与 AI 视觉复核契约，以及全站页面进出/悬停/加载动效与性能安全契约）。
-- 编译与 Java：`python3 -S scripts/bootstrap.py`；`python3 -S tests/http_smoke.py`（需本地服务/数据）。
-- AI：`ai-service/src/smoke.mjs`（需 DeepSeek key）；真实 DeepSeek + 浏览器 E2E 证据见 `TASKS.md`。
-- 项目检查：`python3 -S scripts/check_project.py` 通过；Java/JSP 13059 行、JS 7054、CSS 4024（server/JS 64.93%，含 CSS 54.10%）。占比来自领域/仓储边界、局部识别、评测/烟测、匹配区域、结果卡提示与安全/并发修复等实际 Java 能力。JS 契约测试 52 项（含 `ui-regression-contract`、`css-syntax`、`architecture-contract`）。
 - 已知边界：**识别算法本身**是全局+局部双通道自研特征 + 10 维逻辑回归（见 §3.3）；视觉理解不另设多模态模型，直接复用全局 `deepseek-flash` 的 vision（`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`，同一 Agent 服务）对照缩略图、候选图与算法结果（384px 缩略图；识图页发用户图+候选图拼图；历史旧图不重送模型）；AI 模型偶发 `AGENT_NO_ANSWER`；选项按钮只服务当前作答、历史回放不保留；three.js/PhotoSwipe 按需加载；生产完整写路径需在临时账号验收后清理。
 
 ## 6. 相关文档
 
 - [README](../README.md) · [文档索引](README.md) · [部署](deployment.md) · [数据库](database.md) · [数据库迁移说明](../database/README.md)
-- [架构](architecture.md) · [AI 架构](ai-architecture.md) · [API](api.md) · [设计](design.md) · [识别算法](recognition-algorithm.md) · [Agent 循环](agent-loop.md) · [来源边界](heritage-sources.md)
+- [架构](architecture.md) · [AI 架构](ai-architecture.md) · [API](api.md) · [设计](design.md) · [识别算法](recognition-algorithm.md) · [来源边界](heritage-sources.md)

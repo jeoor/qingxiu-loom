@@ -1,4 +1,0 @@
-positives {n=200, top1=0.95, top3=0.95, exactHit=0.89, wrongExact=0, meanMs=135.4}
-byKind {center52={n=50, top1=0.98, top3=0.98, exactHit=0.94, wrongExact=0, meanMs=0.0}, center38={n=50, top1=0.86, top3=0.86, exactHit=0.68, wrongExact=0, meanMs=0.0}, tilted55={n=50, top1=0.98, top3=0.98, exactHit=0.96, wrongExact=0, meanMs=0.0}, small55={n=50, top1=0.98, top3=0.98, exactHit=0.98, wrongExact=0, meanMs=0.0}}
-negatives {n=60, anyExact=0, anySimilar=14, allUnknown=46, exactExamples=[]}
-wrote D:\Projects\web 大作业\.runtime\recognition-partial-review.json

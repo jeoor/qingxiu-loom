@@ -14,6 +14,7 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
   let editor=null,hatView=null,mode='flat',viewToken=0,alive=true,past=[],future=[],rangeBefore=null,transformBefore=null,saveTimer,printing=false;
   const patternByAsset=asset=>patterns.find(p=>p.asset===asset)||{name:'图案'};
   const host=root.querySelector('#studio-canvas');
+  const hint3d=matchMedia('(pointer: coarse)').matches?'纸帽 3D 成品预览 · 单指旋转 · 双指缩放':'纸帽 3D 成品预览';
   function selected(){return design.objects.find(x=>x.id===selectedId);}
   function persist(){onChange(structuredClone(design));const state=root.querySelector('#draft-state');if(state)state.textContent='草稿已保存';}
   function update(){
@@ -34,7 +35,7 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
     root.querySelector('#motif-layers').innerHTML=[...design.objects].reverse().map(object=>`<button data-select-layer="${object.id}" class="${object.id===selectedId?'selected':''}"><img src="${galleryUrl(object.asset)}" alt=""><span>${e(patternByAsset(object.asset).name)}</span></button>`).join('')||'<p class="field-help">从左侧添加第一枚图案。</p>';
     root.querySelector('#canvas-size').value=canvasSettings(design).width;
     root.querySelector('#work-title').value=design.title||'我的青绣创作';
-    root.querySelector('#canvas-hint').textContent=mode==='3d'?'纸帽 3D 成品预览':design.objects.length?'拖动图案调整位置，右侧可改大小和角度。':'选择一枚图案，开始你的绣样。';
+    root.querySelector('#canvas-hint').textContent=mode==='3d'?hint3d:design.objects.length?'拖动图案调整位置，右侧可改大小和角度。':'选择一枚图案，开始你的绣样。';
     root.querySelectorAll('[data-cloth]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cloth===design.canvas.background)));
     refreshSelection();editor?.update(design,selectedId);hatView?.update(design);
     clearTimeout(saveTimer);root.querySelector('#draft-state').textContent='正在保存…';saveTimer=setTimeout(persist,450);
@@ -53,7 +54,7 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
     if(!alive||ticket!==viewToken)return;
     root.querySelectorAll('[data-mode]').forEach(button=>{button.classList.toggle('selected',button.dataset.mode===mode);button.setAttribute('aria-pressed',String(button.dataset.mode===mode));});
     host.classList.toggle('is-three',mode==='3d');root.querySelector('.canvas-ground').classList.toggle('has-three',mode==='3d');
-    root.querySelector('#canvas-hint').textContent=mode==='3d'?'纸帽 3D 成品预览':design.objects.length?'拖动图案调整位置，右侧可改大小和角度。':'选择一枚图案，开始你的绣样。';
+    root.querySelector('#canvas-hint').textContent=mode==='3d'?hint3d:design.objects.length?'拖动图案调整位置，右侧可改大小和角度。':'选择一枚图案，开始你的绣样。';
     const slot=document.createElement('div');slot.className='studio-stage-slot is-loading';slot.setAttribute('aria-busy','true');
     const panel=document.createElement('div');panel.className='canvas-preparing ui-loading ui-loading--dark';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');
     const spinner=createStitchLoader();
@@ -66,7 +67,7 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
         const instance=await createPatternEditor(slot,{onBeforeChange(){transformBefore=structuredClone(design);},onCommit(next,id){if(transformBefore){past.push(transformBefore);future=[];transformBefore=null;}selectedId=id;commit(next,false);},onSelect(id){if(id===selectedId)return;selectedId=id;refreshSelection();},onError:toast});
         if(!alive||ticket!==viewToken){instance?.dispose();return;}editor=instance;editor?.update(design,selectedId);
       }else{
-        const {createStudioHatPreview}=await import('./hat-pattern.js?v=20261220e');if(!alive||ticket!==viewToken)return;
+        const {createStudioHatPreview}=await import('./hat-pattern.js?v=20261226a');if(!alive||ticket!==viewToken)return;
         slot.textContent='';hatView=createStudioHatPreview(slot,message=>{toast(message);setMode('flat');});hatView?.update(design);
       }
       settle();
@@ -436,7 +437,7 @@ export function renderStudio({root,patterns,getDesign,onChange,onSave,onExport,o
     buttons.forEach(button => { button.disabled = true; });
     try {
       toast('正在生成 3 页 A4 纸模…');
-      const {printHatPattern} = await import('./hat-pattern.js?v=20261220e');
+    const {printHatPattern} = await import('./hat-pattern.js?v=20261226a');
       const count = await printHatPattern(structuredClone(design));
       toast(`已生成 ${count} 页 A4 纸模，正在打开打印窗口`);
       return true;

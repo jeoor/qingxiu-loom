@@ -1,6 +1,6 @@
 import {api,escapeHtml as e,session,toast} from './api.js?v=20261220a';
 import {handleAgentPlan} from './site-commands.js?v=20261220b';
-import {SheetOverlay} from './overlay-panel.js?v=20261226c';
+import {OverlayPanel} from './overlay-panel.js?v=20261226c';
 
 const errorText = code => ({
   AGENT_NOT_CONFIGURED: 'AI 暂未配置，请稍后再试。',
@@ -101,38 +101,61 @@ function currentContext() {
 }
 
 export function mountStudioAi() {
-  const open = document.getElementById('studio-ai-open');
   const dialog = document.getElementById('studio-ai-dialog');
-  if (!open || !dialog) return;
   const orb = document.getElementById('studio-ai-orb');
-  const panel = new SheetOverlay(dialog, {initialFocus: '#studio-ai-question'});
+  if (!orb || !dialog) return;
+  class StudioAiPanel extends OverlayPanel {
+    show() {
+      this.element.hidden = false;
+      this.element.classList.add('is-open');
+    }
+    hide() {
+      this.element.classList.remove('is-open');
+      this.element.hidden = true;
+    }
+  }
+  const panel = new StudioAiPanel(dialog, {
+    initialFocus: matchMedia('(pointer:fine)').matches ? '#studio-ai-question' : '',
+    lockScroll: false,
+  });
   const syncOrb = () => {
-    if (!orb) return;
     const expanded = panel.isOpen;
     orb.setAttribute('aria-expanded', String(expanded));
     orb.setAttribute('aria-label', expanded ? '收起 AI 协作' : '打开 AI 协作');
     orb.title = expanded ? '收起 AI 协作' : '打开 AI 协作';
   };
   panel.options.onOpen = syncOrb;
-  panel.options.onClose = syncOrb;
-  orb?.addEventListener('click', event => {
+  panel.options.onClose = () => {
+    syncOrb();
+    if (runId) {
+      api(`agent/runs/${encodeURIComponent(runId)}/cancel`, {method: 'POST'}).catch(() => {});
+      finish();
+    }
+  };
+  orb.addEventListener('click', event => {
     event.preventDefault();
     if (panel.isOpen) panel.close('orb');
-    else panel.open(orb);
+    else {
+      prepareOpen();
+      panel.open(orb);
+    }
   });
+  document.addEventListener('pointerdown', event => {
+    if (!panel.isOpen) return;
+    if (dialog.contains(event.target) || orb.contains(event.target)) return;
+    panel.close('outside');
+  }, true);
   window.qingxiuStudioAi = {
     isOpen: () => panel.isOpen,
-    open: () => panel.open(open),
+    open: () => {
+      if (panel.isOpen) return;
+      prepareOpen();
+      panel.open(orb);
+    },
     close: () => panel.close('toggle'),
   };
-  dialog.querySelector('[data-ai-sheet-close]')?.addEventListener('click', event => {
-    event.preventDefault();
-    event.stopPropagation();
-    panel.close('button');
-  });
   const form = document.getElementById('studio-ai-form');
   const question = document.getElementById('studio-ai-question');
-  question.addEventListener('focusin', () => dialog.classList.add('is-typing'));
   const ask = document.getElementById('studio-ai-ask');
   const cancel = document.getElementById('studio-ai-cancel');
   const status = document.getElementById('studio-ai-status');
@@ -147,15 +170,13 @@ export function mountStudioAi() {
   let timeout = null;
 
   const ready = !!session.agentEnabled;
-  open.onclick = () => {
+  function prepareOpen() {
     context.textContent = currentContext();
     setStatus(ready ? '' : 'AI 暂未配置。');
     ask.disabled = !ready;
     question.disabled = !ready;
-    panel.open(open);
     renderReview();
-    if (ready) question.focus();
-  };
+  }
 
   function finish() {
     stopProcessStream();
@@ -199,7 +220,7 @@ export function mountStudioAi() {
       return;
     }
     setOffer(null);
-    if (dialog.open) dialog.close();
+    if (panel.isOpen) panel.close('proposal');
     toast('AI 提案已应用到画布，可继续微调或撤销');
   }
 
@@ -306,7 +327,7 @@ export function mountStudioAi() {
     }
   }
 
-  window.addEventListener('studio:changed', () => { if (dialog.open) renderReview(); });
+  window.addEventListener('studio:changed', () => { if (panel.isOpen) renderReview(); });
 
   document.querySelectorAll('.studio-ai-chips [data-ai-prompt]').forEach(button => {
     button.onclick = () => {
@@ -412,12 +433,4 @@ export function mountStudioAi() {
     finish();
   };
 
-  dialog.addEventListener('close', () => {
-    dialog.classList.remove('is-typing');
-    if (!document.querySelector('dialog[open]')) document.body.classList.remove('dialog-open');
-    if (runId) {
-      api(`agent/runs/${encodeURIComponent(runId)}/cancel`, { method: 'POST' }).catch(() => {});
-      finish();
-    }
-  });
 }

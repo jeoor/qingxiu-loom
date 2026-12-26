@@ -1,5 +1,0 @@
-start /
-after-link { path: '/catalog', nav: 'navigate', history: 2 }
-back+500ms /catalog
-back+1300ms { path: '/catalog', history: 2, nav: 'navigate' }
-back2+800ms /

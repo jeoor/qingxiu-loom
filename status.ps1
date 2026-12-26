@@ -8,5 +8,5 @@ try {
     if ($running -and $state.processStartedTicks -and $running.StartTime.ToUniversalTime().Ticks.ToString() -eq $state.processStartedTicks) {
         Write-Output "Preview: running at $($state.url) (PID $($state.pid))"
     } else { Write-Output 'Preview: recorded process is no longer running. Use start.ps1.' }
-    Write-Output 'Resume: AGENTS.md -> TASKS.md -> docs/handoff.md'
+    Write-Output 'Docs: README.md -> docs/README.md'
 } finally { Pop-Location }

@@ -60,26 +60,12 @@ Copy-Item deploy\deploy.env.example deploy\deploy.env
 
 | 脚本 | 运行位置 | 作用 |
 | --- | --- | --- |
-| `deploy/check-env.sh` / `check-env.ps1` | 本地 | 只读环境检查：JDK/javac、Python、Node/npm、mysql、ssh/scp、tar/curl、配置与 `deploy.env` 必填项；不安装、不联网、不打印密钥 |
 | `deploy/deploy.sh` / `deploy.ps1` | 本地客户端 | 构建 WAR + 打包（WAR、AI 入口、SQL、远程脚本）→ 上传 → 通过 SSH 调 `remote-install.sh`；支持 dry-run/build-only/skip-build/skip-db/rollback |
 | `deploy/remote-install.sh` | 服务器（root） | 备份当前 WAR/server.mjs/数据库 → 可选迁移 → 安装 WAR + `server.mjs` → 重启服务 → 健康检查 → 静态资源同步 → 失败自动回滚文件 |
 | `deploy/remote-rollback.sh` | 服务器（root） | 从 `pre-*` 备份目录恢复 WAR + `server.mjs`，重启并校验健康；**不自动恢复数据库** |
 | `start.sh` / `stop.sh` / `status.sh` | 本地 Unix / Git Bash | Unix 版本地启动、停止、状态；只管理自己记录的进程，不误杀 `start.ps1` 启动的实例 |
 | `ai-service/start.sh` | 本地 Unix | 启动/复用 AI 服务（读取 `config/local.properties`，校验 Node 版本与依赖） |
 | `database/migrate.sh` / `migrate.ps1` | 本地/服务器 | 顺序应用 SQL；记录 `schema_migrations`；支持 dry-run、baseline、`--through`、建库、备份、校验和检测 |
-
-环境检查（可选但推荐，尤其第一次部署）：
-
-```bash
-./deploy/check-env.sh --local        # 本地开发依赖
-./deploy/check-env.sh --deploy       # 远程部署客户端 + deploy/deploy.env 必填项
-./deploy/check-env.sh --strict       # 把 WARN 也视为失败（CI 可用）
-```
-
-```powershell
-.\deploy\check-env.ps1 -Local
-.\deploy\check-env.ps1 -Deploy
-```
 
 ## 3. `deploy.env` 配置
 
