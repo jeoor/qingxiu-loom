@@ -191,4 +191,19 @@ body[data-page="studio"] .studio-ai-dialog{
     overflow-y:auto;
     overscroll-behavior:contain;
   }
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-keyboard-open .detail-header,
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-viewport-compact .detail-header{
+    min-height:44px;
+    padding:4px 10px;
+    align-items:center;
+    justify-content:flex-end;
+  }
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-keyboard-open .detail-header>div,
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-viewport-compact .detail-header>div{display:none}
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-keyboard-open .dialog-close,
+  body[data-page="studio"] .studio-ai-dialog.overlay-panel.is-viewport-compact .dialog-close{
+    width:36px;
+    height:36px;
+    font-size:24px;
+  }
 }
