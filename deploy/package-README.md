@@ -29,7 +29,7 @@
 
 ```bash
 mkdir -p qingxiu
-tar -xzf qingxiu-loom-1.0.1-deploy.tar.gz -C qingxiu
+tar -xzf qingxiu-loom-1.0.2-deploy.tar.gz -C qingxiu
 cd qingxiu
 sudo bash install.sh
 ```

@@ -16,3 +16,16 @@
 @media(max-width:1000px){.plate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.plate-intro{gap:28px;grid-template-columns:1fr 200px}.plate-inventory{padding-left:28px}.source-plate-layout{gap:32px}.plate-related{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-toolbar{flex-wrap:wrap;gap:8px}}
 @media(max-width:700px){.plate-intro{grid-template-columns:1fr;padding:20px 0 24px;gap:20px}.plate-intro h2{font-size:27px}.plate-intro>div>p{font-size:13px}.plate-inventory{border-left:0;border-top:1px solid var(--line);padding:20px 0 0;display:flex;align-items:center;gap:24px}.plate-inventory>strong{font-size:48px}.plate-inventory>p{margin-top:0}.plate-filters{gap:8px 20px;padding-bottom:20px}.plate-filters>span{width:100%;margin:4px 0 0}.plate-grid{gap:28px 16px}.plate-picture{aspect-ratio:1;padding:10px}.plate-picture>span{display:none}.plate-caption{display:block;padding-top:12px}.plate-number{font-size:10px}.plate-caption h3{font-size:18px;margin-top:4px}.plate-caption p,.plate-caption small{font-size:10px;line-height:1.8}.source-plate-layout{grid-template-columns:1fr;gap:28px}.source-plate-image{padding:16px}.source-plate-notes h2{font-size:25px}.plate-related{grid-template-columns:1fr}.plate-deconstructions{margin-top:32px}.motif-comparison{gap:16px;margin-bottom:28px}.motif-comparison>figure>div{aspect-ratio:1;padding:12px}.motif-comparison figcaption span{font-size:10px;letter-spacing:0}.motif-comparison figcaption strong{font-size:17px;line-height:1.6}.motif-comparison>p{font-size:11px;padding:12px 16px}.source-archive-link{display:block;padding-block:20px}.source-archive-link h2{font-size:24px}.source-archive-link>a{margin-top:12px}.catalog-switch{gap:18px}}
 
+/* Pattern detail: the DNA panel is a grid child so a comparison layout can use
+   the empty right column instead of leaving a dead area. Mobile keeps the original
+   single-column order (visual/info/DNA/sources) and spacing. */
+.archive-with-comparison .archive-information{max-width:none}
+.archive-layout>.pattern-dna-panel{grid-column:1/-1;margin-top:0}
+@media(max-width:700px){
+  .archive-layout>.pattern-dna-panel{margin-top:28px}
+}
+@media(min-width:1200px){
+  .archive-with-comparison{grid-template-columns:minmax(0,1fr) minmax(0,.88fr)!important}
+  .archive-with-comparison>.archive-information{grid-column:1;grid-row:1}
+  .archive-with-comparison>.pattern-dna-panel{grid-column:2;grid-row:1;display:grid;grid-template-columns:1fr;gap:24px;padding-top:0;border-top:0;align-self:start}
+}
