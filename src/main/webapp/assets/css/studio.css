@@ -273,3 +273,9 @@ body[data-page="studio"] .studio-ai-orb img{width:28px;height:28px;object-fit:co
   body[data-page="studio"] #studio-archive-notice{order:5}
   body[data-page="studio"] #studio-ai-offer{order:6}
 }
+@media(max-width:700px){
+  body[data-page="studio"] #select-canvas{display:none}
+  body[data-page="studio"] .canvas-toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+  body[data-page="studio"] .canvas-toolbar>.preview-tabs{grid-column:2}
+  body[data-page="studio"] .canvas-toolbar>div:first-child{grid-column:1;justify-self:start}
+}

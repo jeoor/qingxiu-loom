@@ -408,7 +408,7 @@ CSS 变量实际定义在 `assets/css/app.css` 的 `:root`，品牌 Logo 的色�
 
 已落地：
 
-- **遮挡/布局修复**：≤767px 工坊底部 6 键 dock（素材/画布/图层/清空/打印/AI）在 390×844 下单行排列，不再换行或盖住页面；`.studio-page` 预留 84px 底部安全区（实测 dock 69px）。全站 AI 胶囊仍避开工坊 dock（收起态上移；展开态/底部 sheet/工坊 AI 对话框时隐藏）；701–900px 首页导览条、图注、引导气泡重叠修复；移动端工坊 sheet/遮罩的 `position:fixed` 包含块错位修复。
+- **遮挡/布局修复**：≤767px 工坊底部 5 键 dock（素材/画布/图层/清空/打印）在 390×844 下单行排列，不再换行或盖住页面；`.studio-page` 预留 84px 底部安全区（实测 dock 69px）。全站 AI 胶囊仍避开工坊 dock（收起态上移；展开态/底部 sheet/工坊 AI 对话框时隐藏）；701–900px 首页导览条、图注、引导气泡重叠修复；移动端工坊 sheet/遮罩的 `position:fixed` 包含块错位修复。
 - **剪布/贴布异形语言**：弹窗/标签叶角；首页主图大叶角、档案对照图版对望叶角、社区作品奇偶镜像 + 双件错落悬挂、我的作品交替拱形/叶角/折角、洞察 KPI 数据展签与图表面板交替叶角、工作台档案夹大叶角；眉标由交叉线改为朱砂菱形。不改 DOM/文案。
 - **对比度**：纸白上的小号金/红文字改用 `--gold-ink:#6b4d24`、`--red-ink:#963f37`；低对比探针 14→0。
 - **首屏与触控**：目录页头/筛选收紧，1440px 首张纹样提前约 100px；390/320 主要控件提升到 44px（审计 124→0）；`#works-notice:empty` 隐藏空提示行。
@@ -418,7 +418,7 @@ CSS 变量实际定义在 `assets/css/app.css` 的 `:root`，品牌 Logo 的色�
 
 - 工坊 SSR 与异步切换共用“整块画布尺寸”的加载态：**深靛青平面画布底 + 平针绣环加载**（细金绣绷与顶部小夹、沿环运行的平针虚线、中心法国结；无渐变、无高光/发光），界面只保留一行短状态（“正在准备画布… / 正在加载素材… / 正在读取草稿… / 正在生成画布…”）；失败时显示“画布加载失败 / 请刷新重试”，不再出现“细长深色条 → 正方形画布”的跳变；画布就绪前后位置/尺寸一致（`.canvas-hint` 预留高度）。SSR 的 `studio.jsp` 与动态切换的 `studio.js` 共用同一 SVG 结构（`createStitchLoader()`），错误态隐藏绣环只留文字。
 - 工坊页不参与 `motion-reveal` 整页揭示：`motion.js` 不再选择 `.studio-top/.studio-layout/.material-panel/.canvas-panel/.properties-panel`，`polish.css` 兜底 `body[data-page="studio"] .motion-reveal{opacity:1!important;transform:none!important}`，避免 SSR 先显示完整工坊 → `motion.js` 后注入隐藏 → 再淡入造成的“中间白一下”；实测 `.studio-top/.studio-layout` opacity 恒为 1。
-- `/assistant` 与 `/studio` 不再挂载全站 AI 悬浮框/引导气泡：工坊使用自带“AI 协作”对话框与移动 dock AI；避免同页同时出现两套 AI 入口/两份引导提示。全站悬浮框仍在其他页面提供跨页 AI。
+- `/assistant` 与 `/studio` 不再挂载全站 AI 悬浮框/引导气泡：工坊使用自带 AI 悬浮球与面板；避免同页同时出现两套 AI 入口/两份引导提示。全站悬浮框仍在其他页面提供跨页 AI。
 
 ![首页（桌面）](assets/screenshots/home-1440.png)
 ![纹样图鉴（桌面）](assets/screenshots/catalog-1440.png)
