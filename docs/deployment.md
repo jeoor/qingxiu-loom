@@ -2,9 +2,9 @@
 
 最后核对：2026-12-26
 
-本文件是部署、升级、备份与回滚的现行操作说明；主机地址、账号、密钥、内部 token 不写入仓库。Linux 生产环境使用 HTTPS Nginx → 外部 Tomcat → MySQL，AI 为独立 systemd 服务；Windows 生产环境使用外部 Tomcat 服务 + `QingxiuAI` 计划任务，入口是发布包内的 `install.ps1`（§5.7）。部署后的访问地址由部署者自行配置。
+本文件是部署、升级、备份与回滚的现行操作说明；主机地址、账号、密钥、内部 token 不写入仓库。Linux 生产环境使用 HTTPS Nginx → 外部 Tomcat → MySQL，AI 为独立 systemd 服务；本机启动支持 Linux/Windows（源码或发布包，见 §4）；Windows 不支持服务器安装。
 
-> **先看最短路径**：本地用 `.\start.ps1`（Windows）或 `./start.sh`（Unix/macOS/Git Bash）一条命令启动；Linux 远程部署在本地填好 `deploy/deploy.env` 后运行 `./deploy/deploy.sh` 或 `.\deploy\deploy.ps1` 一条命令完成“构建 → 上传 → 备份 → 迁移 → 安装 → 健康检查/失败回滚”；Windows 服务器直接解压发布包，运行 `.\install.ps1`（§5.7）。脚本参数速查见 [deploy/README.md](../deploy/README.md)，SQL 与迁移见 [database/README.md](../database/README.md)。
+> **先看最短路径**：本地用 `.\start.ps1`（Windows）或 `./start.sh`（Unix/macOS/Git Bash）一条命令启动；发布包内也带本机启动脚本（§4.4）；Linux 远程部署在本地填好 `deploy/deploy.env` 后运行 `./deploy/deploy.sh` 或 `.\deploy\deploy.ps1` 一条命令完成“构建 → 上传 → 备份 → 迁移 → 安装 → 健康检查/失败回滚”。脚本参数速查见 [deploy/README.md](../deploy/README.md)，SQL 与迁移见 [database/README.md](../database/README.md)。
 
 ## 1. 运行组成与端口
 
@@ -28,7 +28,7 @@
 | Nginx | 不需要 | 80/443 终止 TLS、反代、可选静态目录 `/var/www/qingxiu-assets` | SSE 需 `proxy_buffering off` |
 | 静态资源 | 随 WAR 发布，由 Tomcat 直接提供 `assets/`（本地文件） | 同样随 WAR 发布，默认由 Tomcat 提供；可选自有 Nginx 本地静态目录或 HTTPS 图床 | 默认本地；设置 `ASSET_CDN_ORIGIN` 后浏览器显示图可走 `imagebed-map.json` + Nginx `sub_filter`，画布/识别仍用同源副本 |
 
-Windows 生产部署不依赖 systemd：Tomcat 使用 Windows 服务（或 `startup.bat` 回退），AI 使用 `QingxiuAI` 计划任务，配置由 `install.ps1` 写入机器级环境变量与 `<AppHome>\config\*.env`；完整步骤见 §5.7。
+发布包本机启动使用包内 WAR 与 `runtime/lib` 内嵌 Tomcat，不需要外部 Tomcat；Windows 仅支持这种本机启动，不提供 Windows 服务器安装器。详见 §4.4。
 
 本地状态文件、日志、验证脚本都在 `.runtime/`（已 Git 忽略）：`app.json`、`ai.pid`、`app.out.log`、`app.err.log`、`ai.out.log`、`ai.err.log`、发布包等。
 
@@ -46,13 +46,13 @@ Windows 生产部署不依赖 systemd：Tomcat 使用 Windows 服务（或 `star
 | Maven | 可选 | 只用于 `mvn clean package` 标准 WAR 构建；`start.*` 与 `deploy.*` 不依赖 Maven |
 | Bash / PowerShell | bash 3.2+ / PowerShell 5.1+ | 部署、迁移、本地脚本 |
 | 其他 | `curl`、`tar`、`ssh`/`scp`（远程部署客户端）、systemd（服务器） | 运行脚本时会校验 |
-| Windows 部署 | Windows 10/11 或 Server 2016+、管理员 PowerShell 5.1+ | 发布包根目录 `install.ps1`；Tomcat 10.1、MySQL、Node/npm 预先安装；不需要 WSL/systemd |
+| 发布包本机启动 | Linux 或 Windows 10/11/Server 2016+、JDK 17+、PowerShell 5.1+/bash | 解压后运行 `start.sh` / `start.ps1`；使用包内 WAR 与嵌入式 Tomcat；AI 可选 Node 22.19+ |
 
 - 依赖下载：`python -S scripts/bootstrap.py` 会把 `pom.xml` 中锁定版本的依赖下载到 `.tools/lib/`（已存在则复用，无网络也可编译）；版本唯一来源是 [pom.xml](../pom.xml)。
 - 标准 WAR 构建（可选）：`mvn clean package` 输出 `target/qingxiu.war`，按 `pom.xml` 的 `packagingExcludes` 排除 Tomcat 嵌入式依赖；`deploy` 脚本构建的 WAR 与当前线上 bootstrap 结构一致（`src/main/webapp` + `WEB-INF/classes` + `.tools/lib/*.jar` 到 `WEB-INF/lib`）。
 ## 3. 配置与环境变量
 
-配置优先级：**环境变量 > `config/local.properties`**（Java `AppConfig`）；`config/local.properties` 被 Git 忽略，模板为 [config/application.example.properties](../config/application.example.properties)。Linux 服务器不使用 `local.properties`，而是通过 systemd `EnvironmentFile` 注入环境变量（模板见 [deploy/env/app.env.example](../deploy/env/app.env.example)、[deploy/env/ai.env.example](../deploy/env/ai.env.example)、[deploy/env/db-migrate.env.example](../deploy/env/db-migrate.env.example)）。Windows 由 `install.ps1` 把 `windows-app.env` 安装为 `<AppHome>\config\app.env`，并写入机器级环境变量；AI 任务读取 `<AppHome>\config\ai.env`（模板见 `deploy/env/windows-*.env.example`）。
+配置优先级：**环境变量 > `config/local.properties`**（Java `AppConfig`）；`config/local.properties` 被 Git 忽略，模板为 [config/application.example.properties](../config/application.example.properties) 和 [config/local.properties.example](../config/local.properties.example)。Linux 服务器不使用 `local.properties`，而是通过 systemd `EnvironmentFile` 注入环境变量（模板见 [deploy/env/app.env.example](../deploy/env/app.env.example)、[deploy/env/ai.env.example](../deploy/env/ai.env.example)、[deploy/env/db-migrate.env.example](../deploy/env/db-migrate.env.example)）。
 
 ### 3.1 Java 应用（`app.env`）
 
@@ -113,7 +113,7 @@ Copy-Item config\application.example.properties config\local.properties
 
 .\start.ps1                       # 编译 + 后台启动；就绪后自动尝试拉起 AI；打开浏览器
 .\start.ps1 -NoBrowser            # 不打开浏览器
-.\start.ps1 -Port 8081            # 换端口
+.\start.ps1 -Port 18080           # 换端口（Windows 可能有保留端口段）
 .\start.ps1 -CompileOnly          # 只编译（不启动）
 .\start.ps1 -SkipBuild            # 跳过编译，直接启动（start.sh 支持；start.ps1 始终会执行 bootstrap）
 .\start.ps1 -Foreground           # 前台运行（Ctrl+C 停止）
@@ -131,7 +131,7 @@ Copy-Item config\application.example.properties config\local.properties
 ```bash
 ./start.sh                        # 编译 + 后台启动嵌入式 Tomcat（默认 8080），自动尝试拉起 AI
 ./start.sh --no-browser           # 不打开浏览器
-./start.sh --port 8081            # 换端口（1024–65535）
+./start.sh --port 18080           # 换端口（1024–65535）
 ./start.sh --heap-mb 512          # JVM 最大堆
 ./start.sh --compile-only         # 只编译
 ./start.sh --skip-build           # 使用已有 target/classes 直接启动
@@ -167,9 +167,27 @@ curl -fsS http://127.0.0.1:8080/api/health
 - 本地不配置数据库时：`storage` 为 `DEMO`，公开页面读 curated JSON 的 50 枚素材，登录与作品不落库（浏览器本地）；这是**明确标注的演示存储**，不是 MySQL 保存成功。
 - 本地 MySQL 已有数据时不要随便重跑 `001`/`002`；使用 `migrate` 的 `--dry-run` 先看计划。
 
-## 5. 生产部署
+### 4.4 发布包本机启动（Linux/Windows）
 
-5.1–5.6 为 Linux 服务器；Windows 原生部署见 §5.7。
+发布包（`qingxiu-loom-<version>-deploy.tar.gz`）除了 Linux 服务器安装入口外，还带本机启动脚本。它使用包内 `app/qingxiu.war` 和 `runtime/lib` 的内嵌 Tomcat，不需要 Maven、Python、外部 Tomcat 或源码编译；**没有 Windows 服务器安装器**。
+
+```bash
+# Linux（JDK 17+，curl 或 wget）
+tar -xzf qingxiu-loom-<version>-deploy.tar.gz -C qingxiu
+cd qingxiu
+bash start.sh
+```
+
+```powershell
+# Windows（PowerShell 5.1+、JDK 17+）
+tar -xzf qingxiu-loom-<version>-deploy.tar.gz -C qingxiu
+cd .\qingxiu
+powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+首次启动按 WAR 哈希解压到 `runtime/app`，绑定 `127.0.0.1:8080`；8080 被占用或被 Windows 保留时使用 `-Port 18080` / `--port 18080`。默认 DEMO；复制 `config/local.properties.example` 为 `config/local.properties` 后配置数据库/AI。AI 需要 Node 22.19+、`ai-service/node_modules`（`npm ci`）和 `AGENT_ENABLED=true`；否则只启动 Java。停止/状态分别用 `stop.*` / `status.*`。本机启动不注册 systemd/Windows 服务，和 Linux 服务器部署不要同时占用同一端口。
+
+## 5. Linux 生产部署
 
 以下 Linux 部分以 Ubuntu/Debian 为例（其他发行版替换包管理器）。路径与 [deploy/systemd](../deploy/systemd)、[deploy/deploy.env.example](../deploy/deploy.env.example) 的默认值一致，改动时成对修改。
 
@@ -278,52 +296,6 @@ cp deploy/deploy.env.example deploy/deploy.env
 - **资源自检**：部署后在浏览器网络面板确认图片请求来自你配置的图床或本机；`ASSET_CDN_ORIGIN` 留空时不应出现外部图片域名。
 - **完全离线复刻提示**：若部署环境不能访问外网，除本地图片外请检查模板/清单中可能残留的原站引用（`layout.jsp` 的预连接、`site.webmanifest` 的图标 URL、CSP 白名单等），改为本地路径或移除；这些属于业务源码/模板清理，部署脚本不会自动改写页面内容。
 
-### 5.7 Windows 原生部署（发布包 `install.ps1`）
-
-发布包同时提供 `deploy.tar.gz` 和 `windows.zip`，两者内容相同；Windows 使用包根目录的 `install.ps1`，不需要 WSL，也不使用 systemd。公开仓库的 `start.ps1` 只用于开发/演示，不替代服务器安装。
-
-前置环境：
-
-- Windows 10/11 或 Windows Server 2016+，以**管理员** PowerShell 5.1+ 运行
-- JDK 17+（`java` 在 PATH 中）；Tomcat 10.1.x，建议预先注册为 Windows 服务（可用 `-TomcatService` 指定；否则脚本退回 `startup.bat`，开机不会自动启动）
-- MySQL 8.0.16+ 及 `mysql.exe` / `mysqldump.exe`；MySQL 监听本机 3306
-- Node.js 22.19+ 与 npm（使用 AI 时必需，否则 `-SkipAi`）
-- 可选 Nginx for Windows 或 IIS 提供 HTTPS 反代；模板为 [windows-http-proxy.conf.example](../deploy/nginx/windows-http-proxy.conf.example)
-- 8080（或 `-HttpPort`）端口可用；脚本不安装软件包、不改 Windows 防火墙、不自动配置 TLS
-
-准备配置（在解压目录）：
-
-```powershell
-Copy-Item .\deploy\env\windows-app.env.example .\deploy\env\windows-app.env
-Copy-Item .\deploy\env\windows-ai.env.example  .\deploy\env\windows-ai.env
-Copy-Item .\deploy\env\windows-db.env.example  .\deploy\env\windows-db.env
-# 填写 app/ai/db 三个文件；文件中的 REPLACE_WITH_* 会被安装器拒绝
-```
-
-安装：
-
-```powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\install.ps1 -TomcatHome C:\tomcat `
-  -AppEnvFile .\deploy\env\windows-app.env `
-  -AiEnvFile .\deploy\env\windows-ai.env `
-  -DbEnvFile .\deploy\env\windows-db.env
-```
-
-`-DryRun` 只做预检；`-SkipDb` 用于 DEMO（`DB_URL` 留空）或已手工管理数据库；已有库缺少 `schema_migrations` 时先备份，再用 `-Baseline`（只登记不执行 SQL）；`-NoRestart`、`-SkipHealthCheck`、`-SkipAi`、`-SkipNpm`、`-HttpPort`、`-AiPort` 用于分步或排障。新库默认由 `database\migrate.ps1` 自动创建并执行 19 个受管迁移，`002_demo_seed.sql` 永不自动执行。
-
-执行内容：
-
-1. 校验包、JDK、Tomcat 10.1、Node/npm、env 占位值、AI token 一致性和数据库凭据；
-2. 未 `-SkipDb` 时先做数据库迁移；备份放在 `<AppHome>\backups\db`；
-3. 复制 `app.env` / `ai.env` / `db.env` 到 `<AppHome>\config`（默认 `C:\Qingxiu`），限制 ACL，并把 Java 应用变量写入**机器级环境变量**；`PORT`、`HTTP_MAX_THREADS`、`HTTP_MAX_CONNECTIONS`、`HTTP_ACCEPT_COUNT` 不写入（外部 Tomcat 由 `server.xml` 控制，`API_MAX_CONCURRENT` 等应用变量写入）；
-4. 安装 AI 到 `<AppHome>\ai-service`，执行 `npm ci --omit=dev`；`run-ai.ps1` 读取 `config\ai.env`，`stop-ai.ps1` 安装到 `<AppHome>\bin`；
-5. 注册开机计划任务 `QingxiuAI`（SYSTEM 运行，异常重启重试 5 次）；停止/排查可运行 `<AppHome>\bin\stop-ai.ps1`；
-6. 备份现有 `webapps\ROOT.war`、AI 入口和配置到 `<AppHome>\backups\pre-<UTC时间>\`，替换 WAR，重启 Tomcat；没有服务时用 `startup.bat`；
-7. 检查 `http://127.0.0.1:8080/api/health` 与 `http://127.0.0.1:8787/health`；失败时尝试恢复旧 WAR、配置、AI 入口与机器环境变量。**数据库迁移不自动回滚**。
-
-安全边界：AI 服务只监听 `127.0.0.1`；建议把 Tomcat HTTP Connector 配置为 `address="127.0.0.1"`，由本机 Nginx/IIS 终止 TLS 并代理。Windows 发布包不包含自动防火墙规则，部署者需按环境放行 80/443（或直接放行 8080 的演示场景）。环境文件与机器环境变量含密钥，应限制本机管理员访问并单独备份；`deploy/env/*.env` 不提交。
-
 ## 6. SQL 初始化与迁移
 
 完整说明、文件清单、账号授权、baseline 策略与故障恢复见 [database/README.md](../database/README.md)，这里只列部署相关的要点：
@@ -347,7 +319,6 @@ Set-ExecutionPolicy -Scope Process Bypass
 | 清单 | `pre-<ts>/MANIFEST` | 时间、包名、路径、`skip_db`/`skip_ai`、`db_dump=` |
 | 环境/Nginx/证书 | `/etc/qingxiu/`、`/etc/nginx/`、`/etc/letsencrypt/` | 不与代码一起自动备份；请单独备份并限制权限 |
 | 静态资源 | WAR 内本地文件（默认）；可选的 `/var/www/qingxiu-assets`（你自有的本地目录） | 随 WAR 打包；若启用自有同步命令，保留上一版本或可由旧 WAR 重新同步 |
-| Windows 文件备份 | `<AppHome>\backups\pre-<ts>\`（`ROOT.war`、`config\`、`ai-service\`）与 `<AppHome>\backups\db\` | `install.ps1` 自动生成；失败时尝试恢复旧 WAR/配置/AI 入口与机器级环境变量；数据库迁移不自动回滚 |
 
 - 手动备份示例：
 
@@ -360,7 +331,7 @@ Set-ExecutionPolicy -Scope Process Bypass
   ```
 
 - 保留策略：`QINGXIU_BACKUP_KEEP`（默认 `0`=不自动清理）；开启后只清理带 `.qingxiu-backup` 标记的旧 `pre-*` 目录。备份含用户数据与（密文）AI 会话，按敏感数据保管并异地留存。
-- 本地发布备份：`.runtime/deploy/releases/` 保留最近 `QINGXIU_LOCAL_KEEP`（默认 5）个包及 `.sha256`，同时保留同内容的 `.zip`，便于本地回传旧包或交给 Windows 环境。
+- 本地发布备份：`.runtime/deploy/releases/` 保留最近 `QINGXIU_LOCAL_KEEP`（默认 5）个包及 `.sha256`，便于本地回传旧包。
 
 ### 7.2 回滚步骤
 
@@ -376,7 +347,6 @@ Set-ExecutionPolicy -Scope Process Bypass
      ```
 
      回滚会删除旧的解包 `ROOT` 目录（下次启动由 Tomcat 重新解包）、重启 Java/AI、等待健康并执行静态同步；**只恢复文件**。
-   - Windows 手工回滚：管理员停止 Tomcat 服务与 `QingxiuAI` 计划任务，把 `<AppHome>\backups\pre-<ts>\ROOT.war` 复制回 `<TomcatHome>\webapps\ROOT.war`、恢复备份的 `config\`/AI 入口，恢复机器环境变量后启动 Tomcat 与 `QingxiuAI`；数据库仍按下一项人工恢复。`install.ps1` 在失败时只会自动尝试恢复文件与机器环境变量。
 2. **数据库恢复（人工、维护窗口）**：确认需要回滚数据时，先备份当前库，停 `qingxiu`/`qingxiu-ai`，用对应 dump 恢复（`gunzip -c dump | mysql ...` 或 `mysql ... < dump`），再启动服务并验证；恢复会覆盖 `schema_migrations`。具体命令与注意事项见 [database/README.md §6](../database/README.md#6-备份恢复与失败处理)。
 3. **验证**：`/api/health`（`storage`、`agentEnabled`）、`/health`、首页、`/assistant`、关键素材页与静态资源；查看 `journalctl -u qingxiu -u qingxiu-ai`。若回滚后健康仍失败，保留现场并检查环境文件、权限与数据库状态。
 4. **限制**：图像目录、数据库迁移与 AI 会话数据不做未经确认的破坏性回滚；Nginx 规则/证书与可选的本地静态目录需按 5.3/5.6 单独恢复（默认本地资源随 WAR 回滚即可）；AI 服务可单独回滚（`--skip-ai` 不触碰 AI，或在服务器只替换旧 `server.mjs` 后重启 `qingxiu-ai`）。
@@ -394,15 +364,18 @@ journalctl -u qingxiu -n 100 --no-pager
 journalctl -u qingxiu-ai -n 100 --no-pager
 ```
 
-Windows 对应检查：
+发布包本机启动检查：
 
 ```powershell
+.\status.ps1
 Invoke-RestMethod http://127.0.0.1:8080/api/health
-Invoke-RestMethod http://127.0.0.1:8787/health
-Get-Service -Name 'Tomcat*'
-Get-ScheduledTask -TaskName QingxiuAI | Get-ScheduledTaskInfo
-Get-Content C:\Qingxiu\.runtime\ai.err.log -Tail 80
-Get-ChildItem C:\Qingxiu\backups\pre-*
+Get-Content .runtime\app.err.log -Tail 80
+```
+
+```bash
+bash status.sh
+curl -fsS http://127.0.0.1:8080/api/health
+tail -n 80 .runtime/app.err.log
 ```
 
 - `/api/health` 返回 200 但 `storage=MYSQL_UNAVAILABLE` 表示数据库配置存在但连接/建表失败，应用不会静默切内存；`remote-install` 会把它视为部署健康失败并回滚文件。
@@ -412,8 +385,8 @@ Get-ChildItem C:\Qingxiu\backups\pre-*
 
 | 现象 | 排查与处理 |
 | --- | --- |
-| 启动脚本报缺少依赖 | 安装 JDK 17+、Python 3；AI 需要 Node >= 22.19 + `npm ci` |
-| 端口 8080/8095 等无法绑定 | 换端口（`--port 8081` / `-Port 8081`）；Windows 可能有保留端口段，换一个空闲高位端口 |
+| 启动脚本报缺少依赖 | 仓库源码启动需 JDK 17+、Python 3；发布包本机启动只需 JDK 17+；AI 需要 Node >= 22.19 + `npm ci` |
+| 端口 8080/8095 等无法绑定 | 换端口（`--port 18080` / `-Port 18080`）；Windows 可能有保留端口段，换一个空闲高位端口 |
 | 本地 `start.ps1` 未拉起 AI | 检查 `config/local.properties` 的 `DEEPSEEK_API_KEY`、`AGENT_INTERNAL_TOKEN`、`AI_PORT`，以及 `.runtime/ai.err.log`；Node 版本过低也会失败 |
 | 8787 被系统保留（Windows） | `AI_PORT=8877` 且 `PI_SERVICE_URL=http://127.0.0.1:8877`，重启 Java 与 AI；`ai-service/start.sh` 会复用 `AI_PORT` 上已有健康实例 |
 | AI 报 401/403 或内部鉴权失败 | `AGENT_INTERNAL_TOKEN` 在 `app.env`/`ai.env` 不一致，或 `AGENT_ENABLED` 未开启；改后重启 Java 与 AI |
@@ -429,12 +402,7 @@ Get-ChildItem C:\Qingxiu\backups\pre-*
 | 部署健康检查失败并自动回滚 | 按输出查看是 Java 健康、静态同步还是 AI 健康失败；查看 `journalctl`、`/etc/qingxiu/*.env` 与 `/api/health`；备份位于 `/opt/qingxiu/backups/pre-*` |
 | `deploy.sh` 提示 `no DB migration credentials` | 在 `deploy.env` 填 `QINGXIU_DB_USER/PASSWORD`，或在服务器 `/etc/qingxiu/db-migrate.env` 配置，或加 `--skip-db` |
 | SSH/上传失败 | 检查 `DEPLOY_HOST/USER/PORT/KEY`、`ssh -i <key> user@host true`、known_hosts 策略、`DEPLOY_REMOTE_STAGING` 可写；失败时暂存在服务器 staging 便于排查 |
-| `npm ci` 失败或网络受限 | Linux：在服务器以 `qingxiu` 用户执行 `cd /opt/qingxiu/ai-service && npm ci --omit=dev`；Windows：在 `<AppHome>\ai-service` 执行 `npm ci --omit=dev`；或提前准备 `node_modules` 并设 `QINGXIU_NPM_CI=0`（Linux）/加 `-SkipNpm`（Windows） |
-| Windows `install.ps1` 提示需要管理员 | 以“管理员身份运行”打开 PowerShell；只在预检时可加 `-DryRun` |
-| Windows `install.ps1` 健康检查失败并回滚 | 查看 `<AppHome>\backups\pre-*`、Tomcat `logs\`、`<AppHome>\.runtime\ai.err.log`；确认 `ROOT.war` 已部署、Tomcat 端口与 `-HttpPort` 一致、app.env 数据库配置正确 |
-| Windows `QingxiuAI` 计划任务没启动 | 运行 `Get-ScheduledTask -TaskName QingxiuAI` 与 `Get-ScheduledTaskInfo -TaskName QingxiuAI`；检查 `<AppHome>\config\ai.env` 的 token/密钥、`node_modules`、`node.exe` 路径；运行 `<AppHome>\bin\stop-ai.ps1` 后重试 |
-| Windows 环境变量改了但应用未生效 | Tomcat 服务必须重启才会重新继承机器级环境变量；改 `app.env` 后重新运行 `install.ps1` 或手工 `Restart-Service <TomcatService>` |
-| Windows Tomcat 重启机器后没启动 | 当前是 `startup.bat` 回退模式；将 Tomcat 注册为自动启动的 Windows 服务，或使用现有 Tomcat 服务并用 `-TomcatService` 指定 |
+| `npm ci` 失败或网络受限 | Linux 服务器：在服务器以 `qingxiu` 用户执行 `cd /opt/qingxiu/ai-service && npm ci --omit=dev`；本机：在发布包 `ai-service` 执行 `npm ci --omit=dev`；或提前准备 `node_modules` 并设 `QINGXIU_NPM_CI=0`（Linux） |
 | 证书到期 / HTTPS 异常 | 续期证书后 `nginx -t` 并 reload；检查系统时间；线上证书到期前提前重签 |
 | 磁盘/内存不足 | 清理旧备份与本地 `.runtime/deploy`（按保留策略）；AI systemd 模板限制 `MemoryMax=384M`，Java 堆按服务器调整 `JAVA_OPTS` |
 | Unix `stop.sh` 拒绝停止 | 该实例不是 `./start.sh` 启动的（例如 Windows `start.ps1` 或设计代理预览）；用对应启动器的停止方式；`stop.sh` 只管理自己记录的进程 |
@@ -444,7 +412,6 @@ Get-ChildItem C:\Qingxiu\backups\pre-*
 - **不把真实密钥、密码、token、私钥、生产主机/账号写进仓库、文档、脚本、命令行或日志**；`config/local.properties`、`deploy/deploy.env`、`deploy/env/*.env` 均已被忽略，提交前检查 `git status`。`deploy.env.example` 只含占位符。
 - `AGENT_INTERNAL_TOKEN`、`DEEPSEEK_API_KEY`、`CHAT_ENCRYPTION_KEY`、数据库口令互相独立；不要复用。`CHAT_ENCRYPTION_KEY` 丢失会导致已落库的 AI 会话无法解密，请随密钥备份。
 - 服务器环境文件 `chmod 600`；`remote-install` 拒绝组/其他用户可写的 env 文件；`/opt/qingxiu/backups` 含用户数据与 dump，权限限制为运行/管理员可读。
-- Windows 部署把应用密钥写入机器级环境变量，并将 `config\*.env` 限制为 SYSTEM/Administrators/当前安装管理员 ACL；本机管理员仍可读取，应按敏感主机管理，`<AppHome>\backups` 与 `db.env` 同样受保护。
 - 数据库应用账号只给 DML；迁移账号仅在需要 DDL 时使用，不放进 `app.env` 或 AI 服务。MySQL 不对公网开放。
 - 8080（Tomcat）、8787（AI）、3306（MySQL）只监听回环/内网；公网只开 22/80/443；云安全组与主机防火墙同时配置。
 - **图片默认为仓库内本地资源**；启用 `ASSET_CDN_ORIGIN` 时可使用自有 HTTPS 图床。运行时除图片图床外，外部网络调用仍主要是启用 AI 时的 DeepSeek API（以及可选的上游模型兼容服务）。
@@ -459,13 +426,13 @@ Get-ChildItem C:\Qingxiu\backups\pre-*
 | --- | --- |
 | 部署脚本用法与 FAQ | [deploy/README.md](../deploy/README.md) |
 | 部署配置模板 | [deploy/deploy.env.example](../deploy/deploy.env.example) |
-| 服务器环境模板 | [deploy/env/app.env.example](../deploy/env/app.env.example)、[deploy/env/ai.env.example](../deploy/env/ai.env.example)、[deploy/env/db-migrate.env.example](../deploy/env/db-migrate.env.example)；Windows 模板 `deploy/env/windows-*.env.example` |
-| Windows 安装入口 | [deploy/install.ps1](../deploy/install.ps1)（发布包根目录同名文件）、[deploy/windows/run-ai.ps1](../deploy/windows/run-ai.ps1)、[deploy/windows/stop-ai.ps1](../deploy/windows/stop-ai.ps1) |
-| systemd / Nginx 模板 | [deploy/systemd/qingxiu.service](../deploy/systemd/qingxiu.service)、[deploy/systemd/qingxiu-ai.service](../deploy/systemd/qingxiu-ai.service)、[deploy/nginx/qingxiu.conf.example](../deploy/nginx/qingxiu.conf.example)、[deploy/nginx/windows-http-proxy.conf.example](../deploy/nginx/windows-http-proxy.conf.example) |
+| 服务器环境模板 | [deploy/env/app.env.example](../deploy/env/app.env.example)、[deploy/env/ai.env.example](../deploy/env/ai.env.example)、[deploy/env/db-migrate.env.example](../deploy/env/db-migrate.env.example) |
+| 发布包本机启动 | [deploy/local/start.sh](../deploy/local/start.sh)、[deploy/local/start.ps1](../deploy/local/start.ps1)、[config/local.properties.example](../config/local.properties.example) |
+| systemd / Nginx 模板 | [deploy/systemd/qingxiu.service](../deploy/systemd/qingxiu.service)、[deploy/systemd/qingxiu-ai.service](../deploy/systemd/qingxiu-ai.service)、[deploy/nginx/qingxiu.conf.example](../deploy/nginx/qingxiu.conf.example) |
 | SQL 与迁移 | [database/README.md](../database/README.md)、[database/migrate.sh](../database/migrate.sh)、[database/migrate.ps1](../database/migrate.ps1) |
 | 应用配置示例 | [config/application.example.properties](../config/application.example.properties) |
 | AI 运行时依赖 | [ai-service/package.json](../ai-service/package.json) |
-| 本地启动脚本 | [start.sh](../start.sh)、[stop.sh](../stop.sh)、[status.sh](../status.sh)、[ai-service/start.sh](../ai-service/start.sh)；Windows 用根目录 `start.ps1`/`stop.ps1`/`status.ps1` |
+| 本地启动脚本 | [start.sh](../start.sh)、[stop.sh](../stop.sh)、[status.sh](../status.sh)、[ai-service/start.sh](../ai-service/start.sh)；Windows 用根目录 `start.ps1`/`stop.ps1`/`status.ps1`；发布包使用包内 `runtime/lib` 与 `app/qingxiu.war` |
 | 文档索引 | [docs/README.md](README.md)（`deploy/README.md` 与 `database/README.md` 已新增，待索引维护时补入） |
 
 维护约定：主机地址、账号、密钥、内部 token 不进入本文件；部署相关数字/路径与脚本默认值保持一致；`deploy/README.md` 与 `database/README.md` 新增后需在 [docs/README.md](README.md) 登记（本次写入范围不含 `docs/README.md`，已在交付说明中提示 lead 补充）。

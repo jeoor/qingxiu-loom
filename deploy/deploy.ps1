@@ -19,7 +19,8 @@
 #
 # Exit codes: 0 success, 1 failure, 2 usage error. Secrets are never echoed.
 # Requires: Windows 10+ (ssh, scp, tar), JDK 17+ (java, javac, jar), Python 3.
-# The generated package has the same layout as deploy.sh (app/qingxiu.war, ai-service/,
+# The generated package has the same layout as deploy.sh (app/qingxiu.war, runtime/lib/,
+# local start/stop/status scripts, config/local.properties.example, ai-service/,
 # database/, deploy/, VERSION, SHA256SUMS).
 
 [CmdletBinding()]
@@ -202,9 +203,6 @@ function Prune-LocalReleases([string]$Dir, [int]$Keep) {
     if ($n -gt $Keep) {
       Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
       Remove-Item -LiteralPath ($f.FullName + '.sha256') -Force -ErrorAction SilentlyContinue
-      $zip = $f.FullName -replace '\.tar\.gz$', '.zip'
-      Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
-      Remove-Item -LiteralPath ($zip + '.sha256') -Force -ErrorAction SilentlyContinue
       Write-Log "Pruned old local release: $($f.Name)"
     }
   }
@@ -225,7 +223,7 @@ function Build-Release {
   $buildDir = Join-Path $localBase ("build\" + $script:ReleaseId)
   if (-not (Test-Path -LiteralPath $releasesDir)) { New-Item -ItemType Directory -Path $releasesDir -Force | Out-Null }
   if (Test-Path -LiteralPath $buildDir) { Remove-Item -LiteralPath $buildDir -Recurse -Force }
-  foreach ($d in @('app', 'ai-service\src', 'database', 'deploy')) { New-Item -ItemType Directory -Path (Join-Path $buildDir $d) -Force | Out-Null }
+  foreach ($d in @('app', 'ai-service\src', 'database', 'deploy', 'runtime\lib', 'config')) { New-Item -ItemType Directory -Path (Join-Path $buildDir $d) -Force | Out-Null }
 
   Write-Step "Building WAR ($($script:ReleaseId))"
   Write-Log "1/4 Compiling Java: $py -S scripts/bootstrap.py"
@@ -280,13 +278,26 @@ function Build-Release {
   }
   $installSh = Join-Path $Root 'deploy\install.sh'
   if (Test-Path -LiteralPath $installSh) { Copy-Item -LiteralPath $installSh -Destination (Join-Path $buildDir 'install.sh') -Force }
-  $installPs1 = Join-Path $Root 'deploy\install.ps1'
-  if (Test-Path -LiteralPath $installPs1) { Copy-Item -LiteralPath $installPs1 -Destination (Join-Path $buildDir 'install.ps1') -Force }
   $pkgReadme = Join-Path $Root 'deploy\package-README.md'
   if (Test-Path -LiteralPath $pkgReadme) { Copy-Item -LiteralPath $pkgReadme -Destination (Join-Path $buildDir 'README.md') -Force }
-  foreach ($dir in @('env', 'systemd', 'nginx', 'windows')) {
+  foreach ($dir in @('env', 'systemd', 'nginx')) {
     $src = Join-Path $Root "deploy\$dir"
     if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $buildDir "deploy\$dir") -Recurse -Force }
+  }
+
+  Write-Log 'Packaging local launchers and embedded Tomcat runtime'
+  foreach ($name in @('start.ps1', 'start.sh')) {
+    Copy-Item -LiteralPath (Join-Path $Root "deploy\local\$name") -Destination (Join-Path $buildDir $name) -Force
+  }
+  foreach ($name in @('stop.ps1', 'status.ps1', 'stop.sh', 'status.sh')) {
+    Copy-Item -LiteralPath (Join-Path $Root $name) -Destination (Join-Path $buildDir $name) -Force
+  }
+  foreach ($name in @('start.ps1', 'start.sh', 'stop.ps1')) {
+    Copy-Item -LiteralPath (Join-Path $Root "ai-service\$name") -Destination (Join-Path $buildDir "ai-service\$name") -Force
+  }
+  Copy-Item -LiteralPath (Join-Path $Root 'config\local.properties.example') -Destination (Join-Path $buildDir 'config\local.properties.example') -Force
+  foreach ($jar in (Get-ChildItem -LiteralPath $libDir -Filter '*.jar' -File | Where-Object { $_.Name -match '^(tomcat-embed-|ecj-|jakarta\.annotation-api-)' })) {
+    Copy-Item -LiteralPath $jar.FullName -Destination (Join-Path $buildDir 'runtime\lib') -Force
   }
 
   $versionText = "release=$($script:ReleaseId)`nbuilt_at=$([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))`ngit_commit=$(if ($rev) { $rev } else { 'unknown' })`n"
@@ -297,7 +308,10 @@ function Build-Release {
     ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'database\migrate.sh')), 'database/migrate.sh'),
     ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'database\migrate.ps1')), 'database/migrate.ps1'),
     ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'install.sh')), 'install.sh'),
-    ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'install.ps1')), 'install.ps1')
+    ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'start.sh')), 'start.sh'),
+    ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'start.ps1')), 'start.ps1'),
+    ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'stop.sh')), 'stop.sh'),
+    ("{0}  {1}" -f (Get-Sha256 (Join-Path $buildDir 'stop.ps1')), 'stop.ps1')
   ) -join "`n"
   [System.IO.File]::WriteAllText((Join-Path $buildDir 'SHA256SUMS'), $sums + "`n", (New-Object System.Text.UTF8Encoding($false)))
 
@@ -308,21 +322,13 @@ function Build-Release {
   $sum = Get-Sha256 $script:PackagePath
   $shaName = Split-Path -Leaf $script:PackagePath
   [System.IO.File]::WriteAllText($script:PackagePath + '.sha256', "$sum  $shaName`n", (New-Object System.Text.UTF8Encoding($false)))
-  $zipPath = $script:PackagePath -replace '\.tar\.gz$', '.zip'
-  & $py -S (Join-Path $Root 'scripts\make_release_zip.py') $buildDir $zipPath
-  if ($LASTEXITCODE -ne 0) { Fail "Python zip packaging failed for $zipPath" }
-  if (-not (Test-Path -LiteralPath $zipPath) -or (Get-Item -LiteralPath $zipPath).Length -eq 0) { Fail "ZIP was not created: $zipPath" }
-  $zipSum = Get-Sha256 $zipPath
-  [System.IO.File]::WriteAllText($zipPath + '.sha256', "$zipSum  $(Split-Path -Leaf $zipPath)`n", (New-Object System.Text.UTF8Encoding($false)))
   Remove-Item -LiteralPath $buildDir -Recurse -Force
   $keep = 5
   $keepText = Get-Cfg 'QINGXIU_LOCAL_KEEP' '5'
   if ($keepText -match '^[0-9]+$') { $keep = [int]$keepText }
   Prune-LocalReleases $releasesDir $keep
   Write-Log "Release package: $($script:PackagePath)"
-  Write-Log "Windows package: $zipPath"
-  Write-Log "SHA-256 (tar):   $sum"
-  Write-Log "SHA-256 (zip):   $zipSum"
+  Write-Log "SHA-256:         $sum"
 }
 
 function Select-Package {

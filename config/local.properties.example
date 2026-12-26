@@ -1,0 +1,32 @@
+# Copy to config/local.properties for local development or the packaged local start.
+# Environment variables take priority over this file.
+# Leave DB_URL empty for the curated DEMO mode; logged-in works stay browser-local.
+DB_URL=
+DB_USER=qingxiu
+DB_PASSWORD=
+DEEPSEEK_API_KEY=
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+DEEPSEEK_MODEL=deepseek-flash
+PORT=8080
+HTTP_MAX_THREADS=64
+HTTP_MAX_CONNECTIONS=256
+HTTP_ACCEPT_COUNT=64
+API_MAX_CONCURRENT=48
+ASSET_CDN_ORIGIN=
+
+# AI is optional for local start. Set AGENT_ENABLED=true and fill both shared secrets
+# (the same AGENT_INTERNAL_TOKEN in the Java and Node configuration) to use it.
+AGENT_ENABLED=false
+AGENT_INTERNAL_TOKEN=
+PI_SERVICE_URL=http://127.0.0.1:8787
+AI_PORT=8787
+
+# Local upload directory (keep it outside the webapp/webroot).
+AVATAR_DIR=avatars
+
+# Comma-separated proxy CIDRs whose forwarding headers are trusted.
+# Default loopback-only; a local Nginx deployment may keep this value.
+TRUSTED_PROXIES=127.0.0.1/32,::1/128
+
+# 32-byte random Base64 (AES-GCM key for persisted AI conversations).
+CHAT_ENCRYPTION_KEY=

@@ -192,7 +192,7 @@ fi
 
 # --- port check ---
 if [ "$(port_in_use "$PORT")" = "in-use" ]; then
-  err "Port $PORT is already in use. Try ./start.sh --port 8081 or close the program using it."
+  err "Port $PORT is already in use. Try ./start.sh --port 18080 or close the program using it."
   exit 1
 fi
 

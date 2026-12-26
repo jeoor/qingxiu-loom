@@ -19,7 +19,7 @@ try {
     if (-not $CompileOnly) {
         $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $Port)
         try { $probe.Start() }
-        catch { throw "Port $Port is already in use. Run .\start.ps1 -Port 8081 or close the existing application." }
+        catch { throw "Port $Port is already in use or reserved by Windows. Run .\start.ps1 -Port 18080 or close the existing application." }
         finally { $probe.Stop() }
     }
     python -S scripts/bootstrap.py

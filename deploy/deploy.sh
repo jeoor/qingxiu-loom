@@ -9,8 +9,9 @@
 # The script:
 #   1. Compiles Java with scripts/bootstrap.py, builds app/qingxiu.war from
 #      src/main/webapp + target/classes + .tools/lib/*.jar, and packages the WAR,
-#      ai-service entry files, SQL migrations and remote scripts into one tarball
-#      under .runtime/deploy/releases/ (older local releases are kept as backups).
+#      ai-service entry files, local start/stop/status scripts, runtime/lib,
+#      config template, SQL migrations and remote scripts into one tarball under
+#      .runtime/deploy/releases/ (older local releases are kept as backups).
 #   2. Uploads the package and a generated remote env (mode 600) to the server.
 #   3. Runs deploy/remote-install.sh on the server via SSH (sudo -n by default).
 #
@@ -206,21 +207,20 @@ git_revision() {
 }
 
 prune_local_releases() {
-  local dir="$1" keep="$2" n=0 f zip
+  local dir="$1" keep="$2" n=0 f
   case "$keep" in ''|*[!0-9]*) keep=5 ;; esac
   [ "$keep" -ge 1 ] || keep=1
   while IFS= read -r f; do
     [ -n "$f" ] || continue
     n=$((n + 1))
     if [ "$n" -gt "$keep" ]; then
-      zip="${f%.tar.gz}.zip"
-      rm -f "$f" "$f.sha256" "$zip" "$zip.sha256" && log "Pruned old local release: $(basename "$f")"
+      rm -f "$f" "$f.sha256" && log "Pruned old local release: $(basename "$f")"
     fi
   done < <(ls -1t "$dir"/qingxiu-*.tar.gz 2>/dev/null | grep -E '/qingxiu-[0-9]{8}-[0-9]{6}(-[0-9a-f]+)?\.tar\.gz$')
 }
 
 build_release() {
-  local py jar_bin rev ts local_base releases_dir build_dir war_stage war_file f sum zip_file zip_sum
+  local py jar_bin rev ts local_base releases_dir build_dir war_stage war_file f sum
   py="$(find_python)" || fail "Python 3 not found (needed to run scripts/bootstrap.py)"
   for tool in java javac; do command -v "$tool" >/dev/null 2>&1 || fail "$tool not found; install JDK 17+"; done
   command -v jar >/dev/null 2>&1 || fail "jar not found; install a full JDK 17+ (used to package app/qingxiu.war)"
@@ -234,7 +234,7 @@ build_release() {
   build_dir="$local_base/build/$RELEASE_ID"
   mkdir -p "$releases_dir" || fail "cannot create $releases_dir"
   rm -rf "$build_dir"
-  mkdir -p "$build_dir/app" "$build_dir/ai-service/src" "$build_dir/database" "$build_dir/deploy" || fail "cannot create build directory $build_dir"
+  mkdir -p "$build_dir/app" "$build_dir/ai-service/src" "$build_dir/database" "$build_dir/deploy" "$build_dir/runtime/lib" "$build_dir/config" || fail "cannot create build directory $build_dir"
 
   step "Building WAR ($RELEASE_ID)"
   log "1/4 Compiling Java: $py -S scripts/bootstrap.py"
@@ -274,14 +274,27 @@ build_release() {
   cp "$ROOT/deploy/remote-install.sh" "$build_dir/deploy/remote-install.sh" || fail "cannot copy remote-install.sh"
   cp "$ROOT/deploy/remote-rollback.sh" "$build_dir/deploy/remote-rollback.sh" || fail "cannot copy remote-rollback.sh"
   cp "$ROOT/deploy/install.sh" "$build_dir/install.sh" || fail "cannot copy install.sh"
-  cp "$ROOT/deploy/install.ps1" "$build_dir/install.ps1" || fail "cannot copy install.ps1"
   cp "$ROOT/deploy/package-README.md" "$build_dir/README.md" || fail "cannot copy package README"
-  mkdir -p "$build_dir/deploy/env" "$build_dir/deploy/systemd" "$build_dir/deploy/nginx" "$build_dir/deploy/windows" || fail "cannot create deploy template directories"
+  mkdir -p "$build_dir/deploy/env" "$build_dir/deploy/systemd" "$build_dir/deploy/nginx" || fail "cannot create deploy template directories"
   cp "$ROOT"/deploy/env/*.example "$build_dir/deploy/env/" || fail "cannot copy env templates"
   cp "$ROOT"/deploy/systemd/*.service "$build_dir/deploy/systemd/" || fail "cannot copy systemd templates"
   cp "$ROOT"/deploy/nginx/*.example "$build_dir/deploy/nginx/" || fail "cannot copy nginx template"
-  cp "$ROOT"/deploy/windows/*.ps1 "$build_dir/deploy/windows/" || fail "cannot copy Windows scripts"
-  chmod 755 "$build_dir/database/migrate.sh" "$build_dir/install.sh" "$build_dir/deploy/remote-install.sh" "$build_dir/deploy/remote-rollback.sh" 2>/dev/null || true
+  cp "$ROOT/deploy/local/start.ps1" "$build_dir/start.ps1" || fail "cannot copy start.ps1"
+  cp "$ROOT/deploy/local/start.sh" "$build_dir/start.sh" || fail "cannot copy start.sh"
+  for f in stop.ps1 status.ps1 stop.sh status.sh; do
+    cp "$ROOT/$f" "$build_dir/$f" || fail "cannot copy $f"
+  done
+  for f in start.ps1 start.sh stop.ps1; do
+    cp "$ROOT/ai-service/$f" "$build_dir/ai-service/$f" || fail "cannot copy ai-service/$f"
+  done
+  cp "$ROOT/config/local.properties.example" "$build_dir/config/local.properties.example" || fail "cannot copy config/local.properties.example"
+  for f in "$ROOT"/.tools/lib/*.jar; do
+    [ -f "$f" ] || continue
+    case "$(basename "$f")" in
+      tomcat-embed-*|ecj-*|jakarta.annotation-api-*) cp "$f" "$build_dir/runtime/lib/" || fail "cannot copy runtime jar $f" ;;
+    esac
+  done
+  chmod 755 "$build_dir/database/migrate.sh" "$build_dir/install.sh" "$build_dir/start.sh" "$build_dir/stop.sh" "$build_dir/status.sh" "$build_dir/ai-service/start.sh" "$build_dir/deploy/remote-install.sh" "$build_dir/deploy/remote-rollback.sh" 2>/dev/null || true
 
   {
     printf 'release=%s\n' "$RELEASE_ID"
@@ -294,7 +307,10 @@ build_release() {
       printf '%s  %s\n' "$(sha256_file database/migrate.sh)" "database/migrate.sh"
       printf '%s  %s\n' "$(sha256_file database/migrate.ps1)" "database/migrate.ps1"
       printf '%s  %s\n' "$(sha256_file install.sh)" "install.sh"
-      printf '%s  %s\n' "$(sha256_file install.ps1)" "install.ps1"
+      printf '%s  %s\n' "$(sha256_file start.sh)" "start.sh"
+      printf '%s  %s\n' "$(sha256_file start.ps1)" "start.ps1"
+      printf '%s  %s\n' "$(sha256_file stop.sh)" "stop.sh"
+      printf '%s  %s\n' "$(sha256_file stop.ps1)" "stop.ps1"
     } > SHA256SUMS ) || fail "cannot write SHA256SUMS"
   [ -s "$build_dir/SHA256SUMS" ] || fail "SHA256SUMS is empty"
 
@@ -303,18 +319,11 @@ build_release() {
   tar -czf "$PACKAGE" -C "$build_dir" . || fail "tar failed to create $PACKAGE"
   sum="$(sha256_file "$PACKAGE")"
   printf '%s  %s\n' "$sum" "$(basename "$PACKAGE")" > "$PACKAGE.sha256"
-  zip_file="${PACKAGE%.tar.gz}.zip"
-  "$py" -S "$ROOT/scripts/make_release_zip.py" "$build_dir" "$zip_file" || fail "zip packaging failed for $zip_file"
-  [ -s "$zip_file" ] || fail "ZIP was not created: $zip_file"
-  zip_sum="$(sha256_file "$zip_file")"
-  printf '%s  %s\n' "$zip_sum" "$(basename "$zip_file")" > "$zip_file.sha256"
   rm -rf "$build_dir"
   prune_local_releases "$releases_dir" "$QINGXIU_LOCAL_KEEP"
   log "Release package: $PACKAGE"
-  log "Windows package: $zip_file"
   log "WAR:             app/qingxiu.war inside package ($(wc -c < "$PACKAGE" | tr -d ' ') bytes archive)"
-  log "SHA-256 (tar):   $sum"
-  log "SHA-256 (zip):   $zip_sum"
+  log "SHA-256:         $sum"
 }
 
 select_package() {

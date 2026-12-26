@@ -21,7 +21,11 @@ public final class Bootstrap {
         server.getConnector().setProperty("keepAliveTimeout","5000");
         server.getConnector().setProperty("maxKeepAliveRequests","100");
         server.getConnector().setProperty("compression","on");
-        var context = server.addWebapp("", Path.of("src/main/webapp").toAbsolutePath().toString());
+        Path webapp = Path.of(AppConfig.get("QINGXIU_WEBAPP", "src/main/webapp")).toAbsolutePath().normalize();
+        if (!Files.isDirectory(webapp)) {
+            throw new IllegalStateException("Webapp directory not found: " + webapp + " (set QINGXIU_WEBAPP for a packaged runtime)");
+        }
+        var context = server.addWebapp("", webapp.toString());
         context.setParentClassLoader(Bootstrap.class.getClassLoader());
         context.setUseHttpOnly(true);
         server.start();

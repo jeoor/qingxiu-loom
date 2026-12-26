@@ -73,7 +73,7 @@
 | 前端 | JSP 服务端渲染 + 原生 ES Modules/Fetch；本地 vendor：Fabric、Three.js + OrbitControls、ECharts、GSAP/ScrollTrigger、Lenis、PhotoSwipe、Rough Notation、Lucide |
 | AI Agent | 独立 **Node.js ≥22.19** 服务，Pi 1.8.0 / TypeBox 1.3.27，DeepSeek 默认 `deepseek-flash`；SSE；HMAC-SHA256 内部工具鉴权 |
 | 构建 | `scripts/bootstrap.py`（读 POM 下载锁定依赖并编译，无需 Maven） |
-| 部署 | Unix/Windows 本地启动；Linux 用部署脚本 + systemd + Nginx/HTTPS，Windows 用发布包 `install.ps1` + Tomcat 服务 + `QingxiuAI` 计划任务；SQL 迁移、备份回滚（见 [deploy/README.md](deploy/README.md)、[docs/deployment.md](docs/deployment.md)） |
+| 部署 | Unix/Windows 本机启动（源码或发布包）；Linux 服务器用部署脚本 + systemd + Nginx/HTTPS；SQL 迁移、备份回滚（见 [deploy/README.md](deploy/README.md)、[docs/deployment.md](docs/deployment.md)） |
 
 更完整的版本、选择理由与边界见 [docs/tech-stack.md](docs/tech-stack.md) 与 [docs/architecture.md](docs/architecture.md)。本项目**不是 Spring Boot**：Filter 负责会话/CSRF/容量/在线人数，Servlet 是控制器，Service 用同一 JDBC 连接手动事务。
 
@@ -202,7 +202,7 @@ AI 服务只监听回环、不持有 MySQL 凭据；Java 就绪后 `start.ps1`/`
 | Windows 本地开发 | `.\start.ps1` / `.\stop.ps1` / `.\status.ps1` |
 | 从 Unix 客户端发布 Linux 服务器 | `cp deploy/deploy.env.example deploy/deploy.env` → 编辑 → `./deploy/deploy.sh`（`--dry-run` / `--build-only` / `--skip-build` / `--skip-db` / `--rollback`） |
 | 从 Windows 客户端发布 Linux 服务器 | `Copy-Item deploy\deploy.env.example deploy\deploy.env` → 编辑 → `.\deploy\deploy.ps1`（`-DryRun` / `-BuildOnly` / `-SkipBuild` / `-SkipDb` / `-Rollback`） |
-| Windows 服务器原生部署 | 解压 `qingxiu-loom-*-windows.zip` → 配置 `deploy\env\windows-*.env` → 管理员 `.\install.ps1`（`-DryRun` / `-SkipDb` / `-SkipAi` / `-Baseline` / `-NoRestart`） |
+| 发布包本机启动（Linux/Windows） | 解压 `qingxiu-loom-*-deploy.tar.gz` → `bash start.sh` 或 `.\start.ps1`；首次解压 WAR，无需 Maven/Python/外部 Tomcat；AI 需 Node 并 `npm ci` |
 | 服务器端 | `deploy/remote-install.sh`：备份旧库/WAR/server → 可选迁移 → 安装 → 同步静态 → 重启 systemd → 健康检查/失败回滚；模板 `deploy/systemd/*.service` |
 | 从已有库接入 | `database/migrate.sh --baseline --yes`（先确认 schema 一致）；之后 `deploy.sh` 不再重复执行已记录迁移 |
 
@@ -215,7 +215,7 @@ src/main/java/cn/qingxiu/   Java：web（Servlet/Filter）/ service（业务、�
 src/main/webapp/            JSP 页面与片段、CSS、ES Modules、本地 vendor、图片/数据
 ai-service/                 Node/Pi Agent 服务（server.mjs、package.json、Unix/Windows 启动、smoke）
 database/                   001–021 SQL（缺 006）、migrate.sh/.ps1、README
-deploy/                     Unix/Windows 部署、remote-install、systemd 模板、README
+deploy/                     Linux 服务器部署、remote-install、systemd/Nginx 模板、本机启动源脚本、README
 docs/                       技术栈/方法/算法、架构、API、数据库、AI、设计、部署、来源
 scripts/                    依赖下载与编译入口（bootstrap.py）
 ```
