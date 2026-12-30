@@ -220,7 +220,7 @@ AI 服务只监听回环、不持有 MySQL 凭据；Java 就绪后 `start.ps1`/`
 | 发布包本机启动（Linux/Windows） | 解压 `qingxiu-loom-*-deploy.zip` → `bash start.sh` 或 `.\start.ps1`；首次解压 WAR，无需 Maven/Python/外部 Tomcat；AI 需 Node 并 `npm ci` |
 | 服务器端 | `deploy/remote-install.sh`：备份旧库/WAR/server → 可选迁移 → 安装 → 同步静态 → 重启 systemd → 健康检查/失败回滚；模板 `deploy/systemd/*.service` |
 | 从已有库接入 | `database/migrate.sh --baseline --yes`（先确认 schema 一致）；之后 `deploy.sh` 不再重复执行已记录迁移 |
-| 发布 GitHub Release | Actions → Release → Run workflow，填写版本号与 Release 说明（需先把 `pom.xml` 版本改成相同值）；产出 `qingxiu-loom-<version>-deploy.zip`（网站）与 `qingxiu-loom-<version>-database.zip`（数据库，含全部 SQL）两个文件 |
+| 发布 GitHub Release | Actions → Release → Run workflow，填写版本号与 Release 说明（需先把 `pom.xml` 版本改成相同值）；产出 `qingxiu-loom-<version>-deploy.zip`（网站，不含 `database/`）与 `qingxiu-loom-<version>-database.zip`（数据库，含全部 SQL 与文档）两个文件 |
 
 完整本机 MySQL 复刻（发布包解压、`config/local.properties`、`database/migrate.ps1` 执行 SQL、启动）见 [docs/deployment.md §4.4.1](docs/deployment.md#441-最短本机复刻mysql) 和发布包内 `README.md` 的「最短复刻」章节。
 

@@ -136,7 +136,16 @@ jobs:
           set -euo pipefail
           mkdir -p dist/content
           tar -xzf "$TARBALL" -C dist/content
+          rm -rf dist/content/database
+          rm -f dist/content/deploy/env/db-migrate.env.example
+          cp deploy/website-package-README.md dist/content/README.md
+          sed -i '/  database\//d' dist/content/SHA256SUMS
+          (cd dist/content && sha256sum -c SHA256SUMS >/dev/null)
           (cd dist/content && zip -qrX "../qingxiu-loom-${VERSION}-deploy.zip" .)
+          if unzip -Z1 "dist/qingxiu-loom-${VERSION}-deploy.zip" | grep -q '^database/'; then
+            echo "::error::website package must not contain database/" >&2
+            exit 1
+          fi
           ls -lh dist
 
       - name: Build database release file
@@ -153,6 +162,13 @@ jobs:
             mysql:8.4 bash /database/migrate.sh
           mkdir -p dist/database/database
           cp -a database/. dist/database/database/
+          mkdir -p dist/database/docs dist/database/deploy/env
+          cp docs/database.md dist/database/docs/database.md
+          cp deploy/env/db-migrate.env.example dist/database/deploy/env/db-migrate.env.example
+          cp deploy/database-package-README.md dist/database/README.md
+          test "$(find database -maxdepth 1 -name '*.sql' | wc -l)" -eq "$(find dist/database/database -maxdepth 1 -name '*.sql' | wc -l)"
+          test -f dist/database/README.md
+          test -f dist/database/docs/database.md
           docker run --rm --network host \
             -e "MYSQL_PWD=$MYSQL_PASSWORD" \
             mysql:8.4 sh -c 'mysqldump -h127.0.0.1 -uroot --single-transaction --quick --set-gtid-purged=OFF --no-tablespaces --default-character-set=utf8mb4 --databases qingxiu_dna' \

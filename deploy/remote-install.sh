@@ -32,6 +32,7 @@ CHANGES_STARTED=0
 SYSTEMD_ACTIVE_CHECK=0
 
 DRY_RUN=0
+DB_SEPARATE=0
 SKIP_DB=0
 SKIP_AI=0
 SKIP_SYNC=0
@@ -253,10 +254,6 @@ validate_environment() {
   for tool in tar curl; do
     proc_available "$tool" || fail "required command not found: $tool"
   done
-  if [ "$SKIP_DB" != 1 ]; then
-    proc_available mysql || fail "mysql client not found (needed for DB migration/backup); install it or pass --skip-db"
-    proc_available mysqldump || fail "mysqldump not found (needed for DB backup); install it or pass --skip-db"
-  fi
   if [ "$SKIP_AI" != 1 ] && [ -n "$QINGXIU_AI_SERVICE" ] && [ "$NO_RESTART" != 1 ]; then
     proc_available "$QINGXIU_SYSTEMCTL" || fail "systemctl not found ($QINGXIU_SYSTEMCTL); install systemd or set QINGXIU_SYSTEMCTL"
   fi
@@ -268,8 +265,17 @@ validate_environment() {
   WORK="$(mktemp -d "${TMPDIR:-/tmp}/qingxiu-install.XXXXXX")" || fail "cannot create temp directory"
   tar -xzf "$PACKAGE" -C "$WORK" || fail "cannot extract package: $PACKAGE"
   [ -f "$WORK/app/qingxiu.war" ] || fail "package is missing app/qingxiu.war"
-  [ -f "$WORK/database/migrate.sh" ] || fail "package is missing database/migrate.sh"
-  [ -f "$WORK/database/001_schema.sql" ] || fail "package is missing database/001_schema.sql"
+  if [ "$SKIP_DB" != 1 ] && { [ ! -f "$WORK/database/migrate.sh" ] || [ ! -f "$WORK/database/001_schema.sql" ]; }; then
+    SKIP_DB=1
+    DB_SEPARATE=1
+    log "No database/ in this website package; skipping database backup/migration (use the separate database release package)."
+  fi
+  if [ "$SKIP_DB" != 1 ]; then
+    proc_available mysql || fail "mysql client not found (needed for DB migration/backup); install it or pass --skip-db"
+    proc_available mysqldump || fail "mysqldump not found (needed for DB backup); install it or pass --skip-db"
+    [ -f "$WORK/database/migrate.sh" ] || fail "package is missing database/migrate.sh"
+    [ -f "$WORK/database/001_schema.sql" ] || fail "package is missing database/001_schema.sql"
+  fi
   if [ "$SKIP_AI" != 1 ]; then
     [ -f "$WORK/ai-service/src/server.mjs" ] || fail "package is missing ai-service/src/server.mjs"
   fi
@@ -421,7 +427,7 @@ backup_current() {
   } > "$BACKUP_PATH/MANIFEST"
 
   if [ "$SKIP_DB" = 1 ]; then
-    note "Skipping database backup (--skip-db)."
+    if [ "$DB_SEPARATE" = 1 ]; then note "Skipping database backup (separate database package)."; else note "Skipping database backup (--skip-db)."; fi
     return 0
   fi
   DB_EXISTS=0
@@ -445,7 +451,11 @@ backup_current() {
 
 apply_db_migrations() {
   if [ "$SKIP_DB" = 1 ]; then
-    step "Skipping database migration (--skip-db)"
+    if [ "$DB_SEPARATE" = 1 ]; then
+      step "Skipping database migration (handled by the separate database package)"
+    else
+      step "Skipping database migration (--skip-db)"
+    fi
     return 0
   fi
   step "Applying database migrations"
@@ -592,8 +602,8 @@ main() {
   validate_environment
   if [ "$DRY_RUN" = 1 ]; then
     step "Dry-run plan (no changes will be made)"
-    log "1. Back up current WAR/server.mjs/database to $QINGXIU_BACKUP_DIR/pre-<timestamp>/"
-    if [ "$SKIP_DB" = 1 ]; then log "2. Database: skipped (--skip-db)"; else log "2. Database: backup (if exists), then apply pending migrations (create=$QINGXIU_DB_CREATE baseline=$QINGXIU_DB_BASELINE)"; fi
+    log "1. Back up current WAR/server.mjs (and database when included) to $QINGXIU_BACKUP_DIR/pre-<timestamp>/"
+    if [ "$DB_SEPARATE" = 1 ]; then log "2. Database: not in this website package; use the separate database package"; elif [ "$SKIP_DB" = 1 ]; then log "2. Database: skipped (--skip-db)"; else log "2. Database: backup (if exists), then apply pending migrations (create=$QINGXIU_DB_CREATE baseline=$QINGXIU_DB_BASELINE)"; fi
     log "3. Install WAR -> $QINGXIU_WAR_PATH; remove unpacked $QINGXIU_WAR_UNPACK_DIR"
     if [ "$SKIP_AI" = 1 ]; then log "4. AI service: skipped (--skip-ai)"; else log "4. Install AI entry -> $QINGXIU_AI_DIR/src/server.mjs"; fi
     if [ "$NO_RESTART" = 1 ]; then
@@ -621,7 +631,11 @@ main() {
   log "Backup saved at       : $BACKUP_PATH"
   log "Services checked      : ${QINGXIU_SERVICE:-<none>}${QINGXIU_AI_SERVICE:+/$QINGXIU_AI_SERVICE}"
   log "Roll back files with  : sudo bash deploy/remote-rollback.sh --backup $BACKUP_PATH --env <env-file>"
-  log "Database rollback is manual; see the dump listed in $BACKUP_PATH/MANIFEST."
+  if [ "$DB_SEPARATE" = 1 ]; then
+    log "Database: no changes (separate database package)."
+  else
+    log "Database rollback is manual; see the dump listed in $BACKUP_PATH/MANIFEST."
+  fi
 }
 
 trap cleanup EXIT
