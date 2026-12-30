@@ -1,0 +1,56 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run bash deploy/docker/init-env.sh}
+      MYSQL_DATABASE: qingxiu_dna
+      MYSQL_USER: qingxiu_migrate
+      MYSQL_PASSWORD: ${MIGRATE_PASSWORD:?Run bash deploy/docker/init-env.sh}
+      DB_PASSWORD: ${DB_PASSWORD:?Run bash deploy/docker/init-env.sh}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./deploy/docker/init-app.sh:/docker-entrypoint-initdb.d/init-app.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$DB_PASSWORD" mysql -h127.0.0.1 -uqingxiu qingxiu_dna -e "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  migrate:
+    image: mysql:8.4
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./database:/database:ro
+    environment:
+      MIGRATE_HOST: db
+      MIGRATE_USER: qingxiu_migrate
+      MYSQL_PWD: ${MIGRATE_PASSWORD:?Run bash deploy/docker/init-env.sh}
+    entrypoint: ["bash", "/database/migrate.sh"]
+
+  web:
+    build: .
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    environment:
+      DB_URL: jdbc:mysql://db:3306/qingxiu_dna?connectionTimeZone=UTC&characterEncoding=UTF-8
+      DB_USER: qingxiu
+      DB_PASSWORD: ${DB_PASSWORD:?Run bash deploy/docker/init-env.sh}
+    volumes:
+      - avatars:/var/lib/qingxiu/avatars
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 12 http://127.0.0.1:8080/api/health | grep -q '\"storage\":\"MYSQL\"'"]
+      interval: 15s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  mysql-data:
+  avatars:

@@ -1,0 +1,14 @@
+**
+!pom.xml
+!src/main/java/**
+!src/main/resources/**
+!src/main/webapp/**
+!ai-service/package.json
+!ai-service/package-lock.json
+!ai-service/src/**
+**/.env
+**/.env.*
+**/local.properties
+**/*.key
+**/*.pem
+**/node_modules

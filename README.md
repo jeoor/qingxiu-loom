@@ -110,7 +110,18 @@ AI 核心架构、HITL 选项协议、权限矩阵与扩展指南见 [docs/ai-ar
 
 ## 快速开始
 
-### 环境要求
+### Docker Compose 本机运行
+
+在仓库根目录使用 Bash 和 OpenSSL 生成随机口令，启动 Web 和 MySQL 8.4：
+
+```bash
+bash deploy/docker/init-env.sh  # 仅首次生成 .env，请妥善保存
+docker compose up -d --build --wait
+```
+
+打开 <http://127.0.0.1:8080/>。首次注册的账号为管理员。端口设置、可选 AI 服务、持久化与升级见 [Docker Compose 部署](docs/deployment.md#45-docker-compose)。
+
+### 本机直接运行的环境要求
 
 - **JDK 17+**（含 `javac`/`jar`）、**Python 3**（标准库）
 - **Node.js 22.19+**（仅 AI 服务；`ai-service/package.json` 要求）；首次需 `npm ci`
