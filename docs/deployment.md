@@ -491,8 +491,8 @@ tail -n 80 .runtime/app.err.log
 
 1. 先把 `pom.xml` 的 `<version>` 改为目标版本并推送到默认分支；工作流会校验输入版本与 `pom.xml` 一致。
 2. Actions → **Release** → Run workflow，填写：
-   - `version`：如 `1.0.11`（不要带 `v`）；
-   - `release_notes`：Markdown 发布说明。网页表单是单行输入，多行说明请用本地文件：`gh workflow run release.yml -f version=1.0.11 -f release_notes="$(cat release-notes.md)"`；
+   - `version`：如 `1.0.12`（不要带 `v`）；
+   - `release_notes`：Markdown 发布说明。网页表单是单行输入，多行说明请用本地文件：`gh workflow run release.yml -f version=1.0.12 -f release_notes="$(cat release-notes.md)"`；
    - `prerelease`：是否标记为预发布。
 3. 工作流先校验 Compose 配置并构建 Docker `web` / `ai` 目标，再用 `deploy/deploy.sh --build-only` 构建部署包；随后在临时 MySQL 8.4 中执行全部受管迁移并导出数据库。发布附件固定为两个文件：
    - `qingxiu-loom-<version>-deploy.zip`（网站部署包）：构建后移除 `database/`、`deploy/env/db-migrate.env.example` 和 `SHA256SUMS` 中的数据库条目，README 替换为只说明网站启动/部署的版本；包内 `install.sh` 检测到没有 `database/` 会自动跳过数据库操作。

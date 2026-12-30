@@ -371,12 +371,12 @@ function Get-RemoteKeySummary {
 }
 
 function Ssh-Run([string]$Command) {
-  & ssh @script:SshArgs $script:DeployTarget $Command
+  & ssh @script:SshArgs $script:DeployTarget $Command | Out-Host
   return $LASTEXITCODE
 }
 
 function Scp-Put([string]$LocalPath, [string]$RemotePath) {
-  & scp @script:ScpArgs $LocalPath ("$($script:DeployTarget):$RemotePath")
+  & scp @script:ScpArgs $LocalPath ("$($script:DeployTarget):$RemotePath") | Out-Host
   return $LASTEXITCODE
 }
 
