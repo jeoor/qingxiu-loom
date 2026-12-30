@@ -13,7 +13,7 @@
   },
   "overrides": {
     "semver": "^7.8.6",
-    "minimatch": "^11.0.10"
+    "minimatch": "^11.0.25"
   },
   "dependencies": {
     "@earendil-works/pi-ai": "1.8.0",

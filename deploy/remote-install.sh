@@ -489,29 +489,37 @@ install_ai() {
   step "Installing AI service entry point"
   install_dir "$QINGXIU_AI_DIR" 755
   install_dir "$QINGXIU_AI_DIR/src" 755
+  local ai_deps_changed=0
   if [ "$DRY_RUN" != 1 ]; then
-    if [ ! -f "$QINGXIU_AI_DIR/package.json" ]; then
-      install_file "$WORK/ai-service/package.json" "$QINGXIU_AI_DIR/package.json" 644 || fail "cannot install ai-service/package.json"
-      if [ -f "$WORK/ai-service/package-lock.json" ]; then
-        install_file "$WORK/ai-service/package-lock.json" "$QINGXIU_AI_DIR/package-lock.json" 644 || fail "cannot install ai-service/package-lock.json"
+    for f in package.json package-lock.json; do
+      [ -f "$WORK/ai-service/$f" ] || continue
+      if [ ! -f "$QINGXIU_AI_DIR/$f" ] || ! cmp -s "$WORK/ai-service/$f" "$QINGXIU_AI_DIR/$f"; then
+        install_file "$WORK/ai-service/$f" "$QINGXIU_AI_DIR/$f" 644 || fail "cannot install ai-service/$f"
+        ai_deps_changed=1
       fi
-      log "Installed AI package.json/package-lock.json into $QINGXIU_AI_DIR"
+    done
+    if [ "$ai_deps_changed" = 1 ]; then
+      log "Updated AI package.json/package-lock.json in $QINGXIU_AI_DIR"
     fi
   else
-    printf '[DRY-RUN] ensure ai-service package.json/package-lock.json in %s if missing\n' "$QINGXIU_AI_DIR"
+    printf '[DRY-RUN] install ai-service package.json/package-lock.json when missing or changed\n'
   fi
   install_file "$WORK/ai-service/src/server.mjs" "$QINGXIU_AI_DIR/src/server.mjs" 644 || fail "cannot install AI server.mjs"
   if [ "$DRY_RUN" = 1 ]; then
-    printf '[DRY-RUN] add npm dependencies in %s if node_modules is missing (QINGXIU_NPM_CI=%s)\n' "$QINGXIU_AI_DIR" "$QINGXIU_NPM_CI"
+    printf '[DRY-RUN] install AI dependencies if node_modules is missing or package files changed (QINGXIU_NPM_CI=%s)\n' "$QINGXIU_NPM_CI"
     return 0
   fi
-  if [ ! -d "$QINGXIU_AI_DIR/node_modules" ]; then
+  if [ ! -d "$QINGXIU_AI_DIR/node_modules" ] || [ "$ai_deps_changed" = 1 ]; then
     if [ "$QINGXIU_NPM_CI" = 1 ]; then
-      proc_available npm || fail "ai-service/node_modules is missing and npm is not installed; install Node.js 22.19+ and npm, or set QINGXIU_NPM_CI=0 after installing dependencies manually"
+      proc_available npm || fail "ai-service/node_modules is missing or package files changed and npm is not installed; install Node.js 22.19+ and npm, or set QINGXIU_NPM_CI=0 after installing dependencies manually"
       log "Installing AI dependencies (npm ci --omit=dev) ..."
       ( cd "$QINGXIU_AI_DIR" && as_app npm ci --omit=dev --no-audit --no-fund ) || fail "npm ci failed in $QINGXIU_AI_DIR"
     else
-      warn "ai-service/node_modules is missing and QINGXIU_NPM_CI=0; the AI service will fail to start until 'npm ci' is run as $QINGXIU_APP_USER"
+      if [ ! -d "$QINGXIU_AI_DIR/node_modules" ]; then
+        warn "ai-service/node_modules is missing and QINGXIU_NPM_CI=0; the AI service will fail to start until 'npm ci' is run as $QINGXIU_APP_USER"
+      else
+        warn "AI package files changed but QINGXIU_NPM_CI=0; run 'npm ci --omit=dev' in $QINGXIU_AI_DIR"
+      fi
     fi
   fi
   log "Installed AI server.mjs -> $QINGXIU_AI_DIR/src/server.mjs"
