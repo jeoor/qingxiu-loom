@@ -53,6 +53,21 @@ jobs:
   release:
     needs: verify-docker
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          # Ephemeral database used only to build the release SQL file.
+          MYSQL_ROOT_PASSWORD: release-only-root-password
+          MYSQL_DATABASE: qingxiu_dna
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -prelease-only-root-password --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
     steps:
       - uses: actions/checkout@v5
         with:
@@ -122,7 +137,26 @@ jobs:
           mkdir -p dist/content
           tar -xzf "$TARBALL" -C dist/content
           (cd dist/content && zip -qrX "../qingxiu-loom-${VERSION}-deploy.zip" .)
-          (cd dist && sha256sum "qingxiu-loom-${VERSION}-deploy.zip" > "qingxiu-loom-${VERSION}-deploy.zip.sha256")
+          ls -lh dist
+
+      - name: Build database release file
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          MYSQL_PASSWORD: release-only-root-password
+        run: |
+          set -euo pipefail
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE/database:/database:ro" \
+            -e MIGRATE_HOST=127.0.0.1 \
+            -e MIGRATE_USER=root \
+            -e "MYSQL_PWD=$MYSQL_PASSWORD" \
+            mysql:8.4 bash /database/migrate.sh
+          docker run --rm --network host \
+            -e "MYSQL_PWD=$MYSQL_PASSWORD" \
+            mysql:8.4 sh -c 'mysqldump -h127.0.0.1 -uroot --single-transaction --quick --set-gtid-purged=OFF --no-tablespaces --default-character-set=utf8mb4 --databases qingxiu_dna' \
+            > "dist/qingxiu-loom-${VERSION}-database.sql"
+          test -s "dist/qingxiu-loom-${VERSION}-database.sql"
+          grep -q 'CREATE TABLE' "dist/qingxiu-loom-${VERSION}-database.sql"
           ls -lh dist
 
       - name: Create GitHub Release
@@ -133,7 +167,10 @@ jobs:
           PRERELEASE: ${{ inputs.prerelease }}
         run: |
           set -euo pipefail
-          printf '%s\n' "$NOTES" > release-notes.md
+          printf '%s\n\n' "$NOTES" > release-notes.md
+          printf '## 文件校验（SHA-256）\n\n```text\n' >> release-notes.md
+          (cd dist && sha256sum "qingxiu-loom-${VERSION}-deploy.zip" "qingxiu-loom-${VERSION}-database.sql") >> release-notes.md
+          printf '```\n' >> release-notes.md
           test -s release-notes.md
           args=(release create "v${VERSION}" --target "$GITHUB_SHA" --title "青绣知作 ${VERSION}" --notes-file release-notes.md)
           if [ "$PRERELEASE" = "true" ]; then
@@ -141,4 +178,4 @@ jobs:
           else
             args+=(--latest)
           fi
-          gh "${args[@]}" "dist/qingxiu-loom-${VERSION}-deploy.zip" "dist/qingxiu-loom-${VERSION}-deploy.zip.sha256"
+          gh "${args[@]}" "dist/qingxiu-loom-${VERSION}-deploy.zip" "dist/qingxiu-loom-${VERSION}-database.sql"

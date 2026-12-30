@@ -206,7 +206,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 
 ### 4.5 Docker Compose
 
-从源码仓库根目录运行，使用 Docker（Linux 容器、BuildKit）、Compose v2 或更高版本、Bash 和 OpenSSL。首次构建需访问 Docker Hub 与 Maven Central，启用 AI 时还需访问 npm 依赖源。宿主机无需安装 Java、MySQL 或 Node.js。2026-12-30 已在本机用 `docker compose up -d --build --wait` 验证：`db`/`migrate`/`web` 与追加 `compose.ai.yaml` 的完整栈均能就绪，`/api/health` 返回 `storage=MYSQL`，启用 AI 时 `agentEnabled=true`。
+从源码仓库根目录运行，使用 Docker（Linux 容器、BuildKit）与 Compose v2 或更高版本。首次构建需访问 Docker Hub 与 Maven Central，启用 AI 时还需访问 npm 依赖源。宿主机无需安装 Java、MySQL 或 Node.js。2026-12-30 已在本机验证：`./start-docker.sh` 与 `.\start-docker.ps1` 均可用一条命令启动 MySQL、迁移和 Web；追加 AI 后 `/api/health` 返回 `storage=MYSQL`、`agentEnabled=true`。
+
+**一键启动（推荐）**。在仓库根目录执行：
+
+```powershell
+.\start-docker.ps1            # Windows（PowerShell 5.1+）；也可双击 启动Docker.cmd
+```
+
+```bash
+./start-docker.sh             # Linux / macOS / Git Bash
+```
+
+脚本首次运行会自动生成被 Git 忽略的 `.env`（随机口令），等数据库迁移与健康检查通过后打印访问地址，并尝试打开浏览器。Windows 上 Docker 引擎未运行时脚本会尝试启动 Docker Desktop；生成 `.env` 不需要 Bash/OpenSSL。常用参数：`-Port 18080` / `--port 18080`、`-WithAI` / `--with-ai`（需先在 `.env` 填 `DEEPSEEK_API_KEY`）、`-NoBrowser` / `--no-browser`。停止用 `.\stop-docker.ps1` / `./stop-docker.sh`，会保留 MySQL 与头像数据卷。
+
+手动等价命令（排障或脚本化时使用）：
 
 ```bash
 bash deploy/docker/init-env.sh          # 仅首次运行，已有 .env 时拒绝覆盖
@@ -214,22 +228,22 @@ docker compose up -d --build --wait
 docker compose ps -a
 ```
 
-打开 <http://127.0.0.1:8080/>，通过 `/api/health` 确认 `storage` 为 `MYSQL`。端口冲突时修改 `.env` 中的 `WEB_PORT` 再运行第二条命令。只有 Web 端口映射到宿主机回环地址。**全新库的首位注册用户会成为管理员**，请先在本机完成注册。
+打开 <http://127.0.0.1:8080/>，通过 `/api/health` 确认 `storage` 为 `MYSQL`。端口冲突时修改 `.env` 中的 `WEB_PORT`（或使用一键脚本的 `-Port` / `--port`）后重新启动。只有 Web 端口映射到宿主机回环地址。**全新库的首位注册用户会成为管理员**，请先在本机完成注册。
 
 - [compose.yaml](../compose.yaml) 启动 MySQL 8.4。空卷首次初始化时创建迁移账号和仅有业务库增删改查权限的应用账号。数据库就绪后，`migrate` 运行 [迁移器](../database/README.md)，跳过 `002_demo_seed.sql`。`migrate` 显示 `Exited (0)` 表示迁移成功，之后才启动 Tomcat。失败时检查 `docker compose logs db migrate web`。
 - [Dockerfile](../Dockerfile) 用 Maven 构建 WAR 并解压到外部 Tomcat 的 ROOT 上下文。单独运行 Web 镜像且未配置 `DB_URL` 时为 DEMO 模式。Compose 不读取 `config/local.properties`。
 - 保管好被 Git 忽略的 `.env`。同名 Shell 环境变量优先，避免意外覆盖。请勿分享完整的 `docker compose config` 或容器环境输出。已有卷不会随 `.env` 自动更新密码，丢失 `CHAT_ENCRYPTION_KEY` 会导致历史会话无法解密。
 
-**可选 AI 服务**。在 `.env` 填入 `DEEPSEEK_API_KEY` 后运行以下命令。后续管理这套实例时保留两个 `-f` 参数。
+**可选 AI 服务**。先在 `.env` 填入 `DEEPSEEK_API_KEY`，再运行 `./start-docker.sh --with-ai`（Windows：`.\start-docker.ps1 -WithAI`）。手动等价命令与健康检查：
 
 ```bash
 docker compose -f compose.yaml -f compose.ai.yaml up -d --build --wait
 docker compose -f compose.yaml -f compose.ai.yaml exec web curl -fsS http://127.0.0.1:8787/health
 ```
 
-[AI 配置](../compose.ai.yaml) 让 Node 与 Web 共享网络命名空间，两端通过回环地址调用，Node 不接收数据库凭据。健康检查只验证本地服务，未验证模型调用或额度。停用时先用两个配置文件执行 `down`，再按基础命令启动。
+[AI 配置](../compose.ai.yaml) 让 Node 与 Web 共享网络命名空间，两端通过回环地址调用，Node 不接收数据库凭据。健康检查只验证本地服务，未验证模型调用或额度。停用时用一键脚本的 `stop-docker`（自动带两个配置文件），或手动 `docker compose -f compose.yaml -f compose.ai.yaml down`。
 
-**停止与升级**。执行 `docker compose down` 保留 MySQL 和头像命名卷。不要添加 `-v`，该选项会删除卷。升级前停止写入，备份数据库、头像和 `.env`，保留原项目目录名或固定 Compose 项目名。用新版本启动前可先检查迁移计划：
+**停止与升级**。用 `./stop-docker.sh` / `.\stop-docker.ps1`（或手动 `docker compose down`）停止，保留 MySQL 和头像命名卷。不要添加 `-v`，该选项会删除卷。升级前停止写入，备份数据库、头像和 `.env`，保留原项目目录名或固定 Compose 项目名。用新版本启动前可先检查迁移计划：
 
 ```bash
 docker compose up -d --wait db
@@ -480,7 +494,9 @@ tail -n 80 .runtime/app.err.log
    - `version`：如 `1.0.6`（不要带 `v`）；
    - `release_notes`：Markdown 发布说明。网页表单是单行输入，多行说明请用本地文件：`gh workflow run release.yml -f version=1.0.6 -f release_notes="$(cat release-notes.md)"`；
    - `prerelease`：是否标记为预发布。
-3. 工作流先校验 Compose 配置并构建 Docker `web` / `ai` 目标，再用 `deploy/deploy.sh --build-only` 构建部署包，打包为 `qingxiu-loom-<version>-deploy.zip` 与同名 `.sha256`，最后创建 `v<version>` 标签和 GitHub Release 并上传两个附件。
+3. 工作流先校验 Compose 配置并构建 Docker `web` / `ai` 目标，再用 `deploy/deploy.sh --build-only` 构建部署包；随后在临时 MySQL 8.4 中执行全部受管迁移并导出数据库。发布附件固定为两个文件：`qingxiu-loom-<version>-deploy.zip`（网站部署包）与 `qingxiu-loom-<version>-database.sql`（完整数据库：受管迁移后的表结构与数据，含 `qingxiu_dna` 建库/USE 语句，不含 `002_demo_seed.sql` 演示种子）。两者的 SHA-256 自动追加到 Release 说明末尾。
+
+数据库文件可直接导入已有的 MySQL 8.0.16+：`mysql -u root -p < qingxiu-loom-<version>-database.sql`，然后按 `database/README.md` 创建只给 DML 权限的应用账号；需要演示种子时再单独执行 `002_demo_seed.sql`。网站部署包仍自带迁移脚本，Docker 一键启动或 `deploy` 脚本的升级流程不受影响。
 
 标签和 Release 由工作流创建；同名标签或 Release 已存在时直接失败。Release 说明只写入 Release，不提交回仓库。
 

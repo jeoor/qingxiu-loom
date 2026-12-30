@@ -112,14 +112,17 @@ AI 核心架构、HITL 选项协议、权限矩阵与扩展指南见 [docs/ai-ar
 
 ### Docker Compose 本机运行
 
-在仓库根目录使用 Bash 和 OpenSSL 生成随机口令，启动 Web 和 MySQL 8.4：
+在仓库根目录一条命令启动 MySQL、迁移和 Web；首次运行自动生成 `.env`（随机口令），已有 `.env` 时保留：
 
-```bash
-bash deploy/docker/init-env.sh  # 仅首次生成 .env，请妥善保存
-docker compose up -d --build --wait
+```powershell
+.\start-docker.ps1            # Windows；也可双击 启动Docker.cmd
 ```
 
-打开 <http://127.0.0.1:8080/>。首次注册的账号为管理员。端口设置、可选 AI 服务、持久化与升级见 [Docker Compose 部署](docs/deployment.md#45-docker-compose)。
+```bash
+./start-docker.sh             # Linux / macOS / Git Bash
+```
+
+打开 <http://127.0.0.1:8080/>。首次注册的账号为管理员。需要 AI 时先在 `.env` 填 `DEEPSEEK_API_KEY`，再加 `-WithAI` / `--with-ai`。停止用 `.\stop-docker.ps1` / `./stop-docker.sh`（保留 MySQL 与头像数据卷）；端口用 `-Port 18080` / `--port 18080`，也可改 `.env` 的 `WEB_PORT`。手动等价命令见 [Docker Compose 部署](docs/deployment.md#45-docker-compose)。
 
 ### 本机直接运行的环境要求
 
@@ -210,14 +213,14 @@ AI 服务只监听回环、不持有 MySQL 凭据；Java 就绪后 `start.ps1`/`
 | 场景 | 入口 |
 | --- | --- |
 | Unix 本地开发 | `./start.sh` / `./stop.sh` / `./status.sh` |
-| Docker Compose 本机（Web + MySQL，可选 AI） | `bash deploy/docker/init-env.sh` → `docker compose up -d --build --wait`；启用 AI 追加 `-f compose.ai.yaml` |
+| Docker Compose 本机（Web + MySQL，可选 AI） | `.\start-docker.ps1`（Windows，可双击 `启动Docker.cmd`）或 `./start-docker.sh`（Linux/macOS）；首次自动生成 `.env`；停止用 `stop-docker.*` |
 | Windows 本地开发 | `.\start.ps1` / `.\stop.ps1` / `.\status.ps1` |
 | 从 Unix 客户端发布 Linux 服务器 | `cp deploy/deploy.env.example deploy/deploy.env` → 编辑 → `./deploy/deploy.sh`（`--dry-run` / `--build-only` / `--skip-build` / `--skip-db` / `--rollback`） |
 | 从 Windows 客户端发布 Linux 服务器 | `Copy-Item deploy\deploy.env.example deploy\deploy.env` → 编辑 → `.\deploy\deploy.ps1`（`-DryRun` / `-BuildOnly` / `-SkipBuild` / `-SkipDb` / `-Rollback`） |
 | 发布包本机启动（Linux/Windows） | 解压 `qingxiu-loom-*-deploy.zip` → `bash start.sh` 或 `.\start.ps1`；首次解压 WAR，无需 Maven/Python/外部 Tomcat；AI 需 Node 并 `npm ci` |
 | 服务器端 | `deploy/remote-install.sh`：备份旧库/WAR/server → 可选迁移 → 安装 → 同步静态 → 重启 systemd → 健康检查/失败回滚；模板 `deploy/systemd/*.service` |
 | 从已有库接入 | `database/migrate.sh --baseline --yes`（先确认 schema 一致）；之后 `deploy.sh` 不再重复执行已记录迁移 |
-| 发布 GitHub Release | Actions → Release → Run workflow，填写版本号与 Release 说明（需先把 `pom.xml` 版本改成相同值）；产出 `qingxiu-loom-<version>-deploy.zip` 与 `.sha256` |
+| 发布 GitHub Release | Actions → Release → Run workflow，填写版本号与 Release 说明（需先把 `pom.xml` 版本改成相同值）；产出 `qingxiu-loom-<version>-deploy.zip`（网站）与 `qingxiu-loom-<version>-database.sql`（数据库）两个文件 |
 
 完整本机 MySQL 复刻（发布包解压、`config/local.properties`、`database/migrate.ps1` 执行 SQL、启动）见 [docs/deployment.md §4.4.1](docs/deployment.md#441-最短本机复刻mysql) 和发布包内 `README.md` 的「最短复刻」章节。
 
