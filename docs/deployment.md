@@ -204,6 +204,40 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 
 正式环境不要长期让应用使用 root；用独立应用账号并仅授予业务库 DML，迁移账号单独保留 DDL 权限。数据库账号和迁移细节见 [database/README.md](../database/README.md)。
 
+### 4.5 Docker Compose
+
+从源码仓库根目录运行，使用 Docker（Linux 容器、BuildKit）、Compose v2 或更高版本、Bash 和 OpenSSL。首次构建需访问 Docker Hub 与 Maven Central，启用 AI 时还需访问 npm 依赖源。宿主机无需安装 Java、MySQL 或 Node.js。
+
+```bash
+bash deploy/docker/init-env.sh          # 仅首次运行，已有 .env 时拒绝覆盖
+docker compose up -d --build --wait
+docker compose ps -a
+```
+
+打开 <http://127.0.0.1:8080/>，通过 `/api/health` 确认 `storage` 为 `MYSQL`。端口冲突时修改 `.env` 中的 `WEB_PORT` 再运行第二条命令。只有 Web 端口映射到宿主机回环地址。**全新库的首位注册用户会成为管理员**，请先在本机完成注册。
+
+- [compose.yaml](../compose.yaml) 启动 MySQL 8.4。空卷首次初始化时创建迁移账号和仅有业务库增删改查权限的应用账号。数据库就绪后，`migrate` 运行 [迁移器](../database/README.md)，跳过 `002_demo_seed.sql`。`migrate` 显示 `Exited (0)` 表示迁移成功，之后才启动 Tomcat。失败时检查 `docker compose logs db migrate web`。
+- [Dockerfile](../Dockerfile) 用 Maven 构建 WAR 并解压到外部 Tomcat 的 ROOT 上下文。单独运行 Web 镜像且未配置 `DB_URL` 时为 DEMO 模式。Compose 不读取 `config/local.properties`。
+- 保管好被 Git 忽略的 `.env`。同名 Shell 环境变量优先，避免意外覆盖。请勿分享完整的 `docker compose config` 或容器环境输出。已有卷不会随 `.env` 自动更新密码，丢失 `CHAT_ENCRYPTION_KEY` 会导致历史会话无法解密。
+
+**可选 AI 服务**。在 `.env` 填入 `DEEPSEEK_API_KEY` 后运行以下命令。后续管理这套实例时保留两个 `-f` 参数。
+
+```bash
+docker compose -f compose.yaml -f compose.ai.yaml up -d --build --wait
+docker compose -f compose.yaml -f compose.ai.yaml exec web curl -fsS http://127.0.0.1:8787/health
+```
+
+[AI 配置](../compose.ai.yaml) 让 Node 与 Web 共享网络命名空间，两端通过回环地址调用，Node 不接收数据库凭据。健康检查只验证本地服务，未验证模型调用或额度。停用时先用两个配置文件执行 `down`，再按基础命令启动。
+
+**停止与升级**。执行 `docker compose down` 保留 MySQL 和头像命名卷。不要添加 `-v`，该选项会删除卷。升级前停止写入，备份数据库、头像和 `.env`，保留原项目目录名或固定 Compose 项目名。用新版本启动前可先检查迁移计划：
+
+```bash
+docker compose up -d --wait db
+docker compose run --rm --no-deps migrate --dry-run
+```
+
+确认后再次执行 `docker compose up -d --build --wait`。若需回退，停止新版本，切回旧代码并重新构建。已执行的 SQL 不会随镜像回退，结构不兼容时按 [备份与回滚](#7-备份与回滚) 恢复对应备份。
+
 ## 5. Linux 生产部署
 
 以下 Linux 部分以 Ubuntu/Debian 为例（其他发行版替换包管理器）。路径与 [deploy/systemd](../deploy/systemd)、[deploy/deploy.env.example](../deploy/deploy.env.example) 的默认值一致，改动时成对修改。
