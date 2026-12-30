@@ -160,7 +160,7 @@ jobs:
           fi
           ls -lh dist
 
-      - name: Build database release file
+      - name: Build database release files
         env:
           VERSION: ${{ steps.version.outputs.version }}
           MYSQL_PASSWORD: release-only-root-password
@@ -172,22 +172,27 @@ jobs:
             -e MIGRATE_USER=root \
             -e "MYSQL_PWD=$MYSQL_PASSWORD" \
             mysql:8.4 bash /database/migrate.sh
-          mkdir -p dist/database/database
-          cp -a database/. dist/database/database/
-          mkdir -p dist/database/docs dist/database/deploy/env
-          cp docs/database.md dist/database/docs/database.md
-          cp deploy/env/db-migrate.env.example dist/database/deploy/env/db-migrate.env.example
-          cp deploy/database-package-README.md dist/database/README.md
-          test "$(find database -maxdepth 1 -name '*.sql' | wc -l)" -eq "$(find dist/database/database -maxdepth 1 -name '*.sql' | wc -l)"
-          test -f dist/database/README.md
-          test -f dist/database/docs/database.md
+          mkdir -p dist/migrations/database dist/migrations/docs dist/migrations/deploy/env
+          cp -a database/. dist/migrations/database/
+          cp docs/database.md dist/migrations/docs/database.md
+          cp deploy/env/db-migrate.env.example dist/migrations/deploy/env/db-migrate.env.example
+          cp deploy/database-migrations-README.md dist/migrations/README.md
+          test "$(find database -maxdepth 1 -name '*.sql' | wc -l)" -eq "$(find dist/migrations/database -maxdepth 1 -name '*.sql' | wc -l)"
+          test -f dist/migrations/README.md
+          test -f dist/migrations/docs/database.md
           docker run --rm --network host \
             -e "MYSQL_PWD=$MYSQL_PASSWORD" \
             mysql:8.4 sh -c 'mysqldump -h127.0.0.1 -uroot --single-transaction --quick --set-gtid-purged=OFF --no-tablespaces --default-character-set=utf8mb4 --databases qingxiu_dna' \
-            > "dist/database/qingxiu_dna.sql"
-          test -s "dist/database/qingxiu_dna.sql"
-          grep -q 'CREATE TABLE' "dist/database/qingxiu_dna.sql"
-          (cd dist/database && zip -qrX "../qingxiu-loom-${VERSION}-database.zip" .)
+            > /tmp/qingxiu-dna.sql
+          test -s /tmp/qingxiu-dna.sql
+          grep -q 'CREATE TABLE' /tmp/qingxiu-dna.sql
+          {
+            printf -- '-- Qingxiu DNA full database snapshot for fresh deployment.\n'
+            printf -- '-- Import: mysql -u root -p < qingxiu-loom-%s-database.sql\n' "$VERSION"
+            printf -- '-- For upgrades, see qingxiu-loom-%s-database-migrations.zip.\n\n' "$VERSION"
+            cat /tmp/qingxiu-dna.sql
+          } > "dist/qingxiu-loom-${VERSION}-database.sql"
+          (cd dist/migrations && zip -qrX "../qingxiu-loom-${VERSION}-database-migrations.zip" .)
           ls -lh dist
 
       - name: Create GitHub Release
@@ -200,7 +205,7 @@ jobs:
           set -euo pipefail
           printf '%s\n\n' "$NOTES" > release-notes.md
           printf '## 文件校验（SHA-256）\n\n```text\n' >> release-notes.md
-          (cd dist && sha256sum "qingxiu-loom-${VERSION}-deploy.zip" "qingxiu-loom-${VERSION}-database.zip") >> release-notes.md
+          (cd dist && sha256sum "qingxiu-loom-${VERSION}-deploy.zip" "qingxiu-loom-${VERSION}-database.sql" "qingxiu-loom-${VERSION}-database-migrations.zip") >> release-notes.md
           printf '```\n' >> release-notes.md
           test -s release-notes.md
           args=(release create "v${VERSION}" --target "$GITHUB_SHA" --title "青绣知作 ${VERSION}" --notes-file release-notes.md)
@@ -209,4 +214,4 @@ jobs:
           else
             args+=(--latest)
           fi
-          gh "${args[@]}" "dist/qingxiu-loom-${VERSION}-deploy.zip" "dist/qingxiu-loom-${VERSION}-database.zip"
+          gh "${args[@]}" "dist/qingxiu-loom-${VERSION}-deploy.zip" "dist/qingxiu-loom-${VERSION}-database.sql" "dist/qingxiu-loom-${VERSION}-database-migrations.zip"
