@@ -491,11 +491,11 @@ tail -n 80 .runtime/app.err.log
 
 1. 先把 `pom.xml` 的 `<version>` 改为目标版本并推送到默认分支；工作流会校验输入版本与 `pom.xml` 一致。
 2. Actions → **Release** → Run workflow，填写：
-   - `version`：如 `1.0.14`（不要带 `v`）；
-   - `release_notes`：Markdown 发布说明。网页表单是单行输入，多行说明请用本地文件：`gh workflow run release.yml -f version=1.0.14 -f release_notes="$(cat release-notes.md)"`；
+   - `version`：如 `1.0.15`（不要带 `v`）；
+   - `release_notes`：Markdown 发布说明。网页表单是单行输入，多行说明请用本地文件：`gh workflow run release.yml -f version=1.0.15 -f release_notes="$(cat release-notes.md)"`；
    - `prerelease`：是否标记为预发布。
 3. 工作流先校验 Compose 配置并构建 Docker `web` / `ai` 目标，再用 `deploy/deploy.sh --build-only` 构建部署包；随后在临时 MySQL 8.4 中执行全部受管迁移并导出数据库。发布附件固定为三个文件：
-   - `qingxiu-loom-<version>-deploy.zip`（网站部署包）：构建后移除 `database/`、`deploy/env/db-migrate.env.example` 和 `SHA256SUMS` 中的数据库条目，README 替换为只说明网站启动/部署的版本；包内 `install.sh` 检测到没有 `database/` 会自动跳过数据库操作。
+   - `qingxiu-loom-<version>-deploy.zip`（网站部署包）：构建后移除 `database/`、`deploy/env/db-migrate.env.example` 和 `SHA256SUMS` 中的数据库条目，README 替换为网站说明（含 `database.sql` 用法与 Docker 启动）；包内 `install.sh` 检测到没有 `database/` 会自动跳过数据库操作。包内还包含 `Dockerfile`、`compose.yaml`、`start-docker.*`、`stop-docker.*` 与 `deploy/docker/init-*.sh`；把 `qingxiu-loom-<version>-database.sql` 放到包根目录后，执行 `start-docker.ps1` / `start-docker.sh` 可一键启动 MySQL 并导入快照，再启动网站。
    - `qingxiu-loom-<version>-database.sql`（数据库快照）：全新部署用的完整数据库导出，含 `qingxiu_dna` 建库/USE 语句、表结构、初始数据与 `schema_migrations`；导入会覆盖同名表，不用于升级已有库。
    - `qingxiu-loom-<version>-database-migrations.zip`（数据库迁移包）：`database/` 下全部 20 个 SQL 文件（含 `002_demo_seed.sql`）、`migrate.sh`/`migrate.ps1`/`README.md`、`docs/database.md`、`deploy/env/db-migrate.env.example`，用于升级、baseline、演示种子与服务器迁移。
 
@@ -503,7 +503,7 @@ tail -n 80 .runtime/app.err.log
 
 三个文件的 SHA-256 自动追加到 Release 说明末尾。
 
-全新部署直接把数据库快照导入 MySQL 8.0.16+：`mysql -u root -p < qingxiu-loom-<version>-database.sql`；应用账号创建、已有库升级与演示种子说明在 `qingxiu-loom-<version>-database-migrations.zip` 内 `README.md` 与 `database/README.md`。网站部署包不包含 SQL 文件与数据库文档；数据库升级使用迁移包。仓库内的 Docker 一键启动和本地 `deploy/deploy.sh` 仍直接使用仓库的 `database/`，不受 Release 分包影响。
+全新部署直接把数据库快照导入 MySQL 8.0.16+：`mysql -u root -p < qingxiu-loom-<version>-database.sql`；或者把快照放到网站包根目录后用包内 `start-docker.ps1` / `start-docker.sh` 启动 MySQL 与网站。应用账号创建、已有库升级与演示种子说明在 `qingxiu-loom-<version>-database-migrations.zip` 内 `README.md` 与 `database/README.md`。网站部署包不包含 SQL 文件与数据库文档；数据库升级使用迁移包。
 
 标签和 Release 由工作流创建；同名标签或 Release 已存在时直接失败。Release 说明只写入 Release，不提交回仓库。
 

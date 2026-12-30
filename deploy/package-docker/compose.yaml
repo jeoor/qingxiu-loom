@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run start-docker.ps1 or start-docker.sh first}
+      MYSQL_DATABASE: qingxiu_dna
+      DB_PASSWORD: ${DB_PASSWORD:?Run start-docker.ps1 or start-docker.sh first}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./.runtime/init-database.sql:/docker-entrypoint-initdb.d/001-database.sql:ro
+      - ./deploy/docker/init-app.sh:/docker-entrypoint-initdb.d/002-init-app.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$DB_PASSWORD" mysql -h127.0.0.1 -uqingxiu qingxiu_dna -e "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    environment:
+      DB_URL: jdbc:mysql://db:3306/qingxiu_dna?connectionTimeZone=UTC&characterEncoding=UTF-8
+      DB_USER: qingxiu
+      DB_PASSWORD: ${DB_PASSWORD:?Run start-docker.ps1 or start-docker.sh first}
+    volumes:
+      - avatars:/var/lib/qingxiu/avatars
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 12 http://127.0.0.1:8080/api/health | grep -q '\"storage\":\"MYSQL\"'"]
+      interval: 15s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  mysql-data:
+  avatars:

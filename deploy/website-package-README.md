@@ -2,8 +2,7 @@
 
 本包含网站 WAR、内嵌运行时、AI 服务与启动/部署脚本，不含数据库文件。
 
-- 全新数据库：`qingxiu-loom-<version>-database.sql`
-- 数据库升级、迁移与演示种子：`qingxiu-loom-<version>-database-migrations.zip`
+- 数据库：`qingxiu-loom-<version>-database.sql`
 
 ## 包含内容
 
@@ -13,7 +12,24 @@
 - `config/local.properties.example`
 - `ai-service/`
 - `deploy/`、`install.sh`
+- `Dockerfile`、`compose.yaml`、`start-docker.sh` / `start-docker.ps1`、`stop-docker.*`
 - `VERSION`、`SHA256SUMS`
+
+## Docker 部署
+
+将 `qingxiu-loom-<version>-database.sql` 放到本包根目录（与 README.md 同级），然后运行：
+
+```powershell
+.\start-docker.ps1
+.\stop-docker.ps1
+```
+
+```bash
+./start-docker.sh
+./stop-docker.sh
+```
+
+首次运行会生成 `.env`，启动 MySQL 并导入数据库快照，再构建并启动网站，访问 <http://127.0.0.1:8080/>。参数：`-Port` / `--port`、`-NoBrowser` / `--no-browser`。数据库快照只在首次创建 MySQL 数据卷时导入，已有卷不会重复导入。Docker 模式只启动 MySQL 与网站；AI 请使用本机启动方式。
 
 ## 本机启动
 

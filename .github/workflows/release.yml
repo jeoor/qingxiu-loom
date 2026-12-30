@@ -151,6 +151,18 @@ jobs:
           rm -rf dist/content/database
           rm -f dist/content/deploy/env/db-migrate.env.example
           cp deploy/website-package-README.md dist/content/README.md
+          cp deploy/package-docker/Dockerfile dist/content/Dockerfile
+          cp deploy/package-docker/.dockerignore dist/content/.dockerignore
+          cp deploy/package-docker/compose.yaml dist/content/compose.yaml
+          cp deploy/package-docker/start-docker.ps1 dist/content/start-docker.ps1
+          cp deploy/package-docker/start-docker.sh dist/content/start-docker.sh
+          cp deploy/package-docker/stop-docker.ps1 dist/content/stop-docker.ps1
+          cp deploy/package-docker/stop-docker.sh dist/content/stop-docker.sh
+          mkdir -p dist/content/deploy/docker
+          cp deploy/docker/init-app.sh dist/content/deploy/docker/init-app.sh
+          cp deploy/docker/init-env.sh dist/content/deploy/docker/init-env.sh
+          chmod 755 dist/content/start-docker.sh dist/content/stop-docker.sh dist/content/deploy/docker/init-app.sh dist/content/deploy/docker/init-env.sh
+          sed -i "s/<version>/${VERSION}/g" dist/content/README.md
           sed -i '/  database\//d' dist/content/SHA256SUMS
           (cd dist/content && sha256sum -c SHA256SUMS >/dev/null)
           (cd dist/content && zip -qrX "../qingxiu-loom-${VERSION}-deploy.zip" .)
@@ -159,6 +171,9 @@ jobs:
             exit 1
           fi
           ls -lh dist
+
+      - name: Verify package Docker build
+        run: docker build -q -f dist/content/Dockerfile -t qingxiu-package-web-check dist/content
 
       - name: Build database release files
         env:
@@ -177,6 +192,7 @@ jobs:
           cp docs/database.md dist/migrations/docs/database.md
           cp deploy/env/db-migrate.env.example dist/migrations/deploy/env/db-migrate.env.example
           cp deploy/database-migrations-README.md dist/migrations/README.md
+          sed -i "s/<version>/${VERSION}/g" dist/migrations/README.md
           test "$(find database -maxdepth 1 -name '*.sql' | wc -l)" -eq "$(find dist/migrations/database -maxdepth 1 -name '*.sql' | wc -l)"
           test -f dist/migrations/README.md
           test -f dist/migrations/docs/database.md
