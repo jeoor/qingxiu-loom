@@ -119,6 +119,18 @@ jobs:
           key: qingxiu-release-deps-${{ runner.os }}-${{ hashFiles('pom.xml') }}
           restore-keys: qingxiu-release-deps-${{ runner.os }}-
 
+      - name: Optimize PNG assets (lossless)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/oxipng.tar.gz \
+            https://github.com/oxipng/oxipng/releases/download/v10.2.1/oxipng-10.2.1-x86_64-unknown-linux-musl.tar.gz
+          mkdir -p /tmp/oxipng
+          tar -xzf /tmp/oxipng.tar.gz -C /tmp/oxipng --strip-components=1
+          before="$(du -sb src/main/webapp/assets | cut -f1)"
+          /tmp/oxipng/oxipng -r -q -o 4 --strip safe src/main/webapp/assets
+          after="$(du -sb src/main/webapp/assets | cut -f1)"
+          echo "PNG assets: ${before} -> ${after} bytes"
+
       - name: Build deployment package
         shell: bash
         run: |

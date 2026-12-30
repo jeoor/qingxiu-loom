@@ -491,12 +491,14 @@ tail -n 80 .runtime/app.err.log
 
 1. 先把 `pom.xml` 的 `<version>` 改为目标版本并推送到默认分支；工作流会校验输入版本与 `pom.xml` 一致。
 2. Actions → **Release** → Run workflow，填写：
-   - `version`：如 `1.0.9`（不要带 `v`）；
-   - `release_notes`：Markdown 发布说明。网页表单是单行输入，多行说明请用本地文件：`gh workflow run release.yml -f version=1.0.9 -f release_notes="$(cat release-notes.md)"`；
+   - `version`：如 `1.0.10`（不要带 `v`）；
+   - `release_notes`：Markdown 发布说明。网页表单是单行输入，多行说明请用本地文件：`gh workflow run release.yml -f version=1.0.10 -f release_notes="$(cat release-notes.md)"`；
    - `prerelease`：是否标记为预发布。
 3. 工作流先校验 Compose 配置并构建 Docker `web` / `ai` 目标，再用 `deploy/deploy.sh --build-only` 构建部署包；随后在临时 MySQL 8.4 中执行全部受管迁移并导出数据库。发布附件固定为两个文件：
    - `qingxiu-loom-<version>-deploy.zip`（网站部署包）：构建后移除 `database/`、`deploy/env/db-migrate.env.example` 和 `SHA256SUMS` 中的数据库条目，README 替换为只说明网站启动/部署的版本；包内 `install.sh` 检测到没有 `database/` 会自动跳过数据库操作。
    - `qingxiu-loom-<version>-database.zip`（数据库包）：`database/` 下全部 20 个 SQL 文件（含 `002_demo_seed.sql`）、`migrate.sh`/`migrate.ps1`/`README.md`、`docs/database.md`、`deploy/env/db-migrate.env.example`，以及受管迁移后的完整导出 `qingxiu_dna.sql`（含 `qingxiu_dna` 建库/USE 语句）。
+
+构建部署包前，工作流会用 oxipng 10.2.1 无损压缩 `src/main/webapp/assets` 下全部 PNG（`-r -q -o 4 --strip safe`，保持像素与尺寸不变，保留影响显示的元数据）。仓库现有 143 个 PNG 已按同一算法压缩：84.47 MB → 74.18 MB（减少 12.18%，其中网站资源 71.65 MB → 62.86 MB）；后续新增 PNG 在发布时自动补压。
 
 两者的 SHA-256 自动追加到 Release 说明末尾。
 
