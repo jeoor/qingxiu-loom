@@ -491,12 +491,12 @@ tail -n 80 .runtime/app.err.log
 
 1. 先把 `pom.xml` 的 `<version>` 改为目标版本并推送到默认分支；工作流会校验输入版本与 `pom.xml` 一致。
 2. Actions → **Release** → Run workflow，填写：
-   - `version`：如 `1.0.6`（不要带 `v`）；
-   - `release_notes`：Markdown 发布说明。网页表单是单行输入，多行说明请用本地文件：`gh workflow run release.yml -f version=1.0.6 -f release_notes="$(cat release-notes.md)"`；
+   - `version`：如 `1.0.8`（不要带 `v`）；
+   - `release_notes`：Markdown 发布说明。网页表单是单行输入，多行说明请用本地文件：`gh workflow run release.yml -f version=1.0.8 -f release_notes="$(cat release-notes.md)"`；
    - `prerelease`：是否标记为预发布。
-3. 工作流先校验 Compose 配置并构建 Docker `web` / `ai` 目标，再用 `deploy/deploy.sh --build-only` 构建部署包；随后在临时 MySQL 8.4 中执行全部受管迁移并导出数据库。发布附件固定为两个文件：`qingxiu-loom-<version>-deploy.zip`（网站部署包）与 `qingxiu-loom-<version>-database.sql`（完整数据库：受管迁移后的表结构与数据，含 `qingxiu_dna` 建库/USE 语句，不含 `002_demo_seed.sql` 演示种子）。两者的 SHA-256 自动追加到 Release 说明末尾。
+3. 工作流先校验 Compose 配置并构建 Docker `web` / `ai` 目标，再用 `deploy/deploy.sh --build-only` 构建部署包；随后在临时 MySQL 8.4 中执行全部受管迁移并导出数据库。发布附件固定为两个文件：`qingxiu-loom-<version>-deploy.zip`（网站部署包）与 `qingxiu-loom-<version>-database.zip`（数据库包：`database/` 下全部迁移 SQL（含 `002_demo_seed.sql`）、迁移脚本与说明，以及受管迁移后的完整导出 `qingxiu_dna.sql`，含 `qingxiu_dna` 建库/USE 语句）。两者的 SHA-256 自动追加到 Release 说明末尾。
 
-数据库文件可直接导入已有的 MySQL 8.0.16+：`mysql -u root -p < qingxiu-loom-<version>-database.sql`，然后按 `database/README.md` 创建只给 DML 权限的应用账号；需要演示种子时再单独执行 `002_demo_seed.sql`。网站部署包仍自带迁移脚本，Docker 一键启动或 `deploy` 脚本的升级流程不受影响。
+数据库包解压后可直接导入已有的 MySQL 8.0.16+：`unzip qingxiu-loom-<version>-database.zip -d qingxiu-db && mysql -u root -p < qingxiu-db/qingxiu_dna.sql`，然后按 `database/README.md` 创建只给 DML 权限的应用账号；需要演示种子时再单独执行 `qingxiu-db/database/002_demo_seed.sql`。原始迁移 SQL 全部保留在 `database/` 目录内。网站部署包仍自带迁移脚本，Docker 一键启动或 `deploy` 脚本的升级流程不受影响。
 
 标签和 Release 由工作流创建；同名标签或 Release 已存在时直接失败。Release 说明只写入 Release，不提交回仓库。
 

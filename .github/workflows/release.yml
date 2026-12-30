@@ -151,12 +151,15 @@ jobs:
             -e MIGRATE_USER=root \
             -e "MYSQL_PWD=$MYSQL_PASSWORD" \
             mysql:8.4 bash /database/migrate.sh
+          mkdir -p dist/database/database
+          cp -a database/. dist/database/database/
           docker run --rm --network host \
             -e "MYSQL_PWD=$MYSQL_PASSWORD" \
             mysql:8.4 sh -c 'mysqldump -h127.0.0.1 -uroot --single-transaction --quick --set-gtid-purged=OFF --no-tablespaces --default-character-set=utf8mb4 --databases qingxiu_dna' \
-            > "dist/qingxiu-loom-${VERSION}-database.sql"
-          test -s "dist/qingxiu-loom-${VERSION}-database.sql"
-          grep -q 'CREATE TABLE' "dist/qingxiu-loom-${VERSION}-database.sql"
+            > "dist/database/qingxiu_dna.sql"
+          test -s "dist/database/qingxiu_dna.sql"
+          grep -q 'CREATE TABLE' "dist/database/qingxiu_dna.sql"
+          (cd dist/database && zip -qrX "../qingxiu-loom-${VERSION}-database.zip" .)
           ls -lh dist
 
       - name: Create GitHub Release
@@ -169,7 +172,7 @@ jobs:
           set -euo pipefail
           printf '%s\n\n' "$NOTES" > release-notes.md
           printf '## 文件校验（SHA-256）\n\n```text\n' >> release-notes.md
-          (cd dist && sha256sum "qingxiu-loom-${VERSION}-deploy.zip" "qingxiu-loom-${VERSION}-database.sql") >> release-notes.md
+          (cd dist && sha256sum "qingxiu-loom-${VERSION}-deploy.zip" "qingxiu-loom-${VERSION}-database.zip") >> release-notes.md
           printf '```\n' >> release-notes.md
           test -s release-notes.md
           args=(release create "v${VERSION}" --target "$GITHUB_SHA" --title "青绣知作 ${VERSION}" --notes-file release-notes.md)
@@ -178,4 +181,4 @@ jobs:
           else
             args+=(--latest)
           fi
-          gh "${args[@]}" "dist/qingxiu-loom-${VERSION}-deploy.zip" "dist/qingxiu-loom-${VERSION}-database.sql"
+          gh "${args[@]}" "dist/qingxiu-loom-${VERSION}-deploy.zip" "dist/qingxiu-loom-${VERSION}-database.zip"
