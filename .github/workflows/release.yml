@@ -1,0 +1,144 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号（如 1.0.6，不带 v；必须与 pom.xml 中的 version 一致）'
+        required: true
+        type: string
+      release_notes:
+        description: 'Release 说明（Markdown；网页表单是单行输入，多行请用 gh workflow run -f release_notes="$(cat notes.md)"）'
+        required: true
+        type: string
+      prerelease:
+        description: '标记为预发布（不设为 Latest）'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  verify-docker:
+    runs-on: ubuntu-latest
+    env:
+      # 仅用于 Compose 变量插值校验，不是真实凭据。
+      MYSQL_ROOT_PASSWORD: 0000000000000000000000000000000000000000000000000000000000000000
+      MIGRATE_PASSWORD: 1111111111111111111111111111111111111111111111111111111111111111
+      DB_PASSWORD: 2222222222222222222222222222222222222222222222222222222222222222
+      AGENT_INTERNAL_TOKEN: 3333333333333333333333333333333333333333333333333333333333333333
+      CHAT_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DEEPSEEK_API_KEY: compose-config-validation-only
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Validate Compose configuration
+        run: |
+          set -euo pipefail
+          docker compose -f compose.yaml config -q
+          docker compose -f compose.yaml -f compose.ai.yaml config -q
+
+      - name: Build Docker targets
+        run: |
+          set -euo pipefail
+          docker build --target web -t qingxiu-release-web .
+          docker build --target ai -t qingxiu-release-ai .
+
+  release:
+    needs: verify-docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Validate version and tag
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          version="${VERSION_INPUT#v}"
+          version="${version//[[:space:]]/}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::版本号格式无效：$VERSION_INPUT（示例：1.0.6）"
+            exit 1
+          fi
+          pom_version="$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("pom.xml").getroot().find("{http://maven.apache.org/POM/4.0.0}version").text)')"
+          if [ "$pom_version" != "$version" ]; then
+            echo "::error::pom.xml 的版本是 $pom_version，与输入的 $version 不一致；请先提交版本号变更"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null 2>&1; then
+            echo "::error::标签 v$version 已存在"
+            exit 1
+          fi
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "::error::Release v$version 已存在"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pinned Java dependencies
+        uses: actions/cache@v6
+        with:
+          path: .tools/lib
+          key: qingxiu-release-deps-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: qingxiu-release-deps-${{ runner.os }}-
+
+      - name: Build deployment package
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash deploy/deploy.sh --build-only | tee build.log
+          tarball="$(sed -n 's/^\[deploy\] Release package: //p' build.log | tail -n1)"
+          test -n "$tarball"
+          test -f "$tarball"
+          echo "TARBALL=$tarball" >> "$GITHUB_ENV"
+
+      - name: Collect release assets
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist/content
+          tar -xzf "$TARBALL" -C dist/content
+          (cd dist/content && zip -qrX "../qingxiu-loom-${VERSION}-deploy.zip" .)
+          (cd dist && sha256sum "qingxiu-loom-${VERSION}-deploy.zip" > "qingxiu-loom-${VERSION}-deploy.zip.sha256")
+          ls -lh dist
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          NOTES: ${{ inputs.release_notes }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$NOTES" > release-notes.md
+          test -s release-notes.md
+          args=(release create "v${VERSION}" --target "$GITHUB_SHA" --title "青绣知作 ${VERSION}" --notes-file release-notes.md)
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--prerelease)
+          else
+            args+=(--latest)
+          fi
+          gh "${args[@]}" "dist/qingxiu-loom-${VERSION}-deploy.zip" "dist/qingxiu-loom-${VERSION}-deploy.zip.sha256"

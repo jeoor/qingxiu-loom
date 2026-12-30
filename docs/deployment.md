@@ -1,6 +1,6 @@
 # 部署与发布
 
-最后核对：2026-12-26
+最后核对：2026-12-30
 
 本文件是部署、升级、备份与回滚的现行操作说明；主机地址、账号、密钥、内部 token 不写入仓库。Linux 生产环境使用 HTTPS Nginx → 外部 Tomcat → MySQL，AI 为独立 systemd 服务；本机启动支持 Linux/Windows（源码或发布包，见 §4）；Windows 不支持服务器安装。
 
@@ -206,7 +206,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 
 ### 4.5 Docker Compose
 
-从源码仓库根目录运行，使用 Docker（Linux 容器、BuildKit）、Compose v2 或更高版本、Bash 和 OpenSSL。首次构建需访问 Docker Hub 与 Maven Central，启用 AI 时还需访问 npm 依赖源。宿主机无需安装 Java、MySQL 或 Node.js。
+从源码仓库根目录运行，使用 Docker（Linux 容器、BuildKit）、Compose v2 或更高版本、Bash 和 OpenSSL。首次构建需访问 Docker Hub 与 Maven Central，启用 AI 时还需访问 npm 依赖源。宿主机无需安装 Java、MySQL 或 Node.js。2026-12-30 已在本机用 `docker compose up -d --build --wait` 验证：`db`/`migrate`/`web` 与追加 `compose.ai.yaml` 的完整栈均能就绪，`/api/health` 返回 `storage=MYSQL`，启用 AI 时 `agentEnabled=true`。
 
 ```bash
 bash deploy/docker/init-env.sh          # 仅首次运行，已有 .env 时拒绝覆盖
@@ -471,7 +471,20 @@ tail -n 80 .runtime/app.err.log
 - 部署前可校验发布包：`sha256sum -c .runtime/deploy/releases/<release>.tar.gz.sha256`（Windows `certutil -hashfile` 或 `Get-FileHash`），并核对包内 `SHA256SUMS`；SSH 使用密钥与 `BatchMode=yes`，避免脚本中交互输入密码。
 - 旧版 Java 会话 Cookie 会在退出时失效，密码使用慢哈希；AI 输出按受控结构校验，不能作为 HTML 执行；上传目录位于 webroot 之外，文件名由服务端生成——部署时不要为了“方便”把 `AVATAR_DIR`/上传目录放进 webapp。
 
-## 10. 相关文件与维护
+## 10. GitHub Release（手动触发）
+
+仓库提供 [.github/workflows/release.yml](../.github/workflows/release.yml)，在 GitHub Actions 手动触发：
+
+1. 先把 `pom.xml` 的 `<version>` 改为目标版本并推送到默认分支；工作流会校验输入版本与 `pom.xml` 一致。
+2. Actions → **Release** → Run workflow，填写：
+   - `version`：如 `1.0.6`（不要带 `v`）；
+   - `release_notes`：Markdown 发布说明。网页表单是单行输入，多行说明请用本地文件：`gh workflow run release.yml -f version=1.0.6 -f release_notes="$(cat release-notes.md)"`；
+   - `prerelease`：是否标记为预发布。
+3. 工作流先校验 Compose 配置并构建 Docker `web` / `ai` 目标，再用 `deploy/deploy.sh --build-only` 构建部署包，打包为 `qingxiu-loom-<version>-deploy.zip` 与同名 `.sha256`，最后创建 `v<version>` 标签和 GitHub Release 并上传两个附件。
+
+标签和 Release 由工作流创建；同名标签或 Release 已存在时直接失败。Release 说明只写入 Release，不提交回仓库。
+
+## 11. 相关文件与维护
 
 | 主题 | 位置 |
 | --- | --- |
@@ -484,6 +497,7 @@ tail -n 80 .runtime/app.err.log
 | 应用配置示例 | [config/application.example.properties](../config/application.example.properties) |
 | AI 运行时依赖 | [ai-service/package.json](../ai-service/package.json) |
 | 本地启动脚本 | [start.sh](../start.sh)、[stop.sh](../stop.sh)、[status.sh](../status.sh)、[ai-service/start.sh](../ai-service/start.sh)；Windows 用根目录 `start.ps1`/`stop.ps1`/`status.ps1`；发布包使用包内 `runtime/lib` 与 `app/qingxiu.war` |
-| 文档索引 | [docs/README.md](README.md)（`deploy/README.md` 与 `database/README.md` 已新增，待索引维护时补入） |
+| 文档索引 | [docs/README.md](README.md) |
+| GitHub Release 工作流 | [.github/workflows/release.yml](../.github/workflows/release.yml) |
 
-维护约定：主机地址、账号、密钥、内部 token 不进入本文件；部署相关数字/路径与脚本默认值保持一致；`deploy/README.md` 与 `database/README.md` 新增后需在 [docs/README.md](README.md) 登记（本次写入范围不含 `docs/README.md`，已在交付说明中提示 lead 补充）。
+维护约定：主机地址、账号、密钥、内部 token 不进入本文件；部署相关数字/路径与脚本默认值保持一致；新增部署脚本、模板或工作流时同步本文件与 [docs/README.md](README.md)。
